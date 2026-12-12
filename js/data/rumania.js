@@ -1,4 +1,4 @@
-/* rumania.js — Peta Wilayah Rumania LENGKAP 42/42 Wilayah Administratif Tingkat-1 (41 Județe + Municipiul București).
+/* rumania.js — Peta Wilayah Rumania LENGKAP 42/42 Wilayah Administratif Tingkat-1 hingga level kota & komune.
    Menghubungkan Bulgaria (Giurgiu–Ruse & Calafat–Vidin), Serbia (Porțile de Fier), Hungaria (Nădlac/Borș), Ukraina (Siret/Isaccea), dan Moldova (Albița/Sculeni). Zona waktu EET (UTC+2). */
 (function (g) {
   'use strict';
@@ -11,149 +11,145 @@
     };
   }
 
-  /* === 1. BUKARES, MUNTENIA & OLTENIA (16 Wilayah — Rumania Selatan) === */
   var RS = 'Rumania Selatan (Bukares–Muntenia–Oltenia · 16 Wilayah)';
   var RO_SELATAN = {
-    ro_bukares: bangun(RS, 'Bucharest / București [Ibu Kota] (Lipscani & Parliament)', [
-      ['ro_buh_kota', 'Bucharest Sector 1–6, Old Town Lipscani & Otopeni', 44.4268, 26.1025, 'kota', 'Old Town Lipscani|Palace of Parliament|Herăstrău Park|Otopeni']
+    ro_bukares: bangun(RS, 'Bucharest / București [Ibu Kota] (Sector 1–6)', [
+      ['ro_buh_kota', 'Bucharest Sector 1–6 (Lipscani, Floreasca, Cotroceni & Berceni)', 44.4268, 26.1025, 'kota', 'Old Town Lipscani|Palace of Parliament|Herăstrău|Floreasca|Titan|Berceni|Militari|Drumul Taberei|Cotroceni']
     ]),
-    ro_ilfov: bangun(RS, 'Ilfov (Sabuk Metropolitan & Snagov)', [
-      ['ro_ilf_kota', 'Otopeni, Voluntari, Snagov & Mogoșoaia', 44.5356, 26.0772, 'tol', 'Mogoșoaia Palace|Snagov Lake|Otopeni|Buftea']
+    ro_ilfov: bangun(RS, 'Ilfov (Otopeni, Voluntari, Buftea, Snagov & Chitila)', [
+      ['ro_ilf_kota', 'Otopeni, Voluntari, Popești-Leordeni & Snagov', 44.5356, 26.0772, 'tol', 'Otopeni Airport|Voluntari|Pantelimon|Popești-Leordeni|Bragadiru|Chitila|Buftea|Mogoșoaia|Snagov']
     ]),
-    ro_giurgiu: bangun(RS, 'Giurgiu (Jembatan Danube ↔ Ruse Bulgaria)', [
-      ['ro_grg_kota', 'Giurgiu Port & Friendship Bridge (↔ Ruse)', 43.9037, 25.9699, 'mulus', 'Danube Friendship Bridge (↔ Bulgaria)|Giurgiu Port|Comana Park']
+    ro_giurgiu: bangun(RS, 'Giurgiu (Giurgiu, Bolintin-Vale, Comana & Friendship Bridge)', [
+      ['ro_grg_kota', 'Giurgiu, Comana, Mihăilești & Bolintin-Vale', 43.9037, 25.9699, 'mulus', 'Giurgiu Port|Danube Bridge (↔ Ruse Bulgaria)|Comana Park|Călugăreni|Mihăilești|Bolintin-Vale']
     ]),
-    ro_prahova: bangun(RS, 'Prahova (Ploiești, Istana Peleș Sinaia & Bușteni)', [
-      ['ro_prh_kota', 'Ploiești, Sinaia (Peleș Castle) & Bușteni', 44.9462, 26.0254, 'gunung', 'Peleș Castle Sinaia|Ploiești|Bușteni Bucegi|Azuga']
+    ro_prahova: bangun(RS, 'Prahova (Ploiești, Câmpina, Sinaia, Bușteni & Azuga)', [
+      ['ro_prh_kota', 'Ploiești, Câmpina, Sinaia, Bușteni & Vălenii de Munte', 44.9462, 26.0254, 'gunung', 'Ploiești|Băicoi|Câmpina|Breaza|Sinaia Peleș Castle|Bușteni|Azuga|Slănic Prahova|Vălenii de Munte|Mizil']
     ]),
-    ro_dambovita: bangun(RS, 'Dâmbovița (Menara Chindia Târgoviște)', [
-      ['ro_dmb_kota', 'Târgoviște & Pucioasa', 44.9254, 25.4567, 'mulus', 'Chindia Tower Târgoviște|Princely Court|Pucioasa|Moreni']
+    ro_dambovita: bangun(RS, 'Dâmbovița (Târgoviște, Moreni, Pucioasa & Găești)', [
+      ['ro_dmb_kota', 'Târgoviște, Moreni, Pucioasa, Titu & Găești', 44.9254, 25.4567, 'mulus', 'Târgoviște Chindia|Moreni|Pucioasa|Fieni|Găești|Titu|Răcari']
     ]),
-    ro_arges: bangun(RS, 'Argeș (Pitești, Curtea de Argeș & Transfăgărășan)', [
-      ['ro_arg_kota', 'Pitești, Curtea de Argeș & Vidraru Dam', 44.8565, 24.8692, 'gunung', 'Pitești|Curtea de Argeș|Vidraru Dam (Transfăgărășan)|Poenari']
+    ro_arges: bangun(RS, 'Argeș (Pitești, Câmpulung, Curtea de Argeș & Mioveni)', [
+      ['ro_arg_kota', 'Pitești, Mioveni, Curtea de Argeș & Câmpulung', 44.8565, 24.8692, 'gunung', 'Pitești|Mioveni Dacia|Ștefănești|Topoloveni|Costești|Curtea de Argeș|Poenari|Vidraru Dam|Câmpulung Muscel']
     ]),
-    ro_buzau: bangun(RS, 'Buzău (Gunung Lumpur Berca)', [
-      ['ro_buz_kota', 'Buzău, Berca Mud Volcanoes & Râmnicu Sărat', 45.1500, 26.8333, 'mulus', 'Berca Mud Volcanoes|Buzău|Râmnicu Sărat|Nehoiu']
+    ro_buzau: bangun(RS, 'Buzău (Buzău, Râmnicu Sărat, Berca & Nehoiu)', [
+      ['ro_buz_kota', 'Buzău, Râmnicu Sărat, Berca & Nehoiu', 45.1500, 26.8333, 'mulus', 'Buzău|Berca Mud Volcanoes|Sărata-Monteoru|Pătârlagele|Nehoiu|Pogoanele|Râmnicu Sărat']
     ]),
-    ro_ialomita: bangun(RS, 'Ialomița (Slobozia & Tol Autostrada Soarelui)', [
-      ['ro_ial_kota', 'Slobozia, Fetești & Urziceni', 44.5642, 27.3661, 'tol', 'Slobozia|Fetești Bridge|Urziceni|Amara']
+    ro_ialomita: bangun(RS, 'Ialomița (Slobozia, Fetești, Urziceni & Țăndărei)', [
+      ['ro_ial_kota', 'Slobozia, Amara, Fetești, Urziceni & Țăndărei', 44.5642, 27.3661, 'tol', 'Slobozia|Amara Spa|Fetești Bridge|Țăndărei|Urziceni|Fierbinți-Târg|Căzănești']
     ]),
-    ro_calarasi: bangun(RS, 'Călărași (Penyeberangan Danube ↔ Silistra Bulgaria)', [
-      ['ro_cal_kota', 'Călărași, Oltenița & Feri Ostrov', 44.2050, 27.3336, 'mulus', 'Călărași|Chiciu–Ostrov Ferry (↔ Silistra Bulgaria)|Oltenița']
+    ro_calarasi: bangun(RS, 'Călărași (Călărași, Oltenița, Lehliu Gară & Chiciu)', [
+      ['ro_cal_kota', 'Călărași, Oltenița, Budești & Lehliu Gară', 44.2050, 27.3336, 'mulus', 'Călărași|Chiciu–Ostrov Ferry (↔ Silistra Bulgaria)|Oltenița|Budești|Fundulea|Lehliu Gară']
     ]),
-    ro_teleorman: bangun(RS, 'Teleorman (Alexandria & Turnu Măgurele)', [
-      ['ro_tel_kota', 'Alexandria, Roșiorii de Vede & Zimnicea', 43.9686, 25.3333, 'mulus', 'Alexandria|Zimnicea Danube|Turnu Măgurele|Roșiorii de Vede']
+    ro_teleorman: bangun(RS, 'Teleorman (Alexandria, Roșiorii de Vede, Turnu Măgurele & Zimnicea)', [
+      ['ro_tel_kota', 'Alexandria, Roșiorii de Vede, Turnu Măgurele & Zimnicea', 43.9686, 25.3333, 'mulus', 'Alexandria|Roșiorii de Vede|Turnu Măgurele|Zimnicea Danube|Videle']
     ]),
-    ro_dolj: bangun(RS, 'Dolj (Craiova & Jembatan Calafat ↔ Vidin Bulgaria)', [
-      ['ro_dlj_kota', 'Craiova, Nicolae Romanescu Park & Calafat', 44.3302, 23.7949, 'kota', 'Craiova|Romanescu Park|Calafat–Vidin Bridge (↔ Bulgaria)|Băilești']
+    ro_dolj: bangun(RS, 'Dolj (Craiova, Băilești, Calafat, Filiași & Bechet)', [
+      ['ro_dlj_kota', 'Craiova, Băilești, Calafat, Filiași & Bechet', 44.3302, 23.7949, 'kota', 'Craiova|Filiași|Segarcea|Băilești|Calafat–Vidin Bridge (↔ Bulgaria)|Bechet Ferry|Dăbuleni']
     ]),
-    ro_olt: bangun(RS, 'Olt (Slatina & Caracal)', [
-      ['ro_olt_kota', 'Slatina, Caracal & Corabia', 44.4304, 24.3642, 'mulus', 'Slatina|Caracal|Corabia Danube|Balș']
+    ro_olt: bangun(RS, 'Olt (Slatina, Caracal, Balș, Corabia & Scornicești)', [
+      ['ro_olt_kota', 'Slatina, Caracal, Balș, Corabia & Drăgănești-Olt', 44.4304, 24.3642, 'mulus', 'Slatina|Balș|Scornicești|Piatra-Olt|Caracal|Drăgănești-Olt|Corabia Danube|Potcoava']
     ]),
-    ro_valcea: bangun(RS, 'Vâlcea (Râmnicu Vâlcea, Biara Horezu & Olt Gorge)', [
-      ['ro_vlc_kota', 'Râmnicu Vâlcea, Horezu (UNESCO) & Călimănești', 45.0997, 24.3693, 'gunung', 'Horezu Monastery (UNESCO)|Călimănești Cozia|Râmnicu Vâlcea|Transalpina']
+    ro_valcea: bangun(RS, 'Vâlcea (Râmnicu Vâlcea, Drăgășani, Călimănești & Horezu)', [
+      ['ro_vlc_kota', 'Râmnicu Vâlcea, Horezu, Călimănești & Drăgășani', 45.0997, 24.3693, 'gunung', 'Râmnicu Vâlcea|Călimănești Cozia|Băile Olănești|Băile Govora|Horezu (UNESCO)|Brezoi|Drăgășani|Băbeni']
     ]),
-    ro_gorj: bangun(RS, 'Gorj (Târgu Jiu Brâncuși & Transalpina)', [
-      ['ro_gor_kota', 'Târgu Jiu & Rânca Transalpina', 45.0378, 23.2747, 'gunung', 'Endless Column Târgu Jiu|Rânca Transalpina|Tismana|Motru']
+    ro_gorj: bangun(RS, 'Gorj (Târgu Jiu, Motru, Rovinari, Bumbești-Jiu & Novaci)', [
+      ['ro_gor_kota', 'Târgu Jiu, Motru, Tismana, Novaci & Rânca', 45.0378, 23.2747, 'gunung', 'Târgu Jiu Brâncuși|Bumbești-Jiu|Novaci|Rânca Transalpina|Târgu Cărbunești|Rovinari|Motru|Tismana']
     ]),
-    ro_mehedinti: bangun(RS, 'Mehedinți (Drobeta-Turnu Severin & Iron Gates ↔ Serbia)', [
-      ['ro_mhd_kota', 'Drobeta-Turnu Severin & Porțile de Fier', 44.6369, 22.6597, 'bukit', 'Iron Gates Dam (↔ Serbia)|Decebalus Rock Sculpture|Drobeta|Orșova']
+    ro_mehedinti: bangun(RS, 'Mehedinți (Drobeta-Turnu Severin, Orșova, Strehaia & Iron Gates)', [
+      ['ro_mhd_kota', 'Drobeta-Turnu Severin, Orșova, Baia de Aramă & Strehaia', 44.6369, 22.6597, 'bukit', 'Drobeta-Turnu Severin|Iron Gates Dam (↔ Serbia)|Orșova|Decebalus Rock|Baia de Aramă|Strehaia|Vânju Mare']
     ]),
-    ro_braila: bangun(RS, 'Brăila (Jembatan Gantung Danube Timur)', [
-      ['ro_brl_kota', 'Brăila Port & Podul Brăila', 45.2692, 27.9575, 'mulus', 'Brăila Bridge|Brăila Old Center|Lacu Sărat|Însurăței']
+    ro_braila: bangun(RS, 'Brăila (Brăila, Ianca, Însurăței & Făurei)', [
+      ['ro_brl_kota', 'Brăila, Lacu Sărat, Ianca & Însurăței', 45.2692, 27.9575, 'mulus', 'Brăila|Brăila Suspension Bridge|Lacu Sărat|Ianca|Însurăței|Făurei']
     ])
   };
 
-  /* === 2. MOLDAVIA & DOBROGEA (10 Județe — Rumania Timur & Laut Hitam) === */
   var RT = 'Rumania Timur (Dobrogea Laut Hitam & Moldavia · 10 Județe)';
   var RO_TIMUR = {
-    ro_constanta: bangun(RT, 'Constanța (Pelabuhan Laut Hitam, Mamaia & Vama Veche)', [
-      ['ro_cnt_kota', 'Constanța Port, Carol I Mosque & Mamaia', 44.1598, 28.6348, 'pesisir', 'Constanța Casino|Carol I Mosque|Mamaia Beach|Vama Veche (↔ Bulgaria)']
+    ro_constanta: bangun(RT, 'Constanța (Constanța, Mangalia, Medgidia, Mamaia & Năvodari)', [
+      ['ro_cnt_kota', 'Constanța, Mamaia, Năvodari, Eforie, Mangalia & Medgidia', 44.1598, 28.6348, 'pesisir', 'Constanța Port|Carol I Mosque|Mamaia|Năvodari|Eforie Nord|Costinești|Mangalia|Vama Veche (↔ Bulgaria)|Medgidia|Cernavodă|Hârșova']
     ]),
-    ro_tulcea: bangun(RT, 'Tulcea (Delta Danube UNESCO & Sulina)', [
-      ['ro_tlc_kota', 'Tulcea, Sulina & Isaccea Ferry (↔ Ukraina)', 45.1667, 28.8000, 'pesisir', 'Danube Delta (UNESCO)|Sulina|Isaccea Ferry (↔ Orlivka Ukraina)|Măcin']
+    ro_tulcea: bangun(RT, 'Tulcea (Tulcea, Delta Danube, Sulina, Măcin & Babadag)', [
+      ['ro_tlc_kota', 'Tulcea, Sulina, Babadag, Măcin & Isaccea', 45.1667, 28.8000, 'pesisir', 'Tulcea|Danube Delta (UNESCO)|Sulina|Sfântu Gheorghe Delta|Babadag Mosque|Isaccea Ferry (↔ Ukraina)|Măcin']
     ]),
-    ro_galati: bangun(RT, 'Galați (Pelabuhan Sungai Danube & Giurgiulești ↔ Moldova)', [
-      ['ro_gal_kota', 'Galați Port & Giurgiulești Border', 45.4353, 28.0080, 'kota', 'Galați Danube Promenade|Tecuci|Giurgiulești Border (↔ Moldova/Ukraina)']
+    ro_galati: bangun(RT, 'Galați (Galați, Tecuci, Târgu Bujor & Berești)', [
+      ['ro_gal_kota', 'Galați, Tecuci, Târgu Bujor & Giurgiulești', 45.4353, 28.0080, 'kota', 'Galați Port|Giurgiulești (↔ Moldova/Ukraina)|Tecuci|Târgu Bujor|Berești|Pechea']
     ]),
-    ro_vrancea: bangun(RT, 'Vrancea (Focșani & Kebun Anggur Panciu)', [
-      ['ro_vra_kota', 'Focșani, Panciu & Lepșa', 45.6967, 27.1833, 'bukit', 'Focșani Union Square|Panciu|Lepșa Cheile Tișiței|Adjud']
+    ro_vrancea: bangun(RT, 'Vrancea (Focșani, Adjud, Mărășești, Odobești & Panciu)', [
+      ['ro_vra_kota', 'Focșani, Adjud, Panciu, Odobești & Lepșa', 45.6967, 27.1833, 'bukit', 'Focșani|Odobești|Panciu|Mărășești|Adjud|Lepșa Cheile Tișiței']
     ]),
-    ro_bacau: bangun(RT, 'Bacău (Onești & Slănic-Moldova)', [
-      ['ro_bac_kota', 'Bacău, Onești & Slănic-Moldova', 46.5670, 26.9146, 'mulus', 'Bacău|Slănic-Moldova Spa|Onești|Târgu Ocna Salt Mine']
+    ro_bacau: bangun(RT, 'Bacău (Bacău, Onești, Moinești, Comănești & Slănic-Moldova)', [
+      ['ro_bac_kota', 'Bacău, Onești, Moinești, Târgu Ocna & Slănic-Moldova', 46.5670, 26.9146, 'mulus', 'Bacău|Buhuși|Onești|Târgu Ocna|Slănic-Moldova|Moinești|Comănești|Dărmănești']
     ]),
-    ro_vaslui: bangun(RT, 'Vaslui (Pos Albița ↔ Leușeni Moldova)', [
-      ['ro_vas_kota', 'Vaslui, Bârlad, Huși & Albița Border', 46.6407, 27.7276, 'mulus', 'Vaslui|Bârlad|Huși|Albița Border (↔ Moldova)']
+    ro_vaslui: bangun(RT, 'Vaslui (Vaslui, Bârlad, Huși, Negrești & Albița)', [
+      ['ro_vas_kota', 'Vaslui, Bârlad, Huși, Murgeni & Albița', 46.6407, 27.7276, 'mulus', 'Vaslui|Negrești|Bârlad|Huși|Albița Border (↔ Moldova)|Murgeni']
     ]),
-    ro_neamt: bangun(RT, 'Neamț (Piatra Neamț, Ngarai Bicaz & Benteng Neamț)', [
-      ['ro_nmt_kota', 'Piatra Neamț, Bicaz Gorge & Târgu Neamț', 46.9275, 26.3708, 'gunung', 'Bicaz Gorge|Neamț Citadel|Piatra Neamț|Ceahlău']
+    ro_neamt: bangun(RT, 'Neamț (Piatra Neamț, Roman, Târgu Neamț & Bicaz)', [
+      ['ro_nmt_kota', 'Piatra Neamț, Roman, Târgu Neamț & Bicaz', 46.9275, 26.3708, 'gunung', 'Piatra Neamț|Roznov|Roman|Târgu Neamț Citadel|Agapia|Văratec|Bicaz Gorge|Durău Ceahlău']
     ]),
-    ro_iasi: bangun(RT, 'Iași (Istana Kebudayaan & Pos Sculeni ↔ Moldova)', [
-      ['ro_ias_kota', 'Iași Palace of Culture & Sculeni Border', 47.1585, 27.6014, 'kota', 'Palace of Culture Iași|Copou Park|Sculeni Border (↔ Moldova)|Pașcani']
+    ro_iasi: bangun(RT, 'Iași (Iași, Pașcani, Târgu Frumos, Hârlău & Sculeni)', [
+      ['ro_ias_kota', 'Iași, Pașcani, Târgu Frumos, Hârlău & Sculeni', 47.1585, 27.6014, 'kota', 'Iași Palace of Culture|Copou|Sculeni Border (↔ Moldova)|Podu Iloaiei|Târgu Frumos|Hârlău|Pașcani']
     ]),
-    ro_botosani: bangun(RT, 'Botoșani (Stânca-Costești ↔ Moldova)', [
-      ['ro_bot_kota', 'Botoșani, Dorohoi & Stânca-Costești', 47.7487, 26.6695, 'mulus', 'Botoșani|Ipotești|Dorohoi|Stânca-Costești Border']
+    ro_botosani: bangun(RT, 'Botoșani (Botoșani, Dorohoi, Darabani, Săveni & Flămânzi)', [
+      ['ro_bot_kota', 'Botoșani, Dorohoi, Darabani & Stânca-Costești', 47.7487, 26.6695, 'mulus', 'Botoșani|Ipotești|Vorona|Flămânzi|Dorohoi|Darabani|Săveni|Ștefănești Stânca-Costești (↔ Moldova)']
     ]),
-    ro_suceava: bangun(RT, 'Suceava (Biara Bucovina UNESCO & Pos Siret ↔ Ukraina)', [
-      ['ro_suc_kota', 'Suceava, Voroneț & Siret Border (↔ Chernivtsi Ukraina)', 47.6514, 26.2556, 'gunung', 'Voroneț Monastery (UNESCO)|Suceava Fortress|Siret Border (↔ Ukraina)|Vatra Dornei']
+    ro_suceava: bangun(RT, 'Suceava (Suceava, Rădăuți, Fălticeni, Gura Humorului & Vatra Dornei)', [
+      ['ro_suc_kota', 'Suceava, Fălticeni, Rădăuți, Gura Humorului & Vatra Dornei', 47.6514, 26.2556, 'gunung', 'Suceava Fortress|Fălticeni|Gura Humorului|Voroneț (UNESCO)|Câmpulung Moldovenesc|Vatra Dornei|Rădăuți|Putna|Siret (↔ Ukraina)']
     ])
   };
 
-  /* === 3. TRANSYLVANIA TENGAH (10 Județe) === */
   var TR = 'Transylvania (Brașov–Sibiu–Cluj-Napoca–Sighișoara · 10 Județe)';
   var RO_TRANSYLVANIA = {
-    ro_brasov: bangun(TR, 'Brașov (Kastil Bran Dracula & Poiana Brașov)', [
-      ['ro_brs_kota', 'Brașov Black Church, Bran Castle & Râșnov', 45.6580, 25.6012, 'gunung', 'Brașov Council Square|Bran Castle|Râșnov|Poiana Brașov|Făgăraș']
+    ro_brasov: bangun(TR, 'Brașov (Brașov, Făgăraș, Săcele, Râșnov, Bran & Predeal)', [
+      ['ro_brs_kota', 'Brașov, Poiana Brașov, Bran, Râșnov & Făgăraș', 45.6580, 25.6012, 'gunung', 'Brașov Black Church|Poiana Brașov|Săcele|Predeal|Râșnov|Bran Castle|Zărnești|Codlea|Făgăraș|Rupea']
     ]),
-    ro_covasna: bangun(TR, 'Covasna (Sfântu Gheorghe & Lembah Szekler)', [
-      ['ro_cov_kota', 'Sfântu Gheorghe, Târgu Secuiesc & Balvanyos', 45.8636, 25.7875, 'gunung', 'Sfântu Gheorghe|Saint Anne Lake|Balvanyos|Covasna']
+    ro_covasna: bangun(TR, 'Covasna (Sfântu Gheorghe, Târgu Secuiesc, Covasna & Baraolt)', [
+      ['ro_cov_kota', 'Sfântu Gheorghe, Târgu Secuiesc, Covasna & Balvanyos', 45.8636, 25.7875, 'gunung', 'Sfântu Gheorghe|Târgu Secuiesc|Covasna|Întorsura Buzăului|Baraolt|Balvanyos Saint Anne']
     ]),
-    ro_harghita: bangun(TR, 'Harghita (Miercurea Ciuc & Danau Merah Lacu Roșu)', [
-      ['ro_har_kota', 'Miercurea Ciuc, Odorheiu Secuiesc & Praid', 46.3595, 25.8016, 'gunung', 'Lacu Roșu|Praid Salt Mine|Miercurea Ciuc|Sovata Border']
+    ro_harghita: bangun(TR, 'Harghita (Miercurea Ciuc, Odorheiu Secuiesc, Gheorgheni & Toplița)', [
+      ['ro_har_kota', 'Miercurea Ciuc, Odorheiu Secuiesc, Gheorgheni & Praid', 46.3595, 25.8016, 'gunung', 'Miercurea Ciuc|Băile Tușnad|Odorheiu Secuiesc|Cristuru Secuiesc|Praid Salt Mine|Gheorgheni|Lacu Roșu|Toplița']
     ]),
-    ro_mures: bangun(TR, 'Mureș (Târgu Mureș & Kota Tua Sighișoara UNESCO)', [
-      ['ro_mur_kota', 'Târgu Mureș, Sighișoara Citadel & Sovata', 46.5386, 24.5514, 'bukit', 'Sighișoara Citadel (UNESCO)|Târgu Mureș Palace|Sovata Bear Lake|Reghin']
+    ro_mures: bangun(TR, 'Mureș (Târgu Mureș, Sighișoara, Reghin, Târnăveni & Sovata)', [
+      ['ro_mur_kota', 'Târgu Mureș, Sighișoara, Reghin, Sovata & Luduș', 46.5386, 24.5514, 'bukit', 'Târgu Mureș|Sighișoara (UNESCO)|Sovata Bear Lake|Reghin|Târnăveni|Luduș|Iernut|Sângeorgiu de Pădure']
     ]),
-    ro_sibiu: bangun(TR, 'Sibiu (Kota Tua Abad Pertengahan & Transfăgărășan Utara)', [
-      ['ro_sib_kota', 'Sibiu Big Square, Astra Museum & Bâlea Lake', 45.7983, 24.1256, 'gunung', 'Sibiu Piața Mare|Bridge of Lies|Bâlea Lake|Mediaș']
+    ro_sibiu: bangun(TR, 'Sibiu (Sibiu, Mediaș, Cisnădie, Avrig & Agnita)', [
+      ['ro_sib_kota', 'Sibiu, Mediaș, Cisnădie, Păltiniș & Bâlea', 45.7983, 24.1256, 'gunung', 'Sibiu Piața Mare|Cisnădie|Păltiniș|Avrig|Cârțișoara Bâlea Lake|Mediaș|Biertan (UNESCO)|Dumbrăveni|Agnita']
     ]),
-    ro_alba: bangun(TR, 'Alba (Benteng Bintang Alba Iulia)', [
-      ['ro_alb_kota', 'Alba Iulia Citadel, Sebeș & Roșia Montană', 46.0733, 23.5805, 'bukit', 'Alba Carolina Citadel|Sebeș|Aiud|Scărișoara Ice Cave']
+    ro_alba: bangun(TR, 'Alba (Alba Iulia, Sebeș, Aiud, Blaj, Cugir & Câmpeni)', [
+      ['ro_alb_kota', 'Alba Iulia, Sebeș, Aiud, Blaj & Munții Apuseni', 46.0733, 23.5805, 'bukit', 'Alba Iulia Citadel|Sebeș|Cugir|Aiud|Ocna Mureș|Blaj|Abrud|Roșia Montană|Câmpeni|Scărișoara']
     ]),
-    ro_hunedoara: bangun(TR, 'Hunedoara (Kastil Corvin & Sarmizegetusa)', [
-      ['ro_hun_kota', 'Deva, Hunedoara Corvin Castle & Petroșani', 45.7697, 22.9056, 'gunung', 'Corvin Castle|Deva Fortress|Sarmizegetusa Regia|Petroșani']
+    ro_hunedoara: bangun(TR, 'Hunedoara (Deva, Hunedoara, Petroșani, Lupeni & Hațeg)', [
+      ['ro_hun_kota', 'Deva, Hunedoara, Orăștie, Hațeg & Petroșani', 45.7697, 22.9056, 'gunung', 'Deva|Hunedoara Corvin Castle|Simeria|Orăștie|Sarmizegetusa Regia|Hațeg|Brad|Petroșani|Lupeni|Vulcan']
     ]),
-    ro_cluj: bangun(TR, 'Cluj (Cluj-Napoca & Tambang Garam Turda)', [
-      ['ro_clj_kota', 'Cluj-Napoca Union Square & Salina Turda', 46.7712, 23.6236, 'kota', 'Cluj-Napoca|Salina Turda|Dej|Huedin']
+    ro_cluj: bangun(TR, 'Cluj (Cluj-Napoca, Turda, Dej, Câmpia Turzii, Gherla & Huedin)', [
+      ['ro_clj_kota', 'Cluj-Napoca, Turda, Dej, Gherla & Huedin', 46.7712, 23.6236, 'kota', 'Cluj-Napoca|Florești|Turda Salina|Câmpia Turzii|Gherla|Dej|Huedin|Beliș Apuseni']
     ]),
-    ro_bistrita: bangun(TR, 'Bistrița-Năsăud (Celah Tihuța Pegunungan Carpathia)', [
-      ['ro_bis_kota', 'Bistrița, Colibița Lake & Tihuța Pass', 47.1332, 24.5001, 'gunung', 'Bistrița|Colibița Lake|Tihuța Pass|Năsăud']
+    ro_bistrita: bangun(TR, 'Bistrița-Năsăud (Bistrița, Beclean, Năsăud & Sângeorz-Băi)', [
+      ['ro_bis_kota', 'Bistrița, Beclean, Năsăud, Colibița & Sângeorz-Băi', 47.1332, 24.5001, 'gunung', 'Bistrița|Colibița Lake|Tihuța Pass|Beclean|Năsăud|Sângeorz-Băi|Rodna']
     ]),
-    ro_salaj: bangun(TR, 'Sălaj (Zalău & Benteng Romawi Porolissum)', [
-      ['ro_sal_kota', 'Zalău, Jibou & Porolissum', 47.1833, 23.0500, 'bukit', 'Zalău|Porolissum|Jibou Botanical Garden|Șimleu Silvaniei']
+    ro_salaj: bangun(TR, 'Sălaj (Zalău, Șimleu Silvaniei, Jibou & Cehu Silvaniei)', [
+      ['ro_sal_kota', 'Zalău, Jibou, Șimleu Silvaniei & Cehu Silvaniei', 47.1833, 23.0500, 'bukit', 'Zalău|Porolissum|Jibou|Șimleu Silvaniei|Cehu Silvaniei|Crasna']
     ])
   };
 
-  /* === 4. BANAT, CRIȘANA & MARAMUREȘ (6 Județe — Rumania Barat ↔ Hungaria) === */
   var RB = 'Rumania Barat (Timișoara–Oradea–Maramureș · 6 Județe)';
   var RO_BARAT = {
-    ro_timis: bangun(RB, 'Timiș (Timișoara — Ibu Kota Budaya Eropa)', [
-      ['ro_tim_kota', 'Timișoara Victory Square, Lugoj & Moravița (↔ Serbia)', 45.7489, 21.2087, 'kota', 'Timișoara Union Square|Lugoj|Moravița Border (↔ Serbia)|Jimbolia']
+    ro_timis: bangun(RB, 'Timiș (Timișoara, Lugoj, Sânnicolau Mare, Jimbolia & Moravița)', [
+      ['ro_tim_kota', 'Timișoara, Lugoj, Sânnicolau Mare, Buziaș & Moravița', 45.7489, 21.2087, 'kota', 'Timișoara|Giroc|Dumbrăvița|Lugoj|Făget|Buziaș|Sânnicolau Mare|Jimbolia|Deta|Moravița (↔ Serbia)']
     ]),
-    ro_caras: bangun(RB, 'Caraș-Severin (Reșița, Air Terjun Bigăr & Băile Herculane)', [
-      ['ro_car_kota', 'Reșița, Băile Herculane & Nera Gorge', 45.3000, 21.8833, 'gunung', 'Băile Herculane|Cheile Nerei|Reșița|Oravița']
+    ro_caras: bangun(RB, 'Caraș-Severin (Reșița, Caransebeș, Oravița, Moldova Nouă & Herculane)', [
+      ['ro_car_kota', 'Reșița, Caransebeș, Băile Herculane & Oravița', 45.3000, 21.8833, 'gunung', 'Reșița|Bocșa|Caransebeș|Oțelu Roșu|Oravița|Anina|Moldova Nouă|Băile Herculane|Cheile Nerei']
     ]),
-    ro_arad: bangun(RB, 'Arad (Pos Nădlac A1 ↔ Szeged Hungaria)', [
-      ['ro_ard_kota', 'Arad City & Nădlac Motorway Border (↔ Hungaria)', 46.1866, 21.3123, 'tol', 'Arad Fortress|Nădlac A1 Border (↔ Szeged Hungaria)|Lipova']
+    ro_arad: bangun(RB, 'Arad (Arad, Pecica, Lipova, Ineu, Chișineu-Criș & Nădlac)', [
+      ['ro_ard_kota', 'Arad, Pecica, Lipova, Ineu & Nădlac A1', 46.1866, 21.3123, 'tol', 'Arad Fortress|Pecica|Nădlac A1 (↔ Szeged Hungaria)|Curtici|Sântana|Lipova|Ineu|Sebiș|Chișineu-Criș']
     ]),
-    ro_bihor: bangun(RB, 'Bihor (Oradea Art Nouveau & Pos Borș ↔ Debrecen Hungaria)', [
-      ['ro_bih_kota', 'Oradea, Băile Felix & Borș Border (↔ Hungaria)', 47.0465, 21.9189, 'kota', 'Oradea Black Eagle Palace|Băile Felix|Borș A3 Border (↔ Hungaria)|Apuseni']
+    ro_bihor: bangun(RB, 'Bihor (Oradea, Salonta, Marghita, Beiuș, Băile Felix & Borș)', [
+      ['ro_bih_kota', 'Oradea, Băile Felix, Salonta, Beiuș & Borș', 47.0465, 21.9189, 'kota', 'Oradea|Băile Felix|Borș A3 (↔ Debrecen Hungaria)|Salonta|Marghita|Săcueni|Aleșd|Beiuș|Ștei Apuseni']
     ]),
-    ro_satumare: bangun(RB, 'Satu Mare (Pos Petea ↔ Hungaria & Halmeu ↔ Ukraina)', [
-      ['ro_sat_kota', 'Satu Mare, Carei & Petea Border', 47.8017, 22.8576, 'mulus', 'Satu Mare|Carei Károlyi Castle|Petea Border (↔ Hungaria)|Negrești-Oaș']
+    ro_satumare: bangun(RB, 'Satu Mare (Satu Mare, Carei, Negrești-Oaș, Tășnad & Petea)', [
+      ['ro_sat_kota', 'Satu Mare, Carei, Negrești-Oaș, Tășnad & Petea', 47.8017, 22.8576, 'mulus', 'Satu Mare|Petea (↔ Hungaria)|Carei Castle|Tășnad|Ardud|Livada|Halmeu (↔ Ukraina)|Negrești-Oaș']
     ]),
-    ro_maramures: bangun(RB, 'Maramureș (Baia Mare, Gereja Kayu UNESCO & Merry Cemetery)', [
-      ['ro_mar_kota', 'Baia Mare, Sighetu Marmației & Săpânța', 47.6567, 23.5850, 'gunung', 'Baia Mare|Merry Cemetery Săpânța|Bârsana Wooden Church|Sighet (↔ Ukraina)']
+    ro_maramures: bangun(RB, 'Maramureș (Baia Mare, Sighetu Marmației, Borșa, Vișeu & Săpânța)', [
+      ['ro_mar_kota', 'Baia Mare, Sighetu Marmației, Borșa, Vișeu & Târgu Lăpuș', 47.6567, 23.5850, 'gunung', 'Baia Mare|Baia Sprie|Cavnic|Târgu Lăpuș|Sighetu Marmației (↔ Ukraina)|Săpânța Merry Cemetery|Bârsana (UNESCO)|Vișeu de Sus|Borșa']
     ])
   };
 
@@ -169,8 +165,9 @@
     ro_covasna: 200000, ro_tulcea: 193000
   };
   var IBADAH_RO = {
-    ro_buh_kota: ['People\'s Salvation Cathedral Bucharest', 'Stavropoleos Monastery'],
-    ro_cnt_kota: ['Carol I Mosque Constanța'],
+    ro_buh_kota: ['People\'s Salvation Cathedral Bucharest', 'Stavropoleos Monastery', 'Bucharest Mosque'],
+    ro_cnt_kota: ['Carol I Mosque Constanța', 'Esmahan Sultan Mosque Mangalia'],
+    ro_tlc_kota: ['Gazi Ali Pasha Mosque Babadag'],
     ro_brs_kota: ['Black Church Brașov'],
     ro_suc_kota: ['Voroneț Monastery (UNESCO)']
   };

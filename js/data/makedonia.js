@@ -1,4 +1,4 @@
-/* makedonia.js — Peta Wilayah Republik Makedonia Utara LENGKAP 8/8 Region Statistik.
+/* makedonia.js — Peta Wilayah Republik Makedonia Utara LENGKAP 8/8 Region Statistik hingga level opština/kota & desa.
    Menghubungkan Serbia (Tabanovce), Bulgaria (Deve Bair), Yunani (Evzoni), dan Albania (Qafë Thanë). Zona waktu CET (UTC+1). */
 (function (g) {
   'use strict';
@@ -13,29 +13,29 @@
 
   var MK_P = 'Makedonia Utara (8/8 Region)';
   var MK_DATA = {
-    mk_skopje: bangun(MK_P, 'Skopje Region (Ibu Kota · Old Bazaar & Ngarai Matka)', [
-      ['mk_skp_kota', 'Skopje Center, Old Bazaar & Matka Canyon', 41.9981, 21.4254, 'kota', 'Macedonia Square|Old Bazaar|Mustafa Pasha Mosque|Matka Canyon']
+    mk_skopje: bangun(MK_P, 'Skopje Region (Ibu Kota · 10 Munisipalitas & Ngarai Matka)', [
+      ['mk_skp_kota', 'Skopje Centar, Čair, Aerodrom, Karpoš & Matka', 41.9981, 21.4254, 'kota', 'Macedonia Square|Old Bazaar Čair|Mustafa Pasha Mosque|Vodno Mountain|Matka Canyon|Aerodrom|Karpoš|Gazi Baba|Petrovec Airport|Aračinovo']
     ]),
-    mk_polog: bangun(MK_P, 'Polog (Tetovo, Gostivar & Taman Nasional Mavrovo)', [
-      ['mk_pol_kota', 'Tetovo Painted Mosque, Gostivar & Mavrovo', 42.0069, 20.9715, 'gunung', 'Šarena Džamija Tetovo|Popova Šapka|Mavrovo Lake|Gostivar']
+    mk_polog: bangun(MK_P, 'Polog (Tetovo, Gostivar, Popova Šapka & Mavrovo)', [
+      ['mk_pol_kota', 'Tetovo, Gostivar, Bogovinje, Tearce & Mavrovo', 42.0069, 20.9715, 'gunung', 'Tetovo Šarena Džamija|Popova Šapka|Tearce|Jegunovce|Želino|Bogovinje|Vrapčište|Gostivar|Mavrovo Lake|Rostuše']
     ]),
-    mk_baratdaya: bangun(MK_P, 'Southwest / Ohrid (Danau Ohrid UNESCO & Qafë Thanë ↔ Albania)', [
-      ['mk_sw_kota', 'Ohrid Old Town, Struga & Pos Qafë Thanë', 41.1231, 20.8016, 'gunung', 'Lake Ohrid (UNESCO)|St. John Kaneo|Struga|Qafë Thanë (↔ Albania)']
+    mk_baratdaya: bangun(MK_P, 'Southwest / Ohrid (Ohrid, Struga, Kičevo, Debar & Makedonski Brod)', [
+      ['mk_sw_kota', 'Ohrid, Struga, Kičevo, Debar & Qafë Thanë', 41.1231, 20.8016, 'gunung', 'Ohrid Old Town (UNESCO)|St. John Kaneo|Sveti Naum|Peštani|Struga|Vevčani|Qafë Thanë (↔ Albania)|Debar|Kičevo|Makedonski Brod']
     ]),
-    mk_pelagonia: bangun(MK_P, 'Pelagonia (Bitola, Prilep & Danau Prespa)', [
-      ['mk_pel_kota', 'Bitola Širok Sokak, Prilep & Kruševo', 41.0297, 21.3292, 'bukit', 'Bitola Heraclea|Prilep Markovi Kuli|Kruševo|Pelister Park']
+    mk_pelagonia: bangun(MK_P, 'Pelagonia (Bitola, Prilep, Resen Prespa, Kruševo & Demir Hisar)', [
+      ['mk_pel_kota', 'Bitola, Prilep, Resen, Kruševo & Demir Hisar', 41.0297, 21.3292, 'bukit', 'Bitola Širok Sokak|Heraclea Lyncestis|Pelister Park|Medžitlija (↔ Yunani)|Resen Lake Prespa|Prilep Markovi Kuli|Kruševo|Demir Hisar|Krivogaštani']
     ]),
-    mk_vardar: bangun(MK_P, 'Vardar (Veles, Kavadarci & Gevgelija)', [
-      ['mk_var_kota', 'Veles, Kavadarci & Demir Kapija Gorge', 41.7156, 21.7756, 'tol', 'Veles|Stobi Ancient City|Kavadarci|Negotino']
+    mk_vardar: bangun(MK_P, 'Vardar (Veles, Kavadarci, Negotino, Demir Kapija & Sveti Nikole)', [
+      ['mk_var_kota', 'Veles, Kavadarci, Negotino, Demir Kapija & Sveti Nikole', 41.7156, 21.7756, 'tol', 'Veles|Gradsko Stobi|Kavadarci|Tikveš Lake|Negotino|Demir Kapija Gorge|Sveti Nikole|Lozovo|Čaška']
     ]),
-    mk_tenggara: bangun(MK_P, 'Southeast (Strumica & Gevgelija · Evzoni ↔ Yunani)', [
-      ['mk_se_kota', 'Strumica, Dojran & Gevgelija (Bogorodica ICP)', 41.4375, 22.6433, 'tol', 'Bogorodica/Evzoni (↔ Yunani)|Strumica|Dojran Lake|Smolare Falls']
+    mk_tenggara: bangun(MK_P, 'Southeast (Strumica, Gevgelija, Radoviš, Valandovo & Dojran)', [
+      ['mk_se_kota', 'Strumica, Gevgelija, Radoviš, Valandovo & Dojran', 41.4375, 22.6433, 'tol', 'Strumica|Smolare Falls|Novo Selo (↔ Bulgaria)|Radoviš|Valandovo|Dojran Lake|Gevgelija|Bogorodica/Evzoni (↔ Yunani)|Bogdanci']
     ]),
-    mk_timur: bangun(MK_P, 'East Region (Štip, Kočani & Berovo)', [
-      ['mk_est_kota', 'Štip, Kočani & Pegunungan Maleševo Berovo', 41.7458, 22.1958, 'bukit', 'Štip Isar Fortress|Kočani|Berovo Lake|Delčevo']
+    mk_timur: bangun(MK_P, 'East Region (Štip, Kočani, Vinica, Probištip, Delčevo & Berovo)', [
+      ['mk_est_kota', 'Štip, Kočani, Vinica, Delčevo, Pehčevo & Berovo', 41.7458, 22.1958, 'bukit', 'Štip Isar Fortress|Probištip Kratovo Road|Kočani|Vinica|Makedonska Kamenica|Delčevo|Pehčevo|Berovo Lake']
     ]),
-    mk_timurlaut: bangun(MK_P, 'Northeast (Kumanovo · Tabanovce ↔ Serbia · Deve Bair ↔ Bulgaria)', [
-      ['mk_ne_kota', 'Kumanovo, Kriva Palanka & Tabanovce/Deve Bair', 42.1322, 21.7144, 'tol', 'Kumanovo|Tabanovce (↔ Serbia)|Deve Bair (↔ Bulgaria)|Kokino']
+    mk_timurlaut: bangun(MK_P, 'Northeast (Kumanovo, Kriva Palanka, Kratovo & Tabanovce)', [
+      ['mk_ne_kota', 'Kumanovo, Kriva Palanka, Kratovo & Tabanovce', 42.1322, 21.7144, 'tol', 'Kumanovo|Tabanovce E75 (↔ Serbia)|Lipkovo|Staro Nagoričane Kokino|Kratovo|Rankovce|Kriva Palanka|Deve Bair (↔ Bulgaria)']
     ])
   };
 
@@ -44,8 +44,9 @@
     mk_timurlaut: 152000, mk_baratdaya: 177000, mk_timur: 150000, mk_vardar: 138000
   };
   var IBADAH_MK = {
-    mk_skp_kota: ['Mustafa Pasha Mosque Skopje'],
-    mk_pol_kota: ['Šarena Džamija (Painted Mosque) Tetovo']
+    mk_skp_kota: ['Mustafa Pasha Mosque Skopje', 'Sultan Murad Mosque Skopje'],
+    mk_pol_kota: ['Šarena Džamija (Painted Mosque) Tetovo'],
+    mk_pel_kota: ['Ishak Çelebi Mosque Bitola']
   };
 
   function daftar(id, nama, data) {

@@ -1,4 +1,4 @@
-/* yunani.js — Peta Wilayah Republik Yunani (Hellas) LENGKAP 13/13 Region Administratif (Perifereies).
+/* yunani.js — Peta Wilayah Republik Yunani (Hellas) LENGKAP 13/13 Region Administratif hingga level unit regional & kota/desa.
    Menghubungkan Turki (İpsala–Kipi), Bulgaria (Kulata–Promachonas), Makedonia Utara (Evzoni), Albania (Kakavia), serta Feri RoRo Patras ↔ Italia. Zona waktu EET (UTC+2). */
 (function (g) {
   'use strict';
@@ -11,57 +11,57 @@
     };
   }
 
-  /* === 1. YUNANI DARATAN TENGAH, SELATAN & PELOPONNESE (5 Region) === */
   var GD = 'Yunani Daratan Tengah & Peloponnese (5 Region)';
   var GR_DARATAN = {
-    gr_athena: bangun(GD, 'Attica / Athena (Ibu Kota & Pelabuhan Piraeus)', [
-      ['gr_ath_kota', 'Athena (Acropolis–Plaka), Syntagma & Piraeus Port', 37.9838, 23.7275, 'kota', 'Acropolis Parthenon|Plaka|Syntagma|Piraeus Port|Cape Sounion']
+    gr_athena: bangun(GD, 'Attica / Athena (Athena, Piraeus, Glyfada, Marathon & Pulau Saronic)', [
+      ['gr_ath_kota', 'Athena Pusat, Piraeus & Riviera Athena', 37.9838, 23.7275, 'kota', 'Acropolis Plaka|Syntagma|Votanikos Mosque|Piraeus Port|Kallithea|Glyfada|Vouliagmeni|Kifisia|Marousi'],
+      ['gr_ath_attica', 'Attica Timur, Barat & Kepulauan Saronic', 38.1536, 23.9628, 'pesisir', 'Rafina Port|Marathon|Lavrio|Cape Sounion|Elefsina|Megara|Aegina Island|Hydra|Poros']
     ]),
-    gr_yunani_tengah: bangun(GD, 'Yunani Tengah (Delphi UNESCO, Lamia & Chalkida)', [
-      ['gr_ytg_kota', 'Delphi, Lamia, Chalkida & Thermopylae', 38.4824, 22.5010, 'bukit', 'Delphi Sanctuary|Lamia|Chalkida Bridge|Thermopylae']
+    gr_yunani_tengah: bangun(GD, 'Yunani Tengah (Lamia, Chalkida Euboea, Delphi & Thebes)', [
+      ['gr_ytg_kota', 'Delphi, Lamia, Chalkida, Livadeia & Thebes', 38.4824, 22.5010, 'bukit', 'Delphi (UNESCO)|Arachova|Amfissa|Lamia|Thermopylae|Chalkida Euboea|Kymi|Thebes|Livadeia|Karpenisi']
     ]),
-    gr_yunani_barat: bangun(GD, 'Yunani Barat (Pelabuhan Patras ↔ Italia & Olympia)', [
-      ['gr_ybr_kota', 'Patras RoRo Port, Olympia & Agrinio', 38.2466, 21.7346, 'pesisir', 'Patras Port (↔ Bari/Ancona Italia)|Rio–Antirrio Bridge|Ancient Olympia|Agrinio']
+    gr_yunani_barat: bangun(GD, 'Yunani Barat (Patras, Olympia, Agrinio & Messolonghi)', [
+      ['gr_ybr_kota', 'Patras, Olympia, Pyrgos, Agrinio & Nafpaktos', 38.2466, 21.7346, 'pesisir', 'Patras Port (↔ Bari/Ancona Italia)|Rio–Antirrio Bridge|Aigio|Kalavryta|Pyrgos|Ancient Olympia (UNESCO)|Agrinio|Messolonghi|Nafpaktos']
     ]),
-    gr_peloponnese: bangun(GD, 'Peloponnese (Corinth, Nafplio, Sparta & Kalamata)', [
-      ['gr_pel_kota', 'Nafplio, Corinth Canal, Sparta & Kalamata', 37.5673, 22.8016, 'bukit', 'Corinth Canal|Nafplio|Mycenae|Sparta|Kalamata']
+    gr_peloponnese: bangun(GD, 'Peloponnese (Corinth, Nafplio, Tripoli, Sparta & Kalamata)', [
+      ['gr_pel_kota', 'Corinth, Nafplio, Tripoli, Sparta & Kalamata', 37.5673, 22.8016, 'bukit', 'Corinth Canal|Loutraki|Nafplio|Mycenae|Epidaurus|Tripoli|Sparta|Mystras (UNESCO)|Monemvasia|Kalamata|Pylos']
     ]),
-    gr_thessaly: bangun(GD, 'Thessaly (Larissa, Volos & Biara Tebing Meteora UNESCO)', [
-      ['gr_ths_kota', 'Larissa, Kalabaka Meteora & Volos Pelion', 39.6390, 22.4191, 'bukit', 'Meteora Monasteries|Larissa|Volos Port|Mt. Pelion']
+    gr_thessaly: bangun(GD, 'Thessaly (Larissa, Volos, Trikala Meteora, Karditsa & Sporades)', [
+      ['gr_ths_kota', 'Larissa, Volos, Trikala, Meteora & Skiathos', 39.6390, 22.4191, 'bukit', 'Larissa|Elassona|Volos Port|Pelion Makrinitsa|Trikala|Kalabaka Meteora (UNESCO)|Karditsa|Lake Plastiras|Skiathos|Skopelos']
     ])
   };
 
-  /* === 2. YUNANI UTARA (4 Region — Gerbang Turki, Bulgaria & Balkan) === */
   var GU = 'Yunani Utara (Thessaloniki–Thrace–Epirus · 4 Region)';
   var GR_UTARA = {
-    gr_macedonia_tengah: bangun(GU, 'Makedonia Tengah (Thessaloniki & Evzoni ↔ Makedonia Utara)', [
-      ['gr_ath_thessaloniki', 'Thessaloniki, Chalkidiki & Evzoni Border', 40.6401, 22.9444, 'kota', 'Aristotelous Thessaloniki|White Tower|Chalkidiki|Evzoni Border|Promachonas (↔ Bulgaria)']
+    gr_macedonia_tengah: bangun(GU, 'Makedonia Tengah (Thessaloniki, Chalkidiki, Serres & Katerini)', [
+      ['gr_ath_thessaloniki', 'Thessaloniki, Chalkidiki & Pieria (Olympus)', 40.6401, 22.9444, 'kota', 'Aristotelous Thessaloniki|White Tower|Kalamaria|Polygyros|Nea Moudania|Sithonia|Ouranoupoli|Katerini|Litochoro Mount Olympus'],
+      ['gr_cmt_utara', 'Serres, Kilkis, Veria & Edessa (Perbatasan Balkan)', 41.0849, 23.5476, 'tol', 'Serres|Promachonas (↔ Kulata Bulgaria)|Kilkis|Evzoni (↔ Makedonia Utara)|Veria|Vergina (UNESCO)|Naousa|Edessa|Giannitsa']
     ]),
-    gr_macedonia_timur: bangun(GU, 'Makedonia Timur & Thrace (Kavala, Alexandroupoli & Kipi ↔ Turki)', [
-      ['gr_emt_kota', 'Kavala, Komotini, Alexandroupoli & Kipi ICP', 40.8457, 25.8733, 'pesisir', 'Kavala Aqueduct|Alexandroupoli|Kipi Border (↔ İpsala Turki)|Thassos Island']
+    gr_macedonia_timur: bangun(GU, 'Makedonia Timur & Thrace (Kavala, Drama, Xanthi, Komotini & Alexandroupoli)', [
+      ['gr_emt_kota', 'Kavala, Drama, Xanthi, Komotini & Alexandroupoli', 40.8457, 25.8733, 'pesisir', 'Kavala|Thassos Island|Drama|Xanthi|Komotini|Alexandroupoli|Orestiada|Kipi Border (↔ İpsala Turki)|Samothrace']
     ]),
-    gr_macedonia_barat: bangun(GU, 'Makedonia Barat (Kozani, Kastoria & Florina)', [
-      ['gr_wmc_kota', 'Kozani, Danau Kastoria & Florina', 40.3006, 21.7889, 'gunung', 'Kastoria Lake|Kozani|Florina|Prespa Lakes']
+    gr_macedonia_barat: bangun(GU, 'Makedonia Barat (Kozani, Kastoria, Florina & Grevena)', [
+      ['gr_wmc_kota', 'Kozani, Ptolemaida, Kastoria, Florina & Grevena', 40.3006, 21.7889, 'gunung', 'Kozani|Ptolemaida|Siatista|Kastoria Lake|Argos Orestiko|Florina|Prespa Lakes|Grevena']
     ]),
-    gr_epirus: bangun(GU, 'Epirus (Ioannina, Igoumenitsa Port & Kakavia ↔ Albania)', [
-      ['gr_epi_kota', 'Ioannina, Igoumenitsa Port & Kakavia Border', 39.6650, 20.8537, 'bukit', 'Ioannina Lake|Igoumenitsa Port|Kakavia Border (↔ Albania)|Zagori Vikos Gorge']
+    gr_epirus: bangun(GU, 'Epirus (Ioannina, Igoumenitsa, Preveza, Arta & Zagori)', [
+      ['gr_epi_kota', 'Ioannina, Igoumenitsa, Parga, Preveza & Arta', 39.6650, 20.8537, 'bukit', 'Ioannina Lake|Metsovo|Zagori Vikos Gorge|Konitsa|Kakavia (↔ Albania)|Igoumenitsa Port|Parga|Preveza|Arta']
     ])
   };
 
-  /* === 3. KEPULAUAN YUNANI (4 Region — Kreta, Aegea & Ionia) === */
   var GK = 'Kepulauan Yunani (Kreta–Santorini–Rhodes–Corfu · 4 Region)';
   var GR_PULAU = {
-    gr_kreta: bangun(GK, 'Kreta (Heraklion, Knossos, Chania & Rethymno)', [
-      ['gr_kre_kota', 'Heraklion Port, Knossos Palace & Chania Venetian', 35.3387, 25.1442, 'pesisir', 'Heraklion Port|Knossos Palace|Chania Old Harbour|Rethymno|Elounda', 1]
+    gr_kreta: bangun(GK, 'Kreta (Heraklion, Chania, Rethymno & Lasithi)', [
+      ['gr_kre_kota', 'Heraklion, Chania, Rethymno & Agios Nikolaos', 35.3387, 25.1442, 'pesisir', 'Heraklion Port|Knossos Palace|Hersonissos|Malia|Rethymno|Chania Venetian Harbour|Samaria Gorge|Agios Nikolaos|Elounda|Sitia|Ierapetra', 1]
     ]),
-    gr_aegea_selatan: bangun(GK, 'Aegea Selatan (Santorini, Mykonos & Rhodes)', [
-      ['gr_ags_kota', 'Fira Santorini, Mykonos & Kota Kuno Rhodes', 36.4167, 25.4333, 'pesisir', 'Oia & Fira Santorini|Mykonos Windmills|Rhodes Old Town|Naxos|Paros', 1]
+    gr_aegea_selatan: bangun(GK, 'Aegea Selatan (Cyclades: Santorini/Mykonos & Dodecanese: Rhodes/Kos)', [
+      ['gr_ags_kota', 'Santorini, Mykonos, Naxos, Paros & Syros (Cyclades)', 36.4167, 25.4333, 'pesisir', 'Fira & Oia Santorini|Mykonos|Ermoupoli Syros|Naxos|Paros|Milos|Ios|Tinos', 1],
+      ['gr_ags_rhodes', 'Rhodes, Kos, Karpathos & Kalymnos (Dodecanese)', 36.4341, 28.2176, 'pesisir', 'Rhodes Old Town (UNESCO)|Lindos|Faliraki|Kos Town|Kalymnos|Karpathos|Symi|Patmos', 1]
     ]),
-    gr_aegea_utara: bangun(GK, 'Aegea Utara (Lesbos, Chios & Samos ↔ Turki)', [
-      ['gr_agu_kota', 'Mytilene Lesbos, Chios & Vathy Samos', 39.1100, 26.5547, 'pesisir', 'Mytilene Lesbos|Chios Port|Samos Pythagoreio|Ikaria', 1]
+    gr_aegea_utara: bangun(GK, 'Aegea Utara (Lesbos, Chios, Samos, Lemnos & Ikaria)', [
+      ['gr_agu_kota', 'Mytilene Lesbos, Chios, Samos & Lemnos', 39.1100, 26.5547, 'pesisir', 'Mytilene Lesbos|Molyvos|Plomari|Chios Town|Pyrgi|Vathy Samos|Pythagoreio (UNESCO)|Agios Kirykos Ikaria|Myrina Lemnos', 1]
     ]),
-    gr_ionian: bangun(GK, 'Kepulauan Ionia (Corfu, Kefalonia & Zakynthos)', [
-      ['gr_ion_kota', 'Corfu Old Town UNESCO, Zakynthos & Kefalonia', 39.6243, 19.9217, 'pesisir', 'Corfu Old Town|Navagio Zakynthos|Myrtos Kefalonia|Lefkada', 1]
+    gr_ionian: bangun(GK, 'Kepulauan Ionia (Corfu, Lefkada, Kefalonia, Ithaca & Zakynthos)', [
+      ['gr_ion_kota', 'Corfu, Lefkada, Kefalonia & Zakynthos', 39.6243, 19.9217, 'pesisir', 'Corfu Old Town (UNESCO)|Paleokastritsa|Lefkimmi|Lefkada Town|Nydri|Argostoli Kefalonia|Fiskardo|Vathy Ithaca|Zakynthos Town|Navagio', 1]
     ])
   };
 
@@ -72,7 +72,8 @@
   };
   var IBADAH_GR = {
     gr_ath_kota: ['Votanikos Mosque Athens', 'Metropolitan Cathedral Athens'],
-    gr_ath_thessaloniki: ['Church of Saint Demetrius Thessaloniki', 'Alaca Imaret Thessaloniki']
+    gr_ath_thessaloniki: ['Church of Saint Demetrius Thessaloniki', 'Alaca Imaret Thessaloniki'],
+    gr_emt_kota: ['Eski Mosque Komotini', 'Yeni Mosque Komotini']
   };
 
   function daftar(id, nama, data) {

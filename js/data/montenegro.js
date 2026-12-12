@@ -1,4 +1,4 @@
-/* montenegro.js — Peta Wilayah Montenegro (Crna Gora) LENGKAP 25/25 Munisipalitas (Opština).
+/* montenegro.js — Peta Wilayah Montenegro (Crna Gora) LENGKAP 25/25 Munisipalitas hingga level kota & desa.
    Menghubungkan Albania (Hani i Hotit), Serbia (Dobrakovo), Bosnia (Šćepan Polje/Klobuk), dan Kroasia (Debeli Brijeg). Zona waktu CET (UTC+1). */
 (function (g) {
   'use strict';
@@ -13,79 +13,79 @@
 
   var MT = 'Montenegro Tengah & Ibu Kota (5 Munisipalitas)';
   var ME_TENGAH = {
-    me_podgorica: bangun(MT, 'Podgorica (Ibu Kota · Masjid Osmanagić & Jembatan Milenium)', [
-      ['me_tgd_kota', 'Podgorica Center & Skadar Lake Utara', 42.4304, 19.2594, 'kota', 'Independence Square|Osmanagić Mosque|Millennium Bridge|Niagara Falls Cijevna']
+    me_podgorica: bangun(MT, 'Podgorica (Ibu Kota · Stara Varoš, Zabjelo & Kuči)', [
+      ['me_tgd_kota', 'Podgorica Center, Stara Varoš, Masline & Bioče', 42.4304, 19.2594, 'kota', 'Independence Square|Stara Varoš Osmanagić Mosque|Millennium Bridge|Zabjelo|Tološi|Masline|Bioče|Medun Kuči']
     ]),
-    me_cetinje: bangun(MT, 'Cetinje (Ibu Kota Kerajaan Lama & Taman Nasional Lovćen)', [
-      ['me_cet_kota', 'Cetinje Old Royal Capital & Lovćen Mausoleum', 42.3906, 18.9142, 'gunung', 'Cetinje Monastery|Lovćen Njegoš Mausoleum|Njeguši|Rijeka Crnojevića']
+    me_cetinje: bangun(MT, 'Cetinje (Ibu Kota Kerajaan Lama, Njeguši & Rijeka Crnojevića)', [
+      ['me_cet_kota', 'Cetinje, Lovćen, Njeguši & Rijeka Crnojevića', 42.3906, 18.9142, 'gunung', 'Cetinje Monastery|Lovćen Ivanova Korita|Njeguši|Rijeka Crnojevića|Karuc|Čevo']
     ]),
-    me_danilovgrad: bangun(MT, 'Danilovgrad (Biara Tebing Ostrog)', [
-      ['me_dan_kota', 'Danilovgrad & Ostrog Monastery', 42.5536, 19.1461, 'bukit', 'Ostrog Monastery|Danilovgrad|Zeta River Valley']
+    me_danilovgrad: bangun(MT, 'Danilovgrad (Danilovgrad, Spuž & Biara Tebing Ostrog)', [
+      ['me_dan_kota', 'Danilovgrad, Spuž, Martinići & Ostrog', 42.5536, 19.1461, 'bukit', 'Danilovgrad|Spuž|Martinići|Bandić|Ostrog Monastery|Bogetići']
     ]),
-    me_niksic: bangun(MT, 'Nikšić (Kota Kedua & Danau Krupac)', [
-      ['me_nik_kota', 'Nikšić, Krupac Lake & Slano', 42.7731, 18.9445, 'bukit', 'Nikšić Bedem Fortress|Krupac Lake|Klobuk Border (↔ Bosnia)']
+    me_niksic: bangun(MT, 'Nikšić (Nikšić, Krupac, Vidrovan, Vilusi & Klobuk)', [
+      ['me_nik_kota', 'Nikšić, Krupac, Slano, Grahovo & Vilusi', 42.7731, 18.9445, 'bukit', 'Nikšić Bedem|Krupac Lake|Slano Lake|Vidrovan|Vučje Ski|Vilusi|Grahovo|Klobuk (↔ Bosnia)']
     ]),
-    me_zeta: bangun(MT, 'Zeta & Tuzi (Gerbang Danau Skadar & Pos Hani i Hotit ↔ Albania)', [
-      ['me_tuz_kota', 'Golubovci, Tuzi & Božaj/Hani i Hotit Border', 42.3656, 19.3314, 'mulus', 'Tuzi|Božaj Border (↔ Albania)|Golubovci Airport|Vranjina Skadar']
+    me_zeta: bangun(MT, 'Zeta & Tuzi (Golubovci, Vranjina Skadar & Pos Božaj ↔ Albania)', [
+      ['me_tuz_kota', 'Golubovci, Mataguži, Tuzi, Dinoša & Božaj', 42.3656, 19.3314, 'mulus', 'Golubovci Airport|Mojanovići|Mataguži|Vranjina Skadar|Tuzi|Dinoša|Božaj (↔ Hani i Hotit Albania)']
     ])
   };
 
   var MP = 'Pesisir Adriatik Montenegro (6 Munisipalitas)';
   var ME_PESISIR = {
-    me_kotor: bangun(MP, 'Kotor (Kota Tua & Teluk Kotor UNESCO)', [
-      ['me_kot_kota', 'Kotor Old Town, Perast & Benteng San Giovanni', 42.4247, 18.7712, 'pesisir', 'Kotor Old Town (UNESCO)|Perast|Our Lady of the Rocks|Kotor Serpentine']
+    me_kotor: bangun(MP, 'Kotor (Teluk Kotor UNESCO: Kotor, Dobrota, Perast & Risan)', [
+      ['me_kot_kota', 'Kotor, Dobrota, Prčanj, Perast & Risan', 42.4247, 18.7712, 'pesisir', 'Kotor Old Town (UNESCO)|Dobrota|Prčanj|Stoliv|Perast|Risan|Morinj|Bigova']
     ]),
-    me_tivat: bangun(MP, 'Tivat (Porto Montenegro)', [
-      ['me_tiv_kota', 'Tivat, Porto Montenegro & Luštica Bay', 42.4364, 18.6961, 'pesisir', 'Porto Montenegro|Tivat Airport|Luštica Peninsula']
+    me_tivat: bangun(MP, 'Tivat (Porto Montenegro, Krašići & Semenanjung Luštica)', [
+      ['me_tiv_kota', 'Tivat, Porto Montenegro, Donja Lastva & Luštica', 42.4364, 18.6961, 'pesisir', 'Porto Montenegro|Tivat Airport|Donja Lastva|Lepetane Ferry|Krašići|Radovići|Luštica Bay']
     ]),
-    me_hercegnovi: bangun(MP, 'Herceg Novi (Pos Debeli Brijeg ↔ Dubrovnik Kroasia)', [
-      ['me_hn_kota', 'Herceg Novi, Igalo & Debeli Brijeg Border', 42.4531, 18.5375, 'pesisir', 'Herceg Novi Old Town|Kanli Kula|Debeli Brijeg (↔ Kroasia)']
+    me_hercegnovi: bangun(MP, 'Herceg Novi (Igalo, Bijela, Kamenari & Debeli Brijeg)', [
+      ['me_hn_kota', 'Herceg Novi, Igalo, Meljine, Bijela & Debeli Brijeg', 42.4531, 18.5375, 'pesisir', 'Herceg Novi Old Town|Igalo|Debeli Brijeg (↔ Dubrovnik Kroasia)|Meljine|Zelenika|Kumbor|Đenovići|Baošići|Bijela|Kamenari']
     ]),
-    me_budva: bangun(MP, 'Budva (Kota Tua & Pulau Sveti Stefan)', [
-      ['me_bud_kota', 'Budva Old Town, Mogren & Sveti Stefan', 42.2864, 18.8400, 'pesisir', 'Budva Stari Grad|Sveti Stefan|Jaz Beach|Petrovac']
+    me_budva: bangun(MP, 'Budva (Budva, Bečići, Sveti Stefan & Petrovac)', [
+      ['me_bud_kota', 'Budva, Bečići, Rafailovići, Sveti Stefan & Petrovac', 42.2864, 18.8400, 'pesisir', 'Budva Stari Grad|Jaz Beach|Bečići|Rafailovići|Pržno|Sveti Stefan|Petrovac|Buljarica']
     ]),
-    me_bar: bangun(MP, 'Bar (Pelabuhan Laut Adriatik & Stari Bar)', [
-      ['me_bar_kota', 'Bar Port, Stari Bar & Pohon Zaitun 2.000 Tahun', 42.0931, 19.1003, 'pesisir', 'Bar Port|Stari Bar Fortress|Old Olive Tree|Virpazar']
+    me_bar: bangun(MP, 'Bar (Bar, Stari Bar, Sutomore, Čanj & Virpazar Skadar)', [
+      ['me_bar_kota', 'Bar Port, Stari Bar, Sutomore, Dobra Voda & Virpazar', 42.0931, 19.1003, 'pesisir', 'Bar Port|Islamic Center Bar|Stari Bar|Šušanj|Sutomore|Čanj|Dobra Voda|Utjeha|Virpazar Skadar']
     ]),
-    me_ulcinj: bangun(MP, 'Ulcinj (Velika Plaža & Sungai Bojana ↔ Albania)', [
-      ['me_ulc_kota', 'Ulcinj Old Town, Velika Plaža & Ada Bojana', 41.9294, 19.2244, 'pesisir', 'Ulcinj Old Town|Velika Plaža|Ada Bojana|Sukobin (↔ Shkodër Albania)']
+    me_ulcinj: bangun(MP, 'Ulcinj (Ulcinj, Velika Plaža, Ada Bojana, Vladimir & Sukobin)', [
+      ['me_ulc_kota', 'Ulcinj, Štoj, Ada Bojana, Vladimir & Sukobin', 41.9294, 19.2244, 'pesisir', 'Ulcinj Old Town|Valdanos|Velika Plaža|Donji Štoj|Ada Bojana|Vladimir|Sukobin (↔ Shkodër Albania)']
     ])
   };
 
   var MU = 'Pegunungan Utara Montenegro: Durmitor & Tara (14 Munisipalitas)';
   var ME_UTARA = {
-    me_zabljak: bangun(MU, 'Žabljak (Taman Nasional Durmitor & Black Lake UNESCO)', [
-      ['me_zab_kota', 'Žabljak, Crno Jezero & Jembatan Ngarai Tara', 43.1544, 19.1233, 'gunung', 'Black Lake Durmitor|Tara Canyon Bridge|Bobotov Kuk']
+    me_zabljak: bangun(MU, 'Žabljak (Durmitor UNESCO, Crno Jezero & Đurđevića Tara)', [
+      ['me_zab_kota', 'Žabljak, Crno Jezero, Virak & Đurđevića Tara', 43.1544, 19.1233, 'gunung', 'Žabljak|Crno Jezero (Black Lake)|Savin Kuk|Virak|Njegovuđa|Đurđevića Tara Bridge']
     ]),
-    me_pljevlja: bangun(MU, 'Pljevlja (Masjid Husein-paša)', [
-      ['me_plj_kota', 'Pljevlja & Ngarai Sungai Ćehotina', 43.3567, 19.3584, 'gunung', 'Husein-paša Mosque|Holy Trinity Monastery|Pljevlja']
+    me_pljevlja: bangun(MU, 'Pljevlja (Pljevlja, Gradac, Kosanica & Metaljka)', [
+      ['me_plj_kota', 'Pljevlja, Gradac, Kosanica & Šula', 43.3567, 19.3584, 'gunung', 'Pljevlja Husein-paša Mosque|Holy Trinity|Gradac|Šula|Kosanica|Odžak|Ranče (↔ Serbia)']
     ]),
-    me_bijelopolje: bangun(MU, 'Bijelo Polje (Pos Dobrakovo ↔ Serbia)', [
-      ['me_bp_kota', 'Bijelo Polje & Dobrakovo Border', 43.0383, 19.7475, 'bukit', 'Bijelo Polje|Dobrakovo Border (↔ Serbia)|Bjelasica']
+    me_bijelopolje: bangun(MU, 'Bijelo Polje (Bijelo Polje, Nedakusi, Bistrica & Dobrakovo)', [
+      ['me_bp_kota', 'Bijelo Polje, Nedakusi, Ravna Rijeka & Dobrakovo', 43.0383, 19.7475, 'bukit', 'Bijelo Polje|Nedakusi|Sutivan|Dobrakovo (↔ Serbia)|Ravna Rijeka|Bistrica|Tomaševo']
     ]),
-    me_kolasin: bangun(MU, 'Kolašin (Biogradska Gora & Tol Bar–Boljare)', [
-      ['me_kol_kota', 'Kolašin Ski, Biogradska Gora & Morača', 42.8223, 19.5165, 'gunung', 'Biogradska Gora Forest|Kolašin 1450|Morača Canyon']
+    me_kolasin: bangun(MU, 'Kolašin (Kolašin, Biogradska Gora, Mateševo & Morača)', [
+      ['me_kol_kota', 'Kolašin, Jezerine, Mateševo & Manastir Morača', 42.8223, 19.5165, 'gunung', 'Kolašin|Biogradska Gora|Jezerine Ski 1450|Mateševo Tol|Crkvine|Manastir Morača']
     ]),
-    me_mojkovac: bangun(MU, 'Mojkovac (Gerbang Ngarai Tara)', [
-      ['me_moj_kota', 'Mojkovac & Lembah Sungai Tara', 42.9604, 19.5833, 'gunung', 'Mojkovac|Tara River|Prošćenje']
+    me_mojkovac: bangun(MU, 'Mojkovac (Mojkovac, Polja, Bistrica & Ngarai Tara)', [
+      ['me_moj_kota', 'Mojkovac, Polja, Podbišće & Dobrilovina', 42.9604, 19.5833, 'gunung', 'Mojkovac|Polja|Podbišće|Stevanovac|Prošćenje|Dobrilovina Tara']
     ]),
-    me_berane: bangun(MU, 'Berane (Lembah Lim)', [
-      ['me_ber_kota', 'Berane & Biara Đurđevi Stupovi', 42.8425, 19.8733, 'gunung', 'Berane|Đurđevi Stupovi|Jelovica']
+    me_berane: bangun(MU, 'Berane (Berane, Buče, Lubnice & Šekular)', [
+      ['me_ber_kota', 'Berane, Buče, Polica, Lubnice & Jelovica', 42.8425, 19.8733, 'gunung', 'Berane|Đurđevi Stupovi|Buče|Polica|Lubnice|Jelovica|Šekular']
     ]),
-    me_rozaje: bangun(MU, 'Rožaje (Pegunungan Hajla ↔ Serbia/Kosovo)', [
-      ['me_roz_kota', 'Rožaje & Celah Kula', 42.8328, 20.1664, 'gunung', 'Rožaje|Kula Pass|Ibar Valley']
+    me_rozaje: bangun(MU, 'Rožaje (Rožaje, Bać, Bukovica & Celah Kula)', [
+      ['me_roz_kota', 'Rožaje, Ibarac, Bać, Kalače & Kula Pass', 42.8328, 20.1664, 'gunung', 'Rožaje|Ibarac|Kalače|Bać|Bukovica|Dračenovac (↔ Serbia)|Kula Pass']
     ]),
-    me_plav: bangun(MU, 'Plav & Gusinje (Danau Plav & Taman Nasional Prokletije)', [
-      ['me_pla_kota', 'Plav Lake, Gusinje & Grebaje Valley', 42.5969, 19.9456, 'gunung', 'Plav Lake|Ali Pasha Springs Gusinje|Prokletije Alps']
+    me_plav: bangun(MU, 'Plav & Gusinje (Danau Plav, Murino, Gusinje & Grebaje)', [
+      ['me_pla_kota', 'Plav, Brezojevice, Murino, Gusinje & Vusanje', 42.5969, 19.9456, 'gunung', 'Plav Lake|Brezojevice|Murino|Gusinje|Ali Pasha Springs|Vusanje|Grebaje Prokletije']
     ]),
-    me_andrijevica: bangun(MU, 'Andrijevica & Petnjica (Komovi)', [
-      ['me_and_kota', 'Andrijevica, Petnjica & Komovi', 42.7339, 19.7919, 'gunung', 'Andrijevica|Komovi Mountains|Petnjica']
+    me_andrijevica: bangun(MU, 'Andrijevica & Petnjica (Komovi, Trešnjevik & Bihor)', [
+      ['me_and_kota', 'Andrijevica, Slatina, Konjuhe & Petnjica', 42.7339, 19.7919, 'gunung', 'Andrijevica|Slatina|Konjuhe Komovi|Trešnjevik|Petnjica|Tucanje|Trpezi']
     ]),
-    me_pluzine: bangun(MU, 'Plužine (Danau Piva & Pos Šćepan Polje ↔ Bosnia)', [
-      ['me_plz_kota', 'Plužine, Piva Lake & Šćepan Polje Border', 43.1528, 18.8394, 'gunung', 'Piva Lake Canyon|Piva Monastery|Šćepan Polje (↔ Bosnia)']
+    me_pluzine: bangun(MU, 'Plužine (Danau Piva, Trsa, Crkvičko Polje & Šćepan Polje)', [
+      ['me_plz_kota', 'Plužine, Goransko, Trsa & Šćepan Polje', 43.1528, 18.8394, 'gunung', 'Plužine Piva Lake|Piva Monastery|Goransko|Trsa|Mratinje Dam|Šćepan Polje (↔ Bosnia)']
     ]),
-    me_savnik: bangun(MU, 'Šavnik (Ngarai Nevidio)', [
-      ['me_sav_kota', 'Šavnik & Nevidio Canyon', 42.9564, 19.0967, 'gunung', 'Nevidio Canyon|Šavnik|Komarnica']
+    me_savnik: bangun(MU, 'Šavnik (Šavnik, Boan, Komarnica & Ngarai Nevidio)', [
+      ['me_sav_kota', 'Šavnik, Boan, Pošćenje & Komarnica', 42.9564, 19.0967, 'gunung', 'Šavnik|Pošćenje|Nevidio Canyon|Komarnica|Boan|Bukovica']
     ])
   };
 
@@ -97,8 +97,10 @@
     me_pluzine: 2400, me_savnik: 1600
   };
   var IBADAH_ME = {
-    me_tgd_kota: ['Osmanagić Mosque Podgorica'],
-    me_bar_kota: ['Islamic Cultural Center Bar']
+    me_tgd_kota: ['Osmanagić Mosque Podgorica', 'Starodoganjska Mosque'],
+    me_bar_kota: ['Islamic Cultural Center Bar'],
+    me_plj_kota: ['Husein-paša Mosque Pljevlja'],
+    me_ulc_kota: ['Sailors\' Mosque Ulcinj']
   };
 
   function daftar(id, nama, data) {

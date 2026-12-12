@@ -1,4 +1,4 @@
-/* siprus.js — Peta Wilayah Republik Siprus LENGKAP 6/6 Distrik (Nicosia, Limassol, Larnaca, Paphos, Famagusta, Kyrenia).
+/* siprus.js — Peta Wilayah Republik Siprus LENGKAP 6/6 Distrik hingga level munisipalitas & desa.
    Terhubung lewat Feri Laut Mediterania Taşucu/Mersin (Turki) ↔ Kyrenia & Limassol ↔ Piraeus (Yunani). Zona waktu EET (UTC+2). */
 (function (g) {
   'use strict';
@@ -13,23 +13,23 @@
 
   var CY_P = 'Republik Siprus (6/6 Distrik)';
   var CY_DATA = {
-    cy_nicosia: bangun(CY_P, 'Nicosia / Lefkosia (Ibu Kota & Troodos Utara)', [
-      ['cy_nic_kota', 'Nicosia Old Town, Ledra Street & Morphou', 35.1856, 33.3823, 'kota', 'Nicosia Venetian Walls|Ledra Street|Selimiye Mosque|Kakopetria', 1]
+    cy_nicosia: bangun(CY_P, 'Nicosia / Lefkosia (Ibu Kota, Strovolos, Morphou & Troodos Utara)', [
+      ['cy_nic_kota', 'Nicosia, Strovolos, Lakatamia, Morphou & Kakopetria', 35.1856, 33.3823, 'kota', 'Nicosia Venetian Walls|Ledra Street|Selimiye Mosque|Strovolos|Lakatamia|Engomi|Dali|Morphou (Güzelyurt)|Kakopetria|Pedoulas', 1]
     ]),
-    cy_kyrenia: bangun(CY_P, 'Kyrenia / Girne (Pelabuhan Feri ↔ Taşucu Turki)', [
-      ['cy_kyr_kota', 'Kyrenia Harbour, Bellapais & St. Hilarion', 35.3411, 33.3189, 'pesisir', 'Kyrenia Harbour (Feri ↔ Taşucu)|Kyrenia Castle|Bellapais Abbey|Lapta', 1]
+    cy_kyrenia: bangun(CY_P, 'Kyrenia / Girne (Pelabuhan Feri ↔ Taşucu Turki, Lapta & Bellapais)', [
+      ['cy_kyr_kota', 'Kyrenia Harbour, Bellapais, Lapta & Alsancak', 35.3411, 33.3189, 'pesisir', 'Kyrenia Harbour (↔ Taşucu Turki)|Kyrenia Castle|Bellapais Abbey|St. Hilarion|Alsancak|Lapta|Çatalköy|Esentepe|Karşıyaka', 1]
     ]),
-    cy_limassol: bangun(CY_P, 'Limassol / Lemesos (Pelabuhan Utama & Pegunungan Troodos)', [
-      ['cy_lim_kota', 'Limassol Marina, Kourion & Gunung Olympos', 34.6851, 33.0442, 'pesisir', 'Limassol Marina|Limassol Port|Kourion Ancient|Omodos Troodos', 1]
+    cy_limassol: bangun(CY_P, 'Limassol / Lemesos (Pelabuhan Utama, Kourion & Pegunungan Troodos)', [
+      ['cy_lim_kota', 'Limassol, Germasogeia, Kourion & Omodos', 34.6851, 33.0442, 'pesisir', 'Limassol Marina|Limassol Port|Germasogeia|Ypsonas|Kolossi Castle|Kourion Ancient|Pissouri|Platres|Omodos|Mount Olympus', 1]
     ]),
-    cy_larnaca: bangun(CY_P, 'Larnaca (Bandara Internasional & Hala Sultan Tekke)', [
-      ['cy_lar_kota', 'Larnaca Finikoudes, Salt Lake & Lefkara', 34.9003, 33.6232, 'pesisir', 'Finikoudes Beach|Hala Sultan Tekke|Larnaca Salt Lake|Lefkara Village', 1]
+    cy_larnaca: bangun(CY_P, 'Larnaca (Bandara Internasional, Hala Sultan Tekke & Lefkara)', [
+      ['cy_lar_kota', 'Larnaca, Aradippou, Pervolia, Zygi & Lefkara', 34.9003, 33.6232, 'pesisir', 'Finikoudes Larnaca|Hala Sultan Tekke|Larnaca Airport|Aradippou|Livadia|Kiti|Pervolia|Zygi|Lefkara Village|Choirokoitia (UNESCO)', 1]
     ]),
-    cy_paphos: bangun(CY_P, 'Paphos (Kota Pusaka UNESCO & Petra tou Romiou)', [
-      ['cy_paf_kota', 'Kato Paphos, Coral Bay & Polis Akamas', 34.7754, 32.4245, 'pesisir', 'Paphos Archaeological Park|Tomb of the Kings|Coral Bay|Akamas Peninsula', 1]
+    cy_paphos: bangun(CY_P, 'Paphos (Kota Pusaka UNESCO, Coral Bay & Polis Akamas)', [
+      ['cy_paf_kota', 'Paphos, Geroskipou, Peyia Coral Bay & Polis', 34.7754, 32.4245, 'pesisir', 'Kato Paphos (UNESCO)|Tomb of the Kings|Geroskipou|Petra tou Romiou|Peyia Coral Bay|Polis Chrysochous|Latchi|Akamas Peninsula|Panagia', 1]
     ]),
-    cy_famagusta: bangun(CY_P, 'Famagusta / Ammochostos (Ayia Napa, Protaras & Salamis)', [
-      ['cy_fam_kota', 'Famagusta Walled City, Ayia Napa & Cape Greco', 35.1264, 33.9411, 'pesisir', 'Famagusta Othello Castle|Salamis Ruins|Ayia Napa|Cape Greco', 1]
+    cy_famagusta: bangun(CY_P, 'Famagusta / Ammochostos (Famagusta, Ayia Napa, Protaras & Karpas)', [
+      ['cy_fam_kota', 'Famagusta, Salamis, Paralimni, Ayia Napa & Karpas', 35.1264, 33.9411, 'pesisir', 'Famagusta Othello Castle|Salamis Ruins|Paralimni|Protaras|Ayia Napa|Cape Greco|Deryneia|İskele (Trikomo)|Dipkarpaz Golden Beach', 1]
     ])
   };
 
@@ -39,7 +39,8 @@
   };
   var IBADAH_CY = {
     cy_nic_kota: ['Selimiye Mosque Nicosia', 'St. John Cathedral Nicosia'],
-    cy_lar_kota: ['Hala Sultan Tekke Larnaca', 'Church of Saint Lazarus']
+    cy_lar_kota: ['Hala Sultan Tekke Larnaca', 'Church of Saint Lazarus'],
+    cy_fam_kota: ['Lala Mustafa Pasha Mosque Famagusta']
   };
 
   function daftar(id, nama, data) {

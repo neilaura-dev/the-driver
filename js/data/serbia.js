@@ -1,4 +1,4 @@
-/* serbia.js — Peta Wilayah Republik Serbia LENGKAP 25/25 Distrik (Okrug + Kota Beograd).
+/* serbia.js — Peta Wilayah Republik Serbia LENGKAP 25/25 Distrik hingga level opština/kota & desa.
    Menghubungkan Bulgaria (Gradina), Rumania (Vatin & Iron Gates), Hungaria (Horgoš), Kroasia (Batrovci), Bosnia, Montenegro, dan Makedonia Utara (Preševo). Zona waktu CET (UTC+1). */
 (function (g) {
   'use strict';
@@ -13,88 +13,88 @@
 
   var BGD = 'Beograd & Vojvodina (8 Distrik)';
   var RS_UTARA = {
-    rs_beograd: bangun(BGD, 'Belgrade / Beograd (Ibu Kota · Kalemegdan & Sava–Danube)', [
-      ['rs_beg_kota', 'Stari Grad, Novi Beograd & Zemun', 44.7866, 20.4489, 'kota', 'Kalemegdan Fortress|Knez Mihailova|Bajrakli Mosque|Ada Ciganlija']
+    rs_beograd: bangun(BGD, 'Belgrade / Beograd (Ibu Kota · 17 Munisipalitas)', [
+      ['rs_beg_kota', 'Stari Grad, Vračar, Novi Beograd, Zemun & Obrenovac', 44.7866, 20.4489, 'kota', 'Stari Grad Kalemegdan|Bajrakli Mosque|Vračar St. Sava|Novi Beograd|Zemun|Čukarica Ada|Voždovac|Obrenovac|Mladenovac|Lazarevac']
     ]),
-    rs_backa_sel: bangun(BGD, 'South Bačka (Novi Sad · Benteng Petrovaradin)', [
-      ['rs_nvs_kota', 'Novi Sad, Petrovaradin & Fruška Gora', 45.2671, 19.8335, 'kota', 'Petrovaradin Fortress|Liberty Square|Fruška Gora|Sremski Karlovci']
+    rs_backa_sel: bangun(BGD, 'South Bačka (Novi Sad, Bačka Palanka, Vrbas & Bečej)', [
+      ['rs_nvs_kota', 'Novi Sad, Petrovaradin, Sremski Karlovci & Bačka Palanka', 45.2671, 19.8335, 'kota', 'Novi Sad|Petrovaradin|Sremski Karlovci|Fruška Gora|Temerin|Žabalj|Bečej|Srbobran|Vrbas|Bačka Palanka']
     ]),
-    rs_backa_utr: bangun(BGD, 'North Bačka (Subotica & Pos Horgoš ↔ Szeged Hungaria)', [
-      ['rs_sub_kota', 'Subotica, Palić Lake & Horgoš Border', 46.1005, 19.6651, 'tol', 'Subotica City Hall|Palić Lake|Horgoš Border (↔ Hungaria)|Bačka Topola']
+    rs_backa_utr: bangun(BGD, 'North Bačka (Subotica, Palić, Bačka Topola & Horgoš)', [
+      ['rs_sub_kota', 'Subotica, Palić, Bačka Topola, Mali Iđoš & Horgoš', 46.1005, 19.6651, 'tol', 'Subotica|Palić Lake|Horgoš (↔ Hungaria)|Kelebija|Bačka Topola|Mali Iđoš|Bajmok']
     ]),
-    rs_backa_brt: bangun(BGD, 'West Bačka (Sombor)', [
-      ['rs_som_kota', 'Sombor & Apatin Danube', 45.7742, 19.1122, 'mulus', 'Sombor|Apatin|Kula|Odžaci']
+    rs_backa_brt: bangun(BGD, 'West Bačka (Sombor, Apatin, Kula & Odžaci)', [
+      ['rs_som_kota', 'Sombor, Apatin, Kula & Odžaci', 45.7742, 19.1122, 'mulus', 'Sombor|Bezdan|Apatin Danube|Kula|Crvenka|Odžaci']
     ]),
-    rs_banat_utr: bangun(BGD, 'North Banat (Kikinda & Senta)', [
-      ['rs_kik_kota', 'Kikinda, Senta & Kanjiža', 45.8297, 20.4653, 'mulus', 'Kikinda|Senta|Kanjiža|Ada']
+    rs_banat_utr: bangun(BGD, 'North Banat (Kikinda, Senta, Kanjiža, Ada & Novi Kneževac)', [
+      ['rs_kik_kota', 'Kikinda, Senta, Kanjiža, Ada & Čoka', 45.8297, 20.4653, 'mulus', 'Kikinda|Senta|Kanjiža|Ada|Mol|Čoka|Novi Kneževac']
     ]),
-    rs_banat_teng: bangun(BGD, 'Central Banat (Zrenjanin)', [
-      ['rs_zre_kota', 'Zrenjanin & Carska Bara', 45.3836, 20.3819, 'mulus', 'Zrenjanin|Carska Bara|Novi Bečej|Sečanj']
+    rs_banat_teng: bangun(BGD, 'Central Banat (Zrenjanin, Novi Bečej, Žitište & Sečanj)', [
+      ['rs_zre_kota', 'Zrenjanin, Novi Bečej, Nova Crnja & Sečanj', 45.3836, 20.3819, 'mulus', 'Zrenjanin|Carska Bara|Ečka|Novi Bečej|Nova Crnja|Žitište|Sečanj']
     ]),
-    rs_banat_sel: bangun(BGD, 'South Banat (Pančevo & Pos Vatin ↔ Timișoara Rumania)', [
-      ['rs_pan_kota', 'Pančevo, Vršac & Vatin Border', 44.8708, 20.6403, 'mulus', 'Pančevo|Vršac Tower|Vatin Border (↔ Rumania)|Deliblato Sands']
+    rs_banat_sel: bangun(BGD, 'South Banat (Pančevo, Vršac, Kovin, Bela Crkva & Vatin)', [
+      ['rs_pan_kota', 'Pančevo, Vršac, Kovin, Alibunar & Bela Crkva', 44.8708, 20.6403, 'mulus', 'Pančevo|Kovačica|Opovo|Alibunar|Deliblato Sands|Kovin|Vršac|Vatin (↔ Rumania)|Bela Crkva']
     ]),
-    rs_srem: bangun(BGD, 'Srem (Sremska Mitrovica & Pos Batrovci ↔ Kroasia)', [
-      ['rs_srm_kota', 'Sremska Mitrovica, Ruma & Batrovci A3', 44.9764, 19.6122, 'tol', 'Sremska Mitrovica (Sirmium)|Ruma|Inđija|Batrovci (↔ Kroasia)']
+    rs_srem: bangun(BGD, 'Srem (Sremska Mitrovica, Ruma, Inđija, Šid & Batrovci)', [
+      ['rs_srm_kota', 'Sremska Mitrovica, Ruma, Inđija, Stara Pazova & Šid', 44.9764, 19.6122, 'tol', 'Sremska Mitrovica|Ruma|Irig|Inđija|Stara Pazova|Pećinci|Šid|Batrovci A3 (↔ Kroasia)']
     ])
   };
 
   var SUM = 'Šumadija & Serbia Barat (8 Distrik)';
   var RS_BARAT = {
-    rs_macva: bangun(SUM, 'Mačva (Šabac & Loznica ↔ Bosnia)', [
-      ['rs_sab_kota', 'Šabac, Loznica & Banja Koviljača', 44.7489, 19.6908, 'mulus', 'Šabac|Loznica|Tršić|Mali Zvornik Border']
+    rs_macva: bangun(SUM, 'Mačva (Šabac, Loznica, Bogatić, Krupanj & Ljubovija)', [
+      ['rs_sab_kota', 'Šabac, Loznica, Banja Koviljača & Mali Zvornik', 44.7489, 19.6908, 'mulus', 'Šabac|Bogatić|Vladimirci|Koceljeva|Loznica|Tršić|Banja Koviljača|Krupanj|Mali Zvornik (↔ Bosnia)|Ljubovija']
     ]),
-    rs_kolubara: bangun(SUM, 'Kolubara (Valjevo & Divčibare)', [
-      ['rs_val_kota', 'Valjevo, Divčibare & Lajkovac', 44.2751, 19.8982, 'bukit', 'Valjevo Tešnjar|Divčibare|Petnica|Ub']
+    rs_kolubara: bangun(SUM, 'Kolubara (Valjevo, Ub, Lajkovac, Mionica & Divčibare)', [
+      ['rs_val_kota', 'Valjevo, Divčibare, Ub, Lajkovac & Ljig', 44.2751, 19.8982, 'bukit', 'Valjevo|Petnica|Divčibare|Osečina|Ub|Lajkovac|Mionica|Ljig']
     ]),
-    rs_moravica: bangun(SUM, 'Moravica (Čačak & Ngarai Ovčar-Kablar)', [
-      ['rs_cac_kota', 'Čačak, Gornji Milanovac & Guča', 43.8914, 20.3497, 'bukit', 'Čačak|Ovčar-Kablar Gorge|Gornji Milanovac|Guča']
+    rs_moravica: bangun(SUM, 'Moravica (Čačak, Gornji Milanovac, Lučani Guča & Ivanjica)', [
+      ['rs_cac_kota', 'Čačak, Gornji Milanovac, Guča & Ivanjica', 43.8914, 20.3497, 'bukit', 'Čačak|Ovčar Banja|Gornji Milanovac|Takovo|Lučani|Guča|Ivanjica']
     ]),
-    rs_zlatibor: bangun(SUM, 'Zlatibor (Užice, Tara & Pos Dobrakovo ↔ Montenegro)', [
-      ['rs_zla_kota', 'Užice, Zlatibor, Tara & Prijepolje', 43.8556, 19.8425, 'gunung', 'Zlatibor Resort|Šargan Eight Mokra Gora|Tara Park|Dobrakovo (↔ Montenegro)']
+    rs_zlatibor: bangun(SUM, 'Zlatibor (Užice, Zlatibor, Bajina Bašta, Priboj, Prijepolje & Sjenica)', [
+      ['rs_zla_kota', 'Užice, Zlatibor, Tara, Nova Varoš & Prijepolje', 43.8556, 19.8425, 'gunung', 'Užice|Čajetina Zlatibor|Mokra Gora|Bajina Bašta Tara|Požega|Arilje|Kosjerić|Nova Varoš Uvac|Priboj|Prijepolje|Dobrakovo (↔ Montenegro)|Sjenica']
     ]),
-    rs_sumadija: bangun(SUM, 'Šumadija (Kragujevac — Kota Otomotif Serbia)', [
-      ['rs_krg_kota', 'Kragujevac, Topola Oplenac & Aranđelovac', 44.0128, 20.9114, 'kota', 'Kragujevac|Oplenac Topola|Aranđelovac|Šumarice']
+    rs_sumadija: bangun(SUM, 'Šumadija (Kragujevac, Aranđelovac, Topola & Batočina)', [
+      ['rs_krg_kota', 'Kragujevac, Aranđelovac, Topola Oplenac & Rača', 44.0128, 20.9114, 'kota', 'Kragujevac|Šumarice|Topola Oplenac|Aranđelovac Bukovička|Batočina|Lapovo|Rača|Knić']
     ]),
-    rs_pomoravlje: bangun(SUM, 'Pomoravlje (Jagodina & Biara Manasija)', [
-      ['rs_jag_kota', 'Jagodina, Ćuprija & Despotovac', 43.9771, 21.2612, 'tol', 'Jagodina|Manasija Monastery|Resava Cave|Paraćin']
+    rs_pomoravlje: bangun(SUM, 'Pomoravlje (Jagodina, Paraćin, Ćuprija, Svilajnac & Despotovac)', [
+      ['rs_jag_kota', 'Jagodina, Ćuprija, Paraćin, Svilajnac & Despotovac', 43.9771, 21.2612, 'tol', 'Jagodina|Ćuprija|Paraćin|Svilajnac|Despotovac Manasija|Resava Cave|Rekovac']
     ]),
-    rs_raska: bangun(SUM, 'Raška (Kraljevo, Novi Pazar & Gunung Kopaonik)', [
-      ['rs_rsk_kota', 'Kraljevo, Novi Pazar & Kopaonik Ski', 43.1367, 20.5122, 'gunung', 'Novi Pazar|Studenica Monastery|Kopaonik|Kraljevo']
+    rs_raska: bangun(SUM, 'Raška (Kraljevo, Novi Pazar, Vrnjačka Banja, Raška & Tutin)', [
+      ['rs_rsk_kota', 'Kraljevo, Novi Pazar, Vrnjačka Banja & Kopaonik', 43.1367, 20.5122, 'gunung', 'Novi Pazar Altun-Alem|Tutin|Raška|Kopaonik Ski|Kraljevo|Žiča|Studenica (UNESCO)|Vrnjačka Banja']
     ]),
-    rs_rasina: bangun(SUM, 'Rasina (Kruševac)', [
-      ['rs_kru_kota', 'Kruševac, Trstenik & Aleksandrovac', 43.5800, 21.3339, 'mulus', 'Kruševac Lazarica|Ribarska Banja|Trstenik|Aleksandrovac']
+    rs_rasina: bangun(SUM, 'Rasina (Kruševac, Trstenik, Aleksandrovac & Brus)', [
+      ['rs_kru_kota', 'Kruševac, Trstenik, Aleksandrovac, Brus & Varvarin', 43.5800, 21.3339, 'mulus', 'Kruševac|Ribarska Banja|Trstenik|Aleksandrovac|Brus|Varvarin|Ćićevac']
     ])
   };
 
   var TIM = 'Serbia Timur & Selatan (9 Distrik)';
   var RS_TIMUR = {
-    rs_podunavlje: bangun(TIM, 'Podunavlje (Benteng Smederevo)', [
-      ['rs_smd_kota', 'Smederevo, Smederevska Palanka & Velika Plana', 44.6628, 20.9276, 'tol', 'Smederevo Fortress|Danube Quay|Velika Plana']
+    rs_podunavlje: bangun(TIM, 'Podunavlje (Smederevo, Smederevska Palanka & Velika Plana)', [
+      ['rs_smd_kota', 'Smederevo, Smederevska Palanka & Velika Plana', 44.6628, 20.9276, 'tol', 'Smederevo Fortress|Radinac|Smederevska Palanka|Velika Plana|Lozovik']
     ]),
-    rs_branicevo: bangun(TIM, 'Braničevo (Požarevac, Viminacium & Golubac)', [
-      ['rs_poz_kota', 'Požarevac, Golubac Fortress & Silver Lake', 44.6213, 21.1878, 'mulus', 'Golubac Fortress|Viminacium|Silver Lake|Požarevac']
+    rs_branicevo: bangun(TIM, 'Braničevo (Požarevac, Veliko Gradište, Golubac & Petrovac)', [
+      ['rs_poz_kota', 'Požarevac, Kostolac, Veliko Gradište & Golubac', 44.6213, 21.1878, 'mulus', 'Požarevac|Kostolac Viminacium|Veliko Gradište Silver Lake|Golubac Fortress|Kučevo|Petrovac na Mlavi|Žagubica']
     ]),
-    rs_bor: bangun(TIM, 'Bor (Ngarai Iron Gates Đerdap ↔ Rumania)', [
-      ['rs_bor_kota', 'Bor, Kladovo Đerdap & Negotin', 44.0749, 22.0959, 'bukit', 'Đerdap Iron Gates (↔ Rumania)|Lepenski Vir|Bor|Negotin']
+    rs_bor: bangun(TIM, 'Bor (Bor, Majdanpek, Kladovo Đerdap & Negotin)', [
+      ['rs_bor_kota', 'Bor, Majdanpek, Kladovo & Negotin', 44.0749, 22.0959, 'bukit', 'Bor|Borsko Jezero|Majdanpek|Donji Milanovac Lepenski Vir|Kladovo Iron Gates (↔ Rumania)|Negotin']
     ]),
-    rs_zajecar: bangun(TIM, 'Zaječar (Istana Romawi Felix Romuliana UNESCO)', [
-      ['rs_zaj_kota', 'Zaječar, Gamzigrad & Sokobanja', 43.9036, 22.2738, 'bukit', 'Felix Romuliana (UNESCO)|Zaječar|Sokobanja|Knjaževac']
+    rs_zajecar: bangun(TIM, 'Zaječar (Zaječar, Knjaževac, Sokobanja & Boljevac)', [
+      ['rs_zaj_kota', 'Zaječar, Gamzigrad, Knjaževac & Sokobanja', 43.9036, 22.2738, 'bukit', 'Zaječar|Gamzigrad Felix Romuliana (UNESCO)|Boljevac Rtanj|Sokobanja|Knjaževac|Babin Zub']
     ]),
-    rs_nisava: bangun(TIM, 'Nišava (Niš — Persimpangan E75/E80 Balkan)', [
-      ['rs_nis_kota', 'Niš Fortress, Skull Tower & Aleksinac', 43.3209, 21.8958, 'kota', 'Niš Fortress|Mediana|Skull Tower|Niška Banja']
+    rs_nisava: bangun(TIM, 'Nišava (Niš, Aleksinac, Svrljig, Gadžin Han & Doljevac)', [
+      ['rs_nis_kota', 'Niš, Niška Banja, Aleksinac & Svrljig', 43.3209, 21.8958, 'kota', 'Niš Fortress|Mediana|Niška Banja|Aleksinac|Svrljig|Merošina|Doljevac|Ražanj']
     ]),
-    rs_toplica: bangun(TIM, 'Toplica (Prokuplje & Đavolja Varoš)', [
-      ['rs_pro_kota', 'Prokuplje, Kuršumlija & Devil\'s Town', 43.2342, 21.5881, 'bukit', 'Đavolja Varoš|Prokuplje|Kuršumlija|Prolom Banja']
+    rs_toplica: bangun(TIM, 'Toplica (Prokuplje, Kuršumlija, Blace & Žitorađa)', [
+      ['rs_pro_kota', 'Prokuplje, Kuršumlija, Prolom Banja & Blace', 43.2342, 21.5881, 'bukit', 'Prokuplje|Kuršumlija|Đavolja Varoš|Prolom Banja|Lukovska Banja|Blace|Žitorađa']
     ]),
-    rs_pirot: bangun(TIM, 'Pirot (Pos Gradina ↔ Kalotina Bulgaria)', [
-      ['rs_pir_kota', 'Pirot, Stara Planina & Gradina Border', 43.1531, 22.5861, 'tol', 'Pirot Kale|Gradina Border (↔ Bulgaria)|Stara Planina|Dimitrovgrad']
+    rs_pirot: bangun(TIM, 'Pirot (Pirot, Dimitrovgrad, Bela Palanka, Babušnica & Gradina)', [
+      ['rs_pir_kota', 'Pirot, Dimitrovgrad, Bela Palanka & Gradina', 43.1531, 22.5861, 'tol', 'Pirot Kale|Stara Planina|Bela Palanka|Babušnica|Dimitrovgrad|Gradina (↔ Kalotina Bulgaria)']
     ]),
-    rs_jablanica: bangun(TIM, 'Jablanica (Leskovac & Caričin Grad)', [
-      ['rs_les_kota', 'Leskovac, Vlasotince & Lebane', 42.9981, 21.9461, 'tol', 'Leskovac|Caričin Grad|Grdelica Gorge|Vlasotince']
+    rs_jablanica: bangun(TIM, 'Jablanica (Leskovac, Vlasotince, Lebane, Bojnik & Medveđa)', [
+      ['rs_les_kota', 'Leskovac, Vlasotince, Lebane & Grdelica', 42.9981, 21.9461, 'tol', 'Leskovac|Grdelica Gorge|Vlasotince|Lebane Caričin Grad|Bojnik|Medveđa Sijarinska Banja|Crna Trava']
     ]),
-    rs_pcinja: bangun(TIM, 'Pčinja (Vranje & Pos Preševo ↔ Makedonia Utara)', [
-      ['rs_vra_kota', 'Vranje, Bujanovac & Preševo Border (E75)', 42.5514, 21.9003, 'tol', 'Vranje|Preševo Border (↔ Makedonia Utara)|Vlasina Lake']
+    rs_pcinja: bangun(TIM, 'Pčinja (Vranje, Bujanovac, Preševo, Surdulica & Bosilegrad)', [
+      ['rs_vra_kota', 'Vranje, Bujanovac, Preševo, Vladičin Han & Surdulica', 42.5514, 21.9003, 'tol', 'Vranje|Vranjska Banja|Vladičin Han|Surdulica|Vlasina Lake|Bujanovac|Preševo E75 (↔ Makedonia Utara)|Bosilegrad']
     ])
   };
 
@@ -107,7 +107,8 @@
   };
   var IBADAH_RS = {
     rs_beg_kota: ['Bajrakli Mosque Belgrade', 'Church of Saint Sava Belgrade'],
-    rs_rsk_kota: ['Altun-Alem Mosque Novi Pazar', 'Studenica Monastery']
+    rs_rsk_kota: ['Altun-Alem Mosque Novi Pazar', 'Studenica Monastery'],
+    rs_nis_kota: ['Islam-aga\'s Mosque Niš']
   };
 
   function daftar(id, nama, data) {

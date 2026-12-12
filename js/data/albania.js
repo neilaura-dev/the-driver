@@ -1,4 +1,4 @@
-/* albania.js — Peta Wilayah Republik Albania LENGKAP 12/12 Qark (County).
+/* albania.js — Peta Wilayah Republik Albania LENGKAP 12/12 Qark hingga level bashki/kota & desa.
    Menghubungkan Yunani (Kakavia), Makedonia Utara (Qafë Thanë), Montenegro (Hani i Hotit), serta Feri Laut Adriatik Durrës/Vlorë ↔ Italia. Zona waktu CET (UTC+1). */
 (function (g) {
   'use strict';
@@ -13,41 +13,41 @@
 
   var AL_P = 'Republik Albania (12/12 Qark / County)';
   var AL_DATA = {
-    al_tirana: bangun(AL_P, 'Tirana (Ibu Kota · Skanderbeg Square & Gunung Dajti)', [
-      ['al_tia_kota', 'Tirana Center, Blloku & Dajti Cable Car', 41.3275, 19.8187, 'kota', 'Skanderbeg Square|Et\'hem Bey Mosque|Namazgah Mosque|Dajti Mountain']
+    al_tirana: bangun(AL_P, 'Tirana (Tirana, Kamëz, Vorë, Kavajë & Rrogozhinë)', [
+      ['al_tia_kota', 'Tirana, Kamëz, Vorë, Kavajë & Rrogozhinë', 41.3275, 19.8187, 'kota', 'Skanderbeg Square|Blloku|Et\'hem Bey Mosque|Namazgah Mosque|Dajti|Kamëz|Vorë|Rinas Airport|Kavajë|Golem|Rrogozhinë']
     ]),
-    al_durres: bangun(AL_P, 'Durrës (Pelabuhan RoRo Utama ↔ Bari/Ancona Italia & Krujë)', [
-      ['al_dur_kota', 'Durrës Port, Amphitheatre & Krujë Castle', 41.3246, 19.4565, 'pesisir', 'Durrës Port (↔ Bari Italia)|Roman Amphitheatre|Krujë Castle']
+    al_durres: bangun(AL_P, 'Durrës (Durrës, Shijak, Krujë & Fushë-Krujë)', [
+      ['al_dur_kota', 'Durrës Port, Shijak, Krujë & Fushë-Krujë', 41.3246, 19.4565, 'pesisir', 'Durrës Port (↔ Bari/Ancona Italia)|Plazhi Durrës|Sukth|Shijak|Manëz|Cape of Rodon|Fushë-Krujë|Krujë Castle']
     ]),
-    al_shkoder: bangun(AL_P, 'Shkodër (Benteng Rozafa, Danau Shkodra & Theth)', [
-      ['al_shk_kota', 'Shkodër, Theth Alps & Hani i Hotit (↔ Montenegro)', 42.0693, 19.5033, 'gunung', 'Rozafa Castle|Theth National Park|Hani i Hotit (↔ Montenegro)|Lake Shkodra']
+    al_shkoder: bangun(AL_P, 'Shkodër (Shkodër, Koplik, Theth, Pukë & Vau i Dejës)', [
+      ['al_shk_kota', 'Shkodër, Velipojë, Koplik, Theth & Pukë', 42.0693, 19.5033, 'gunung', 'Shkodër Rozafa|Shirokë|Velipojë Beach|Vau i Dejës|Koman Lake|Koplik|Hani i Hotit (↔ Montenegro)|Theth Alps|Pukë|Fushë-Arrëz']
     ]),
-    al_lezhe: bangun(AL_P, 'Lezhë (Pesisir Shëngjin)', [
-      ['al_lez_kota', 'Lezhë, Shëngjin Beach & Laguna Patoku', 41.7836, 19.6436, 'pesisir', 'Lezhë Memorial|Shëngjin|Rana e Hedhun']
+    al_lezhe: bangun(AL_P, 'Lezhë (Lezhë, Shëngjin, Laç & Rrëshen Mirditë)', [
+      ['al_lez_kota', 'Lezhë, Shëngjin, Laç, Milot & Rrëshen', 41.7836, 19.6436, 'pesisir', 'Lezhë Memorial|Shëngjin Beach|Rana e Hedhun|Tale|Patok Lagoon|Milot|Laç|Rrëshen|Rubik']
     ]),
-    al_kukes: bangun(AL_P, 'Kukës (Alpen Albania & Lembah Valbona)', [
-      ['al_kuk_kota', 'Kukës, Tropojë & Valbona Valley', 42.0769, 20.4219, 'gunung', 'Valbona Valley|Fierza Lake|Kukës|A1 Rruga e Kombit']
+    al_kukes: bangun(AL_P, 'Kukës (Kukës, Bajram Curri Tropojë, Valbona & Krumë Has)', [
+      ['al_kuk_kota', 'Kukës, Morina, Krumë, Bajram Curri & Valbona', 42.0769, 20.4219, 'gunung', 'Kukës|Morina A1 (↔ Kosovo)|Shishtavec|Krumë Has|Fierzë Lake|Bajram Curri Tropojë|Valbona Valley']
     ]),
-    al_diber: bangun(AL_P, 'Dibër (Peshkopi & Pegunungan Korab)', [
-      ['al_dib_kota', 'Peshkopi, Burrel & Gunung Korab', 41.6850, 20.4289, 'gunung', 'Peshkopi|Mt. Korab|Burrel|Lura Lakes']
+    al_diber: bangun(AL_P, 'Dibër (Peshkopi, Burrel, Bulqizë & Klos)', [
+      ['al_dib_kota', 'Peshkopi, Maqellarë, Bulqizë, Burrel & Klos', 41.6850, 20.4289, 'gunung', 'Peshkopi|Mount Korab|Lura Lakes|Maqellarë|Bulqizë|Klos|Burrel Mat|Ulëz Lake']
     ]),
-    al_elbasan: bangun(AL_P, 'Elbasan (Benteng Elbasan & Jalur Qafë Thanë ↔ Makedonia)', [
-      ['al_elb_kota', 'Elbasan, Librazhd & Pogradec Corridor', 41.1125, 20.0822, 'bukit', 'Elbasan Castle|Librazhd|Gramsh|Shkumbin Valley']
+    al_elbasan: bangun(AL_P, 'Elbasan (Elbasan, Librazhd, Gramsh, Peqin, Cërrik & Belsh)', [
+      ['al_elb_kota', 'Elbasan, Peqin, Cërrik, Belsh, Gramsh & Librazhd', 41.1125, 20.0822, 'bukit', 'Elbasan Castle|Peqin|Cërrik|Belsh Dumrea Lakes|Gramsh|Librazhd|Prrenjas|Shebenik Park']
     ]),
-    al_fier: bangun(AL_P, 'Fier (Kota Kuno Apollonia)', [
-      ['al_fie_kota', 'Fier, Apollonia Archaeological Park & Lushnjë', 40.7239, 19.5561, 'mulus', 'Apollonia Ancient City|Fier|Lushnjë|Divjakë Lagoon']
+    al_fier: bangun(AL_P, 'Fier (Fier, Lushnjë, Patos, Roskovec, Mallakastër & Divjakë)', [
+      ['al_fie_kota', 'Fier, Apollonia, Lushnjë, Divjakë & Ballsh', 40.7239, 19.5561, 'mulus', 'Fier|Apollonia Ancient City|Seman|Patos|Roskovec|Ballsh Mallakastër|Lushnjë|Divjakë-Karavasta Lagoon']
     ]),
-    al_berat: bangun(AL_P, 'Berat (Kota Seribu Jendela UNESCO)', [
-      ['al_ber_kota', 'Berat Mangalem, Gorica & Ngarai Osum', 40.7058, 19.9522, 'bukit', 'Berat Castle (UNESCO)|Mangalem Quarter|Osum Canyon']
+    al_berat: bangun(AL_P, 'Berat (Berat, Kuçovë, Poliçan, Ura Vajgurore & Çorovodë Skrapar)', [
+      ['al_ber_kota', 'Berat, Kuçovë, Poliçan & Çorovodë Osum Canyon', 40.7058, 19.9522, 'bukit', 'Berat Castle (UNESCO)|Mangalem|Gorica|Dimal (Ura Vajgurore)|Kuçovë|Poliçan|Çorovodë|Osum Canyon|Bogovë']
     ]),
-    al_korce: bangun(AL_P, 'Korçë (Kota Budaya & Danau Pogradec)', [
-      ['al_kor_kota', 'Korçë, Pogradec (Lake Ohrid) & Voskopojë', 40.6186, 20.7808, 'gunung', 'Korçë Old Bazaar|Pogradec Lake Ohrid|Voskopojë|Qafë Thanë']
+    al_korce: bangun(AL_P, 'Korçë (Korçë, Pogradec, Bilisht, Ersekë & Maliq)', [
+      ['al_kor_kota', 'Korçë, Pogradec, Voskopojë, Bilisht & Ersekë', 40.6186, 20.7808, 'gunung', 'Korçë Old Bazaar|Voskopojë|Dardhë|Maliq|Pogradec Lake Ohrid|Lin|Qafë Thanë (↔ Makedonia Utara)|Bilisht Kapshticë (↔ Yunani)|Ersekë Kolonjë']
     ]),
-    al_vlore: bangun(AL_P, 'Vlorë (Riviera Albania, Celah Llogara & Sarandë)', [
-      ['al_vlo_kota', 'Vlorë Port, Himarë, Sarandë & Butrint UNESCO', 40.4661, 19.4914, 'pesisir', 'Vlorë Port|Llogara Pass|Ksamil & Sarandë|Butrint (UNESCO)']
+    al_vlore: bangun(AL_P, 'Vlorë (Vlorë, Orikum, Himarë, Sarandë, Ksamil & Delvinë)', [
+      ['al_vlo_kota', 'Vlorë, Orikum, Dhërmi, Himarë, Sarandë & Butrint', 40.4661, 19.4914, 'pesisir', 'Vlorë Port|Narta Lagoon|Orikum|Llogara Pass|Dhërmi|Himarë|Qeparo|Borsh|Sarandë|Ksamil|Butrint (UNESCO)|Delvinë|Selenicë']
     ]),
-    al_gjirokaster: bangun(AL_P, 'Gjirokastër (Kota Batu UNESCO & Pos Kakavia ↔ Yunani)', [
-      ['al_gjr_kota', 'Gjirokastër Bazaar, Blue Eye & Kakavia Border', 40.0758, 20.1389, 'bukit', 'Gjirokastër Castle (UNESCO)|Blue Eye (Syri i Kaltër)|Kakavia (↔ Yunani)']
+    al_gjirokaster: bangun(AL_P, 'Gjirokastër (Gjirokastër, Tepelenë, Përmet, Memaliaj & Kakavia)', [
+      ['al_gjr_kota', 'Gjirokastër, Libohovë, Tepelenë, Përmet & Kakavia', 40.0758, 20.1389, 'bukit', 'Gjirokastër Castle (UNESCO)|Libohovë|Blue Eye (Syri i Kaltër)|Kakavia (↔ Yunani)|Tepelenë|Memaliaj|Këlcyrë|Përmet Benja Thermal']
     ])
   };
 
@@ -58,7 +58,9 @@
   };
   var IBADAH_AL = {
     al_tia_kota: ['Et\'hem Bey Mosque Tirana', 'Namazgah Great Mosque Tirana'],
-    al_ber_kota: ['Lead Mosque Berat']
+    al_ber_kota: ['Lead Mosque Berat', 'King Mosque Berat'],
+    al_shk_kota: ['Ebu Bekr Mosque Shkodër', 'Lead Mosque Shkodër'],
+    al_kor_kota: ['Iljaz Mirahori Mosque Korçë']
   };
 
   function daftar(id, nama, data) {
