@@ -14,16 +14,16 @@
   var BH_P = 'Kerajaan Bahrain (4 Kegubernuran)';
   var BH_DATA = {
     bh_manama: bangun(BH_P, 'Capital Governorate (Manama–Juffair–Seef)', [
-      ['bh_cap_kota', 'Bab Al Bahrain, Manama Souq, Juffair & Seef', 26.2285, 50.5860, 'kota', 'Bab Al Bahrain (Manama Souq)|Bahrain Bay|Juffair|Seef District|Adliya|Diplomatic Area|Al-Fateh', 1]
+      ['bh_cap_kota', 'Bab Al Bahrain, Manama Souq, Juffair & Seef', 26.2285, 50.5860, 'kota', 'Bab Al Bahrain (Manama Souq)|Bahrain Bay|Juffair|Seef District|Adliya|Diplomatic Area|Al-Fateh|Hoora|Gudaibiya|Umm Al-Hassam|Mahooz|Tubli|Sitra|Sanabis', 1]
     ]),
     bh_muharraq: bangun(BH_P, 'Muharraq Governorate (Bandara BAH–Amwaj)', [
-      ['bh_muh_kota', 'Muharraq Old Town, Arad, Hidd & Amwaj Islands', 26.2572, 50.6119, 'pesisir', 'Muharraq Souq|Bahrain International Airport|Arad Fort|Amwaj Islands|Diyar Al Muharraq|Khalifa Bin Salman Port', 1]
+      ['bh_muh_kota', 'Muharraq Old Town, Arad, Hidd & Amwaj Islands', 26.2572, 50.6119, 'pesisir', 'Muharraq Souq|Bahrain International Airport|Arad Fort|Amwaj Islands|Diyar Al Muharraq|Khalifa Bin Salman Port|Busaiteen|Hidd|Galali|Samaheej|Al-Dair', 1]
     ]),
     bh_northern: bangun(BH_P, 'Northern Governorate (King Fahd Causeway ↔ Saudi)', [
-      ['bh_nth_kota', 'Al-Jasra Causeway Gate, Budaiya, Saar & Hamad Town', 26.1833, 50.4500, 'mulus', 'Al-Jasra Causeway Gate (↔ Khobar Arab Saudi)|Budaiya|Diraz|Saar|Bahrain Fort (Qal\'at al-Bahrain)|Hamad Town', 1]
+      ['bh_nth_kota', 'Al-Jasra Causeway Gate, Budaiya, Saar & Hamad Town', 26.1833, 50.4500, 'mulus', 'Al-Jasra Causeway Gate (↔ Khobar Arab Saudi)|Budaiya|Diraz|Saar|Bahrain Fort (Qal\'at al-Bahrain)|Hamad Town|Barbar|Bani Jamra|Janabiya|A\'ali|Buri|Dumistan|Karzakan', 1]
     ]),
     bh_southern: bangun(BH_P, 'Southern Governorate (Riffa–Isa Town–Sakhir)', [
-      ['bh_sth_kota', 'Riffa, Isa Town, Awali, Sakhir & Zallaq', 26.1299, 50.5550, 'mulus', 'Riffa Fort|Isa Town|Awali|Sakhir (Bahrain International Circuit)|Tree of Life|Zallaq Beach|Hawar Islands', 1]
+      ['bh_sth_kota', 'Riffa, Isa Town, Awali, Sakhir & Zallaq', 26.1299, 50.5550, 'mulus', 'Riffa Fort|East Riffa|West Riffa|Isa Town|Awali|Sakhir (Bahrain International Circuit)|Tree of Life|Zallaq Beach|Hawar Islands|Askar|Jaww|Durrat Al Bahrain|Al-Dur', 1]
     ])
   };
 

@@ -15,20 +15,20 @@
   var IE = 'Iran Timur & Tenggara (Khorasan–Sistan–Chabahar)';
   var IR_TIMUR = {
     ir_zahedan: bangun(IE, 'Sistan & Baluchestan (Zahedan–Mirjaveh ↔ Pakistan)', [
-      ['ir_zah_mirjaveh', 'Mirjaveh Border & Khash (AH2)', 29.0257, 61.4547, 'tanah', 'Pos Mirjaveh (↔ Taftan Pakistan)|Khash|Taftan Volcano'],
-      ['ir_zah_kota', 'Zahedan, Zabol & Milak (↔ Nimruz Afghanistan)', 29.4963, 60.8629, 'mulus', 'Zahedan Markazi|Masjid Makki Zahedan|Zabol|Milak Border (↔ Zaranj Afghanistan)']
+      ['ir_zah_mirjaveh', 'Mirjaveh Border, Khash & Saravan (AH2)', 29.0257, 61.4547, 'tanah', 'Pos Mirjaveh (↔ Taftan Pakistan)|Khash|Taftan Volcano|Saravan|Sib & Suran|Mehrestan|Ladiz'],
+      ['ir_zah_kota', 'Zahedan, Zabol & Milak (↔ Nimruz Afghanistan)', 29.4963, 60.8629, 'mulus', 'Zahedan Markazi|Masjid Makki Zahedan|Zabol|Milak Border (↔ Zaranj Afghanistan)|Zehak|Hirmand|Hamun|Nosratabad|Shahr-e Sukhteh (UNESCO)']
     ]),
     ir_chabahar: bangun(IE, 'Chabahar & Pesisir Makran (Laut Oman)', [
-      ['ir_chb_pelabuhan', 'Chabahar Free Zone, Konarak & Pos Rimdan', 25.2919, 60.6430, 'pesisir', 'Chabahar Port|Konarak|Gwadar Bay|Rimdan Border (↔ Gabd Pakistan)|Iranshahr']
+      ['ir_chb_pelabuhan', 'Chabahar Free Zone, Konarak & Pos Rimdan', 25.2919, 60.6430, 'pesisir', 'Chabahar Port|Konarak|Gwadar Bay|Rimdan Border (↔ Gabd Pakistan)|Iranshahr|Nikshahr|Rask|Dashtiari|Beris Pier|Lipar Pink Lagoon']
     ]),
     ir_khorasan_sel: bangun(IE, 'Khorasan Selatan (Birjand–Tabas)', [
-      ['ir_skh_kota', 'Birjand, Tabas Oasis & Gonabad', 32.8663, 59.2211, 'mulus', 'Birjand|Tabas Oasis|Qaen|Nehbandan']
+      ['ir_skh_kota', 'Birjand, Tabas Oasis, Qaen & Ferdows', 32.8663, 59.2211, 'mulus', 'Birjand|Tabas Oasis|Qaen|Nehbandan|Ferdows|Boshruyeh|Sarayan|Darmian|Sarbisheh|Khusf']
     ]),
     ir_mashhad: bangun(IE, 'Khorasan Razavi (Mashhad ↔ Afghanistan & Turkmenistan)', [
-      ['ir_mhd_kota', 'Mashhad, Tus, Nishapur & Dogharoon/Sarakhs', 36.2972, 59.6067, 'kota', 'Haram Imam Reza Mashhad|Tus|Nishapur|Sabzevar|Dogharoon (↔ Islam Qala Afghanistan)|Sarakhs (↔ Turkmenistan)']
+      ['ir_mhd_kota', 'Mashhad, Tus, Nishapur & Dogharoon/Sarakhs', 36.2972, 59.6067, 'kota', 'Haram Imam Reza Mashhad|Tus|Nishapur|Sabzevar|Dogharoon (↔ Islam Qala Afghanistan)|Sarakhs (↔ Turkmenistan)|Torbat-e Heydarieh|Quchan|Kashmar|Gonabad|Torqabeh|Shandiz']
     ]),
     ir_khorasan_ut: bangun(IE, 'Khorasan Utara (Bojnurd–Shirvan)', [
-      ['ir_nkh_kota', 'Bojnurd, Shirvan & Esfarayen', 37.4747, 57.3290, 'gunung', 'Bojnurd|Shirvan|Esfarayen|Golestan Forest']
+      ['ir_nkh_kota', 'Bojnurd, Shirvan, Esfarayen & Jajarm', 37.4747, 57.3290, 'gunung', 'Bojnurd|Shirvan|Esfarayen|Golestan Forest|Ashkhaneh|Jajarm|Faruj|Garmeh|Raz & Jargalan']
     ])
   };
 
@@ -36,21 +36,21 @@
   var IC = 'Iran Tengah & Gurun (Kerman–Yazd–Isfahan–Semnan–Chaharmahal)';
   var IR_TENGAH = {
     ir_kerman: bangun(IC, 'Ostan Kerman (Bam–Kerman–Sirjan)', [
-      ['ir_krm_bam', 'Arg-e Bam (UNESCO) & Mahan', 29.1060, 58.3570, 'mulus', 'Arg-e Bam|Mahan Shahzadeh Garden|Rayen'],
-      ['ir_krm_kota', 'Kerman City, Rafsanjan & Sirjan', 30.2839, 57.0834, 'kota', 'Ganjali Khan Bazaar|Rafsanjan|Sirjan|Jiroft']
+      ['ir_krm_bam', 'Arg-e Bam (UNESCO), Rayen & Mahan', 29.1060, 58.3570, 'mulus', 'Arg-e Bam|Mahan Shahzadeh Garden|Rayen Citadel|Shahdad Kaluts (Lut Desert)|Narmashir|Fahraj|Rigan'],
+      ['ir_krm_kota', 'Kerman City, Rafsanjan, Zarand & Sirjan', 30.2839, 57.0834, 'kota', 'Ganjali Khan Bazaar|Rafsanjan|Sirjan|Jiroft|Zarand|Baft|Shahr-e Babak (Meymand UNESCO)|Kahnuj|Anbarabad']
     ]),
     ir_yazd: bangun(IC, 'Ostan Yazd (Kota Gurun UNESCO · AH2)', [
-      ['ir_yzd_kota', 'Yazd Old Town, Meybod & Ardakan', 31.8974, 54.3569, 'mulus', 'Old Town Yazd (Badgir)|Amir Chakhmaq|Meybod Narin Qaleh|Ardakan']
+      ['ir_yzd_kota', 'Yazd Old Town, Meybod, Ardakan & Taft', 31.8974, 54.3569, 'mulus', 'Old Town Yazd (Badgir)|Amir Chakhmaq|Meybod Narin Qaleh|Ardakan|Taft|Mehriz|Bafq|Abarkuh|Ashkezar|Kharanaq']
     ]),
     ir_isfahan: bangun(IC, 'Ostan Isfahan (Naqsh-e Jahan & Kashan)', [
-      ['ir_esf_kota', 'Isfahan, Najafabad & Nain', 32.6539, 51.6660, 'kota', 'Naqsh-e Jahan Square|Si-o-se-pol|Julfa|Nain'],
-      ['ir_esf_kashan', 'Kashan & Desa Abyaneh', 33.9850, 51.4100, 'mulus', 'Fin Garden Kashan|Abyaneh Village|Natanz']
+      ['ir_esf_kota', 'Isfahan, Najafabad, Shahin Shahr & Nain', 32.6539, 51.6660, 'kota', 'Naqsh-e Jahan Square|Si-o-se-pol|New Julfa|Nain|Najafabad|Shahin Shahr|Khomeyni Shahr|Shahreza|Mobarakeh|Varzaneh'],
+      ['ir_esf_kashan', 'Kashan, Aran-Bidgol & Desa Abyaneh', 33.9850, 51.4100, 'mulus', 'Fin Garden Kashan|Abyaneh Village|Natanz|Aran va Bidgol|Qamsar|Niasar|Maranjab Desert']
     ]),
-    ir_semnan: bangun(IC, 'Ostan Semnan (Shahroud–Damghan)', [
-      ['ir_smn_kota', 'Semnan, Damghan & Shahroud', 35.5769, 53.3920, 'mulus', 'Semnan|Damghan Tarikhaneh|Shahroud|Garmsar']
+    ir_semnan: bangun(IC, 'Ostan Semnan (Shahroud–Damghan–Garmsar)', [
+      ['ir_smn_kota', 'Semnan, Damghan, Shahroud & Garmsar', 35.5769, 53.3920, 'mulus', 'Semnan|Damghan Tarikhaneh|Shahroud|Garmsar|Mehdishahr|Bastam|Meyami|Sorkheh|Aradan']
     ]),
     ir_chaharmahal: bangun(IC, 'Chaharmahal & Bakhtiari (Shahrekord)', [
-      ['ir_chb_kota', 'Shahrekord & Pegunungan Zagros Tengah', 32.3256, 50.8644, 'gunung', 'Shahrekord|Borujen|Kuhrang Springs']
+      ['ir_chb_kota', 'Shahrekord, Borujen, Farsan & Kuhrang', 32.3256, 50.8644, 'gunung', 'Shahrekord|Borujen|Kuhrang Springs|Farsan|Lordegan|Ardal|Ben|Saman|Kiar']
     ])
   };
 
@@ -58,34 +58,34 @@
   var IN = 'Iran Utara & Laut Kaspia (Tehran–Alborz–Qom–Mazandaran–Gilan–Qazvin)';
   var IR_UTARA = {
     ir_tehran: bangun(IN, 'Ostan Tehran (Ibu Kota Iran)', [
-      ['ir_thr_kota', 'Tehran Azadi, Grand Bazaar & Tajrish', 35.6892, 51.3890, 'kota', 'Azadi Tower|Grand Bazaar Tehran|Milad Tower|Tajrish|Shahr-e Rey']
+      ['ir_thr_kota', 'Tehran Azadi, Grand Bazaar, Tajrish & Rey', 35.6892, 51.3890, 'kota', 'Azadi Tower|Grand Bazaar Tehran|Milad Tower|Tajrish|Shahr-e Rey|Golestan Palace|Eslamshahr|Shahriar|Varamin|Damavand|Lavasan|Pardis|Robat Karim']
     ]),
     ir_alborz: bangun(IN, 'Ostan Alborz (Karaj–Chalus Road)', [
-      ['ir_alb_kota', 'Karaj, Taleqan & Dizin', 35.8400, 50.9391, 'gunung', 'Karaj|Dizin Ski Resort|Chalus Mountain Road']
+      ['ir_alb_kota', 'Karaj, Nazarabad, Taleqan & Dizin', 35.8400, 50.9391, 'gunung', 'Karaj|Dizin Ski Resort|Chalus Mountain Road|Fardis|Hashtgerd|Nazarabad|Eshtehard|Taleqan|Garmdarreh']
     ]),
     ir_qom: bangun(IN, 'Ostan Qom (Freeway 7)', [
-      ['ir_qom_kota', 'Qom & Masjid Jamkaran', 34.6416, 50.8746, 'kota', 'Fatima Masumeh Shrine|Jamkaran|Freeway 7 Qom']
+      ['ir_qom_kota', 'Qom, Jamkaran, Kahak & Jafariyeh', 34.6416, 50.8746, 'kota', 'Fatima Masumeh Shrine|Jamkaran|Freeway 7 Qom|Salafchegan|Kahak|Jafariyeh|Dastjerd|Qanavat']
     ]),
-    ir_markazi: bangun(IN, 'Ostan Markazi (Arak–Saveh)', [
-      ['ir_mrk_kota', 'Arak, Saveh & Mahallat', 34.0954, 49.7013, 'mulus', 'Arak|Saveh|Khomeyn|Mahallat']
+    ir_markazi: bangun(IN, 'Ostan Markazi (Arak–Saveh–Khomeyn)', [
+      ['ir_mrk_kota', 'Arak, Saveh, Khomeyn & Mahallat', 34.0954, 49.7013, 'mulus', 'Arak|Saveh|Khomeyn|Mahallat|Delijan|Shazand|Tafresh|Ashtian|Komijan|Zarandieh']
     ]),
     ir_qazvin: bangun(IN, 'Ostan Qazvin (Lembah Alamut)', [
-      ['ir_qzv_kota', 'Qazvin & Benteng Alamut', 36.2797, 50.0049, 'mulus', 'Qazvin Jameh Mosque|Alamut Castle|Takestan']
+      ['ir_qzv_kota', 'Qazvin, Takestan, Abyek & Benteng Alamut', 36.2797, 50.0049, 'mulus', 'Qazvin Jameh Mosque|Alamut Castle|Takestan|Abyek|Alvand|Buin Zahra|Avaj|Moallem Kalayeh']
     ]),
     ir_zanjan: bangun(IN, 'Ostan Zanjan (Kubah Soltaniyeh UNESCO)', [
-      ['ir_znj_kota', 'Zanjan & Soltaniyeh Dome', 36.6736, 48.4787, 'mulus', 'Soltaniyeh Dome (UNESCO)|Zanjan Bazaar|Katale Khor Cave']
+      ['ir_znj_kota', 'Zanjan, Abhar, Khorramdarreh & Soltaniyeh', 36.6736, 48.4787, 'mulus', 'Soltaniyeh Dome (UNESCO)|Zanjan Bazaar|Katale Khor Cave|Abhar|Khorramdarreh|Qeydar|Tarom|Mahneshan']
     ]),
     ir_rasht: bangun(IN, 'Ostan Gilan (Rasht–Anzali–Astara ↔ Azerbaijan)', [
-      ['ir_rst_kota', 'Rasht, Bandar Anzali, Masuleh & Pos Astara', 37.2808, 49.5832, 'pesisir', 'Rasht Shahrdari|Masuleh Village|Bandar Anzali|Lahijan|Astara Border (↔ Azerbaijan)']
+      ['ir_rst_kota', 'Rasht, Bandar Anzali, Masuleh & Pos Astara', 37.2808, 49.5832, 'pesisir', 'Rasht Shahrdari|Masuleh Village|Bandar Anzali|Lahijan|Astara Border (↔ Azerbaijan)|Fuman|Rudbar|Langarud|Talesh|Rudsar|Some\'eh Sara']
     ]),
     ir_mazandaran: bangun(IN, 'Ostan Mazandaran (Sari–Ramsar–Babol)', [
-      ['ir_mzd_kota', 'Sari, Babol, Amol, Chalus & Ramsar', 36.5633, 53.0601, 'pesisir', 'Sari|Ramsar Caspian Coast|Chalus|Babol|Mount Damavand North']
+      ['ir_mzd_kota', 'Sari, Babol, Amol, Chalus & Ramsar', 36.5633, 53.0601, 'pesisir', 'Sari|Ramsar Caspian Coast|Chalus|Babol|Mount Damavand North|Amol|Qaem Shahr|Behshahr|Nowshahr|Tonekabon|Babolsar|Mahmudabad']
     ]),
     ir_golestan: bangun(IN, 'Ostan Golestan (Gorgan–Gonbad-e Qabus)', [
-      ['ir_gls_kota', 'Gorgan, Bandar Torkaman & Menara Gonbad-e Qabus', 36.8427, 54.4439, 'pesisir', 'Gorgan|Gonbad-e Qabus Tower (UNESCO)|Naharkhoran']
+      ['ir_gls_kota', 'Gorgan, Bandar Torkaman & Gonbad-e Qabus', 36.8427, 54.4439, 'pesisir', 'Gorgan|Gonbad-e Qabus Tower (UNESCO)|Naharkhoran|Bandar Torkaman|Aliabad-e Katul|Azadshahr|Minudasht|Kalaleh|Kordkuy|Aq Qala']
     ]),
     ir_ardabil: bangun(IN, 'Ostan Ardabil (Makam Sheikh Safi)', [
-      ['ir_ard_kota', 'Ardabil, Sareyn & Sabalan', 38.2498, 48.2933, 'gunung', 'Sheikh Safi Khanegah (UNESCO)|Sareyn Hot Springs|Meshginshahr']
+      ['ir_ard_kota', 'Ardabil, Sareyn, Khalkhal & Sabalan', 38.2498, 48.2933, 'gunung', 'Sheikh Safi Khanegah (UNESCO)|Sareyn Hot Springs|Meshginshahr|Parsabad|Khalkhal|Germi|Bileh Savar|Namin|Nir']
     ])
   };
 
@@ -93,19 +93,19 @@
   var IW = 'Iran Barat Laut & Zagros (Tabriz–Urmia–Hamadan–Kurdistan–Kermanshah)';
   var IR_BARATLAUT = {
     ir_tabriz: bangun(IW, 'Azerbaijan Timur (Tabriz–Jolfa ↔ Armenia/Nakhchivan)', [
-      ['ir_tbz_kota', 'Tabriz Bazaar (UNESCO), Kandovan & Jolfa', 38.0962, 46.2738, 'kota', 'Tabriz Historic Bazaar (UNESCO)|Blue Mosque Tabriz|Kandovan|Jolfa (↔ Nakhchivan)|Nordooz (↔ Armenia)']
+      ['ir_tbz_kota', 'Tabriz Bazaar (UNESCO), Maragheh, Kandovan & Jolfa', 38.0962, 46.2738, 'kota', 'Tabriz Historic Bazaar (UNESCO)|Blue Mosque Tabriz|Kandovan|Jolfa (↔ Nakhchivan)|Nordooz (↔ Armenia)|Maragheh|Marand|Mianeh|Ahar|Bonab|Shabestar|Sarab']
     ]),
     ir_urmia: bangun(IW, 'Azerbaijan Barat (Urmia–Khoy–Bazargan ↔ Turki)', [
-      ['ir_urm_kota', 'Urmia, Khoy & Pos Bazargan (↔ Gürbulak Turki)', 37.5527, 45.0761, 'gunung', 'Lake Urmia|Urmia Jameh Mosque|Khoy|Bazargan Border (↔ Gürbulak/Van Turki)']
+      ['ir_urm_kota', 'Urmia, Khoy, Mahabad & Pos Bazargan', 37.5527, 45.0761, 'gunung', 'Lake Urmia|Urmia Jameh Mosque|Khoy|Bazargan Border (↔ Gürbulak/Van Turki)|Mahabad|Bukan|Miandoab|Salmas|Maku|Piranshahr|Naqadeh|Takab (Takht-e Soleyman UNESCO)']
     ]),
     ir_hamadan: bangun(IW, 'Ostan Hamadan (Ganjnameh–Alisadr)', [
-      ['ir_hmd_kota', 'Hamadan, Malayer & Gua Alisadr', 34.7989, 48.5150, 'bukit', 'Ganjnameh Hamadan|Avicenna Mausoleum|Alisadr Cave|Malayer']
+      ['ir_hmd_kota', 'Hamadan, Malayer, Nahavand & Gua Alisadr', 34.7989, 48.5150, 'bukit', 'Ganjnameh Hamadan|Avicenna Mausoleum|Alisadr Cave|Malayer|Nahavand|Tuyserkan|Asadabad|Bahar|Kabudarahang|Razan']
     ]),
     ir_kurdistan: bangun(IW, 'Ostan Kurdistan (Sanandaj–Marivan Bashmakh ↔ Irak)', [
-      ['ir_krd_kota', 'Sanandaj, Marivan & Pos Bashmakh', 35.3219, 46.9862, 'gunung', 'Sanandaj|Uramanat Palangan|Marivan|Bashmakh Border (↔ Sulaymaniyah Irak)']
+      ['ir_krd_kota', 'Sanandaj, Saqqez, Marivan & Pos Bashmakh', 35.3219, 46.9862, 'gunung', 'Sanandaj|Uramanat Palangan (UNESCO)|Marivan|Bashmakh Border (↔ Sulaymaniyah Irak)|Saqqez|Baneh|Qorveh|Bijar|Kamyaran|Divandarreh']
     ]),
     ir_kermanshah: bangun(IW, 'Ostan Kermanshah (Bisotun–Khosravi ↔ Irak)', [
-      ['ir_ksh_kota', 'Kermanshah, Taq Bostan, Bisotun & Pos Khosravi', 34.3142, 47.0650, 'bukit', 'Taq Bostan|Bisotun (UNESCO)|Qasr-e Shirin|Khosravi Border (↔ Khanaqin/Diyala Irak)']
+      ['ir_ksh_kota', 'Kermanshah, Taq Bostan, Bisotun & Pos Khosravi', 34.3142, 47.0650, 'bukit', 'Taq Bostan|Bisotun (UNESCO)|Qasr-e Shirin|Khosravi Border (↔ Khanaqin/Diyala Irak)|Eslamabad-e Gharb|Kangavar|Javanrud|Paveh|Sarpol-e Zahab|Sonqor|Harsin']
     ])
   };
 
@@ -113,26 +113,26 @@
   var IS = 'Iran Barat Daya & Teluk Persia (Ilam–Lorestan–Khuzestan–Fars–Bushehr–Hormozgan)';
   var IR_SELATAN = {
     ir_ilam: bangun(IS, 'Ostan Ilam (Pos Mehran ↔ Wasit Irak)', [
-      ['ir_ilm_kota', 'Ilam City & Pos Mehran Terminal', 33.6374, 46.4227, 'bukit', 'Ilam City|Eyvan|Mehran Border Terminal (↔ Zurbatiyah/Wasit Irak)']
+      ['ir_ilm_kota', 'Ilam City, Eyvan, Dehloran & Pos Mehran', 33.6374, 46.4227, 'bukit', 'Ilam City|Eyvan|Mehran Border Terminal (↔ Zurbatiyah/Wasit Irak)|Dehloran|Abdanan|Darreh Shahr|Sarableh|Malekshahi|Badreh']
     ]),
     ir_lorestan: bangun(IS, 'Ostan Lorestan (Khorramabad–Borujerd)', [
-      ['ir_lor_kota', 'Khorramabad (Falak-ol-Aflak) & Borujerd', 33.4878, 48.3558, 'gunung', 'Falak-ol-Aflak Castle|Khorramabad|Borujerd|Dorud']
+      ['ir_lor_kota', 'Khorramabad (Falak-ol-Aflak), Borujerd & Dorud', 33.4878, 48.3558, 'gunung', 'Falak-ol-Aflak Castle|Khorramabad|Borujerd|Dorud|Aligudarz|Kuhdasht|Azna|Nurabad|Pol-e Dokhtar|Alashtar']
     ]),
     ir_ahvaz: bangun(IS, 'Ostan Khuzestan (Ahvaz–Abadan–Shalamcheh ↔ Basra)', [
-      ['ir_awz_kota', 'Ahvaz, Shushtar & Susa', 31.3183, 48.6706, 'kota', 'Karun White Bridge Ahvaz|Shushtar Hydraulic System|Susa (Shush)|Dezful'],
-      ['ir_awz_shalamcheh', 'Khorramshahr, Abadan & Shalamcheh/Chazabeh', 30.4397, 48.1664, 'mulus', 'Shalamcheh Border (↔ Basra Irak)|Chazabeh Border (↔ Maysan Irak)|Abadan|Khorramshahr']
+      ['ir_awz_kota', 'Ahvaz, Dezful, Shushtar & Susa', 31.3183, 48.6706, 'kota', 'Karun White Bridge Ahvaz|Shushtar Hydraulic System (UNESCO)|Susa (Shush)|Dezful|Andimeshk|Masjed Soleyman|Izeh|Behbahan|Mahshahr|Ramhormoz'],
+      ['ir_awz_shalamcheh', 'Khorramshahr, Abadan & Shalamcheh/Chazabeh', 30.4397, 48.1664, 'mulus', 'Shalamcheh Border (↔ Basra Irak)|Chazabeh Border (↔ Maysan Irak)|Abadan|Khorramshahr|Shadegan|Susangerd|Bostan|Arvandkenar']
     ]),
     ir_kohgiluyeh: bangun(IS, 'Kohgiluyeh & Boyer-Ahmad (Yasuj)', [
-      ['ir_kba_kota', 'Yasuj & Dehdasht', 30.6684, 51.5880, 'gunung', 'Yasuj Waterfall|Sisakht|Gachsaran']
+      ['ir_kba_kota', 'Yasuj, Dehdasht, Dogonbadan & Sisakht', 30.6684, 51.5880, 'gunung', 'Yasuj Waterfall|Sisakht|Gachsaran (Dogonbadan)|Dehdasht|Likak|Basht|Choram|Landeh']
     ]),
     ir_shiraz: bangun(IS, 'Ostan Fars (Shiraz & Persepolis)', [
-      ['ir_syz_kota', 'Shiraz, Persepolis & Pasargadae', 29.5918, 52.5837, 'kota', 'Nasir al-Mulk (Pink Mosque)|Hafezieh|Persepolis (UNESCO)|Pasargadae|Lar']
+      ['ir_syz_kota', 'Shiraz, Persepolis, Pasargadae & Jahrom', 29.5918, 52.5837, 'kota', 'Nasir al-Mulk (Pink Mosque)|Hafezieh|Persepolis (UNESCO)|Pasargadae|Lar|Marvdasht|Jahrom|Fasa|Kazerun|Firuzabad|Darab|Abadeh|Neyriz']
     ]),
     ir_bushehr: bangun(IS, 'Ostan Bushehr (Bushehr–Asaluyeh Teluk Persia)', [
-      ['ir_buh_kota', 'Bushehr Old Port, Borazjan & Asaluyeh', 28.9234, 50.8203, 'pesisir', 'Bushehr Old Port|Borazjan|Genaveh|Asaluyeh']
+      ['ir_buh_kota', 'Bushehr Old Port, Borazjan, Kangan & Asaluyeh', 28.9234, 50.8203, 'pesisir', 'Bushehr Old Port|Borazjan|Bandar Genaveh|Asaluyeh|Bandar Kangan|Khormoj|Bandar Deylam|Bandar Dayyer|Jam|Kharg Island']
     ]),
     ir_bandarabbas: bangun(IS, 'Ostan Hormozgan (Bandar Abbas & Qeshm · Hormuz)', [
-      ['ir_bnd_kota', 'Bandar Abbas, Qeshm & Hormuz', 27.1832, 56.2666, 'pesisir', 'Shahid Rajaee Port|Qeshm Island|Hormuz Island|Bandar Lengeh|Minab', 1]
+      ['ir_bnd_kota', 'Bandar Abbas, Qeshm, Kish & Hormuz', 27.1832, 56.2666, 'pesisir', 'Shahid Rajaee Port|Qeshm Island|Hormuz Island|Bandar Lengeh|Minab|Kish Island|Bandar Jask|Rudhan|Bastak|Hengam Island|Parsian', 1]
     ])
   };
 

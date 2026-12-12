@@ -14,54 +14,54 @@
   var SY_SEL = 'Suriah Selatan (Damaskus–Daraa–Suwayda)';
   var DATA_SEL = {
     sy_damaskus: bangun(SY_SEL, 'Kegubernuran Damaskus (Ibu Kota · Masjid Umayyah)', [
-      ['sy_dam_kota', 'Old City Damascus, Bab Touma & Al-Midan', 33.5138, 36.2765, 'kota', 'Umayyad Mosque|Al-Hamidiyah Souq|Bab Touma|Jabal Qasiyun|Sayyidah Zaynab']
+      ['sy_dam_kota', 'Old City Damascus, Bab Touma, Al-Midan & Mezzeh', 33.5138, 36.2765, 'kota', 'Umayyad Mosque|Al-Hamidiyah Souq|Bab Touma|Jabal Qasiyun|Sayyidah Zaynab|Al-Midan|Al-Mezzeh|Kafr Sousa|Barzeh|Al-Salihiyah|Malki|Abu Rummaneh']
     ]),
     sy_rifdimashq: bangun(SY_SEL, 'Rif Dimashq (Jdeidet Yabous ↔ Lebanon & Maaloula)', [
-      ['sy_rif_kota', 'Douma, Zabadani, Maaloula & Jdeidet Yabous', 33.6500, 36.1500, 'bukit', 'Jdeidet Yabous Border (↔ Masnaa Lebanon)|Zabadani|Maaloula|Douma|Sednaya']
+      ['sy_rif_kota', 'Douma, Zabadani, Maaloula, Yabrud & Jdeidet Yabous', 33.6500, 36.1500, 'bukit', 'Jdeidet Yabous Border (↔ Masnaa Lebanon)|Zabadani|Maaloula|Douma|Sednaya|Darayya|Jaramana|Al-Tall|Yabrud|Al-Nabek|Qatana|Bloudan']
     ]),
     sy_daraa: bangun(SY_SEL, 'Kegubernuran Daraa (Pos Nasib ↔ Jaber Yordania)', [
-      ['sy_dar_kota', 'Daraa, Bosra UNESCO & Pos Nasib', 32.6189, 36.1021, 'mulus', 'Daraa|Nasib Border (↔ Jaber Yordania)|Bosra Roman Theatre (UNESCO)|Izra']
+      ['sy_dar_kota', 'Daraa, Bosra UNESCO, Nawa & Pos Nasib', 32.6189, 36.1021, 'mulus', 'Daraa|Nasib Border (↔ Jaber Yordania)|Bosra Roman Theatre (UNESCO)|Izra|Nawa|Al-Sanamayn|Tafas|Jasim|Da\'el|Khirbet Ghazaleh']
     ]),
     sy_suwayda: bangun(SY_SEL, 'Kegubernuran As-Suwayda', [
-      ['sy_suw_kota', 'As-Suwayda, Shahba & Salkhad', 32.7090, 36.5695, 'gunung', 'As-Suwayda|Shahba|Salkhad|Qanawat']
+      ['sy_suw_kota', 'As-Suwayda, Shahba, Salkhad & Qanawat', 32.7090, 36.5695, 'gunung', 'As-Suwayda|Shahba|Salkhad|Qanawat|Al-Qurayya|Shaqqa|Al-Mazraa|Al-Kafr|Mushannaf']
     ]),
     sy_quneitra: bangun(SY_SEL, 'Kegubernuran Quneitra', [
-      ['sy_qun_kota', 'Quneitra & Khan Arnabah', 33.1258, 35.8247, 'gunung', 'Quneitra|Khan Arnabah|Hadar']
+      ['sy_qun_kota', 'Quneitra, Khan Arnabah & Madinat al-Baath', 33.1258, 35.8247, 'gunung', 'Quneitra|Khan Arnabah|Hadar|Madinat al-Baath|Jubata al-Khashab|Al-Rafid|Majdal Shams View']
     ])
   };
 
   var SY_TENGAH = 'Suriah Tengah & Pesisir Mediterania (Homs–Hama–Latakia–Tartus)';
   var DATA_TENGAH = {
     sy_homs: bangun(SY_TENGAH, 'Kegubernuran Homs (Palmyra & Al-Tanf)', [
-      ['sy_hms_kota', 'Homs, Krak des Chevaliers & Palmyra (Tadmur)', 34.7324, 36.7137, 'mulus', 'Khalid ibn al-Walid Mosque Homs|Krak des Chevaliers (UNESCO)|Palmyra (Tadmur)|Al-Tanf']
+      ['sy_hms_kota', 'Homs, Krak des Chevaliers, Qusayr & Palmyra', 34.7324, 36.7137, 'mulus', 'Khalid ibn al-Walid Mosque Homs|Krak des Chevaliers (UNESCO)|Palmyra (Tadmur)|Al-Tanf|Al-Qusayr|Al-Rastan|Talkalakh|Al-Qaryatayn|Al-Mukharrim|Shin']
     ]),
     sy_hama: bangun(SY_TENGAH, 'Kegubernuran Hama (Kincir Air Norias)', [
-      ['sy_hma_kota', 'Hama, Masyaf & Salamiyah', 35.1318, 36.7578, 'mulus', 'Norias of Hama|Masyaf Castle|Apamea|Salamiyah']
+      ['sy_hma_kota', 'Hama, Masyaf, Suqaylabiyah & Salamiyah', 35.1318, 36.7578, 'mulus', 'Norias of Hama|Masyaf Castle|Apamea|Salamiyah|Al-Suqaylabiyah|Mahardah|Kafr Zita|Suran|Taybat al-Imam|Wadi al-Uyun']
     ]),
     sy_tartus: bangun(SY_TENGAH, 'Kegubernuran Tartus (Pelabuhan Mediterania)', [
-      ['sy_trt_kota', 'Tartus Port, Arwad Island & Safita', 34.8890, 35.8866, 'pesisir', 'Tartus Port|Arwad Island|Safita|Baniyas']
+      ['sy_trt_kota', 'Tartus Port, Arwad Island, Baniyas & Safita', 34.8890, 35.8866, 'pesisir', 'Tartus Port|Arwad Island|Safita|Baniyas|Duraykish|Al-Shaykh Badr|Mashta al-Helu|Amrit|Al-Hamidiyah']
     ]),
     sy_latakia: bangun(SY_TENGAH, 'Kegubernuran Latakia (Pelabuhan & Slunfeh)', [
-      ['sy_ltk_kota', 'Latakia Port, Jableh & Kasab (↔ Turki)', 35.5317, 35.7901, 'pesisir', 'Latakia Port|Ugarit Ruins|Jableh|Slunfeh|Kasab Border (↔ Hatay Turki)']
+      ['sy_ltk_kota', 'Latakia Port, Jableh, Qardaha & Kasab (↔ Turki)', 35.5317, 35.7901, 'pesisir', 'Latakia Port|Ugarit Ruins|Jableh|Slunfeh|Kasab Border (↔ Hatay Turki)|Qardaha|Al-Haffah|Saladin Castle|Ras al-Basit|Mashqita']
     ])
   };
 
   var SY_UTARA = 'Suriah Utara & Timur (Aleppo–Idlib–Raqqa–Efrat)';
   var DATA_UTARA = {
     sy_aleppo: bangun(SY_UTARA, 'Kegubernuran Aleppo (Benteng Aleppo ↔ Gaziantep)', [
-      ['sy_alp_kota', 'Aleppo Citadel, Al-Madina Souq & Azaz', 36.2021, 37.1343, 'kota', 'Aleppo Citadel (UNESCO)|Great Mosque of Aleppo|Al-Madina Souq|Bab al-Salameh (↔ Turki)|Manbij']
+      ['sy_alp_kota', 'Aleppo Citadel, Al-Madina Souq, Al-Bab & Azaz', 36.2021, 37.1343, 'kota', 'Aleppo Citadel (UNESCO)|Great Mosque of Aleppo|Al-Madina Souq|Bab al-Salameh (↔ Turki)|Manbij|Al-Bab|Azaz|Afrin|Al-Safira|Jarabulus|Kobani (Ayn al-Arab)']
     ]),
     sy_idlib: bangun(SY_UTARA, 'Kegubernuran Idlib (Pos Bab al-Hawa ↔ Turki)', [
-      ['sy_idl_kota', 'Idlib, Maarat al-Numan & Bab al-Hawa', 35.9306, 36.6339, 'bukit', 'Idlib|Bab al-Hawa Border (↔ Cilvegözü Turki)|Ebla Ruins|Jisr al-Shughur']
+      ['sy_idl_kota', 'Idlib, Maarat al-Numan, Ariha & Bab al-Hawa', 35.9306, 36.6339, 'bukit', 'Idlib|Bab al-Hawa Border (↔ Cilvegözü Turki)|Ebla Ruins|Jisr al-Shughur|Maarat al-Numan|Ariha|Saraqib|Harem|Sarmada|Darkush']
     ]),
     sy_raqqa: bangun(SY_UTARA, 'Kegubernuran Raqqa (Sungai Efrat)', [
-      ['sy_raq_kota', 'Raqqa & Tabqa Dam', 35.9500, 39.0167, 'mulus', 'Raqqa Euphrates|Tabqa Dam|Qal\'at Ja\'bar']
+      ['sy_raq_kota', 'Raqqa, Tabqa Dam & Tell Abyad', 35.9500, 39.0167, 'mulus', 'Raqqa Euphrates|Tabqa Dam (Al-Thawrah)|Qal\'at Ja\'bar|Tell Abyad|Suluk|Maadan|Al-Mansurah|Resafa']
     ]),
     sy_deirezzor: bangun(SY_UTARA, 'Kegubernuran Deir ez-Zor (Al-Bukamal ↔ Al-Qaim Irak)', [
-      ['sy_dez_kota', 'Deir ez-Zor, Al-Mayadin & Al-Bukamal', 35.3359, 40.1408, 'tanah', 'Deir ez-Zor|Al-Mayadin|Al-Bukamal Border (↔ Al-Qaim Irak)']
+      ['sy_dez_kota', 'Deir ez-Zor, Al-Mayadin & Al-Bukamal', 35.3359, 40.1408, 'tanah', 'Deir ez-Zor|Al-Mayadin|Al-Bukamal Border (↔ Al-Qaim Irak)|Al-Asharah|Hajin|Al-Busayrah|Dura-Europos|Mari Ancient Ruins']
     ]),
     sy_hasakah: bangun(SY_UTARA, 'Kegubernuran Al-Hasakah (Qamishli)', [
-      ['sy_hsk_kota', 'Al-Hasakah, Qamishli & Ras al-Ayn', 36.5000, 40.7500, 'mulus', 'Al-Hasakah|Qamishli|Al-Malikiyah']
+      ['sy_hsk_kota', 'Al-Hasakah, Qamishli, Amuda & Ras al-Ayn', 36.5000, 40.7500, 'mulus', 'Al-Hasakah|Qamishli|Al-Malikiyah (Derik)|Ras al-Ayn|Amuda|Al-Qahtaniyah|Al-Shaddadah|Tell Tamr|Al-Ya\'rubiyah']
     ])
   };
 
