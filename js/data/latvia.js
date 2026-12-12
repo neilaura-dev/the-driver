@@ -1,4 +1,4 @@
-/* latvia.js — Peta Wilayah Latvia 100% (5 Plānošanas reģioni resmi). */
+/* latvia.js — Peta Wilayah Latvia 100% (5 Plānošanas reģioni resmi) hingga level novads/distrik & kota/desa. */
 (function (g) {
   'use strict';
   function bangun(prov, nama, list) {
@@ -11,23 +11,27 @@
   }
   var P = 'Latvia (5 Plānošanas reģioni)';
   var DATA = {
-    lv_riga: bangun(P, 'Rīgas reģions (Riga, Jūrmala, Ogre & Salaspils)', [
-      ['lv_rix_kota', 'Riga, Jūrmala, Ogre, Tukums & Sigulda', 56.9496, 24.1052, 'kota', 'Riga Old Town UNESCO|Riga Passenger Port|Jūrmala Beach|Sigulda|Ogre|Tukums|Saulkrasti', 0]
+    lv_riga: bangun(P, 'Rīgas reģions (Riga, Jūrmala, Ogre, Sigulda & Tukums)', [
+      ['lv_rix_kota', 'Riga, Jūrmala, Mārupe & Salaspils', 56.9496, 24.1052, 'kota', 'Riga Old Town (UNESCO)|Centrs|Pārdaugava|Riga Port|Mārupe Airport|Jūrmala Majori|Salaspils|Olaine|Ķekava', 0],
+      ['lv_rix_pieriga', 'Sigulda, Ogre, Saulkrasti & Tukums', 57.1537, 24.8598, 'mulus', 'Sigulda Turaida|Ādaži|Saulkrasti|Ogre|Lielvārde|Ikšķile|Tukums|Kandava|Engure', 0]
     ]),
-    lv_kurzeme: bangun(P, 'Kurzemes reģions (Liepāja, Ventspils & Kuldīga)', [
-      ['lv_kur_kota', 'Liepāja, Ventspils, Kuldīga & Talsi', 56.5047, 21.0108, 'pesisir', 'Liepāja Port (Feri ↔ Travemünde)|Ventspils Port (Feri ↔ Nynäshamn Swedia)|Kuldīga UNESCO|Talsi|Saldus', 0]
+    lv_kurzeme: bangun(P, 'Kurzemes reģions (Liepāja, Ventspils, Kuldīga, Talsi & Saldus)', [
+      ['lv_kur_kota', 'Liepāja, Grobiņa, Saldus & Kuldīga', 56.5047, 21.0108, 'pesisir', 'Liepāja Karosta & Port (↔ Travemünde)|Grobiņa|Pāvilosta|Aizpute|Kuldīga (UNESCO)|Skrunda|Saldus|Brocēni', 0],
+      ['lv_kur_ventspils', 'Ventspils, Talsi & Kolka (Kurzeme Utara)', 57.3937, 21.5647, 'pesisir', 'Ventspils Port (↔ Nynäshamn Swedia)|Piltene|Talsi|Sabile|Roja|Mērsrags|Dundaga|Cape Kolka', 0]
     ]),
-    lv_zemgale: bangun(P, 'Zemgales reģions (Jelgava, Bauska & Jēkabpils)', [
-      ['lv_zem_kota', 'Jelgava, Bauska, Jēkabpils & Dobele', 56.6511, 23.7214, 'mulus', 'Jelgava Palace|Rundāle Palace Bauska (Via Baltica ↔ Lituania)|Jēkabpils|Dobele|Aizkraukle', 0]
+    lv_zemgale: bangun(P, 'Zemgales reģions (Jelgava, Bauska, Dobele & Jēkabpils)', [
+      ['lv_zem_kota', 'Jelgava, Bauska, Dobele & Aizkraukle', 56.6511, 23.7214, 'mulus', 'Jelgava Palace|Ozolnieki|Dobele|Auce|Bauska|Rundāle Palace|Iecava|Vecumnieki|Aizkraukle|Koknese|Jēkabpils|Viesīte', 0]
     ]),
-    lv_vidzeme: bangun(P, 'Vidzemes reģions (Valmiera, Cēsis & Valka)', [
-      ['lv_vid_kota', 'Valmiera, Cēsis, Madona & Valka (↔ Estonia)', 57.5385, 25.4242, 'mulus', 'Valmiera|Cēsis Castle|Madona|Gulbene|Alūksne|Valka (↔ Valga Estonia)|Ainaži (Via Baltica ↔ Pärnu)', 0]
+    lv_vidzeme: bangun(P, 'Vidzemes reģions (Valmiera, Cēsis, Madona, Alūksne & Valka)', [
+      ['lv_vid_kota', 'Valmiera, Cēsis, Limbaži & Ainaži', 57.5385, 25.4242, 'mulus', 'Valmiera|Rūjiena|Mazsalaca|Limbaži|Salacgrīva|Ainaži E67 (↔ Pärnu Estonia)|Cēsis Castle|Līgatne', 0],
+      ['lv_vid_austrumi', 'Valka, Smiltene, Gulbene, Alūksne & Madona', 57.7752, 26.0101, 'mulus', 'Valka (↔ Valga Estonia)|Strenči|Smiltene|Alūksne|Ape|Gulbene|Madona|Cesvaine|Lubāna', 0]
     ]),
-    lv_latgale: bangun(P, 'Latgales reģions (Daugavpils, Rēzekne & Ludza)', [
-      ['lv_lat_kota', 'Daugavpils, Rēzekne, Krāslava & Ludza', 55.8747, 26.5362, 'mulus', 'Daugavpils Fortress|Rēzekne|Krāslava|Ludza|Terehova (M9 ↔ Rusia)|Pāternieki (↔ Belarus)', 0]
+    lv_latgale: bangun(P, 'Latgales reģions (Daugavpils, Rēzekne, Krāslava, Ludza & Balvi)', [
+      ['lv_lat_kota', 'Daugavpils, Krāslava, Preiļi & Līvāni', 55.8747, 26.5362, 'mulus', 'Daugavpils Fortress|Ilūkste|Aglona Basilica|Preiļi|Līvāni|Krāslava|Dagda|Pāternieki (↔ Belarus)', 0],
+      ['lv_lat_rezekne', 'Rēzekne, Ludza, Balvi & Terehova', 56.5103, 27.3400, 'mulus', 'Rēzekne|Viļāni|Ludza|Zilupe|Terehova M9 (↔ Rusia)|Kārsava|Balvi|Viļaka', 0]
     ])
   };
-  var A_LV = ['lv_latvia', 'Latvia', DATA, null, { lv_rix_kota: ['Riga Islamic Cultural Centre'] }, { luarNegeri: true, negara: 'lv', penduduk: { lv_riga: 998000, lv_kurzeme: 238000, lv_zemgale: 227000, lv_vidzeme: 181000, lv_latgale: 248000 } }];
+  var A_LV = ['lv_latvia', 'Latvia', DATA, null, { lv_rix_kota: ['Riga Islamic Cultural Centre', 'Riga Cathedral'] }, { luarNegeri: true, negara: 'lv', penduduk: { lv_riga: 998000, lv_kurzeme: 238000, lv_zemgale: 227000, lv_vidzeme: 181000, lv_latgale: 248000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_LV);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_LV); }
 })(typeof window !== 'undefined' ? window : this);
