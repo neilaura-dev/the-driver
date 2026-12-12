@@ -1,6 +1,5 @@
-/* asia_lengkap.js — Melengkapi 100% Negara di Benua Asia:
-   Nepal (np), Bhutan (bt), Sri Lanka (lk), Maladewa (mv), Suriah (sy), Lebanon (lb), Palestina (ps),
-   Azerbaijan (az), Georgia (ge), Armenia (am), Mongolia (mn), Korea Utara (kp). */
+/* asia_lengkap.js — Melengkapi Wilayah Kepulauan Samudra Hindia Asia:
+   Pulau Christmas (cx) & Kepulauan Cocos / Keeling (cc). */
 (function (g) {
   'use strict';
   function bangun(prov, nama, list) {
@@ -15,14 +14,14 @@
   /* === PULAU CHRISTMAS (CX) & KEPULAUAN COCOS / KEELING (CC) — Samudra Hindia Selatan Jawa === */
   var CX_DATA = {
     cx_christmas: bangun('Pulau Christmas (Samudra Hindia · Selatan Jawa)', 'Flying Fish Cove, Kampong & Drumsite', [
-      ['cx_xch_kota', 'Flying Fish Cove, Kampong & Poon Saan', -10.4212, 105.6791, 'pesisir', 'Flying Fish Cove|Kampong (Melayu Christmas)|Poon Saan|Drumsite|Silver City|The Dales|Dolly Beach', 1]
+      ['cx_xch_kota', 'Flying Fish Cove, Kampong, Silver City & Poon Saan', -10.4212, 105.6791, 'pesisir', 'Flying Fish Cove|Kampong (Melayu Christmas)|Poon Saan|Drumsite|Silver City|The Dales|Dolly Beach|Lily Beach|Ethel Beach|South Point|Christmas Island Airport', 1]
     ])
   };
   var A_CX = ['cx_christmas', 'Pulau Christmas', CX_DATA, null, { cx_xch_kota: ['Masjid Kampong Christmas Island'] }, { luarNegeri: true, negara: 'cx', penduduk: { cx_christmas: 1850 } }];
 
   var CC_DATA = {
     cc_cocos: bangun('Kepulauan Cocos / Keeling (Melayu Cocos)', 'West Island, Home Island & Direction Island', [
-      ['cc_cck_kota', 'West Island, Bantam (Home Island) & Direction Island', -12.1869, 96.8283, 'pesisir', 'West Island|Home Island (Bantam · Melayu Cocos)|Direction Island|Horsburgh Island|South Island', 1]
+      ['cc_cck_kota', 'West Island, Bantam (Home Island) & Direction Island', -12.1869, 96.8283, 'pesisir', 'West Island|Home Island (Bantam · Melayu Cocos)|Direction Island|Horsburgh Island|South Island|Pulu Keeling National Park|Trannies Beach|Cocos Airport', 1]
     ])
   };
   var A_CC = ['cc_cocos', 'Kepulauan Cocos (Keeling)', CC_DATA, null, { cc_cck_kota: ['Home Island Mosque Cocos'] }, { luarNegeri: true, negara: 'cc', penduduk: { cc_cocos: 600 } }];

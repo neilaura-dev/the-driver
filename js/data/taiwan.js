@@ -15,25 +15,25 @@
   var TW_UTARA = 'Taiwan Utara (Taipei–Keelung–Taoyuan–Yilan)';
   var DATA_UTARA = {
     tw_taipei: bangun(TW_UTARA, 'Taipei City (Ibu Kota)', [
-      ['tw_tpe_kota', 'Xinyi, Daan, Zhongzheng & Wanhua (Ximending)', 25.0330, 121.5654, 'kota', 'Xinyi (Taipei 101)|Ximending|Daan|Taipei Main Station|Shilin Night Market|Beitou|Neihu', 1]
+      ['tw_tpe_kota', 'Xinyi, Daan, Zhongzheng, Songshan & Wanhua', 25.0330, 121.5654, 'kota', 'Xinyi (Taipei 101)|Ximending|Daan|Taipei Main Station|Shilin Night Market|Beitou|Neihu|Zhongshan|Songshan|Datong|Nangang|Wenshan (Maokong)', 1]
     ]),
     tw_newtaipei: bangun(TW_UTARA, 'New Taipei City (Banqiao–Tamsui–Jiufen)', [
-      ['tw_ntp_kota', 'Banqiao, Sanchong, Tamsui & Ruifang (Jiufen)', 25.0120, 121.4657, 'kota', 'Banqiao|Xinzhuang|Tamsui Fisherman Wharf|Jiufen Old Street|Shifen|Yehliu|Port of Taipei (Bali)', 1]
+      ['tw_ntp_kota', 'Banqiao, Sanchong, Xindian, Tamsui & Ruifang', 25.0120, 121.4657, 'kota', 'Banqiao|Xinzhuang|Tamsui Fisherman Wharf|Jiufen Old Street|Shifen|Yehliu|Port of Taipei (Bali)|Zhonghe|Yonghe|Sanchong|Xindian|Wulai|Linkou', 1]
     ]),
     tw_keelung: bangun(TW_UTARA, 'Keelung City (Pelabuhan Internasional ↔ Tiongkok & Okinawa)', [
-      ['tw_kel_kota', 'Renai, Zhongzheng & Keelung Port', 25.1276, 121.7392, 'pesisir', 'Keelung Port (Feri ↔ Xiamen & Okinawa)|Miaokou Night Market|Heping Island|Badouzi', 1]
+      ['tw_kel_kota', 'Renai, Zhongzheng, Qidu & Keelung Port', 25.1276, 121.7392, 'pesisir', 'Keelung Port (Feri ↔ Xiamen & Okinawa)|Miaokou Night Market|Heping Island|Badouzi|Zhongshan Keelung|Anle|Nuannuan|Qidu|Xinyi Keelung', 1]
     ]),
     tw_taoyuan: bangun(TW_UTARA, 'Taoyuan City (Bandara Internasional TPE)', [
-      ['tw_tyn_kota', 'Taoyuan, Zhongli & Dayuan (TPE Airport)', 24.9936, 121.3010, 'kota', 'Taoyuan International Airport|Zhongli|Qingpu HSR|Daxi Old Street|Longtan', 1]
+      ['tw_tyn_kota', 'Taoyuan, Zhongli, Bade & Dayuan (TPE Airport)', 24.9936, 121.3010, 'kota', 'Taoyuan International Airport|Zhongli|Qingpu HSR|Daxi Old Street|Longtan|Bade|Pingzhen|Yangmei|Luzhu|Guishan|Fuxing', 1]
     ]),
     tw_hsinchu_city: bangun(TW_UTARA, 'Hsinchu City (Kota Teknologi / Science Park)', [
-      ['tw_hsz_kota', 'East District, North District & Hsinchu Science Park', 24.8138, 120.9675, 'kota', 'Hsinchu Science Park|Chenghuang Temple|Nanliao Harbor|Xiangshan', 1]
+      ['tw_hsz_kota', 'East District, North District & Hsinchu Science Park', 24.8138, 120.9675, 'kota', 'Hsinchu Science Park|Chenghuang Temple|Nanliao Harbor|Xiangshan|Big City Hsinchu|Qingcaohu|Eighteen Peaks|East Gate', 1]
     ]),
     tw_hsinchu: bangun(TW_UTARA, 'Hsinchu County (Zhubei–Neiwan)', [
-      ['tw_hsq_kota', 'Zhubei, Hukou & Hengshan (Neiwan)', 24.8387, 121.0177, 'gunung', 'Zhubei HSR|Neiwan Old Street|Beipu|Guanxi|Sinfong', 1]
+      ['tw_hsq_kota', 'Zhubei, Zhudong, Hukou & Hengshan (Neiwan)', 24.8387, 121.0177, 'gunung', 'Zhubei HSR|Neiwan Old Street|Beipu|Guanxi|Sinfong|Zhudong|Hukou Old Street|Xinpu|Jianshi|Wufeng Hsinchu', 1]
     ]),
     tw_yilan: bangun(TW_UTARA, 'Yilan County (Yilan–Luodong–Suao)', [
-      ['tw_ila_kota', 'Yilan City, Luodong, Jiaoxi & Suao Port', 24.7570, 121.7530, 'pesisir', 'Jiaoxi Hot Springs|Luodong Night Market|Yilan City|Suao Port|Toucheng Waiao', 1]
+      ['tw_ila_kota', 'Yilan City, Luodong, Jiaoxi & Suao Port', 24.7570, 121.7530, 'pesisir', 'Jiaoxi Hot Springs|Luodong Night Market|Yilan City|Suao Port|Toucheng Waiao|Dongshan|Wujie|Sanxing|Datong Yilan|Nan\'ao', 1]
     ])
   };
 
@@ -41,19 +41,19 @@
   var TW_TENGAH = 'Taiwan Tengah (Taichung–Miaoli–Changhua–Nantou)';
   var DATA_TENGAH = {
     tw_miaoli: bangun(TW_TENGAH, 'Miaoli County (Miaoli–Sanyi–Nanzhuang)', [
-      ['tw_zmi_kota', 'Miaoli City, Zhunan & Sanyi', 24.5602, 120.8214, 'gunung', 'Miaoli City|Zhunan|Sanyi Wood Sculpture|Shengxing Station|Nanzhuang|Dahu', 1]
+      ['tw_zmi_kota', 'Miaoli City, Toufen, Zhunan & Sanyi', 24.5602, 120.8214, 'gunung', 'Miaoli City|Zhunan|Sanyi Wood Sculpture|Shengxing Station|Nanzhuang|Dahu|Toufen|Houlong|Tongxiao|Yuanli|Tai\'an Hot Springs', 1]
     ]),
     tw_taichung: bangun(TW_TENGAH, 'Taichung City (Metropolis Tengah & Pelabuhan)', [
-      ['tw_txg_kota', 'Xitun, Central, Fengjia & Taichung Port', 24.1477, 120.6736, 'kota', 'Fengjia Night Market|Xitun|Taichung Station|Taichung Port|Gaomei Wetlands|Wufeng', 1]
+      ['tw_txg_kota', 'Xitun, Central, Fengjia, Fengyuan & Taichung Port', 24.1477, 120.6736, 'kota', 'Fengjia Night Market|Xitun|Taichung Station|Taichung Port|Gaomei Wetlands|Wufeng|Fengyuan|Dali|Taiping|Beitun|Dajia|Guguan', 1]
     ]),
     tw_changhua: bangun(TW_TENGAH, 'Changhua County (Changhua–Lukang)', [
-      ['tw_chw_kota', 'Changhua City, Lukang & Yuanlin', 24.0518, 120.5161, 'kota', 'Baguashan|Lukang Old Street|Yuanlin|Tianwei|Ershui', 1]
+      ['tw_chw_kota', 'Changhua City, Lukang, Hemei & Yuanlin', 24.0518, 120.5161, 'kota', 'Baguashan|Lukang Old Street|Yuanlin|Tianwei|Ershui|Hemei|Beidou|Xihu|Erlin|Wang Gong', 1]
     ]),
     tw_nantou: bangun(TW_TENGAH, 'Nantou County (Sun Moon Lake & Cingjing)', [
-      ['tw_ntc_kota', 'Nantou, Puli, Yuchi (Sun Moon Lake) & Renai', 23.9609, 120.9719, 'gunung', 'Sun Moon Lake|Puli|Cingjing Farm|Hehuanshan|Jiji|Xitou', 1]
+      ['tw_ntc_kota', 'Nantou, Caotun, Puli, Yuchi & Renai', 23.9609, 120.9719, 'gunung', 'Sun Moon Lake|Puli|Cingjing Farm|Hehuanshan|Jiji|Xitou|Nantou City|Caotun|Zhushan|Shuili|Xinyi Nantou', 1]
     ]),
     tw_yunlin: bangun(TW_TENGAH, 'Yunlin County (Douliu–Beigang)', [
-      ['tw_yun_kota', 'Douliu, Huwei, Beigang & Mailiao Port', 23.7092, 120.4313, 'kota', 'Douliu|Huwei HSR|Beigang Chaotian Temple|Gukeng|Mailiao Port', 1]
+      ['tw_yun_kota', 'Douliu, Huwei, Xiluo, Beigang & Mailiao Port', 23.7092, 120.4313, 'kota', 'Douliu|Huwei HSR|Beigang Chaotian Temple|Gukeng|Mailiao Port|Xiluo Bridge|Dounan|Tuku|Kouhu|Sihu', 1]
     ])
   };
 
@@ -61,19 +61,19 @@
   var TW_SELATAN = 'Taiwan Selatan (Tainan–Kaohsiung–Chiayi–Pingtung)';
   var DATA_SELATAN = {
     tw_chiayi_city: bangun(TW_SELATAN, 'Chiayi City (Gerbang Alishan)', [
-      ['tw_cyi_kota', 'East & West District (Wenhua Night Market)', 23.4801, 120.4491, 'kota', 'Chiayi Station|Wenhua Road Night Market|Hinoki Village|Lantan Lake', 1]
+      ['tw_cyi_kota', 'East & West District (Wenhua Night Market)', 23.4801, 120.4491, 'kota', 'Chiayi Station|Wenhua Road Night Market|Hinoki Village|Lantan Lake|Chiayi Park|Beimen Station|Alishan Forest Railway Garage|KANO Park', 1]
     ]),
     tw_chiayi: bangun(TW_SELATAN, 'Chiayi County (Alishan–Taibao–Budai)', [
-      ['tw_cyq_kota', 'Taibao, Alishan & Budai Port', 23.4518, 120.2555, 'gunung', 'Alishan Forest Railway|Fenqihu|Taibao HSR|Budai Port (Feri ↔ Penghu)|Dongshi', 1]
+      ['tw_cyq_kota', 'Taibao, Minxiong, Alishan & Budai Port', 23.4518, 120.2555, 'gunung', 'Alishan Forest Railway|Fenqihu|Taibao HSR|Budai Port (Feri ↔ Penghu)|Dongshi|Minxiong|Puzi|Xingang|Meishan|Zhongpu', 1]
     ]),
     tw_tainan: bangun(TW_SELATAN, 'Tainan City (Kota Sejarah Taiwan)', [
-      ['tw_tnn_kota', 'West Central, Anping & Tainan Science Park', 22.9999, 120.2269, 'kota', 'Anping Old Fort|Chihkan Tower|Garden Night Market|Tainan Science Park|Qigu Salt Mountain', 1]
+      ['tw_tnn_kota', 'West Central, Anping, Yongkang & Tainan Science Park', 22.9999, 120.2269, 'kota', 'Anping Old Fort|Chihkan Tower|Garden Night Market|Tainan Science Park|Qigu Salt Mountain|Yongkang|Xinying|Shanhua|Yujing|Guanziling|Beimen Tainan', 1]
     ]),
     tw_kaohsiung: bangun(TW_SELATAN, 'Kaohsiung City (Pelabuhan Terbesar Taiwan)', [
-      ['tw_khh_kota', 'Lingya, Yancheng (Pier-2), Zuoying & Kaohsiung Port', 22.6273, 120.3014, 'pelabuhan', 'Kaohsiung Port|Pier-2 Art Center|Zuoying HSR|Sizihwan|Cijin Island|Liuhe Night Market|Meinong', 1]
+      ['tw_khh_kota', 'Lingya, Yancheng, Fengshan, Zuoying & Kaohsiung Port', 22.6273, 120.3014, 'pelabuhan', 'Kaohsiung Port|Pier-2 Art Center|Zuoying HSR|Sizihwan|Cijin Island|Liuhe Night Market|Meinong|Fengshan|Sanmin|Gangshan|Qishan|Fo Guang Shan', 1]
     ]),
     tw_pingtung: bangun(TW_SELATAN, 'Pingtung County (Pingtung–Kenting–Donggang)', [
-      ['tw_pif_kota', 'Pingtung City, Donggang (Feri Xiaoliuqiu) & Hengchun (Kenting)', 22.5519, 120.5487, 'pesisir', 'Pingtung City|Donggang Harbor|Xiaoliuqiu|Hengchun|Kenting National Park|Eluanbi', 1]
+      ['tw_pif_kota', 'Pingtung City, Chaozhou, Donggang & Hengchun (Kenting)', 22.5519, 120.5487, 'pesisir', 'Pingtung City|Donggang Harbor|Xiaoliuqiu|Hengchun|Kenting National Park|Eluanbi|Chaozhou|Neipu|Fangliao|Checheng|Wutai', 1]
     ])
   };
 
@@ -81,19 +81,19 @@
   var TW_TIMUR = 'Taiwan Timur & Kepulauan (Hualien–Taitung–Penghu–Kinmen–Matsu)';
   var DATA_TIMUR = {
     tw_hualien: bangun(TW_TIMUR, 'Hualien County (Taroko Gorge & Pesisir Pasifik)', [
-      ['tw_hun_kota', 'Hualien City, Xiulin (Taroko) & Ruisui', 23.9872, 121.6016, 'gunung', 'Taroko Gorge|Qixingtan Beach|Hualien Port|Dongdamen Night Market|Ruisui', 1]
+      ['tw_hun_kota', 'Hualien City, Ji\'an, Xiulin (Taroko) & Ruisui', 23.9872, 121.6016, 'gunung', 'Taroko Gorge|Qixingtan Beach|Hualien Port|Dongdamen Night Market|Ruisui|Ji\'an|Shoufeng|Guangfu|Yuli|Fengbin', 1]
     ]),
     tw_taitung: bangun(TW_TIMUR, 'Taitung County (Taitung–Green Island–Orchid Island)', [
-      ['tw_ttt_kota', 'Taitung City, Chishang & Fugang Harbor', 22.7583, 121.1444, 'pesisir', 'Taitung Tiehua Village|Fugang Harbor|Chishang Brown Boulevard|Luye|Green Island|Orchid Island', 1]
+      ['tw_ttt_kota', 'Taitung City, Chishang, Chenggong & Fugang Harbor', 22.7583, 121.1444, 'pesisir', 'Taitung Tiehua Village|Fugang Harbor|Chishang Brown Boulevard|Luye|Green Island|Orchid Island|Guanshan|Chenggong|Zhiben Hot Springs|Taimali', 1]
     ]),
     tw_penghu: bangun(TW_TIMUR, 'Penghu County (Kepulauan Pescadores)', [
-      ['tw_mzg_kota', 'Magong City, Xiyu & Qimei (Feri ↔ Budai/Kaohsiung)', 23.5712, 119.5793, 'pesisir', 'Magong Harbor|Penghu Great Bridge|Twin Hearts Stone Weir Qimei|Shanshui Beach', 1]
+      ['tw_mzg_kota', 'Magong City, Huxi, Baisha, Xiyu & Qimei', 23.5712, 119.5793, 'pesisir', 'Magong Harbor|Penghu Great Bridge|Twin Hearts Stone Weir Qimei|Shanshui Beach|Huxi|Baisha|Xiyu|Wang\'an|Jibei Island', 1]
     ]),
     tw_kinmen: bangun(TW_TIMUR, 'Kinmen County (Pulau Kinmen ↔ Xiamen)', [
-      ['tw_knh_kota', 'Jincheng, Jinhu & Shuitou Pier (Feri Mini Three Links ↔ Xiamen)', 24.4493, 118.3767, 'pesisir', 'Shuitou Pier (Feri ↔ Xiamen)|Jincheng|Zhaishan Tunnel|Juguang Tower|Kinmen Airport', 1]
+      ['tw_knh_kota', 'Jincheng, Jinhu, Jinsha & Shuitou Pier', 24.4493, 118.3767, 'pesisir', 'Shuitou Pier (Feri ↔ Xiamen)|Jincheng|Zhaishan Tunnel|Juguang Tower|Kinmen Airport|Jinhu|Jinsha|Jinning|Lieyu (Little Kinmen)', 1]
     ]),
     tw_lienchiang: bangun(TW_TIMUR, 'Lienchiang County (Kepulauan Matsu ↔ Fuzhou)', [
-      ['tw_mfk_kota', 'Nangan, Beigan & Dongyin (Feri ↔ Keelung/Fuzhou)', 26.1506, 119.9499, 'pesisir', 'Nangan Fuao Port|Beigan Qinbi Village|Dongyin Lighthouse|Blue Tears', 1]
+      ['tw_mfk_kota', 'Nangan, Beigan, Juguang & Dongyin', 26.1506, 119.9499, 'pesisir', 'Nangan Fuao Port|Beigan Qinbi Village|Dongyin Lighthouse|Blue Tears|Juguang (Dongju & Xiju)|Matsu Nangan Airport|Beihai Tunnel', 1]
     ])
   };
 
