@@ -15,34 +15,34 @@
   var AF_TENGAH = 'Afghanistan Tengah & Timur (Kabul–Jalalabad–Torkham)';
   var DATA_TENGAH = {
     af_kabul: bangun(AF_TENGAH, 'Provinsi Kabul (Ibu Kota)', [
-      ['af_kbl_kota', 'Shahr-e Naw, Pul-e Khishti & Darul Aman', 34.5553, 69.2075, 'kota', 'Shahr-e Naw|Pul-e Khishti Mosque|Darul Aman Palace|Babur Gardens|Paghman']
+      ['af_kbl_kota', 'Shahr-e Naw, Pul-e Khishti, Wazir Akbar Khan & Paghman', 34.5553, 69.2075, 'kota', 'Shahr-e Naw|Pul-e Khishti Mosque|Darul Aman Palace|Babur Gardens|Paghman|Wazir Akbar Khan|Karte Char|Deh Sabz|Bagrami|Surobi|Mir Bacha Kot']
     ]),
     af_kapisa: bangun(AF_TENGAH, 'Provinsi Kapisa (Mahmud-i-Raqi)', [
-      ['af_kap_kota', 'Mahmud-i-Raqi & Nijrab', 35.0200, 69.3300, 'gunung', 'Mahmud-i-Raqi|Tagab|Nijrab']
+      ['af_kap_kota', 'Mahmud-i-Raqi, Kohistan, Tagab & Nijrab', 35.0200, 69.3300, 'gunung', 'Mahmud-i-Raqi|Tagab|Nijrab|Hesa Awal Kohistan|Hesa Duwum Kohistan|Koh Band|Alasay']
     ]),
     af_parwan: bangun(AF_TENGAH, 'Provinsi Parwan (Charikar–Salang Tunnel)', [
-      ['af_prw_kota', 'Charikar, Bagram & Terowongan Salang', 35.0136, 69.1714, 'gunung', 'Charikar|Bagram|Salang Pass & Tunnel|Jabal Saraj']
+      ['af_prw_kota', 'Charikar, Bagram, Ghorband & Terowongan Salang', 35.0136, 69.1714, 'gunung', 'Charikar|Bagram|Salang Pass & Tunnel|Jabal Saraj|Syahgird (Ghorband)|Shinwari|Kohi Safi|Sheikh Ali|Sayed Khel']
     ]),
     af_wardak: bangun(AF_TENGAH, 'Provinsi Maidan Wardak', [
-      ['af_wrd_kota', 'Maidan Shahr & Behsud', 34.3956, 68.8662, 'gunung', 'Maidan Shahr|Saydabad|Behsud']
+      ['af_wrd_kota', 'Maidan Shahr, Saydabad, Jalrez & Behsud', 34.3956, 68.8662, 'gunung', 'Maidan Shahr|Saydabad|Behsud|Jalrez|Nirkh|Chak Wardak|Day Mirdad|Jaghatu']
     ]),
     af_logar: bangun(AF_TENGAH, 'Provinsi Logar', [
-      ['af_lgr_kota', 'Pul-i-Alam & Baraki Barak', 33.9953, 69.0227, 'gunung', 'Pul-i-Alam|Mohammad Agha|Baraki Barak']
+      ['af_lgr_kota', 'Pul-i-Alam, Mohammad Agha & Baraki Barak', 33.9953, 69.0227, 'gunung', 'Pul-i-Alam|Mohammad Agha|Baraki Barak|Charkh|Kharwar|Khoshi|Azra|Mes Aynak']
     ]),
     af_nangarhar: bangun(AF_TENGAH, 'Provinsi Nangarhar (Jalalabad & Torkham ↔ Peshawar)', [
-      ['af_nng_kota', 'Jalalabad & Pos Torkham Khyber Pass', 34.4265, 70.4515, 'bukit', 'Jalalabad|Torkham Border (↔ Khyber Pass Peshawar Pakistan)|Darunta|Behsud']
+      ['af_nng_kota', 'Jalalabad, Surkh Rod, Khogyani & Pos Torkham', 34.4265, 70.4515, 'bukit', 'Jalalabad|Torkham Border (↔ Khyber Pass Peshawar Pakistan)|Darunta|Behsud|Surkh Rod|Kama|Khogyani|Shinwar|Achin|Bati Kot|Kuz Kunar']
     ]),
     af_laghman: bangun(AF_TENGAH, 'Provinsi Laghman', [
-      ['af_lgh_kota', 'Mihtarlam & Alingar', 34.6711, 70.2094, 'gunung', 'Mihtarlam|Alingar|Qarghayi']
+      ['af_lgh_kota', 'Mihtarlam, Alingar, Alishing & Qarghayi', 34.6711, 70.2094, 'gunung', 'Mihtarlam|Alingar|Qarghayi|Alishing|Dawlat Shah|Badpakh']
     ]),
     af_kunar: bangun(AF_TENGAH, 'Provinsi Kunar', [
-      ['af_knr_kota', 'Asadabad & Pech Valley', 34.8731, 71.1470, 'gunung', 'Asadabad|Chawkay|Naray']
+      ['af_knr_kota', 'Asadabad, Pech Valley, Nurgal & Naray', 34.8731, 71.1470, 'gunung', 'Asadabad|Chawkay|Naray|Nurgal|Manogi|Wata Pur|Dangam|Bar Kunar|Ghaziabad']
     ]),
     af_nuristan: bangun(AF_TENGAH, 'Provinsi Nuristan', [
-      ['af_nrs_kota', 'Parun & Kamdesh (Hindu Kush)', 35.4200, 70.9200, 'gunung', 'Parun|Kamdesh|Wama']
+      ['af_nrs_kota', 'Parun, Kamdesh, Nurgram & Barg-i Matal', 35.4200, 70.9200, 'gunung', 'Parun|Kamdesh|Wama|Nurgram|Barg-i Matal|Waygal|Du Ab|Mandol']
     ]),
     af_panjshir: bangun(AF_TENGAH, 'Provinsi Panjshir (Lembah Panjshir)', [
-      ['af_pnj_kota', 'Bazarak & Lembah Panjshir', 35.3130, 69.5150, 'gunung', 'Bazarak|Rukha|Anaba']
+      ['af_pnj_kota', 'Bazarak, Rokha, Anaba & Lembah Panjshir', 35.3130, 69.5150, 'gunung', 'Bazarak|Rokha|Anaba|Khenj|Shutul|Dara|Paryan|Abshar']
     ])
   };
 
@@ -50,31 +50,31 @@
   var AF_UTARA = 'Afghanistan Utara (Mazar-i-Sharif–Kunduz–Badakhshan)';
   var DATA_UTARA = {
     af_balkh: bangun(AF_UTARA, 'Provinsi Balkh (Mazar-i-Sharif ↔ Termez Uzbekistan)', [
-      ['af_blk_kota', 'Mazar-i-Sharif (Masjid Biru) & Hairatan', 36.7090, 67.1109, 'kota', 'Blue Mosque Mazar-i-Sharif|Balkh Ancient City|Hairatan Bridge (↔ Termez Uzbekistan)']
+      ['af_blk_kota', 'Mazar-i-Sharif (Masjid Biru), Balkh & Hairatan', 36.7090, 67.1109, 'kota', 'Blue Mosque Mazar-i-Sharif|Balkh Ancient City|Hairatan Bridge (↔ Termez Uzbekistan)|Dehdadi|Khulm|Nahr-e Shahi|Dawlatabad|Sholgara|Chimtal|Charbolak']
     ]),
     af_kunduz: bangun(AF_UTARA, 'Provinsi Kunduz (Sher Khan Bandar ↔ Tajikistan)', [
-      ['af_knd_kota', 'Kunduz & Jembatan Sher Khan Bandar', 36.7286, 68.8681, 'mulus', 'Kunduz|Sher Khan Bandar (↔ Panji Poyon Tajikistan)|Imam Sahib']
+      ['af_knd_kota', 'Kunduz, Khanabad, Imam Sahib & Sher Khan Bandar', 36.7286, 68.8681, 'mulus', 'Kunduz|Sher Khan Bandar (↔ Panji Poyon Tajikistan)|Imam Sahib|Khanabad|Aliabad|Chardara|Dasht-e Archi|Qalay-i-Zal']
     ]),
     af_takhar: bangun(AF_UTARA, 'Provinsi Takhar', [
-      ['af_tkh_kota', 'Taloqan & Rustaq', 36.7361, 69.5345, 'gunung', 'Taloqan|Farkhar|Rustaq']
+      ['af_tkh_kota', 'Taloqan, Farkhar, Warsaj & Rustaq', 36.7361, 69.5345, 'gunung', 'Taloqan|Farkhar|Rustaq|Ishkamish|Khwaja Ghar|Yangi Qala|Warsaj|Bangi|Chah Ab|Ai-Khanoum']
     ]),
     af_badakhshan: bangun(AF_UTARA, 'Provinsi Badakhshan (Fayzabad & Koridor Wakhan)', [
-      ['af_bdk_kota', 'Fayzabad, Ishkashim & Koridor Wakhan', 37.1166, 70.5800, 'gunung', 'Fayzabad|Ishkashim (↔ Pamir Tajikistan)|Wakhan Corridor']
+      ['af_bdk_kota', 'Fayzabad, Baharak, Ishkashim & Koridor Wakhan', 37.1166, 70.5800, 'gunung', 'Fayzabad|Ishkashim (↔ Pamir Tajikistan)|Wakhan Corridor|Baharak|Jurm|Kishim|Zebak|Shighnan|Kuran wa Munjan|Ragh']
     ]),
     af_baghlan: bangun(AF_UTARA, 'Provinsi Baghlan', [
-      ['af_bgl_kota', 'Puli Khumri & Baghlan', 35.9446, 68.7151, 'gunung', 'Puli Khumri|Baghlan|Doshi']
+      ['af_bgl_kota', 'Puli Khumri, Baghlan, Andarab & Doshi', 35.9446, 68.7151, 'gunung', 'Puli Khumri|Baghlan|Doshi|Andarab|Nahrin|Khinjan|Burka|Tala wa Barfak|Dahana-i Ghori']
     ]),
     af_samangan: bangun(AF_UTARA, 'Provinsi Samangan (Aybak)', [
-      ['af_smg_kota', 'Aybak & Takht-e Rostam', 36.2647, 68.0155, 'gunung', 'Aybak|Takht-e Rostam|Khulm']
+      ['af_smg_kota', 'Aybak, Takht-e Rostam, Khulm & Dara-i Suf', 36.2647, 68.0155, 'gunung', 'Aybak|Takht-e Rostam|Khulm|Hazrat Sultan|Ruyi Du Ab|Dara-i Suf Bala|Dara-i Suf Payin|Feroz Nakhchir']
     ]),
     af_jawzjan: bangun(AF_UTARA, 'Provinsi Jawzjan', [
-      ['af_jwz_kota', 'Sheberghan & Aqcha', 36.6676, 65.7529, 'tanah', 'Sheberghan|Aqcha|Khamyab']
+      ['af_jwz_kota', 'Sheberghan, Aqcha, Mingajik & Khamyab', 36.6676, 65.7529, 'tanah', 'Sheberghan|Aqcha|Khamyab|Mingajik|Fayzabad Jawzjan|Qarqin|Darzab|Mardyan|Khwaja Du Koh']
     ]),
     af_saripul: bangun(AF_UTARA, 'Provinsi Sar-e Pol', [
-      ['af_srp_kota', 'Sar-e Pol & Sangcharak', 36.2154, 65.9325, 'gunung', 'Sar-e Pol|Sangcharak|Balkhab']
+      ['af_srp_kota', 'Sar-e Pol, Sangcharak, Sozma Qala & Balkhab', 36.2154, 65.9325, 'gunung', 'Sar-e Pol|Sangcharak|Balkhab|Sozma Qala|Sayyad|Gosfandi|Kohistanat']
     ]),
     af_faryab: bangun(AF_UTARA, 'Provinsi Faryab', [
-      ['af_fry_kota', 'Maymana & Andkhoy', 35.9214, 64.7836, 'tanah', 'Maymana|Andkhoy|Dawlatabad']
+      ['af_fry_kota', 'Maymana, Andkhoy, Qaysar & Dawlatabad', 35.9214, 64.7836, 'tanah', 'Maymana|Andkhoy|Dawlatabad|Qaysar|Pashtun Kot|Shirin Tagab|Almar|Khani Chahar Bagh|Bilchiragh']
     ])
   };
 
@@ -82,22 +82,22 @@
   var AF_BARAT = 'Afghanistan Barat (Herat–Islam Qala–Bamyan)';
   var DATA_BARAT = {
     af_herat: bangun(AF_BARAT, 'Provinsi Herat (Islam Qala ↔ Iran & Torghundi ↔ Turkmenistan)', [
-      ['af_hea_kota', 'Herat Citadel, Islam Qala & Torghundi', 34.3529, 62.2040, 'kota', 'Herat Great Mosque|Herat Citadel|Islam Qala Border (↔ Mashhad Iran)|Torghundi (↔ Mary Turkmenistan)']
+      ['af_hea_kota', 'Herat Citadel, Injil, Shindand, Islam Qala & Torghundi', 34.3529, 62.2040, 'kota', 'Herat Great Mosque|Herat Citadel|Islam Qala Border (↔ Mashhad Iran)|Torghundi (↔ Mary Turkmenistan)|Injil|Guzara|Shindand|Karukh|Obe|Kushk|Chishti Sharif|Ghoryan']
     ]),
     af_badghis: bangun(AF_BARAT, 'Provinsi Badghis', [
-      ['af_bdg_kota', 'Qala-e Naw & Bala Murghab', 34.9874, 63.1289, 'gunung', 'Qala-e Naw|Bala Murghab|Sabzak Pass']
+      ['af_bdg_kota', 'Qala-e Naw, Bala Murghab, Qadis & Jawand', 34.9874, 63.1289, 'gunung', 'Qala-e Naw|Bala Murghab|Sabzak Pass|Qadis|Jawand|Ab Kamari|Muqur|Ghormach']
     ]),
     af_ghor: bangun(AF_BARAT, 'Provinsi Ghor (Minaret Jam)', [
-      ['af_ghr_kota', 'Chaghcharan & Minaret Jam (UNESCO)', 34.5225, 65.2517, 'gunung', 'Chaghcharan (Firozkoh)|Minaret of Jam (UNESCO)|Shahrak']
+      ['af_ghr_kota', 'Chaghcharan (Firozkoh), Lal wa Sarjangal & Minaret Jam', 34.5225, 65.2517, 'gunung', 'Chaghcharan (Firozkoh)|Minaret of Jam (UNESCO)|Shahrak|Lal wa Sarjangal|Dawlat Yar|Taywara|Tulak|Saghar|Pasaband']
     ]),
     af_bamyan: bangun(AF_BARAT, 'Provinsi Bamyan (Band-e Amir)', [
-      ['af_bmy_kota', 'Lembah Bamyan & Danau Band-e Amir', 34.8100, 67.8212, 'gunung', 'Bamyan Valley (UNESCO)|Band-e Amir National Park|Shibar Pass']
+      ['af_bmy_kota', 'Lembah Bamyan, Yakawlang, Panjab & Band-e Amir', 34.8100, 67.8212, 'gunung', 'Bamyan Valley (UNESCO)|Band-e Amir National Park|Shibar Pass|Yakawlang|Panjab|Waras|Kahmard|Saighan']
     ]),
     af_daykundi: bangun(AF_BARAT, 'Provinsi Daykundi', [
-      ['af_dyk_kota', 'Nili & Shahristan', 33.7633, 66.1303, 'gunung', 'Nili|Shahristan|Miramor']
+      ['af_dyk_kota', 'Nili, Shahristan, Ashtarlay & Miramor', 33.7633, 66.1303, 'gunung', 'Nili|Shahristan|Miramor|Ashtarlay|Khadir|Kiti|Sangtakht|Kajran']
     ]),
     af_farah: bangun(AF_BARAT, 'Provinsi Farah', [
-      ['af_frh_kota', 'Farah & Anar Dara', 32.3745, 62.1164, 'tanah', 'Farah Citadel|Delaram|Bakwa']
+      ['af_frh_kota', 'Farah, Anar Dara, Bala Buluk & Bakwa', 32.3745, 62.1164, 'tanah', 'Farah Citadel|Delaram|Bakwa|Anar Dara|Bala Buluk|Gulistan|Khaki Safed|Lash wa Juwayn|Pur Chaman|Qala-i-Kah']
     ])
   };
 
@@ -105,31 +105,31 @@
   var AF_SELATAN = 'Afghanistan Selatan & Tenggara (Kandahar–Ghazni–Helmand)';
   var DATA_SELATAN = {
     af_kandahar: bangun(AF_SELATAN, 'Provinsi Kandahar (Spin Boldak ↔ Chaman Pakistan)', [
-      ['af_kdh_kota', 'Kandahar & Pos Spin Boldak', 31.6289, 65.7372, 'tanah', 'Kandahar Shrine of the Cloak|Arghandab|Spin Boldak Border (↔ Chaman Pakistan)']
+      ['af_kdh_kota', 'Kandahar, Arghandab, Panjwayi & Pos Spin Boldak', 31.6289, 65.7372, 'tanah', 'Kandahar Shrine of the Cloak|Arghandab|Spin Boldak Border (↔ Chaman Pakistan)|Daman|Panjwayi|Maiwand|Zhari|Shah Wali Kot|Maruf|Khakrez']
     ]),
     af_helmand: bangun(AF_SELATAN, 'Provinsi Helmand', [
-      ['af_hlm_kota', 'Lashkar Gah, Gereshk & Kajaki', 31.5938, 64.3716, 'tanah', 'Lashkar Gah|Bost Arch|Gereshk|Kajaki']
+      ['af_hlm_kota', 'Lashkar Gah, Gereshk, Sangin, Marjah & Kajaki', 31.5938, 64.3716, 'tanah', 'Lashkar Gah|Bost Arch|Gereshk (Nahri Saraj)|Kajaki|Sangin|Musa Qala|Nad Ali (Marjah)|Garmsir|Nawa-i-Barakzayi|Dishu']
     ]),
     af_nimruz: bangun(AF_SELATAN, 'Provinsi Nimruz (Zaranj ↔ Zahedan Iran)', [
-      ['af_nmz_kota', 'Zaranj & Jembatan Silk Road (↔ Iran)', 30.9601, 61.8603, 'tanah', 'Zaranj|Abrisham Bridge (↔ Zahedan/Zabol Iran)|Delaram']
+      ['af_nmz_kota', 'Zaranj, Kang, Chakhansur & Jembatan Abrisham', 30.9601, 61.8603, 'tanah', 'Zaranj|Abrisham Bridge (↔ Zahedan/Zabol Iran)|Delaram|Kang|Chakhansur|Chahar Burjak|Khash Rod']
     ]),
     af_uruzgan: bangun(AF_SELATAN, 'Provinsi Uruzgan', [
-      ['af_urz_kota', 'Tarin Kowt & Dihrawud', 32.6269, 65.8732, 'gunung', 'Tarin Kowt|Dihrawud|Chora']
+      ['af_urz_kota', 'Tarin Kowt, Dihrawud, Chora & Gizab', 32.6269, 65.8732, 'gunung', 'Tarin Kowt|Dihrawud|Chora|Gizab|Khas Uruzgan|Shahidi Hassas']
     ]),
     af_zabul: bangun(AF_SELATAN, 'Provinsi Zabul', [
-      ['af_zbl_kota', 'Qalat & Shah Joy', 32.1062, 66.9069, 'tanah', 'Qalat Zabul|Shah Joy|Shinkay']
+      ['af_zbl_kota', 'Qalat, Shah Joy, Arghandab & Shinkay', 32.1062, 66.9069, 'tanah', 'Qalat Zabul|Shah Joy|Shinkay|Tarnak wa Jaldak|Mizana|Daychopan|Atghar|Shamulzayi']
     ]),
     af_ghazni: bangun(AF_SELATAN, 'Provinsi Ghazni', [
-      ['af_ghz_kota', 'Ghazni Minarets & Qarabagh', 33.5451, 68.4174, 'gunung', 'Ghazni Minarets|Citadel of Ghazni|Qarabagh']
+      ['af_ghz_kota', 'Ghazni Minarets, Jaghori, Andar & Qarabagh', 33.5451, 68.4174, 'gunung', 'Ghazni Minarets|Citadel of Ghazni|Qarabagh|Jaghori|Andar|Muqur Ghazni|Malistan|Nahur|Giro|Gelan']
     ]),
     af_paktika: bangun(AF_SELATAN, 'Provinsi Paktika', [
-      ['af_pkt_kota', 'Sharana & Urgun', 33.1464, 68.7921, 'gunung', 'Sharana|Urgun|Bermel']
+      ['af_pkt_kota', 'Sharana, Urgun, Yahyakhel & Bermel', 33.1464, 68.7921, 'gunung', 'Sharana|Urgun|Bermel|Mata Khan|Yusuf Khel|Ziruk|Gomal|Sar Hawza|Wazakhwa']
     ]),
     af_paktiya: bangun(AF_SELATAN, 'Provinsi Paktiya', [
-      ['af_pky_kota', 'Gardez & Zurmat', 33.5974, 69.2259, 'gunung', 'Gardez Bala Hissar|Zurmat|Chamkani']
+      ['af_pky_kota', 'Gardez, Zurmat, Ahmadabad & Chamkani', 33.5974, 69.2259, 'gunung', 'Gardez Bala Hissar|Zurmat|Chamkani|Sayed Karam|Zazi Aryob|Ahmadabad|Shwak|Jani Khel']
     ]),
     af_khost: bangun(AF_SELATAN, 'Provinsi Khost (Ghulam Khan ↔ Waziristan)', [
-      ['af_kht_kota', 'Khost & Pos Ghulam Khan', 33.3395, 69.9204, 'gunung', 'Khost City|Ghulam Khan Border (↔ Pakistan)|Sabari']
+      ['af_kht_kota', 'Khost, Sabari, Tani & Pos Ghulam Khan', 33.3395, 69.9204, 'gunung', 'Khost City|Ghulam Khan Border (↔ Pakistan)|Sabari|Tani|Mandozayi|Ismail Khel|Musakhel|Nadir Shah Kot|Jaji Maydan']
     ])
   };
 

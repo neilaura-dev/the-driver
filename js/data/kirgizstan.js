@@ -14,35 +14,35 @@
   var KG_UTARA = 'Kirgizstan Utara (Bishkek–Chuy–Issyk-Kul–Naryn)';
   var DATA_UTARA = {
     kg_bishkek: bangun(KG_UTARA, 'Kota Bishkek (Ibu Kota Kirgizstan)', [
-      ['kg_fru_kota', 'Ala-Too Square, Osh Bazaar & Ala-Archa', 42.8746, 74.5698, 'kota', 'Ala-Too Square|Osh Bazaar|Imam Sarakhsi Central Mosque|Ala-Archa Gorge']
+      ['kg_fru_kota', 'Ala-Too Square, Osh Bazaar & Ala-Archa', 42.8746, 74.5698, 'kota', 'Ala-Too Square|Osh Bazaar|Imam Sarakhsi Central Mosque|Ala-Archa Gorge|Dordoi Bazaar|Pervomaysky|Sverdlovsky|Oktyabrsky|Leninsky|Manas Airport']
     ]),
     kg_chuy: bangun(KG_UTARA, 'Oblast Chuy (Tokmok–Korday ↔ Almaty)', [
-      ['kg_chu_kota', 'Tokmok (Menara Burana), Kant & Pos Ak-Jol/Korday', 42.8419, 75.3015, 'mulus', 'Burana Tower Tokmok|Ak-Jol Border (↔ Korday Kazakhstan)|Kant|Kara-Balta']
+      ['kg_chu_kota', 'Tokmok (Menara Burana), Kant, Sokuluk & Pos Korday', 42.8419, 75.3015, 'mulus', 'Burana Tower Tokmok|Ak-Jol Border (↔ Korday Kazakhstan)|Kant|Kara-Balta|Sokuluk|Belovodskoye|Kemin|Chon-Kemin|Shopokov|Lebedinovka']
     ]),
     kg_talas: bangun(KG_UTARA, 'Oblast Talas', [
-      ['kg_tls_kota', 'Talas & Manas Ordo', 42.5228, 72.2427, 'gunung', 'Talas|Manas Ordo Complex|Besh-Tash']
+      ['kg_tls_kota', 'Talas, Manas Ordo, Bakay-Ata & Kyzyl-Adyr', 42.5228, 72.2427, 'gunung', 'Talas|Manas Ordo Complex|Besh-Tash|Bakay-Ata|Kyzyl-Adyr|Pokrovka|Kirov Reservoir|Sheker']
     ]),
     kg_issyk_kul: bangun(KG_UTARA, 'Oblast Issyk-Kul (Danau Alpen Issyk-Kul–Karakol)', [
-      ['kg_isk_kota', 'Cholpon-Ata, Karakol & Balykchy', 42.4907, 78.3936, 'gunung', 'Cholpon-Ata|Lake Issyk-Kul|Karakol Dungan Mosque|Jeti-Oguz|Balykchy']
+      ['kg_isk_kota', 'Cholpon-Ata, Karakol, Bokonbayevo & Balykchy', 42.4907, 78.3936, 'gunung', 'Cholpon-Ata|Lake Issyk-Kul|Karakol Dungan Mosque|Jeti-Oguz|Balykchy|Bokonbayevo|Tamga|Kyzyl-Suu|Tup|Barskoon|Grigorievka|Altyn-Arashan']
     ]),
     kg_naryn: bangun(KG_UTARA, 'Oblast Naryn (Song-Kul–Torugart Pass)', [
-      ['kg_nar_kota', 'Naryn, Tash Rabat & Torugart Pass', 41.4287, 75.9911, 'gunung', 'Naryn|Song-Kul Lake|Tash Rabat Caravanserai|At-Bashi|Torugart Pass']
+      ['kg_nar_kota', 'Naryn, Kochkor, Tash Rabat & Torugart Pass', 41.4287, 75.9911, 'gunung', 'Naryn|Song-Kul Lake|Tash Rabat Caravanserai|At-Bashi|Torugart Pass (↔ Xinjiang Tiongkok)|Kochkor|Chaek|Baetov|Jumgal|Kazarman']
     ])
   };
 
   var KG_SELATAN = 'Kirgizstan Selatan (Osh–Jalal-Abad–Batken–Irkeshtam)';
   var DATA_SELATAN = {
     kg_jalalabad: bangun(KG_SELATAN, 'Oblast Jalal-Abad (Arslanbob–Toktogul)', [
-      ['kg_jlb_kota', 'Jalal-Abad, Toktogul & Arslanbob', 40.9333, 73.0000, 'gunung', 'Jalal-Abad|Arslanbob Walnut Forest|Toktogul Reservoir|Sary-Chelek']
+      ['kg_jlb_kota', 'Jalal-Abad, Toktogul, Tash-Komur & Arslanbob', 40.9333, 73.0000, 'gunung', 'Jalal-Abad|Arslanbob Walnut Forest|Toktogul Reservoir|Sary-Chelek|Bazar-Korgon|Tash-Komur|Kara-Kul|Mailuu-Suu|Kerben|Suzak|Kochkor-Ata']
     ]),
     kg_osh_city: bangun(KG_SELATAN, 'Kota Osh (Gerbang Uzbekistan & Pamir)', [
-      ['kg_oss_kota', 'Sulaiman-Too Sacred Mountain & Jayma Bazaar', 40.5140, 72.8161, 'kota', 'Sulaiman-Too (UNESCO)|Jayma Bazaar Osh|Dustlik Border (↔ Andijan Uzbekistan)']
+      ['kg_oss_kota', 'Sulaiman-Too Sacred Mountain & Jayma Bazaar', 40.5140, 72.8161, 'kota', 'Sulaiman-Too (UNESCO)|Jayma Bazaar Osh|Dustlik Border (↔ Andijan Uzbekistan)|Ak-Buura River|Navoi Park Osh|Toloikon|Kyrgyz-Chek|Alay Square']
     ]),
     kg_osh: bangun(KG_SELATAN, 'Oblast Osh (Sary-Tash–Irkeshtam ↔ Kashgar Tiongkok)', [
-      ['kg_osh_kota', 'Uzgen, Sary-Tash & Pos Irkeshtam', 40.2000, 73.2500, 'gunung', 'Uzgen Minaret|Sary-Tash (Simpang Pamir M41)|Irkeshtam Pass (↔ Kashgar Tiongkok)|Alay Valley']
+      ['kg_osh_kota', 'Uzgen, Kara-Suu, Nookat, Sary-Tash & Pos Irkeshtam', 40.2000, 73.2500, 'gunung', 'Uzgen Minaret|Sary-Tash (Simpang Pamir M41)|Irkeshtam Pass (↔ Kashgar Tiongkok)|Alay Valley|Kara-Suu|Nookat|Gulcha|Aravan|Kara-Kulja|Daroot-Korgon']
     ]),
     kg_batken: bangun(KG_SELATAN, 'Oblast Batken', [
-      ['kg_btk_kota', 'Batken, Kyzyl-Kiya & Sulukta', 40.0626, 70.8194, 'gunung', 'Batken|Kyzyl-Kiya|Isfana|Aigul Flower Reserve']
+      ['kg_btk_kota', 'Batken, Kyzyl-Kiya, Kadamjay & Razzaqov', 40.0626, 70.8194, 'gunung', 'Batken|Kyzyl-Kiya|Razzaqov (Isfana)|Aigul Flower Reserve|Kadamjay|Sulukta|Aidarken|Leilek|Kara-Bulak']
     ])
   };
 

@@ -14,19 +14,19 @@
   var TJ_P = 'Republik Tajikistan (5 Wilayah · Pamir Highway M41)';
   var TJ_DATA = {
     tj_dushanbe: bangun(TJ_P, 'Kota Dushanbe (Ibu Kota Tajikistan)', [
-      ['tj_dyu_kota', 'Rudaki Avenue, Somoni & Masjid Agung Dushanbe', 38.5598, 68.7870, 'kota', 'Rudaki Park|Dushanbe Central Mosque|National Museum|Somoni Monument|Mehrgon Bazaar']
+      ['tj_dyu_kota', 'Rudaki Avenue, Somoni & Masjid Agung Dushanbe', 38.5598, 68.7870, 'kota', 'Rudaki Park|Dushanbe Central Mosque|National Museum|Somoni Monument|Mehrgon Bazaar|Ismoili Somoni|Firdavsi|Shohmansur|Sino District|Navruz Palace']
     ]),
     tj_sughd: bangun(TJ_P, 'Provinsi Sughd (Khujand–Panjakent–Istaravshan ↔ Uzbekistan)', [
-      ['tj_sgd_kota', 'Khujand, Istaravshan & Panjakent', 40.2833, 69.6333, 'gunung', 'Khujand Arbob Palace|Panjshanbe Bazaar|Anzob Tunnel|Istaravshan|Panjakent|Oybek Border (↔ Tashkent)']
+      ['tj_sgd_kota', 'Khujand, Istaravshan, Isfara & Panjakent', 40.2833, 69.6333, 'gunung', 'Khujand Arbob Palace|Panjshanbe Bazaar|Anzob Tunnel|Istaravshan|Panjakent (Sarazm UNESCO)|Oybek Border (↔ Tashkent)|Isfara|Konibodom|Buston|Guliston (Kayrakkum)|Ayni|Iskanderkul Lake']
     ]),
     tj_rrs: bangun(TJ_P, 'Wilayah Subordinasi Republik / RRS (Hisor–Vahdat–Rasht)', [
-      ['tj_rrs_kota', 'Hisor Fortress, Vahdat, Tursunzoda & Rasht', 38.5250, 68.5500, 'gunung', 'Hisor Fortress|Vahdat|Nurek Dam|Tursunzoda|Garm (Rasht Valley)']
+      ['tj_rrs_kota', 'Hisor Fortress, Vahdat, Rogun, Tursunzoda & Rasht', 38.5250, 68.5500, 'gunung', 'Hisor Fortress|Vahdat|Nurek Dam|Tursunzoda|Garm (Rasht Valley)|Rogun Dam|Varzob Gorge|Fayzobod|Shahrinav|Rudaki District|Lakhsh']
     ]),
     tj_khatlon: bangun(TJ_P, 'Provinsi Khatlon (Bokhtar–Kulob ↔ Kunduz Afghanistan)', [
-      ['tj_kht_kota', 'Bokhtar, Kulob & Jembatan Panji Poyon', 37.8364, 68.7803, 'mulus', 'Bokhtar (Qurghonteppa)|Kulob|Hulbuk Fortress|Panji Poyon Bridge (↔ Kunduz Afghanistan)']
+      ['tj_kht_kota', 'Bokhtar, Kulob, Dangara & Jembatan Panji Poyon', 37.8364, 68.7803, 'mulus', 'Bokhtar (Qurghonteppa)|Kulob|Hulbuk Fortress|Panji Poyon Bridge (↔ Kunduz Afghanistan)|Dangara|Yovon|Vose|Farkhor|Shahritus|Qubodiyon|Levakant|Baljuvon']
     ]),
     tj_gbao: bangun(TJ_P, 'Gorno-Badakhshan / Pamir (Khorog–Murgab ↔ Kirgizstan)', [
-      ['tj_gba_kota', 'Khorog, Murgab & Wakhan (Pamir Highway M41)', 37.4917, 71.5530, 'gunung', 'Khorog|Murgab (Pamir 3650m)|Kyzyl-Art Pass (↔ Sary-Tash Kirgizstan)|Wakhan Valley|Ishkashim']
+      ['tj_gba_kota', 'Khorog, Murgab, Rushon & Wakhan (Pamir M41)', 37.4917, 71.5530, 'gunung', 'Khorog|Murgab (Pamir 3650m)|Kyzyl-Art Pass (↔ Sary-Tash Kirgizstan)|Wakhan Valley|Ishkashim|Rushon|Vanj|Qal\'ai Khumb (Darvoz)|Langar|Karakul Lake Pamir|Bulunkul']
     ])
   };
 
