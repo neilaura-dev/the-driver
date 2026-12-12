@@ -1,4 +1,4 @@
-/* irlandia.js — Peta Wilayah Republik Irlandia (Éire) LENGKAP 26/26 County di 4 Provinsi Historis (Leinster, Munster, Connacht, Ulster).
+/* irlandia.js — Peta Wilayah Republik Irlandia (Éire) LENGKAP 26/26 County di 4 Provinsi Historis hingga level distrik & kota/desa.
    Terhubung dari Britania Raya via Feri Laut Irlandia (Dublin Port ↔ Holyhead/Liverpool) dan Jalan Tol M1 dari Belfast. Zona waktu GMT (UTC+0). */
 (function (g) {
   'use strict';
@@ -13,91 +13,93 @@
 
   var IL = 'Leinster: Dublin & Irlandia Timur (12 County)';
   var IE_LEINSTER = {
-    ie_dublin: bangun(IL, 'Dublin (Ibu Kota · Temple Bar, Trinity College & Dublin Port ↔ UK)', [
-      ['ie_dub_kota', 'Dublin City, Temple Bar, Trinity & Dublin Port', 53.3498, -6.2603, 'pesisir', 'Temple Bar|Trinity College|Dublin Port (↔ Holyhead)|Clonskeagh Mosque', 1]
+    ie_dublin: bangun(IL, 'Dublin (Dublin City, Fingal, Dún Laoghaire & South Dublin)', [
+      ['ie_dub_kota', 'Dublin City, Temple Bar & Clonskeagh', 53.3498, -6.2603, 'kota', 'Temple Bar|Trinity College|O\'Connell Street|Dublin Port (↔ Holyhead)|Clonskeagh Mosque|Rathmines|Ballsbridge|Phoenix Park', 1],
+      ['ie_dub_county', 'Fingal (Swords/Howth), Dún Laoghaire & Tallaght', 53.4597, -6.2181, 'pesisir', 'Swords|Dublin Airport|Malahide|Howth|Dún Laoghaire|Dalkey|Bray North|Tallaght|Blanchardstown|Lucan', 1]
     ]),
-    ie_wicklow: bangun(IL, 'Wicklow (Glendalough & Powerscourt)', [
-      ['ie_wic_kota', 'Bray, Glendalough Monastic Site & Wicklow Mountains', 53.0117, -6.3275, 'gunung', 'Glendalough|Powerscourt Waterfall|Bray Head', 1]
+    ie_wicklow: bangun(IL, 'Wicklow (Bray, Greystones, Arklow & Glendalough)', [
+      ['ie_wic_kota', 'Bray, Wicklow Town, Arklow & Glendalough', 53.0117, -6.3275, 'gunung', 'Bray|Greystones|Enniskerry Powerscourt|Wicklow Town|Glendalough|Arklow|Blessington|Baltinglass', 1]
     ]),
-    ie_wexford: bangun(IL, 'Wexford (Rosslare Europort ↔ Wales/Prancis)', [
-      ['ie_wex_kota', 'Wexford, Rosslare Europort & Hook Lighthouse', 52.3369, -6.4633, 'pesisir', 'Rosslare Europort|Hook Lighthouse|Curracloe Beach', 1]
+    ie_wexford: bangun(IL, 'Wexford (Wexford, Rosslare Europort, Enniscorthy & Gorey)', [
+      ['ie_wex_kota', 'Wexford, Rosslare, Enniscorthy & New Ross', 52.3369, -6.4633, 'pesisir', 'Wexford Town|Rosslare Europort (↔ Wales/Prancis)|Enniscorthy|Gorey|New Ross|Hook Lighthouse|Courtown|Curracloe', 1]
     ]),
-    ie_kilkenny: bangun(IL, 'Kilkenny (Kastil Kilkenny & Medieval Mile)', [
-      ['ie_kil_kota', 'Kilkenny Castle & St. Canice Cathedral', 52.6541, -7.2448, 'mulus', 'Kilkenny Castle|Medieval Mile|Jerpoint Abbey', 1]
+    ie_kilkenny: bangun(IL, 'Kilkenny (Kilkenny City, Thomastown & Callan)', [
+      ['ie_kil_kota', 'Kilkenny, Thomastown, Graiguenamanagh & Callan', 52.6541, -7.2448, 'mulus', 'Kilkenny Castle|Medieval Mile|Thomastown|Jerpoint Abbey|Callan|Castlecomer|Graiguenamanagh|Urlingford', 1]
     ]),
-    ie_carlow: bangun(IL, 'Carlow (Dolmen Brownshill)', [
-      ['ie_car_kota', 'Carlow Town & Brownshill Dolmen', 52.8408, -6.9261, 'mulus', 'Carlow Castle|Brownshill Dolmen|Altamont Gardens', 1]
+    ie_carlow: bangun(IL, 'Carlow (Carlow Town, Tullow & Bagenalstown)', [
+      ['ie_car_kota', 'Carlow, Tullow & Muine Bheag', 52.8408, -6.9261, 'mulus', 'Carlow Town|Brownshill Dolmen|Tullow|Muine Bheag (Bagenalstown)|Leighlinbridge|Borris|Rathvilly', 1]
     ]),
-    ie_kildare: bangun(IL, 'Kildare (Naas, Newbridge & Curragh)', [
-      ['ie_kid_kota', 'Naas, Kildare Village & Irish National Stud', 53.1589, -6.9096, 'tol', 'Irish National Stud|Kildare Village|Maynooth', 1]
+    ie_kildare: bangun(IL, 'Kildare (Naas, Newbridge, Maynooth & Kildare)', [
+      ['ie_kid_kota', 'Naas, Newbridge, Maynooth & Athy', 53.1589, -6.9096, 'tol', 'Naas|Newbridge|Kildare Village|Curragh|Maynooth|Celbridge|Leixlip|Athy|Clane', 1]
     ]),
-    ie_laois: bangun(IL, 'Laois (Portlaoise & Rock of Dunamase)', [
-      ['ie_lao_kota', 'Portlaoise & Rock of Dunamase', 53.0344, -7.2998, 'tol', 'Rock of Dunamase|Portlaoise|Slieve Bloom', 1]
+    ie_laois: bangun(IL, 'Laois (Portlaoise, Portarlington & Abbeyleix)', [
+      ['ie_lao_kota', 'Portlaoise, Mountmellick & Abbeyleix', 53.0344, -7.2998, 'tol', 'Portlaoise|Rock of Dunamase|Portarlington|Mountmellick|Abbeyleix|Mountrath|Stradbally|Rathdowney', 1]
     ]),
-    ie_offaly: bangun(IL, 'Offaly (Tullamore & Biara Clonmacnoise)', [
-      ['ie_off_kota', 'Tullamore & Clonmacnoise Monastic Site', 53.2740, -7.4930, 'mulus', 'Clonmacnoise|Birr Castle|Tullamore', 1]
+    ie_offaly: bangun(IL, 'Offaly (Tullamore, Birr, Edenderry & Clonmacnoise)', [
+      ['ie_off_kota', 'Tullamore, Birr & Clonmacnoise', 53.2740, -7.4930, 'mulus', 'Tullamore|Birr Castle|Edenderry|Clara|Banagher|Ferbane|Clonmacnoise|Kilcormac', 1]
     ]),
-    ie_westmeath: bangun(IL, 'Westmeath (Mullingar & Athlone Tengah Irlandia)', [
-      ['ie_wme_kota', 'Athlone Shannon Bridge & Mullingar', 53.4239, -7.9407, 'tol', 'Athlone Castle|Sean\'s Bar|Mullingar Lough Ennell', 1]
+    ie_westmeath: bangun(IL, 'Westmeath (Mullingar, Athlone & Moate)', [
+      ['ie_wme_kota', 'Athlone, Mullingar & Castlepollard', 53.4239, -7.9407, 'tol', 'Athlone Castle|Mullingar|Moate|Kinnegad|Kilbeggan|Castlepollard|Rochfortbridge', 1]
     ]),
-    ie_longford: bangun(IL, 'Longford (Center Parcs & Sungai Shannon)', [
-      ['ie_lng_kota', 'Longford Town & Corlea Trackway', 53.7276, -7.7933, 'mulus', 'Longford Cathedral|Corlea Bog|Lanesborough', 1]
+    ie_longford: bangun(IL, 'Longford (Longford Town, Ballymahon & Granard)', [
+      ['ie_lng_kota', 'Longford, Ballymahon & Lanesborough', 53.7276, -7.7933, 'mulus', 'Longford Town|Ballymahon|Edgeworthstown|Granard|Lanesborough|Drumlish|Ardagh', 1]
     ]),
-    ie_meath: bangun(IL, 'Meath (Newgrange Brú na Bóinne UNESCO & Hill of Tara)', [
-      ['ie_mea_kota', 'Navan, Newgrange (UNESCO) & Trim Castle', 53.6528, -6.6814, 'tol', 'Newgrange (UNESCO)|Hill of Tara|Trim Castle', 1]
+    ie_meath: bangun(IL, 'Meath (Navan, Trim, Ashbourne & Newgrange UNESCO)', [
+      ['ie_mea_kota', 'Navan, Trim, Kells & Newgrange', 53.6528, -6.6814, 'tol', 'Navan|Trim Castle|Newgrange (UNESCO)|Hill of Tara|Ashbourne|Dunboyne|Kells|Ratoath|Laytown', 1]
     ]),
-    ie_louth: bangun(IL, 'Louth (Dundalk, Drogheda & M1 ↔ Belfast)', [
-      ['ie_lou_kota', 'Dundalk, Drogheda & Carlingford M1 (↔ NI)', 53.9979, -6.4059, 'tol', 'Drogheda Boyne|Dundalk M1 (↔ Belfast)|Carlingford Lough', 1]
+    ie_louth: bangun(IL, 'Louth (Drogheda, Dundalk & Carlingford M1 ↔ Belfast)', [
+      ['ie_lou_kota', 'Dundalk, Drogheda & Ardee', 53.9979, -6.4059, 'tol', 'Dundalk M1 (↔ Belfast)|Drogheda Boyne|Ardee|Carlingford|Dunleer|Clogherhead|Blackrock', 1]
     ])
   };
 
   var IM = 'Munster: Cork, Kerry, Limerick & Clare (6 County)';
   var IE_MUNSTER = {
-    ie_cork: bangun(IM, 'Cork (English Market, Blarney Castle & Cobh Port)', [
-      ['ie_cor_kota', 'Cork City, Blarney Stone, Kinsale & Cobh', 51.8985, -8.4756, 'pesisir', 'English Market Cork|Blarney Castle|Cobh Titanic Port|Kinsale', 1]
+    ie_cork: bangun(IM, 'Cork (Cork City, Cobh, Kinsale, Bantry & Mallow)', [
+      ['ie_cor_kota', 'Cork City, Blarney, Cobh & Kinsale', 51.8985, -8.4756, 'pesisir', 'Cork English Market|Blarney Castle|Midleton|Cobh Port|Kinsale|Carrigaline|Ballincollig|Youghal', 1],
+      ['ie_cor_west', 'West & North Cork (Bantry, Clonakilty & Mallow)', 51.6805, -9.4526, 'pesisir', 'Mallow|Fermoy|Macroom|Bandon|Clonakilty|Skibbereen|Bantry|Glengarriff|Castletownbere', 1]
     ]),
-    ie_kerry: bangun(IM, 'Kerry (Ring of Kerry, Killarney & Dingle Peninsula)', [
-      ['ie_ker_kota', 'Killarney National Park, Tralee & Dingle Slea Head', 52.0599, -9.5044, 'pesisir', 'Ring of Kerry|Killarney Lakes|Dingle Peninsula|Skellig Michael (UNESCO)', 1]
+    ie_kerry: bangun(IM, 'Kerry (Killarney, Tralee, Dingle & Ring of Kerry)', [
+      ['ie_ker_kota', 'Killarney, Tralee, Dingle & Kenmare', 52.0599, -9.5044, 'pesisir', 'Killarney Lakes|Tralee|Dingle Peninsula|Kenmare|Cahersiveen|Waterville|Skellig Michael (UNESCO)|Listowel|Ballybunion', 1]
     ]),
-    ie_limerick: bangun(IM, 'Limerick (King John\'s Castle & Adare)', [
-      ['ie_lim_kota', 'Limerick City, King John\'s Castle & Adare', 52.6638, -8.6267, 'kota', 'King John\'s Castle|Adare Village|University of Limerick', 1]
+    ie_limerick: bangun(IM, 'Limerick (Limerick City, Adare & Newcastle West)', [
+      ['ie_lim_kota', 'Limerick, Adare, Abbeyfeale & Kilmallock', 52.6638, -8.6267, 'kota', 'Limerick King John\'s Castle|Castletroy|Adare Village|Newcastle West|Abbeyfeale|Kilmallock|Rathkeale|Foynes', 1]
     ]),
-    ie_clare: bangun(IM, 'Clare (Tebing Cliffs of Moher, Burren & Shannon Airport)', [
-      ['ie_cla_kota', 'Ennis, Cliffs of Moher, The Burren & Doolin', 52.8468, -8.9807, 'pesisir', 'Cliffs of Moher|The Burren|Bunratty Castle|Shannon', 1]
+    ie_clare: bangun(IM, 'Clare (Ennis, Shannon, Cliffs of Moher & Kilrush)', [
+      ['ie_cla_kota', 'Ennis, Shannon, Doolin & Kilrush', 52.8468, -8.9807, 'pesisir', 'Ennis|Shannon Airport|Bunratty Castle|Cliffs of Moher|Doolin|Lahinch|Ennistymon|The Burren|Kilrush|Killaloe', 1]
     ]),
-    ie_tipperary: bangun(IM, 'Tipperary (Benteng Rock of Cashel)', [
-      ['ie_tip_kota', 'Clonmel, Cashel & Nenagh', 52.5200, -7.8906, 'mulus', 'Rock of Cashel|Cahir Castle|Nenagh', 1]
+    ie_tipperary: bangun(IM, 'Tipperary (Clonmel, Cashel, Nenagh & Thurles)', [
+      ['ie_tip_kota', 'Clonmel, Cashel, Thurles & Nenagh', 52.5200, -7.8906, 'mulus', 'Clonmel|Rock of Cashel|Cahir Castle|Tipperary Town|Thurles|Nenagh|Roscrea|Carrick-on-Suir|Templemore', 1]
     ]),
-    ie_waterford: bangun(IM, 'Waterford (Kota Viking Tertua Irlandia & Copper Coast)', [
-      ['ie_wat_kota', 'Waterford Viking Triangle, Dungarvan & Tramore', 52.2593, -7.1101, 'pesisir', 'Waterford Crystal|Reginald\'s Tower|Copper Coast', 1]
+    ie_waterford: bangun(IM, 'Waterford (Waterford City, Dungarvan, Tramore & Lismore)', [
+      ['ie_wat_kota', 'Waterford, Tramore, Dungarvan & Lismore', 52.2593, -7.1101, 'pesisir', 'Waterford Viking Triangle|Tramore|Dunmore East|Dungarvan|Copper Coast|Lismore Castle|Ardmore|Cappoquin', 1]
     ])
   };
 
   var IC = 'Connacht & Ulster Republik (8 County)';
   var IE_BARAT = {
-    ie_galway: bangun(IC, 'Galway (Latin Quarter, Connemara & Kepulauan Aran)', [
-      ['ie_gal_kota', 'Galway City, Connemara Kylemore & Aran Islands', 53.2707, -9.0568, 'pesisir', 'Eyre Square Galway|Kylemore Abbey Connemara|Aran Islands', 1]
+    ie_galway: bangun(IC, 'Galway (Galway City, Connemara, Tuam & Aran Islands)', [
+      ['ie_gal_kota', 'Galway, Clifden Connemara, Tuam & Aran Islands', 53.2707, -9.0568, 'pesisir', 'Galway Eyre Square|Salthill|Oranmore|Athenry|Tuam|Ballinasloe|Loughrea|Clifden|Kylemore Abbey|Inis Mór Aran Islands', 1]
     ]),
-    ie_mayo: bangun(IC, 'Mayo (Westport, Croagh Patrick & Achill Island)', [
-      ['ie_may_kota', 'Westport, Castlebar, Knock & Achill Island', 53.8000, -9.5167, 'pesisir', 'Croagh Patrick|Westport House|Achill Island|Knock', 1]
+    ie_mayo: bangun(IC, 'Mayo (Castlebar, Westport, Ballina & Achill Island)', [
+      ['ie_may_kota', 'Westport, Castlebar, Ballina & Achill', 53.8000, -9.5167, 'pesisir', 'Westport|Croagh Patrick|Castlebar|Ballina|Claremorris|Knock|Ballinrobe|Belmullet|Achill Island', 1]
     ]),
-    ie_roscommon: bangun(IC, 'Roscommon (Rathcroghan & Boyle)', [
-      ['ie_ros_kota', 'Roscommon Castle, Boyle Abbey & Lough Key', 53.6333, -8.1833, 'mulus', 'Lough Key Forest|Roscommon Castle|Rathcroghan', 1]
+    ie_roscommon: bangun(IC, 'Roscommon (Roscommon, Boyle & Castlerea)', [
+      ['ie_ros_kota', 'Roscommon, Boyle, Castlerea & Ballaghaderreen', 53.6333, -8.1833, 'mulus', 'Roscommon Castle|Boyle|Lough Key|Castlerea|Ballaghaderreen|Strokestown|Elphin|Rathcroghan', 1]
     ]),
-    ie_sligo: bangun(IC, 'Sligo (Gunung Meja Benbulben & Strandhill Surfing)', [
-      ['ie_sli_kota', 'Sligo Town, Benbulben & Carrowmore', 54.2766, -8.4761, 'pesisir', 'Benbulben Mountain|Strandhill Beach|Carrowmore Tombs', 1]
+    ie_sligo: bangun(IC, 'Sligo (Sligo Town, Strandhill, Benbulben & Tubbercurry)', [
+      ['ie_sli_kota', 'Sligo, Strandhill, Enniscrone & Ballymote', 54.2766, -8.4761, 'pesisir', 'Sligo Town|Strandhill|Rosses Point|Benbulben|Carrowmore|Enniscrone|Tubbercurry|Ballymote|Collooney', 1]
     ]),
-    ie_leitrim: bangun(IC, 'Leitrim (Carrick-on-Shannon & Air Terjun Glencar)', [
-      ['ie_lei_kota', 'Carrick-on-Shannon & Glencar Waterfall', 53.9469, -8.0900, 'bukit', 'Carrick-on-Shannon|Glencar Waterfall|Parke\'s Castle', 1]
+    ie_leitrim: bangun(IC, 'Leitrim (Carrick-on-Shannon, Manorhamilton & Glencar)', [
+      ['ie_lei_kota', 'Carrick-on-Shannon, Manorhamilton & Ballinamore', 53.9469, -8.0900, 'bukit', 'Carrick-on-Shannon|Manorhamilton|Glencar Waterfall|Ballinamore|Drumshanbo|Mohill|Kinlough|Dromahair', 1]
     ]),
-    ie_donegal: bangun(IC, 'Donegal (Tebing Tertinggi Slieve League & Malin Head)', [
-      ['ie_don_kota', 'Letterkenny, Slieve League Cliffs & Malin Head', 54.9538, -7.7342, 'pesisir', 'Slieve League Cliffs|Malin Head|Glenveagh Park (↔ Derry NI)', 1]
+    ie_donegal: bangun(IC, 'Donegal (Letterkenny, Donegal Town, Bundoran & Malin Head)', [
+      ['ie_don_kota', 'Letterkenny, Donegal Town, Buncrana & Slieve League', 54.9538, -7.7342, 'pesisir', 'Letterkenny|Buncrana|Malin Head|Donegal Town|Ballyshannon|Bundoran|Killybegs|Slieve League|Dungloe|Glenveagh (↔ Derry NI)', 1]
     ]),
-    ie_cavan: bangun(IC, 'Cavan (365 Danau & Cuilcagh Geopark)', [
-      ['ie_cav_kota', 'Cavan Town & Cuilcagh Lakelands', 53.9908, -7.3606, 'mulus', 'Cavan Burren Park|Lough Oughter|Cloughoughter Castle', 1]
+    ie_cavan: bangun(IC, 'Cavan (Cavan Town, Virginia, Bailieborough & Belturbet)', [
+      ['ie_cav_kota', 'Cavan, Virginia, Cootehill & Belturbet', 53.9908, -7.3606, 'mulus', 'Cavan Town|Virginia|Bailieborough|Kingscourt|Cootehill|Belturbet|Ballyconnell|Blacklion Cuilcagh', 1]
     ]),
-    ie_monaghan: bangun(IC, 'Monaghan (Perbatasan Utara ↔ Irlandia Utara)', [
-      ['ie_mon_kota', 'Monaghan Town, Carrickmacross & Castleblayney', 54.2492, -6.9683, 'mulus', 'Rossmore Forest Park|Monaghan|Castleblayney', 1]
+    ie_monaghan: bangun(IC, 'Monaghan (Monaghan, Carrickmacross, Castleblayney & Clones)', [
+      ['ie_mon_kota', 'Monaghan, Carrickmacross, Castleblayney & Clones', 54.2492, -6.9683, 'mulus', 'Monaghan Town|Carrickmacross|Castleblayney|Clones|Ballybay|Emyvale|Inniskeen', 1]
     ])
   };
 
@@ -109,7 +111,8 @@
     ie_sligo: 70000, ie_roscommon: 70000, ie_monaghan: 65000, ie_carlow: 61000, ie_longford: 46000, ie_leitrim: 35000
   };
   var IBADAH_IE = {
-    ie_dub_kota: ['Islamic Cultural Centre of Ireland (Clonskeagh)', 'St. Patrick\'s Cathedral Dublin']
+    ie_dub_kota: ['Islamic Cultural Centre of Ireland (Clonskeagh)', 'Dublin Mosque (South Circular Road)', 'St. Patrick\'s Cathedral Dublin'],
+    ie_cor_kota: ['Cork Mosque', 'St. Fin Barre\'s Cathedral Cork']
   };
 
   function daftar(id, nama, data) {

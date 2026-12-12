@@ -1,6 +1,4 @@
-/* eropa_tengah.js — Peta Wilayah Eropa Tengah & Selatan (Eropa Tahap 2):
-   Hungaria (hu), Austria (at), Ceko (cz), Slovakia (sk), Polandia (pl), Jerman (de),
-   Swiss (ch), Liechtenstein (li), Italia (it), Vatikan (va), San Marino (sm), Malta (mt). */
+/* eropa_tengah.js — Peta Wilayah Mikronegara Eropa Tengah & Mediterania (Liechtenstein, Vatikan, San Marino, Malta) lengkap hingga munisipalitas/pulau/kota. */
 (function (g) {
   'use strict';
   function bangun(prov, nama, list) {
@@ -15,34 +13,33 @@
   /* (hu, at, cz, sk, pl, de, ch, it dipisah ke file negara masing-masing) */
 
   var LI_DATA = {
-    li_vaduz: bangun('Liechtenstein (Vaduz–Schaan)', 'Vaduz, Schaan & Malbun', [
-      ['li_vad_kota', 'Vaduz Castle, Schaan & Balzers', 47.1410, 9.5209, 'gunung', 'Vaduz Castle|Städtle Vaduz|Schaan|Triesen|Balzers|Malbun']
+    li_vaduz: bangun('Liechtenstein (11/11 Munisipalitas)', 'Vaduz, Schaan, Balzers, Triesenberg & Eschen', [
+      ['li_vad_kota', 'Oberland & Unterland (11 Gemeinden)', 47.1410, 9.5209, 'gunung', 'Vaduz Castle|Schaan|Triesen|Triesenberg|Malbun|Balzers|Planken|Eschen|Mauren|Gamprin|Ruggell|Schellenberg']
     ])
   };
   var A_LI = ['li_liechtenstein', 'Liechtenstein', LI_DATA, null, {}, { luarNegeri: true, negara: 'li', penduduk: { li_vaduz: 40000 } }];
 
-  /* === 7. VATIKAN (VA), SAN MARINO (SM), MALTA (MT) === */
-
   var VA_DATA = {
-    va_vatikan: bangun('Kota Vatikan', 'St. Peter\'s Square & Vatican Museums', [
-      ['va_vat_kota', 'Lapangan Santo Petrus & Basilika', 41.9029, 12.4534, 'kota', 'St. Peter\'s Basilica|St. Peter\'s Square|Sistine Chapel|Vatican Museums']
+    va_vatikan: bangun('Kota Vatikan (Negara Kota)', 'St. Peter\'s Square, Basilika & Taman Vatikan', [
+      ['va_vat_kota', 'Kota Vatikan (Basilika Santo Petrus & Museum)', 41.9029, 12.4534, 'kota', 'St. Peter\'s Basilica|St. Peter\'s Square|Sistine Chapel|Vatican Museums|Vatican Gardens|Castel Sant\'Angelo Gateway']
     ])
   };
   var A_VA = ['va_vatikan', 'Vatikan', VA_DATA, null, { va_vat_kota: ['St. Peter\'s Basilica'] }, { luarNegeri: true, negara: 'va', penduduk: { va_vatikan: 800 } }];
 
   var SM_DATA = {
-    sm_sanmarino: bangun('Republik San Marino', 'Kota San Marino & Gunung Titano', [
-      ['sm_sai_kota', 'San Marino Historic Centre & Borgo Maggiore', 43.9424, 12.4578, 'gunung', 'Guaita Fortress|Mount Titano|Piazza della Libertà|Borgo Maggiore|Serravalle']
+    sm_sanmarino: bangun('Republik San Marino (9/9 Castelli)', 'San Marino, Borgo Maggiore, Serravalle & Dogana', [
+      ['sm_sai_kota', '9 Castelli San Marino (Titano hingga Dogana)', 43.9424, 12.4578, 'gunung', 'Città di San Marino (Guaita)|Borgo Maggiore|Serravalle|Dogana (↔ Rimini)|Domagnano|Fiorentino|Faetano|Chiesanuova|Acquaviva|Montegiardino']
     ])
   };
   var A_SM = ['sm_sanmarino', 'San Marino', SM_DATA, null, {}, { luarNegeri: true, negara: 'sm', penduduk: { sm_sanmarino: 34000 } }];
 
   var MT_DATA = {
-    mt_valletta: bangun('Malta (Valletta–Mdina–Gozo)', 'Valletta, Sliema, Mdina & Gozo', [
-      ['mt_mla_kota', 'Valletta Grand Harbour, Sliema, Mdina & Gozo', 35.8989, 14.5146, 'pesisir', 'Valletta Grand Harbour (Feri ↔ Sisilia)|St. Julian\'s|Sliema|Mdina|Marsaxlokk|Gozo Island', 1]
+    mt_valletta: bangun('Malta (Malta Utama, Gozo & Comino)', 'Valletta, Sliema, Mdina, Marsaxlokk & Victoria Gozo', [
+      ['mt_mla_kota', 'Pulau Malta (Valletta, Three Cities, Sliema, Mdina & Mellieħa)', 35.8989, 14.5146, 'pesisir', 'Valletta Grand Harbour (↔ Sisilia)|Floriana|Sliema|St. Julian\'s|Birgu (Vittoriosa)|Paola Mosque|Mdina|Rabat|Mosta|Bugibba|Mellieħa|Marsaxlokk|Birżebbuġa', 1],
+      ['mt_mla_gozo', 'Pulau Gozo & Comino (Victoria, Mġarr & Blue Lagoon)', 36.0444, 14.2397, 'pesisir', 'Victoria (Rabat Gozo)|Mġarr Ferry Harbour|Xlendi|Marsalforn|Xagħra Ġgantija (UNESCO)|Dwejra|Comino Blue Lagoon', 1]
     ])
   };
-  var A_MT = ['mt_malta', 'Malta', MT_DATA, null, { mt_mla_kota: ['Mariam Al-Batool Mosque Paola'] }, { luarNegeri: true, negara: 'mt', penduduk: { mt_valletta: 540000 } }];
+  var A_MT = ['mt_malta', 'Malta', MT_DATA, null, { mt_mla_kota: ['Mariam Al-Batool Mosque Paola', 'St. John\'s Co-Cathedral Valletta'] }, { luarNegeri: true, negara: 'mt', penduduk: { mt_valletta: 550000 } }];
 
   [A_LI, A_VA, A_SM, A_MT].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);

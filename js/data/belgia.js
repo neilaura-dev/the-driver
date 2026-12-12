@@ -1,4 +1,4 @@
-/* belgia.js — Peta Wilayah Kerajaan Belgia LENGKAP 11/11 Entitas Tingkat-1 (Region Brussels + 5 Provinsi Flanders + 5 Provinsi Wallonia).
+/* belgia.js — Peta Wilayah Kerajaan Belgia LENGKAP 11/11 Entitas Tingkat-1 hingga level arrondissement & kota/komune (Gemeente/Commune).
    Menghubungkan Belanda (Antwerp/Maastricht), Jerman (Aachen/Liège), Luksemburg (Arlon), dan Prancis (Lille/Mons). Zona waktu CET (UTC+1). */
 (function (g) {
   'use strict';
@@ -13,42 +13,45 @@
 
   var BF = 'Brussels & Flanders Utara (6 Wilayah)';
   var BE_FLANDERS = {
-    be_brussel: bangun(BF, 'Brussels-Capital Region (Ibu Kota Belgia & Uni Eropa)', [
-      ['be_bru_kota', 'Grand Place, Atomium & Markas Uni Eropa', 50.8503, 4.3517, 'kota', 'Grand Place Brussels|Atomium|EU Quarter|Great Mosque of Brussels']
+    be_brussel: bangun(BF, 'Brussels-Capital Region (19 Komune Ibu Kota & Uni Eropa)', [
+      ['be_bru_kota', 'Brussels City, Ixelles, Schaerbeek & Anderlecht', 50.8503, 4.3517, 'kota', 'Grand Place|EU Quarter Etterbeek|Great Mosque Cinquantenaire|Ixelles|Saint-Gilles|Schaerbeek|Molenbeek|Anderlecht|Uccle|Laeken Atomium']
     ]),
-    be_antwerp: bangun(BF, 'Antwerp / Antwerpen (Pelabuhan Terbesar Kedua Eropa)', [
-      ['be_ant_kota', 'Antwerp Centraal, Port of Antwerp & Mechelen', 51.2194, 4.4025, 'kota', 'Antwerp Centraal|Grote Markt Antwerp|Port of Antwerp|Mechelen']
+    be_antwerp: bangun(BF, 'Antwerp / Antwerpen (Antwerp, Mechelen & Turnhout)', [
+      ['be_ant_kota', 'Antwerp, Port of Antwerp & Kempen', 51.2194, 4.4025, 'kota', 'Antwerp Centraal|Grote Markt|Port of Antwerp|Berchem|Deurne|Borgerhout|Boom|Lier'],
+      ['be_ant_mechelen', 'Mechelen, Turnhout & Mol', 51.0259, 4.4776, 'tol', 'Mechelen|Willebroek|Turnhout|Geel|Herentals|Mol|Hoogstraten (↔ Breda Belanda)']
     ]),
-    be_oostvlaanderen: bangun(BF, 'East Flanders (Ghent Gravensteen & Dendermonde)', [
-      ['be_ovl_kota', 'Ghent Korenlei, Gravensteen & Aalst', 51.0543, 3.7174, 'kota', 'Ghent Graslei|Gravensteen Castle|Sint-Niklaas']
+    be_oostvlaanderen: bangun(BF, 'East Flanders (Ghent, Aalst, Sint-Niklaas & Oudenaarde)', [
+      ['be_ovl_kota', 'Ghent, Aalst, Sint-Niklaas & Dendermonde', 51.0543, 3.7174, 'kota', 'Ghent Graslei & Gravensteen|Deinze|Eeklo|Sint-Niklaas|Lokeren|Dendermonde|Aalst|Geraardsbergen|Oudenaarde|Ronse']
     ]),
-    be_westvlaanderen: bangun(BF, 'West Flanders (Bruges UNESCO, Pelabuhan Zeebrugge & Ostend)', [
-      ['be_wvl_kota', 'Bruges Markt, Zeebrugge Port, Ostend & Kortrijk', 51.2093, 3.2247, 'pesisir', 'Bruges Belfry (UNESCO)|Zeebrugge Port|Ostend|Kortrijk (↔ Lille Prancis)']
+    be_westvlaanderen: bangun(BF, 'West Flanders (Bruges, Ostend, Kortrijk & Ypres)', [
+      ['be_wvl_kota', 'Bruges, Zeebrugge, Knokke & Ostend (Pesisir)', 51.2093, 3.2247, 'pesisir', 'Bruges Belfry (UNESCO)|Zeebrugge Port|Knokke-Heist|Blankenberge|Ostend|Nieuwpoort|De Panne (↔ Dunkirk)'],
+      ['be_wvl_kortrijk', 'Kortrijk, Roeselare & Ypres (Westhoek)', 50.8279, 3.2649, 'tol', 'Kortrijk (↔ Lille Prancis)|Roeselare|Ypres (Ieper)|Poperinge|Tielt|Torhout|Waregem']
     ]),
-    be_vlaamsbrabant: bangun(BF, 'Flemish Brabant (Leuven & Bandara Zaventem)', [
-      ['be_vbr_kota', 'Leuven Town Hall, Zaventem & Tervuren', 50.8798, 4.7005, 'tol', 'Leuven Old Market|Brussels Airport Zaventem|Halle']
+    be_vlaamsbrabant: bangun(BF, 'Flemish Brabant (Leuven, Zaventem, Vilvoorde & Halle)', [
+      ['be_vbr_kota', 'Leuven, Zaventem, Tienen & Halle', 50.8798, 4.7005, 'tol', 'Leuven Old Market|Aarschot|Diest|Tienen|Zaventem Airport|Vilvoorde|Grimbergen|Tervuren|Halle']
     ]),
-    be_limburg: bangun(BF, 'Limburg Belgia (Hasselt, Genk & Maasmechelen ↔ Belanda)', [
-      ['be_lim_kota', 'Hasselt, Genk & Maasmechelen (↔ Maastricht)', 50.9307, 5.3325, 'tol', 'Hasselt|Bokrijk|Maasmechelen (↔ Maastricht Belanda)']
+    be_limburg: bangun(BF, 'Limburg Belgia (Hasselt, Genk, Tongeren & Maasmechelen)', [
+      ['be_lim_kota', 'Hasselt, Genk, Sint-Truiden & Maasmechelen', 50.9307, 5.3325, 'tol', 'Hasselt|Genk|Bokrijk|Beringen|Lommel|Sint-Truiden|Tongeren|Bilzen|Maasmechelen (↔ Maastricht Belanda)']
     ])
   };
 
   var BW = 'Wallonia Selatan (5 Provinsi)';
   var BE_WALLONIA = {
-    be_waalsbrabant: bangun(BW, 'Walloon Brabant (Wavre & Medan Perang Waterloo)', [
-      ['be_wbr_kota', 'Waterloo Lion\'s Mound, Wavre & Nivelles', 50.7158, 4.3983, 'tol', 'Waterloo Battlefield|Wavre|Nivelles']
+    be_waalsbrabant: bangun(BW, 'Walloon Brabant (Wavre, Waterloo, Nivelles & Louvain-la-Neuve)', [
+      ['be_wbr_kota', 'Waterloo, Wavre, Ottignies & Nivelles', 50.7158, 4.3983, 'tol', 'Waterloo Lion\'s Mound|Braine-l\'Alleud|Nivelles|Wavre|Ottignies-Louvain-la-Neuve|Tubize|Jodoigne']
     ]),
-    be_hainaut: bangun(BW, 'Hainaut (Mons, Charleroi, Tournai & Valenciennes ↔ Prancis)', [
-      ['be_hai_kota', 'Mons Belfry, Charleroi & Tournai', 50.4542, 3.9567, 'tol', 'Mons Grand-Place|Tournai Cathedral (UNESCO)|Charleroi|Hensies E19 (↔ Prancis)']
+    be_hainaut: bangun(BW, 'Hainaut (Mons, Charleroi, Tournai & La Louvière)', [
+      ['be_hai_kota', 'Mons, Charleroi, Tournai & Binche', 50.4542, 3.9567, 'tol', 'Mons Grand-Place|Hensies E19 (↔ Prancis)|Charleroi|La Louvière|Binche|Tournai Cathedral (UNESCO)|Mouscron|Ath|Soignies|Chimay']
     ]),
-    be_namur: bangun(BW, 'Namur (Benteng Namur, Dinant & Sungai Meuse)', [
-      ['be_nam_kota', 'Namur Citadel, Dinant & Rochefort', 50.4674, 4.8720, 'bukit', 'Namur Citadel|Dinant Saxophone Citadel|Han-sur-Lesse Caves']
+    be_namur: bangun(BW, 'Namur (Namur, Dinant, Ciney & Rochefort)', [
+      ['be_nam_kota', 'Namur, Dinant & Lembah Meuse', 50.4674, 4.8720, 'bukit', 'Namur Citadel|Andenne|Gembloux|Sambreville|Dinant|Ciney|Rochefort|Han-sur-Lesse|Philippeville|Couvin']
     ]),
-    be_liege: bangun(BW, 'Liège (Stasiun Guillemins, Spa-Francorchamps & Eupen ↔ Aachen Jerman)', [
-      ['be_lie_kota', 'Liège, Spa-Francorchamps F1 & E40 Aachen Border', 50.6326, 5.5797, 'kota', 'Liège Guillemins|Spa-Francorchamps Circuit|Huy|Eynatten E40 (↔ Aachen Jerman)']
+    be_liege: bangun(BW, 'Liège (Liège, Verviers, Spa-Francorchamps & Eupen)', [
+      ['be_lie_kota', 'Liège, Seraing, Huy & Waremme', 50.6326, 5.5797, 'kota', 'Liège Guillemins|Seraing|Herstal|Ans|Visé|Huy|Waremme'],
+      ['be_lie_ardennes', 'Verviers, Spa, Malmedy & Eupen (↔ Aachen Jerman)', 50.5910, 5.8624, 'gunung', 'Verviers|Spa-Francorchamps F1|Stavelot|Malmedy|Eupen|Eynatten E40 (↔ Aachen Jerman)|Sankt Vith']
     ]),
-    be_luxembourg: bangun(BW, 'Luxembourg Belgia (Arlon, Bastogne & Pegunungan Ardennes ↔ Luksemburg)', [
-      ['be_lux_kota', 'Arlon, Bastogne, Bouillon Castle & Durbuy', 49.6833, 5.8167, 'gunung', 'Bastogne War Museum|Bouillon Castle|Durbuy|Arlon E411 (↔ Luksemburg)']
+    be_luxembourg: bangun(BW, 'Luxembourg Belgia (Arlon, Bastogne, Bouillon & Durbuy)', [
+      ['be_lux_kota', 'Arlon, Bastogne, Marche & Bouillon (Ardennes)', 49.6833, 5.8167, 'gunung', 'Arlon E411 (↔ Luksemburg)|Virton|Bastogne|Marche-en-Famenne|Durbuy|La Roche-en-Ardenne|Libramont|Bouillon Castle']
     ])
   };
 
@@ -58,7 +61,9 @@
     be_namur: 504000, be_waalsbrabant: 414000, be_luxembourg: 295000
   };
   var IBADAH_BE = {
-    be_bru_kota: ['Great Mosque of Brussels', 'Cathedral of St. Michael and St. Gudula']
+    be_bru_kota: ['Great Mosque of Brussels', 'Cathedral of St. Michael and St. Gudula'],
+    be_ant_kota: ['Moskee Al-Iman Antwerpen', 'Cathedral of Our Lady Antwerp'],
+    be_lie_kota: ['Grande Mosquée de Liège', 'St. Paul\'s Cathedral Liège']
   };
 
   function daftar(id, nama, data) {

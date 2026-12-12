@@ -1,4 +1,4 @@
-/* swiss.js — Peta Wilayah Konfederasi Swiss (Schweiz / Suisse / Svizzera) LENGKAP 26/26 Kanton.
+/* swiss.js — Peta Wilayah Konfederasi Swiss (Schweiz / Suisse / Svizzera) LENGKAP 26/26 Kanton hingga level distrik & kota/komune (Gemeinde).
    Menghubungkan Jerman (Basel/Schaffhausen), Austria (St. Margrethen), Liechtenstein (Sargans), Italia (Chiasso/Simplon/Grand St. Bernard), dan Prancis (Geneva/Vallorbe). Zona waktu CET (UTC+1). */
 (function (g) {
   'use strict';
@@ -13,91 +13,96 @@
 
   var SU = 'Swiss Utara & Timur: Zürich–Basel–St. Gallen (11 Kanton)';
   var CH_UTARA = {
-    ch_zurich: bangun(SU, 'Zürich (Bahnhofstrasse, Danau Zürich & Winterthur)', [
-      ['ch_zrh_kota', 'Zürich Old Town, Bahnhofstrasse & Winterthur', 47.3769, 8.5417, 'kota', 'Bahnhofstrasse|Lake Zürich|Grossmünster|Mahmood Mosque Zürich']
+    ch_zurich: bangun(SU, 'Zürich (Kota Zürich, Winterthur, Uster & Danau Zürich)', [
+      ['ch_zrh_kota', 'Kota Zürich & Limmattal', 47.3769, 8.5417, 'kota', 'Altstadt Zürich|Bahnhofstrasse|Oerlikon|Kloten Airport|Mahmood Mosque|Dietikon|Schlieren|Thalwil|Horgen'],
+      ['ch_zrh_winterthur', 'Winterthur, Uster & Zürcher Oberland', 47.4988, 8.7237, 'tol', 'Winterthur|Uster|Dübendorf|Wetzikon|Bülach|Meilen|Rüti|Wädenswil']
     ]),
-    ch_aargau: bangun(SU, 'Aargau (Aarau & Baden)', [
-      ['ch_aag_kota', 'Aarau, Baden & Kastil Habsburg', 47.3925, 8.0442, 'tol', 'Aarau Old Town|Habsburg Castle|Baden Thermal']
+    ch_aargau: bangun(SU, 'Aargau (Aarau, Baden, Brugg & Rheinfelden)', [
+      ['ch_aag_kota', 'Aarau, Baden, Lenzburg & Rheinfelden', 47.3925, 8.0442, 'tol', 'Aarau|Baden|Wettingen|Brugg|Habsburg|Lenzburg|Wohlen|Zofingen|Rheinfelden (↔ Jerman)']
     ]),
-    ch_basel_stadt: bangun(SU, 'Basel-Stadt (Pertemuan Swiss–Jerman–Prancis)', [
-      ['ch_bs_kota', 'Basel Münster, Sungai Rhine & Dreiländereck', 47.5596, 7.5886, 'kota', 'Basel Münster|Dreiländereck (CH–DE–FR)|Kunstmuseum Basel']
+    ch_basel_stadt: bangun(SU, 'Basel-Stadt (Basel, Riehen & Dreiländereck)', [
+      ['ch_bs_kota', 'Basel, Riehen & Bettingen', 47.5596, 7.5886, 'kota', 'Grossbasel Münster|Kleinbasel|Dreiländereck (CH–DE–FR)|St. Alban|Riehen|Bettingen']
     ]),
-    ch_basel_land: bangun(SU, 'Basel-Landschaft (Liestal & Augst)', [
-      ['ch_bl_kota', 'Liestal & Kota Romawi Augusta Raurica', 47.4840, 7.7347, 'tol', 'Augusta Raurica|Liestal|Arlesheim']
+    ch_basel_land: bangun(SU, 'Basel-Landschaft (Liestal, Pratteln & Arlesheim)', [
+      ['ch_bl_kota', 'Liestal, Pratteln, Binningen & Sissach', 47.4840, 7.7347, 'tol', 'Liestal|Pratteln|Augusta Raurica|Muttenz|Allschwil|Binningen|Arlesheim|Reinach|Sissach']
     ]),
-    ch_solothurn: bangun(SU, 'Solothurn (Olten & Kota Barok Solothurn)', [
-      ['ch_sol_kota', 'Solothurn & Olten Rail Hub', 47.2088, 7.5323, 'tol', 'Solothurn St. Ursus|Olten|Balsthal']
+    ch_solothurn: bangun(SU, 'Solothurn (Solothurn, Olten & Grenchen)', [
+      ['ch_sol_kota', 'Solothurn, Olten & Thal', 47.2088, 7.5323, 'tol', 'Solothurn Altstadt|Olten|Grenchen|Oensingen|Balsthal|Dornach|Zuchwil']
     ]),
-    ch_schaffhausen: bangun(SU, 'Schaffhausen (Air Terjun Rhine Falls)', [
-      ['ch_sh_kota', 'Schaffhausen, Munot & Rhine Falls', 47.6959, 8.6380, 'bukit', 'Rhine Falls (Rheinfall)|Munot Fortress|Stein am Rhein']
+    ch_schaffhausen: bangun(SU, 'Schaffhausen (Rhine Falls & Stein am Rhein)', [
+      ['ch_sh_kota', 'Schaffhausen, Neuhausen & Stein am Rhein', 47.6959, 8.6380, 'bukit', 'Schaffhausen Munot|Neuhausen Rhine Falls|Stein am Rhein|Thayngen (↔ Jerman)|Hallau|Beringen']
     ]),
-    ch_thurgau: bangun(SU, 'Thurgau (Frauenfeld & Danau Constance)', [
-      ['ch_tg_kota', 'Frauenfeld, Kreuzlingen & Romanshorn', 47.5536, 8.8989, 'mulus', 'Kreuzlingen Bodensee|Frauenfeld Castle|Arenenberg']
+    ch_thurgau: bangun(SU, 'Thurgau (Frauenfeld, Kreuzlingen & Bodensee)', [
+      ['ch_tg_kota', 'Frauenfeld, Kreuzlingen, Romanshorn & Arbon', 47.5536, 8.8989, 'mulus', 'Frauenfeld|Kreuzlingen (↔ Konstanz)|Romanshorn|Arbon|Weinfelden|Amriswil|Bischofszell|Steckborn']
     ]),
-    ch_stgallen: bangun(SU, 'St. Gallen (Biara St. Gallen UNESCO & Sargans)', [
-      ['ch_sg_kota', 'St. Gallen Abbey, Rapperswil & St. Margrethen', 47.4245, 9.3767, 'kota', 'Abbey of St. Gall (UNESCO)|Sargans (↔ Liechtenstein)|St. Margrethen (↔ Austria)']
+    ch_stgallen: bangun(SU, 'St. Gallen (St. Gallen, Rapperswil, Wil & Sargans)', [
+      ['ch_sg_kota', 'St. Gallen, Rorschach & Rheintal', 47.4245, 9.3767, 'kota', 'St. Gallen Abbey (UNESCO)|Gossau|Wil|Rorschach|St. Margrethen (↔ Austria)|Altstätten|Buchs|Sargans (↔ Liechtenstein)|Rapperswil-Jona']
     ]),
-    ch_appenzell_ar: bangun(SU, 'Appenzell Ausserrhoden (Herisau)', [
-      ['ch_ar_kota', 'Herisau & Pegunungan Alpstein', 47.3860, 9.2792, 'gunung', 'Herisau|Urnäsch|Heiden']
+    ch_appenzell_ar: bangun(SU, 'Appenzell Ausserrhoden (Herisau, Teufen & Heiden)', [
+      ['ch_ar_kota', 'Herisau, Teufen, Urnäsch & Heiden', 47.3860, 9.2792, 'gunung', 'Herisau|Teufen|Speicher|Trogen|Heiden|Urnäsch|Gais|Bühler']
     ]),
-    ch_appenzell_ai: bangun(SU, 'Appenzell Innerrhoden (Appenzell & Säntis)', [
-      ['ch_ai_kota', 'Appenzell Village & Puncak Säntis', 47.3312, 9.4098, 'gunung', 'Appenzell Village|Seealpsee|Säntis Cable Car']
+    ch_appenzell_ai: bangun(SU, 'Appenzell Innerrhoden (Appenzell & Puncak Säntis)', [
+      ['ch_ai_kota', 'Appenzell, Schwende & Säntis', 47.3312, 9.4098, 'gunung', 'Appenzell Village|Wasserauen|Seealpsee|Schwende|Rüte|Säntis|Gonten']
     ]),
-    ch_glarus: bangun(SU, 'Glarus (Lembah Linth & Klöntalersee)', [
-      ['ch_gl_kota', 'Glarus, Klöntalersee & Braunwald', 47.0406, 9.0680, 'gunung', 'Klöntalersee|Glarus|Elm']
+    ch_glarus: bangun(SU, 'Glarus (Glarus, Klöntalersee, Näfels & Elm)', [
+      ['ch_gl_kota', 'Glarus Nord, Mitte & Süd', 47.0406, 9.0680, 'gunung', 'Glarus|Klöntalersee|Näfels|Mollis|Schwanden|Braunwald|Linthal|Elm']
     ])
   };
 
   var ST = 'Swiss Tengah: Bern–Lucerne–Gotthard (8 Kanton)';
   var CH_TENGAH = {
-    ch_bern: bangun(ST, 'Bern (Ibu Kota Federal · Zytglogge, Interlaken & Jungfrau)', [
-      ['ch_be_kota', 'Bern Old City UNESCO, Interlaken & Grindelwald', 46.9480, 7.4474, 'gunung', 'Bern Zytglogge (UNESCO)|Interlaken|Grindelwald|Jungfraujoch|Lauterbrunnen']
+    ch_bern: bangun(ST, 'Bern (Ibu Kota Federal, Thun, Biel & Berner Oberland)', [
+      ['ch_be_kota', 'Kota Bern, Biel/Bienne & Emmental', 46.9480, 7.4474, 'kota', 'Bern Zytglogge (UNESCO)|Köniz|Ostermundigen|Biel/Bienne|Burgdorf|Langenthal|Lyss|Langnau'],
+      ['ch_be_oberland', 'Berner Oberland (Thun, Interlaken, Grindelwald & Gstaad)', 46.6863, 7.8632, 'gunung', 'Thun|Spiez|Interlaken|Lauterbrunnen|Wengen|Mürren|Grindelwald|Jungfraujoch|Brienz|Meiringen|Gstaad|Adelboden']
     ]),
-    ch_luzern: bangun(ST, 'Lucerne / Luzern (Chapel Bridge & Gunung Pilatus)', [
-      ['ch_lu_kota', 'Lucerne Kapellbrücke & Mount Pilatus', 47.0502, 8.3093, 'gunung', 'Chapel Bridge (Kapellbrücke)|Lion Monument|Mt. Pilatus']
+    ch_luzern: bangun(ST, 'Lucerne / Luzern (Kota Lucerne, Pilatus & Sempach)', [
+      ['ch_lu_kota', 'Lucerne, Kriens, Emmen & Sursee', 47.0502, 8.3093, 'gunung', 'Lucerne Kapellbrücke|Kriens Mount Pilatus|Emmen|Ebikon|Horw|Weggis|Vitznau|Sursee|Willisau|Entlebuch']
     ]),
-    ch_zug: bangun(ST, 'Zug (Danau Zug & Kota Finansial)', [
-      ['ch_zg_kota', 'Zug Old Town & Zugerberg', 47.1662, 8.5155, 'kota', 'Zug Zytturm|Lake Zug|Baar']
+    ch_zug: bangun(ST, 'Zug (Kota Zug, Baar, Cham & Ägerisee)', [
+      ['ch_zg_kota', 'Zug, Baar, Cham & Unterägeri', 47.1662, 8.5155, 'kota', 'Zug Altstadt|Baar|Cham|Steinhausen|Risch-Rotkreuz|Hünenberg|Unterägeri|Oberägeri']
     ]),
-    ch_schwyz: bangun(ST, 'Schwyz (Rigi & Biara Einsiedeln)', [
-      ['ch_sz_kota', 'Schwyz, Einsiedeln & Mount Rigi', 47.0207, 8.6541, 'gunung', 'Einsiedeln Abbey|Mount Rigi|Brunnen']
+    ch_schwyz: bangun(ST, 'Schwyz (Schwyz, Einsiedeln, Brunnen & Rigi)', [
+      ['ch_sz_kota', 'Schwyz, Einsiedeln, Arth-Goldau & Pfäffikon', 47.0207, 8.6541, 'gunung', 'Schwyz|Brunnen|Einsiedeln Abbey|Arth-Goldau|Mount Rigi|Küssnacht|Lachen|Pfäffikon SZ']
     ]),
-    ch_uri: bangun(ST, 'Uri (Altdorf & Terowongan Gotthard Utara)', [
-      ['ch_ur_kota', 'Altdorf, Andermatt & Gotthard Base Tunnel', 46.8804, 8.6444, 'gunung', 'Altdorf William Tell|Andermatt|Gotthard Pass']
+    ch_uri: bangun(ST, 'Uri (Altdorf, Flüelen, Andermatt & Gotthard)', [
+      ['ch_ur_kota', 'Altdorf, Erstfeld, Andermatt & Gotthard Pass', 46.8804, 8.6444, 'gunung', 'Altdorf|Flüelen|Schattdorf|Erstfeld|Amsteg|Göschenen|Andermatt|Gotthard Pass']
     ]),
-    ch_obwalden: bangun(ST, 'Obwalden (Sarnen & Gunung Titlis Engelberg)', [
-      ['ch_ow_kota', 'Sarnen & Engelberg Mount Titlis', 46.8961, 8.2457, 'gunung', 'Engelberg Titlis|Sarnen|Lungern']
+    ch_obwalden: bangun(ST, 'Obwalden (Sarnen, Engelberg Titlis & Lungern)', [
+      ['ch_ow_kota', 'Sarnen, Kerns, Lungern & Engelberg', 46.8961, 8.2457, 'gunung', 'Sarnen|Alpnach|Kerns|Sachseln|Giswil|Lungern|Engelberg Mount Titlis']
     ]),
-    ch_nidwalden: bangun(ST, 'Nidwalden (Stans & Danau Lucerne)', [
-      ['ch_nw_kota', 'Stans, Stanserhorn & Buochs', 46.9570, 8.3661, 'gunung', 'Stanserhorn CabriO|Stans|Bürgenstock']
+    ch_nidwalden: bangun(ST, 'Nidwalden (Stans, Buochs, Beckenried & Stanserhorn)', [
+      ['ch_nw_kota', 'Stans, Hergiswil, Buochs & Ennetbürgen', 46.9570, 8.3661, 'gunung', 'Stans|Stanserhorn|Hergiswil|Ennetbürgen Bürgenstock|Buochs|Beckenried|Wolfenschiessen']
     ]),
-    ch_graubunden: bangun(ST, 'Graubünden / Grisons (Chur, Davos, St. Moritz & Bernina)', [
-      ['ch_gr_kota', 'Chur, Davos, St. Moritz & Landwasser Viaduct', 46.8508, 9.5320, 'gunung', 'St. Moritz|Davos|Chur|Bernina Express (UNESCO)']
+    ch_graubunden: bangun(ST, 'Graubünden / Grisons (Chur, Davos, St. Moritz, Arosa & Flims)', [
+      ['ch_gr_kota', 'Chur, Davos, Arosa & Flims-Laax', 46.8508, 9.5320, 'gunung', 'Chur|Landquart|Flims|Laax|Arosa|Lenzerheide|Davos|Klosters|Disentis'],
+      ['ch_gr_engadin', 'Engadin (St. Moritz, Pontresina, Scuol & Bernina)', 46.4908, 9.8355, 'gunung', 'St. Moritz|Pontresina|Samedan|Silvaplana|Zernez|Scuol|Poschiavo Bernina (↔ Italia)|Thusis']
     ])
   };
 
   var SB = 'Swiss Barat & Selatan: Geneva–Valais–Ticino (7 Kanton)';
   var CH_BARAT = {
-    ch_geneve: bangun(SB, 'Geneva / Genève (Jet d\'Eau, Markas PBB & Perbatasan Prancis)', [
-      ['ch_ge_kota', 'Geneva Old Town, PBB, CERN & Bardonnex (↔ Prancis)', 46.2044, 6.1432, 'kota', 'Jet d\'Eau|United Nations Palais|CERN|Geneva Mosque|Bardonnex (↔ Prancis)']
+    ch_geneve: bangun(SB, 'Geneva / Genève (Jet d\'Eau, PBB, Carouge & CERN)', [
+      ['ch_ge_kota', 'Geneva, Carouge, Meyrin & Vernier', 46.2044, 6.1432, 'kota', 'Genève Vieille-Ville|Jet d\'Eau|PBB Palais des Nations|Petit-Saconnex Mosque|Carouge|Vernier|Meyrin CERN|Lancy|Versoix|Bardonnex (↔ Prancis)']
     ]),
-    ch_vaud: bangun(SB, 'Vaud (Lausanne, Montreux Chillon & Vallorbe ↔ Prancis)', [
-      ['ch_vd_kota', 'Lausanne Ouchy, Montreux & Lavaux UNESCO', 46.5197, 6.6323, 'kota', 'Olympic Museum Lausanne|Château de Chillon Montreux|Lavaux Vineyards|Vallorbe (↔ Prancis)']
+    ch_vaud: bangun(SB, 'Vaud (Lausanne, Montreux, Vevey, Nyon & Yverdon)', [
+      ['ch_vd_kota', 'Lausanne, Morges & Nyon (Côte Lémanique)', 46.5197, 6.6323, 'kota', 'Lausanne Ouchy|Renens|Morges|Nyon|Gland|Rolle|Yverdon-les-Bains|Vallorbe (↔ Prancis)'],
+      ['ch_vd_riviera', 'Vevey, Montreux, Lavaux & Leysin', 46.4312, 6.9107, 'gunung', 'Vevey|Montreux|Château de Chillon|Cully Lavaux (UNESCO)|Aigle|Bex|Villars-sur-Ollon|Leysin']
     ]),
-    ch_fribourg: bangun(SB, 'Fribourg (Kota Tua & Desa Keju Gruyères)', [
-      ['ch_fr_kota', 'Fribourg Old Town & Gruyères Castle', 46.8065, 7.1620, 'bukit', 'Gruyères Castle|Fribourg Cathedral|Murten']
+    ch_fribourg: bangun(SB, 'Fribourg (Fribourg, Bulle, Gruyères & Murten)', [
+      ['ch_fr_kota', 'Fribourg, Bulle, Gruyères & Murten', 46.8065, 7.1620, 'bukit', 'Fribourg|Marly|Bulle|Gruyères Castle|Charmey|Romont|Murten/Morat|Estavayer-le-Lac']
     ]),
-    ch_neuchatel: bangun(SB, 'Neuchâtel (Danau Neuchâtel & La Chaux-de-Fonds)', [
-      ['ch_ne_kota', 'Neuchâtel Castle & Creux du Van', 46.9900, 6.9293, 'bukit', 'Neuchâtel Castle|Creux du Van|La Chaux-de-Fonds (UNESCO)']
+    ch_neuchatel: bangun(SB, 'Neuchâtel (Neuchâtel, La Chaux-de-Fonds & Le Locle)', [
+      ['ch_ne_kota', 'Neuchâtel, La Chaux-de-Fonds & Val-de-Travers', 46.9900, 6.9293, 'bukit', 'Neuchâtel|Boudry|Marin-Epagnier|La Chaux-de-Fonds (UNESCO)|Le Locle (UNESCO)|Fleurier|Creux du Van']
     ]),
-    ch_jura: bangun(SB, 'Jura (Delémont & Porrentruy)', [
-      ['ch_ju_kota', 'Delémont, St-Ursanne & Porrentruy', 47.3648, 7.3445, 'bukit', 'St-Ursanne|Delémont|Porrentruy']
+    ch_jura: bangun(SB, 'Jura (Delémont, Porrentruy & Saignelégier)', [
+      ['ch_ju_kota', 'Delémont, Porrentruy & Franches-Montagnes', 47.3648, 7.3445, 'bukit', 'Delémont|Bassecourt|Porrentruy|St-Ursanne|Saignelégier|Courrendlin|Boncourt (↔ Prancis)']
     ]),
-    ch_valais: bangun(SB, 'Valais / Wallis (Zermatt Matterhorn, Sion & Simplon ↔ Italia)', [
-      ['ch_vs_kota', 'Sion, Zermatt Matterhorn & Brig Simplon Pass', 46.2331, 7.3606, 'gunung', 'Zermatt & Matterhorn|Aletsch Glacier (UNESCO)|Sion Castles|Simplon Pass (↔ Italia)']
+    ch_valais: bangun(SB, 'Valais / Wallis (Sion, Zermatt Matterhorn, Verbier & Brig)', [
+      ['ch_vs_kota', 'Sion, Martigny, Sierre & Verbier (Bas-Valais)', 46.2331, 7.3606, 'gunung', 'Sion|Sierre|Crans-Montana|Martigny|Verbier|Monthey|Saint-Maurice|Grand-Saint-Bernard (↔ Italia)'],
+      ['ch_vs_zermatt', 'Zermatt, Visp, Brig & Saas-Fee (Haut-Valais)', 46.0207, 7.7491, 'gunung', 'Zermatt Matterhorn|Täsch|Saas-Fee|Visp|Brig|Aletsch Arena|Leukerbad|Simplon Pass (↔ Italia)']
     ]),
-    ch_ticino: bangun(SB, 'Ticino (Lugano, Bellinzona UNESCO & Chiasso ↔ Milano Italia)', [
-      ['ch_ti_kota', 'Lugano, Bellinzona Castles, Locarno & Chiasso A2', 46.0037, 8.9511, 'gunung', 'Lake Lugano|Bellinzona Three Castles (UNESCO)|Locarno|Chiasso A2 (↔ Milano)']
+    ch_ticino: bangun(SB, 'Ticino (Lugano, Bellinzona, Locarno & Chiasso ↔ Italia)', [
+      ['ch_ti_kota', 'Lugano, Bellinzona, Locarno & Mendrisio', 46.0037, 8.9511, 'gunung', 'Lugano|Morcote|Bellinzona Three Castles (UNESCO)|Locarno|Ascona|Valle Verzasca|Mendrisio|Chiasso A2 (↔ Milano Italia)|Airolo']
     ])
   };
 
@@ -110,7 +115,9 @@
   };
   var IBADAH_CH = {
     ch_zrh_kota: ['Mahmood Mosque Zürich', 'Grossmünster Zürich'],
-    ch_ge_kota: ['Geneva Mosque (Petit-Saconnex)', 'St. Pierre Cathedral Geneva']
+    ch_ge_kota: ['Geneva Mosque (Petit-Saconnex)', 'St. Pierre Cathedral Geneva'],
+    ch_be_kota: ['Haus der Religionen Bern', 'Berner Münster'],
+    ch_bs_kota: ['Basel Minster', 'Basler Muslim Kommission Mosque']
   };
 
   function daftar(id, nama, data) {

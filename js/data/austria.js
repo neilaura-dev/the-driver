@@ -1,4 +1,4 @@
-/* austria.js — Peta Wilayah Republik Austria (Österreich) LENGKAP 9/9 Negara Bagian (Bundesländer).
+/* austria.js — Peta Wilayah Republik Austria (Österreich) LENGKAP 9/9 Negara Bagian (Bundesländer) hingga level Bezirk & kota/desa (Gemeinde).
    Menghubungkan Hungaria (Nickelsdorf), Slovakia (Kittsee), Ceko (Mikulov/Wullowitz), Jerman (Passau/Salzburg/Kufstein), Swiss, Liechtenstein, Italia (Brenner/Tarvisio), dan Slovenia (Karawanks/Spielfeld). Zona waktu CET (UTC+1). */
 (function (g) {
   'use strict';
@@ -13,32 +13,38 @@
 
   var AT_P = 'Republik Austria (9/9 Bundesländer)';
   var AT_DATA = {
-    at_wina: bangun(AT_P, 'Vienna / Wien (Ibu Kota · Stephansplatz & Schönbrunn)', [
-      ['at_vie_kota', 'Innere Stadt, Schönbrunn, Prater & Floridsdorf', 48.2082, 16.3738, 'kota', 'Stephansplatz Vienna|Schönbrunn Palace|Prater|Islamic Centre Vienna']
+    at_wina: bangun(AT_P, 'Vienna / Wien (Ibu Kota · 23 Bezirke)', [
+      ['at_vie_kota', 'Wien Pusat, Schönbrunn & Prater', 48.2082, 16.3738, 'kota', 'Innere Stadt Stephansplatz|Leopoldstadt Prater|Landstraße Belvedere|Neubau|Favoriten|Hietzing Schönbrunn|Döbling Grinzing'],
+      ['at_vie_danube', 'Floridsdorf, Donaustadt & Liesing', 48.2564, 16.4014, 'kota', 'Floridsdorf Islamic Centre|Donaustadt UNO-City|Simmering|Meidling|Ottakring|Liesing']
     ]),
-    at_niederosterreich: bangun(AT_P, 'Lower Austria / Niederösterreich (St. Pölten, Wachau & Kittsee ↔ Slovakia)', [
-      ['at_noe_kota', 'St. Pölten, Krems Wachau & Schwechat', 48.2047, 15.6256, 'tol', 'Wachau Valley (UNESCO)|Melk Abbey|St. Pölten|Bruck A4 (↔ Slovakia/Hungaria)']
+    at_niederosterreich: bangun(AT_P, 'Lower Austria / Niederösterreich (St. Pölten, Wachau, Wiener Neustadt & Baden)', [
+      ['at_noe_kota', 'St. Pölten, Krems Wachau & Melk', 48.2047, 15.6256, 'tol', 'St. Pölten|Krems an der Donau|Dürnstein Wachau (UNESCO)|Melk Abbey|Tulln|Amstetten|Zwettl|Horn'],
+      ['at_noe_sued', 'Wiener Neustadt, Baden, Schwechat & Hainburg', 47.8151, 16.2465, 'tol', 'Wiener Neustadt|Baden bei Wien|Mödling|Schwechat Airport|Klosterneuburg|Bruck an der Leitha|Hainburg (↔ Bratislava)|Semmering']
     ]),
-    at_burgenland: bangun(AT_P, 'Burgenland (Eisenstadt, Danau Neusiedl & Nickelsdorf ↔ Hungaria)', [
-      ['at_bur_kota', 'Eisenstadt, Neusiedler See & Nickelsdorf A4', 47.8456, 16.5189, 'tol', 'Esterházy Palace Eisenstadt|Lake Neusiedl|Nickelsdorf A4 (↔ Hegyeshalom Hungaria)']
+    at_burgenland: bangun(AT_P, 'Burgenland (Eisenstadt, Neusiedl, Oberwart & Nickelsdorf)', [
+      ['at_bur_kota', 'Eisenstadt, Neusiedl am See & Oberwart', 47.8456, 16.5189, 'tol', 'Eisenstadt Esterházy|Rust|Neusiedl am See|Nickelsdorf A4 (↔ Hegyeshalom Hungaria)|Mattersburg|Oberpullendorf|Oberwart|Güssing']
     ]),
-    at_steiermark: bangun(AT_P, 'Styria / Steiermark (Graz & Spielfeld ↔ Maribor Slovenia)', [
-      ['at_sty_kota', 'Graz Uhrturm, Schladming & Spielfeld A9', 47.0707, 15.4395, 'kota', 'Graz Clock Tower|Eggenberg Palace|Schladming Dachstein|Spielfeld A9 (↔ Slovenia)']
+    at_steiermark: bangun(AT_P, 'Styria / Steiermark (Graz, Leoben, Schladming & Spielfeld)', [
+      ['at_sty_kota', 'Graz, Leibnitz & Steiermark Selatan', 47.0707, 15.4395, 'kota', 'Graz Uhrturm|Eggenberg|Seiersberg|Leibnitz|Spielfeld A9 (↔ Maribor Slovenia)|Weiz|Feldbach|Hartberg|Bad Radkersburg'],
+      ['at_sty_alpen', 'Leoben, Bruck an der Mur & Schladming', 47.3765, 15.0914, 'gunung', 'Leoben|Bruck an der Mur|Kapfenberg|Judenburg|Spielberg Red Bull Ring|Liezen|Schladming Dachstein|Bad Aussee|Mariazell']
     ]),
-    at_karnten: bangun(AT_P, 'Carinthia / Kärnten (Klagenfurt, Villach & Karawanks ↔ Slovenia/Italia)', [
-      ['at_kar_kota', 'Klagenfurt Wörthersee, Villach & Arnoldstein', 46.6247, 14.3053, 'gunung', 'Wörthersee Klagenfurt|Villach|Karawanks Tunnel (↔ Slovenia)|Tarvisio (↔ Italia)']
+    at_karnten: bangun(AT_P, 'Carinthia / Kärnten (Klagenfurt, Villach, Wörthersee & Grossglockner)', [
+      ['at_kar_kota', 'Klagenfurt, Villach & Spittal an der Drau', 46.6247, 14.3053, 'gunung', 'Klagenfurt Wörthersee|Velden|Pörtschach|Villach|Karawanks Tunnel (↔ Slovenia)|Arnoldstein (↔ Italia)|Spittal|Heiligenblut|Wolfsberg|St. Veit']
     ]),
-    at_oberosterreich: bangun(AT_P, 'Upper Austria / Oberösterreich (Linz, Hallstatt & Suben ↔ Passau Jerman)', [
-      ['at_ooe_kota', 'Linz Danube, Hallstatt UNESCO & Wels', 48.3069, 14.2858, 'kota', 'Linz Ars Electronica|Hallstatt Salzkammergut (UNESCO)|Steyr|Suben A8 (↔ Passau Jerman)']
+    at_oberosterreich: bangun(AT_P, 'Upper Austria / Oberösterreich (Linz, Wels, Steyr & Hallstatt)', [
+      ['at_ooe_kota', 'Linz, Wels, Steyr & Innviertel', 48.3069, 14.2858, 'kota', 'Linz Danube|Leonding|Traun|Wels|Steyr|Enns|Braunau|Ried im Innkreis|Schärding Suben (↔ Passau Jerman)'],
+      ['at_ooe_salzkammergut', 'Salzkammergut (Hallstatt, Gmunden & Bad Ischl)', 47.5622, 13.6493, 'gunung', 'Hallstatt (UNESCO)|Obertraun|Bad Ischl|Gmunden Traunsee|St. Wolfgang|Attersee|Mondsee|Vöcklabruck']
     ]),
-    at_salzburg: bangun(AT_P, 'Salzburg (Kota Mozart UNESCO, Zell am See & Walserberg ↔ Munich)', [
-      ['at_slz_kota', 'Salzburg Altstadt, Hohensalzburg & Zell am See', 47.8095, 13.0550, 'gunung', 'Hohensalzburg Fortress|Mozartplatz|Zell am See|Walserberg A1 (↔ Jerman)']
+    at_salzburg: bangun(AT_P, 'Salzburg (Kota Salzburg, Zell am See, Bad Gastein & Saalbach)', [
+      ['at_slz_kota', 'Salzburg & Flachgau/Tennengau', 47.8095, 13.0550, 'kota', 'Salzburg Altstadt (UNESCO)|Hohensalzburg|Hallein|Walserberg A1 (↔ Munich Jerman)|Seekirchen|St. Gilgen|Werfen'],
+      ['at_slz_pinzgau', 'Zell am See, Kaprun, Saalbach & Bad Gastein', 47.3235, 12.7968, 'gunung', 'Zell am See|Kaprun Kitzsteinhorn|Saalbach-Hinterglemm|St. Johann im Pongau|Bad Gastein|Bischofshofen|Tamsweg']
     ]),
-    at_tirol: bangun(AT_P, 'Tyrol / Tirol (Innsbruck, Kufstein & Brenner Pass ↔ Italia)', [
-      ['at_tir_kota', 'Innsbruck Golden Roof, Kitzbühel & Brenner Pass', 47.2692, 11.4041, 'gunung', 'Golden Roof Innsbruck|Swarovski Wattens|Kufstein|Brenner Pass A13 (↔ Italia)']
+    at_tirol: bangun(AT_P, 'Tyrol / Tirol (Innsbruck, Kufstein, Kitzbühel, St. Anton & Lienz)', [
+      ['at_tir_kota', 'Innsbruck, Hall in Tirol & Brenner', 47.2692, 11.4041, 'gunung', 'Innsbruck Golden Roof|Hall in Tirol|Wattens Swarovski|Seefeld|Telfs|Steinach|Brenner Pass A13 (↔ Italia)|Schwaz|Mayrhofen Zillertal'],
+      ['at_tir_ost', 'Kufstein, Kitzbühel, St. Anton & Lienz', 47.5830, 12.1707, 'gunung', 'Kufstein (↔ Jerman)|Wörgl|Kitzbühel|St. Johann in Tirol|Imst|Sölden Ötztal|Landeck|St. Anton am Arlberg|Reutte|Lienz Osttirol']
     ]),
-    at_vorarlberg: bangun(AT_P, 'Vorarlberg (Bregenz Danau Constance, Feldkirch ↔ Swiss & Liechtenstein)', [
-      ['at_vor_kota', 'Bregenz Bodensee, Dornbirn & Feldkirch', 47.5031, 9.7471, 'gunung', 'Bregenz Lake Constance|Feldkirch (↔ Liechtenstein)|Arlberg Tunnel|St. Margrethen (↔ Swiss)']
+    at_vorarlberg: bangun(AT_P, 'Vorarlberg (Bregenz, Dornbirn, Feldkirch & Lech Arlberg)', [
+      ['at_vor_kota', 'Bregenz, Dornbirn, Feldkirch & Bludenz', 47.5031, 9.7471, 'gunung', 'Bregenz Bodensee|Dornbirn|Lustenau|Hohenems|Feldkirch (↔ Liechtenstein)|Rankweil|Bludenz|Schruns Montafon|Lech am Arlberg|St. Margrethen (↔ Swiss)']
     ])
   };
 
@@ -48,7 +54,10 @@
     at_salzburg: 571000, at_vorarlberg: 409000, at_burgenland: 301000
   };
   var IBADAH_AT = {
-    at_vie_kota: ['Islamic Centre Vienna (Floridsdorf)', 'St. Stephen\'s Cathedral Vienna']
+    at_vie_kota: ['Islamic Centre Vienna (Floridsdorf)', 'St. Stephen\'s Cathedral Vienna'],
+    at_sty_kota: ['Islamisches Kulturzentrum Graz', 'Graz Cathedral'],
+    at_slz_kota: ['Salzburg Cathedral', 'Al-Nour Moschee Salzburg'],
+    at_tir_kota: ['Innsbruck Cathedral', 'Telfs Eyüp Sultan Moschee']
   };
 
   function daftar(id, nama, data) {
