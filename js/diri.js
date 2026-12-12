@@ -919,7 +919,28 @@
     }
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + sewaBaru;
     if (S.properti && S.properti.daftarRumah) S.properti.daftarRumah.forEach(function (rm) { rm.dihuni = false; });
+    var kotaLamaSewa = S.kota || kotaTujuan;
     var bedaKotaSewa = S.kota && S.kota !== kotaTujuan;
+    if (bedaKotaSewa) {
+      var kunciKendSewa = function (v) { if (v && !v.kotaLokasi) v.kotaLokasi = kotaLamaSewa; };
+      kunciKendSewa(S.mobil); (S.armadaMobil || []).forEach(kunciKendSewa);
+      kunciKendSewa(S.motor); (S.armadaMotor || []).forEach(kunciKendSewa);
+      var nmLamaSewa = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabNama) || _namaKotaLdr(S, kotaLamaSewa);
+      (S.keluarga || []).forEach(function (kl) {
+        if (!kl || kl.phLuar) return;
+        if (ikutPerjalananSekarang(S, kl.id)) {
+          kl.kabId = kotaTujuan;
+          if (kl.ldr && kl.ldr.aktif) delete kl.ldr;
+        } else if (!kl.kabId || kl.kabId === kotaLamaSewa) {
+          kl.kabId = kotaLamaSewa;
+          if (!kl.ldr || !kl.ldr.aktif) {
+            kl.ldr = { aktif: true, kotaId: kotaLamaSewa, kotaNama: nmLamaSewa, hunianNama: 'Hunian di ' + nmLamaSewa, alasan: 'Tetap tinggal di ' + nmLamaSewa, sejakHari: S.hari || 0, hariHbTerakhir: kl.hariHbTerakhir || S.hari || 0 };
+          }
+        }
+      });
+    }
+    var bawaMobSewa = !!(S.mobil && S.mobil.bentuk !== 'pikap' && (!bedaKotaSewa || (S.travel && S.travel.aktif) || (S.ojek && S.ojek.online && S.ojek.mode === 'mobil') || S.mobil.kotaLokasi === kotaTujuan));
+    var bawaMotSewa = !!(S.motor && (!bedaKotaSewa || (S.ojek && S.ojek.online && (S.ojek.mode || 'motor') === 'motor') || S.motor.kotaLokasi === kotaTujuan));
     if (bedaKotaSewa && S.rumah && S.rumah.jenis !== 'rumah' && (S.rumah.sewa || 0) > 0) {
       var asalWilL = S.rumah.wilayah || {};
       S.rumahLama = {
@@ -959,9 +980,11 @@
       S.ojek.lokasi = wilBaru; S.ojek.pos = { x: 0, y: 0 };
       S.ojek.online = false; S.ojek.tawaran = null; S.ojek.trip = null; S.ojek.balik = null; S.ojek.diWarkop = null; S.ojek.pangkalan = null;
     }
-    if (S.motor && ((S.ojek && (S.ojek.mode || 'motor') === 'motor') || (S.motor.kotaLokasi === kotaTujuan))) S.motor.kotaLokasi = kotaTujuan;
-    if (S.mobil && S.mobil.bentuk !== 'pikap') S.mobil.kotaLokasi = kotaTujuan;
-    if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && S.armadaMobil[S.mobilAktif || 0].bentuk !== 'pikap') S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kotaTujuan;
+    if (bawaMotSewa && S.motor) S.motor.kotaLokasi = kotaTujuan;
+    if (bawaMobSewa && S.mobil) {
+      S.mobil.kotaLokasi = kotaTujuan;
+      if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && S.armadaMobil[S.mobilAktif || 0].bentuk !== 'pikap') S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kotaTujuan;
+    }
     if (S.travel && !S.travel.trip) { S.travel.aktif = false; S.travel.di = kotaTujuan; delete S.travel._kelilingKota; S.travel.tujuan = null; S.travel.tujuanDetail = null; S.travel.jalurPilihan = null; S.travel.antri = []; }
     if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kotaTujuan);
     return { ok: true, menit: 90, teks: 'Pindah ke ' + h.nama + ' di ' + ((wilBaru && wilBaru.kabNama) || kotaTujuan) + ' (' + rp(sewaBaru) + '/bln) selesai! Suasana hunian baru siap ditempati.' };

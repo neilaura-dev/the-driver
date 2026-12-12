@@ -947,11 +947,22 @@
       S.rumah = { jenis: 'kos', hunianId: 'kos_ac', katHunian: 'kos', sewa: sewaBaruTinggal, kwh: 10, barang: {}, infoBarang: {}, wifi: false,
         tempo: S.rumahLama.tempo, padam: false, jarak: S.rumahLama.jarak };
     }
+    /* Kunci kotaLokasi lama kendaraan & lokasi lama keluarga SEBELUM S.kota diubah ke kabId */
+    var kunciKendLama = function (v) { if (v && !v.kotaLokasi) v.kotaLokasi = asalKabSebelum; };
+    kunciKendLama(S.mobil);
+    (S.armadaMobil || []).forEach(kunciKendLama);
+    kunciKendLama(S.motor);
+    (S.armadaMotor || []).forEach(kunciKendLama);
+    var petaKotaKelLama = {};
+    (S.keluarga || []).forEach(function (kl) {
+      if (!kl || kl.phLuar) return;
+      petaKotaKelLama[kl.id] = (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, kl) : (kl.kabId || asalKabSebelum);
+    });
     S.kota = kabId;
     S.rumah = S.rumah || {};
     S.rumah.wilayah = titik;
     if (S.ojek) { S.ojek.lokasi = titik; S.ojek.pos = { x: 0, y: 0 }; }
-    /* P372: Relokasi kendaraan utama yang dibawa ikut ke domisili baru & sinkronkan pool Travel */
+    /* P372 & P622: Relokasi kendaraan utama yang dibawa ikut ke domisili baru; yang tidak dibawa TETAP di kota asal */
     if (op.bawaMobil !== false) {
       if (S.mobil) S.mobil.kotaLokasi = kabId;
       if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kabId;
@@ -968,20 +979,30 @@
       S.travel.jalurPilihan = null;
       S.travel.antri = [];
     }
-    /* P270 & P581: Sinkronkan domisili keluarga/serumah sesuai pilihan (ikut pindah atau tetap di kota asal) */
+    /* P270, P581 & P622: Sinkronkan domisili keluarga/serumah sesuai pilihan (ikut pindah atau tetap di kota asal) */
     S.tamuRumah = null;
     var adaFilterKel = Array.isArray(op.bawaKeluargaIds);
     (S.keluarga || []).forEach(function (kl) {
       if (!kl || kl.phLuar) return;
-      var klKota = (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, kl) : (kl.kabId || asalKabSebelum);
+      var klKota = petaKotaKelLama[kl.id] || kl.kabId || asalKabSebelum;
       if (adaFilterKel) {
         if (op.bawaKeluargaIds.indexOf(kl.id) >= 0) {
           kl.kabId = kabId; kl.kecId = kc.id;
           if (kl.ldr && kl.ldr.aktif) delete kl.ldr;
-        } else if (klKota === asalKabSebelum || !kl.kabId) {
-          kl.kabId = asalKabSebelum;
-          if (asalKecSebelum) kl.kecId = asalKecSebelum;
-          kl.ldr = { aktif: true, kotaId: asalKabSebelum, alasan: 'Tetap tinggal di ' + asalNamaSebelum };
+        } else if (klKota === asalKabSebelum || !kl.kabId || !(kl.ldr && kl.ldr.aktif)) {
+          var kTinggal = (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : (klKota && klKota !== kabId ? klKota : asalKabSebelum);
+          var nmTinggal = (kTinggal === asalKabSebelum) ? asalNamaSebelum : ((g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kTinggal) : kTinggal);
+          kl.kabId = kTinggal;
+          if (kTinggal === asalKabSebelum && asalKecSebelum) kl.kecId = asalKecSebelum;
+          kl.ldr = {
+            aktif: true,
+            kotaId: kTinggal,
+            kotaNama: nmTinggal,
+            hunianNama: 'Hunian di ' + nmTinggal,
+            alasan: 'Tetap tinggal di ' + nmTinggal,
+            sejakHari: (kl.ldr && kl.ldr.sejakHari) || (S.hari || 0),
+            hariHbTerakhir: (kl.ldr && kl.ldr.hariHbTerakhir) || kl.hariHbTerakhir || (S.hari || 0)
+          };
         }
       } else if (!kl.ldr || !kl.ldr.aktif) {
         kl.kabId = kabId; kl.kecId = kc.id;
@@ -990,6 +1011,7 @@
     (S.teman || []).forEach(function (t) {
       if (t && t.livingTogether) {
         if (!adaFilterKel || op.bawaKeluargaIds.indexOf(t.id) >= 0) { t.kabId = kabId; t.kecId = kc.id; }
+        else if (!t.kabId) { t.kabId = asalKabSebelum; if (asalKecSebelum) t.kecId = asalKecSebelum; }
       }
     });
     if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kabId);

@@ -332,6 +332,15 @@
     list.forEach(function (x) { x.dihuni = false; });
     if (ke === 'rumah') {
       r.dihuni = true;
+      var kotaLamaProp = S.kota || '';
+      var bedaKotaProp = !!(r.kota && kotaLamaProp && r.kota !== kotaLamaProp);
+      if (bedaKotaProp) {
+        var kunciKendProp = function (v) { if (v && !v.kotaLokasi) v.kotaLokasi = kotaLamaProp; };
+        kunciKendProp(S.mobil); (S.armadaMobil || []).forEach(kunciKendProp);
+        kunciKendProp(S.motor); (S.armadaMotor || []).forEach(kunciKendProp);
+      }
+      var bawaMobProp = !!(r.kota && S.mobil && S.mobil.bentuk !== 'pikap' && (!bedaKotaProp || (S.travel && S.travel.aktif) || (S.ojek && S.ojek.online && S.ojek.mode === 'mobil') || S.mobil.kotaLokasi === r.kota));
+      var bawaMotProp = !!(r.kota && S.motor && (!bedaKotaProp || (S.ojek && S.ojek.online && (S.ojek.mode || 'motor') === 'motor') || S.motor.kotaLokasi === r.kota));
       if (r.kota) {
         S.kota = r.kota;
         if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, r.kota);
@@ -341,8 +350,8 @@
         S.ojek.lokasi = titikBaruR; S.ojek.pos = { x: 0, y: 0 };
         S.ojek.online = false; S.ojek.tawaran = null; S.ojek.trip = null; S.ojek.balik = null; S.ojek.diWarkop = null; S.ojek.pangkalan = null;
       }
-      if (r.kota && S.mobil && S.mobil.bentuk !== 'pikap') S.mobil.kotaLokasi = r.kota;
-      if (r.kota && S.motor && ((S.ojek && (S.ojek.mode || 'motor') === 'motor') || S.motor.kotaLokasi === r.kota)) S.motor.kotaLokasi = r.kota;
+      if (bawaMobProp && S.mobil) S.mobil.kotaLokasi = r.kota;
+      if (bawaMotProp && S.motor) S.motor.kotaLokasi = r.kota;
       S.tamuRumah = null;
       (S.teman || []).forEach(function (t) { if (t && t.livingTogether && r.kota) t.kabId = r.kota; });
       if (S.travel && !S.travel.trip) {
