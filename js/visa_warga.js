@@ -184,7 +184,9 @@
     nl: 'nl_amsterdam', be: 'be_brussel', lu: 'lu_luksemburg', fr: 'fr_paris', mc: 'mc_monako', ad: 'ad_andorra',
     es: 'es_madrid', pt: 'pt_lisbon', gb: 'gb_london', ie: 'ie_dublin',
     dk: 'dk_kopenhagen', se: 'se_stockholm', no: 'no_oslo', fi: 'fi_helsinki', is: 'is_reykjavik',
-    lt: 'lt_vilnius', lv: 'lv_riga', ee: 'ee_tallinn', ua: 'ua_kyiv', md: 'md_chisinau', by: 'by_minsk', ru: 'ru_moskow'
+    lt: 'lt_vilnius', lv: 'lv_riga', ee: 'ee_tallinn', ua: 'ua_kyiv', md: 'md_chisinau', by: 'by_minsk', ru: 'ru_moskow',
+    /* Afrika Utara */
+    eg: 'eg_kairo', ma: 'ma_rabat', dz: 'dz_algiers', tn: 'tn_tunis', ly: 'ly_tripoli', sd: 'sd_khartoum', mr: 'mr_nouakchott'
   };
   var EKO_KHUSUS = {
     sg: { umk: 26000000, kos: 6500000, makan: 75000 },
@@ -241,7 +243,9 @@
         nama: (rk && rk.nama) ? rk.nama : ((W.semuaKab[kabId] && W.semuaKab[kabId].nama) || kabId),
         provinsi: namaNeg(nk),
         negara: nk,
-        benua: /^(tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)$/.test(nk) ? 'Eropa' : 'Asia',
+        benua: /^(tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)$/.test(nk) ? 'Eropa'
+          : /^(eg|ma|dz|tn|ly|sd|mr|ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv|ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw|cd|cg|cm|ga|gq|td|cf|st|ao|za|na|bw|sz|ls)$/.test(nk) ? 'Afrika'
+          : 'Asia',
         umk: ek.umk, umrLokal: ek.umrLokal, formatUmr: ek.formatUmr, mata: ek.mata, kos: ek.kos, makan: ek.makan, zona: 2
       };
     });

@@ -280,6 +280,18 @@
       nama: { warkop: 'Kafe & Pirozhki', coffeeshop: 'Urban Coffee', nasgor: 'Bistro & Pierogi', bakso: 'Borscht & Pelmeni', padang: 'Traditional Tavern', warteg: 'Stolovaya / Milk Bar', soto: 'Goulash & Soup', sate: 'Shashlik Grill', geprek: 'Crispy Chicken', khas: 'Kuliner Khas Eropa Timur' },
       ket: { warkop: 'Kopi, Teh, Pirozhki & Kue lokal', warteg: 'Kantin cepat saji hemat 24 jam', padang: 'Restoran tradisional & grill' },
       menu: { kopi: 'Black Coffee', kopisusu: 'Raf / Cappuccino', tehpanas: 'Hot Tea & Lemon', esteh: 'Kompot Berry', gorengan: 'Pirozhki & Syrniki', mierebus: 'Borscht Soup', miegoreng: 'Pierogi Ruskie', rotibakar: 'Blini & Honey', nasgor: 'Svíčková / Goulash', nasgorspesial: 'Beef Stroganoff', rendang: 'Chicken Kiev & Mash', ayampop: 'Sarmale / Stuffed Cabbage', bakso: 'Pelmeni Dumplings', baksourat: 'Solyanka Soup', sotoayam: 'Chicken Broth & Noodles', sateayam: 'Shashlik / Ćevapi Grill', geprek: 'Crispy Schnitzel' }
+    },
+    afrika_utara_eg: {
+      mm: ['Carrefour Market', 'Kazyon / Local Mart'],
+      nama: { warkop: 'Ahwa Baladi & Tea', coffeeshop: 'Nile Roastery Café', nasgor: 'Koshari & Ful House', bakso: 'Molokhia & Shorba', padang: 'Masry & Nubian Grill', warteg: 'Ful & Taameya Stall', soto: 'Lentil Shorba', sate: 'Kofta & Kebab Grill', geprek: 'Hawawshi & Crispy Chicken', khas: 'Kuliner Khas Mesir & Sudan' },
+      ket: { warkop: 'Ahwa, Teh Koshari, Karkadeh & Taameya', warteg: 'Ful Medames & Koshari hemat 24 jam', padang: 'Restoran Kebab, Fatta & Molokhia' },
+      menu: { kopi: 'Qahwa Sada (Kopi Mesir)', kopisusu: 'Sahlab Susu Hangat', tehpanas: 'Shai Bil Na\'na (Teh Mint)', esteh: 'Iced Karkadeh (Hibiscus)', gorengan: 'Taameya (Falafel Fava) & Sambosa', mierebus: 'Shorbat Adas (Sup Lentil)', miegoreng: 'Koshari Komplet', rotibakar: 'Feteer Meshaltet & Madu', nasgor: 'Ful Medames & Baladi Bread', nasgorspesial: 'Egyptian Fatta Lamb', rendang: 'Molokhia & Roast Chicken', ayampop: 'Kisra & Mullah Sharmout', bakso: 'Bamya (Okra Lamb Stew)', baksourat: 'Mahshi (Dolma Mesir)', sotoayam: 'Orzo Soup (Lisan Asfour)', sateayam: 'Kofta & Shish Tawook', geprek: 'Hawawshi Daging Rempah' }
+    },
+    afrika_utara_maghreb: {
+      mm: ['Marjane Express', 'Carrefour Maghreb'],
+      nama: { warkop: 'Café Maure & Mint Tea', coffeeshop: 'Atlas Coffee House', nasgor: 'Couscous & Tagine', bakso: 'Harira & Lablabi', padang: 'Riad & Maghreb Grill', warteg: 'Msemen & Brik Stall', soto: 'Chorba Frik', sate: 'Brochette & Merguez', geprek: 'Spiced Roast Chicken', khas: 'Kuliner Khas Maghreb' },
+      ket: { warkop: 'Atay (Teh Mint Maroko), Msemen & Brik', warteg: 'Lablabi, Shakshuka & Roti Khobz', padang: 'Restoran Tagine, Couscous & Pastilla' },
+      menu: { kopi: 'Nous-Nous (Half Coffee Milk)', kopisusu: 'Café Mazagran', tehpanas: 'Atay (Moroccan Mint Tea)', esteh: 'Jus Jeruk Segar Maghreb', gorengan: 'Brik Telur & Briouat', mierebus: 'Harira (Sup Ramadhan)', miegoreng: 'Shakshuka & Khobz', rotibakar: 'Msemen & Madu', nasgor: 'Couscous Royal 7 Sayur', nasgorspesial: 'Lamb Tagine Prune & Almond', rendang: 'Pastilla Ayam & Kayu Manis', ayampop: 'Chicken Tagine Lemon Zaitun', bakso: 'Libyan Bazin & Kuah Domba', baksourat: 'Tunisian Lablabi', sotoayam: 'Chorba Frik Aljazair', sateayam: 'Merguez & Lamb Brochette', geprek: 'Thieboudienne / Ayam Chermoula' }
     }
   };
   function profilKuliner(neg) {
@@ -299,6 +311,8 @@
     if (/^(es|pt|ad)$/.test(neg)) return PROFIL_LN.eropa_es_pt;
     if (neg === 'nl') return PROFIL_LN.eropa_nl;
     if (/^(dk|se|no|fi|is)$/.test(neg)) return PROFIL_LN.nordik;
+    if (/^(eg|sd)$/.test(neg)) return PROFIL_LN.afrika_utara_eg;
+    if (/^(ma|dz|tn|ly|mr)$/.test(neg)) return PROFIL_LN.afrika_utara_maghreb;
     return PROFIL_LN.eropa_timur;
   }
 
