@@ -193,7 +193,9 @@
     /* Afrika Timur */
     ke: 'ke_nairobi', tz: 'tz_dodoma', ug: 'ug_kampala', et: 'et_addis', rw: 'rw_kigali', bi: 'bi_gitega', so: 'so_mogadishu',
     dj: 'dj_djibouti', er: 'er_asmara', ss: 'ss_juba', mg: 'mg_antananarivo', mu: 'mu_portlouis', km: 'km_moroni', sc: 'sc_victoria',
-    mw: 'mw_lilongwe', mz: 'mz_maputo', zm: 'zm_lusaka', zw: 'zw_harare'
+    mw: 'mw_lilongwe', mz: 'mz_maputo', zm: 'zm_lusaka', zw: 'zw_harare',
+    /* Afrika Tengah */
+    cd: 'cd_kinshasa', cg: 'cg_brazzaville', cm: 'cm_yaounde', ga: 'ga_libreville', gq: 'gq_malabo', td: 'td_ndjamena', cf: 'cf_bangui', st: 'st_saotome', ao: 'ao_luanda'
   };
   var EKO_KHUSUS = {
     sg: { umk: 26000000, kos: 6500000, makan: 75000 },

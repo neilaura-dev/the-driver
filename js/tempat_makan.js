@@ -304,6 +304,12 @@
       nama: { warkop: 'Chai & Mandazi Café', coffeeshop: 'Ethiopian Buna Roastery', nasgor: 'Pilau & Biryani House', bakso: 'Ugali & Stew Kitchen', padang: 'Nyama Choma & Injera', warteg: 'Kibanda & Rolex Stall', soto: 'Mtori & Lentil Soup', sate: 'Mishkaki & Nyama Choma', geprek: 'Peri-Peri Chicken Grill', khas: 'Kuliner Khas Afrika Timur' },
       ket: { warkop: 'Ethiopian Buna, Kenyan Chai & Mandazi', warteg: 'Ugali, Chapati, Rolex & Pilau hemat', padang: 'Nyama Choma, Injera Doro Wat & Peri-Peri' },
       menu: { kopi: 'Ethiopian Buna (Kopi Yirgacheffe)', kopisusu: 'Spiced Kenyan Chai Latte', tehpanas: 'Tangawizi Tea (Teh Jahe)', esteh: 'Iced Tamarind / Passion Juice', gorengan: 'Mandazi & Beef Samosa', mierebus: 'Zanzibar Urojo Soup', miegoreng: 'Ugandan Rolex (Chapati Telur)', rotibakar: 'Chapati & Mahamri', nasgor: 'Swahili Beef Pilau', nasgorspesial: 'Zanzibar Spiced Biryani', rendang: 'Injera & Doro Wat (Ethiopia)', ayampop: 'Mozambican Peri-Peri Chicken', bakso: 'Ugali, Sukuma Wiki & Beef Stew', baksourat: 'Nshima & Grilled Bream', sotoayam: 'Romazava (Sup Daging Madagaskar)', sateayam: 'Nyama Choma & Mishkaki Grill', geprek: 'Sadza & Flame-Grilled Chicken' }
+    },
+    afrika_tengah: {
+      mm: ['Casino / Super U', 'Kero / Local Mart'],
+      nama: { warkop: 'Nganda & Café Kongo', coffeeshop: 'Cameroon Highlands Coffee', nasgor: 'Funge & Plantain Grill', bakso: 'Moambe & Saka-Saka', padang: 'Maquis & Ndolé House', warteg: 'Braise & Beignet Stall', soto: 'Mbongo & Pepper Broth', sate: 'Soya & Poisson Braisé', geprek: 'Poulet DG & Alloco', khas: 'Kuliner Khas Afrika Tengah' },
+      ket: { warkop: 'Kopi Kamerun, Beignet, Haricots & Jus Jahe', warteg: 'Ikan bakar, Chikwangue & Plantain 24 jam', padang: 'Restoran Ndolé, Poulet Moambe & Funge' },
+      menu: { kopi: 'Cameroon Arabica Black', kopisusu: 'Spiced Café au Lait', tehpanas: 'Thé Citronnelle (Serai)', esteh: 'Jus Gingembre (Jahe Dingin)', gorengan: 'Beignets Haricots & Makala', mierebus: 'Mbongo Tchobi (Sup Rempah Hitam)', miegoreng: 'Plantain Goreng & Saus Pedas', rotibakar: 'Chikwangue & Ikan Asap', nasgor: 'Poulet DG (Ayam Plantain Kamerun)', nasgorspesial: 'Ndolé Udang & Daging Sapi', rendang: 'Poulet Moambe / Nyembwe', ayampop: 'Funge & Muamba de Galinha Angola', bakso: 'Saka-Saka / Pondu & Ikan', baksourat: 'Calulu Ikan São Tomé', sotoayam: 'Bouillon de Carpe Kongo', sateayam: 'Soya Beef & Poisson Braisé', geprek: 'Liboke Ikan & Ayam Bakar' }
     }
   };
   function profilKuliner(neg) {
@@ -327,6 +333,7 @@
     if (/^(ma|dz|tn|ly|mr)$/.test(neg)) return PROFIL_LN.afrika_utara_maghreb;
     if (/^(ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv)$/.test(neg)) return PROFIL_LN.afrika_barat;
     if (/^(ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw)$/.test(neg)) return PROFIL_LN.afrika_timur;
+    if (/^(cd|cg|cm|ga|gq|td|cf|st|ao)$/.test(neg)) return PROFIL_LN.afrika_tengah;
     return PROFIL_LN.eropa_timur;
   }
 

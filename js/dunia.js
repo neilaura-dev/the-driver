@@ -52,7 +52,7 @@
   /* P560: iklim negara luar negeri. Tropis (Asia Tenggara, Sri Lanka, Maladewa): hanya Musim hujan / kemarau.
      Subtropis & sedang (Jepang, Korea, Eropa, Rusia, Amerika Asia, dst): 4 musim per bulan + suhu rata-rata & amplitudo tahunan (perkiraan).
      Suhu bulanan = rata-rata + amplitudo × kurva tahunan (puncak Juli, belahan utara). */
-  var IKLIM_TROPIS = { my: 27, bn: 27, tl: 26, th: 28, mm: 27, bd: 26, la: 26, kh: 28, vn: 26, ph: 27, sg: 27, mv: 28, cc: 27, cx: 27, lk: 27, ng: 28, gh: 28, ci: 27, sn: 27, gn: 27, gw: 27, sl: 27, lr: 27, tg: 28, bj: 28, gm: 28, cv: 25, ke: 22, tz: 26, ug: 24, rw: 21, bi: 22, ss: 29, mg: 24, mu: 25, km: 27, sc: 28, mw: 23, mz: 26, zm: 23, zw: 22 };
+  var IKLIM_TROPIS = { my: 27, bn: 27, tl: 26, th: 28, mm: 27, bd: 26, la: 26, kh: 28, vn: 26, ph: 27, sg: 27, mv: 28, cc: 27, cx: 27, lk: 27, ng: 28, gh: 28, ci: 27, sn: 27, gn: 27, gw: 27, sl: 27, lr: 27, tg: 28, bj: 28, gm: 28, cv: 25, ke: 22, tz: 26, ug: 24, rw: 21, bi: 22, ss: 29, mg: 24, mu: 25, km: 27, sc: 28, mw: 23, mz: 26, zm: 23, zw: 22, cd: 26, cg: 26, cm: 26, ga: 26, gq: 26, cf: 26, st: 26, ao: 25 };
   var IKLIM_SEDANG = { jp: [15, 12], kr: [13, 12], kp: [9, 15], cn: [12, 14], hk: [23, 8], mo: [23, 8], tw: [23, 7], mn: [0, 22], kz: [8, 18], kg: [8, 16], uz: [14, 16], tm: [16, 16], tj: [14, 16], af: [14, 16], np: [15, 10], bt: [13, 8],
     tr: [15, 12], cy: [20, 9], gr: [18, 10], bg: [11, 11], ro: [11, 12], rs: [12, 12], mk: [13, 12], al: [15, 9], me: [13, 10], ba: [11, 11], hr: [13, 10], si: [11, 11], hu: [11, 12], at: [9, 12], cz: [9, 12], sk: [9, 12], pl: [8, 12], de: [10, 11], ch: [9, 11], li: [9, 11], it: [15, 11], va: [15, 11], sm: [15, 11], mt: [19, 7], nl: [10, 8], be: [10, 8], lu: [9, 9], fr: [12, 9], mc: [15, 8], ad: [9, 10], es: [16, 9], pt: [16, 7], gb: [10, 6], ie: [10, 5], dk: [9, 7], se: [6, 12], no: [6, 10], fi: [4, 13], is: [4, 7], lt: [7, 12], lv: [7, 12], ee: [6, 12], ua: [9, 12], md: [10, 12], by: [7, 12], ru: [0, 16], ge: [13, 12], am: [12, 13], az: [14, 13],
     sa: [28, 9], ae: [30, 8], qa: [29, 8.5], kw: [28, 11], bh: [29, 8], om: [30, 7.5], ye: [29, 6], jo: [20, 10], iq: [25, 13], ir: [18, 13], ps: [20, 8], sy: [19, 10], lb: [18, 8],
@@ -60,8 +60,8 @@
     eg: [24, 9], ma: [20, 8], dz: [19, 9], tn: [20, 9], ly: [23, 9], sd: [31, 6], mr: [28, 6],
     /* Sahel Afrika Barat (Mali, Burkina Faso, Niger) */
     ml: [30, 5], bf: [29, 5], ne: [31, 6],
-    /* Tanduk Afrika */
-    et: [19, 3], so: [29, 4], dj: [31, 5], er: [24, 5] };
+    /* Tanduk Afrika & Sahara Chad */
+    et: [19, 3], so: [29, 4], dj: [31, 5], er: [24, 5], td: [31, 6] };
   /* P562: negara dengan pegunungan Alpen/tinggi (salju musim dingin lebih sering) */
   var ALPEN_NEG = { de: 1, at: 1, ch: 1, it: 1, si: 1, li: 1, fr: 1, jp: 1, cn: 1, kz: 1, kg: 1, np: 1, tr: 1, ge: 1, am: 1, az: 1, ir: 1, af: 1, pl: 1, cz: 1, sk: 1, ro: 1, bg: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, gr: 1, hu: 1, kr: 1 };
   function musimTropisLabel(m) { return (m >= 11 || m <= 3) ? 'Musim hujan' : (m >= 6 && m <= 9) ? 'Musim kemarau' : 'Pancaroba'; }
@@ -72,7 +72,7 @@
     return { nama: 'Musim gugur', ikon: '🍂' };
   }
   function suhuLuarNegeri(S, neg, t, jam) {
-    var gurunPanas = /^(ae|qa|kw|bh|sa|om|iq|eg|ly|sd|mr|ml|bf|ne|so|dj)$/.test(neg);
+    var gurunPanas = /^(ae|qa|kw|bh|sa|om|iq|eg|ly|sd|mr|ml|bf|ne|so|dj|td)$/.test(neg);
     var diurnal = -Math.cos(((jam - 5) / 24) * Math.PI * 2) * (gurunPanas ? 6.2 : 4.4);
     var tropis = IKLIM_TROPIS[neg] != null;
     var rata, amp;

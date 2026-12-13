@@ -2280,7 +2280,29 @@
     zm_livingstone: { nama: 'Livingstone & Kazungula (Air Terjun Victoria Zambia)', pulau: 'Luar Negeri', prov: 'Zambia', tema: 'mulus', ramai: 1.44, ket: 'Air Terjun Victoria UNESCO & Jembatan 4 Negara Kazungula' },
     zm_copperbelt: { nama: 'Ndola, Kitwe & Nakonde (Copperbelt Zambia)', pulau: 'Luar Negeri', prov: 'Zambia', tema: 'mulus', ramai: 1.40, ket: 'Sabuk Tembaga Zambia & Gerbang Tanzania/RD Kongo' },
     zw_harare: { nama: 'Harare, Mutare & Great Zimbabwe (Ibu Kota Zimbabwe)', pulau: 'Luar Negeri', prov: 'Zimbabwe', tema: 'metropolis', ramai: 1.56, ket: 'Harare, Reruntuhan Great Zimbabwe UNESCO & Gerbang Mozambik' },
-    zw_bulawayo: { nama: 'Bulawayo, Victoria Falls & Beitbridge (Zimbabwe)', pulau: 'Luar Negeri', prov: 'Zimbabwe', tema: 'mulus', ramai: 1.46, ket: 'Air Terjun Victoria, Hwange & Pos Beitbridge ↔ Afrika Selatan' }
+    zw_bulawayo: { nama: 'Bulawayo, Victoria Falls & Beitbridge (Zimbabwe)', pulau: 'Luar Negeri', prov: 'Zimbabwe', tema: 'mulus', ramai: 1.46, ket: 'Air Terjun Victoria, Hwange & Pos Beitbridge ↔ Afrika Selatan' },
+    /* === AFRIKA TENGAH (9 NEGARA) === */
+    cd_kinshasa: { nama: 'Kinshasa & Matadi (Ibu Kota RD Kongo)', pulau: 'Luar Negeri', prov: 'RD Kongo', tema: 'metropolis', ramai: 1.88, ket: 'Megakota Sungai Kongo, Feri ↔ Brazzaville & Pelabuhan Matadi' },
+    cd_lubumbashi: { nama: 'Lubumbashi, Kolwezi & Mbuji-Mayi (Katanga)', pulau: 'Luar Negeri', prov: 'RD Kongo', tema: 'kotaBesar', ramai: 1.54, ket: 'Sabuk Tambang Katanga & Gerbang Kasumbalesa ↔ Zambia' },
+    cd_goma: { nama: 'Goma, Virunga & Bukavu (Kivu RD Kongo)', pulau: 'Luar Negeri', prov: 'RD Kongo', tema: 'gunung', ramai: 1.42, ket: 'Taman Nasional Virunga UNESCO, Gunung Nyiragongo & Danau Kivu' },
+    cd_kisangani: { nama: 'Kisangani & Mbandaka (Hutan Hujan Kongo)', pulau: 'Luar Negeri', prov: 'RD Kongo', tema: 'tanah', ramai: 1.28, ket: 'Air Terjun Boyoma & Jantung Sungai Kongo' },
+    cg_brazzaville: { nama: 'Brazzaville & Ouésso (Ibu Kota Rep. Kongo)', pulau: 'Luar Negeri', prov: 'Republik Kongo', tema: 'kotaBesar', ramai: 1.50, ket: 'Basilika Sainte-Anne & Feri Sungai Kongo ↔ Kinshasa' },
+    cg_pointenoire: { nama: 'Pointe-Noire & Dolisie (Pesisir Rep. Kongo)', pulau: 'Luar Negeri', prov: 'Republik Kongo', tema: 'pelabuhan', ramai: 1.44, ket: 'Pelabuhan Laut Dalam Atlantik & Gerbang Gabon/Cabinda' },
+    cm_yaounde: { nama: 'Yaoundé, Kribi & Bertoua (Ibu Kota Kamerun)', pulau: 'Luar Negeri', prov: 'Kamerun', tema: 'metropolis', ramai: 1.62, ket: 'Kota Tujuh Bukit, Pantai Kribi & Gerbang Gabon/CAR' },
+    cm_douala: { nama: 'Douala, Buea & Bafoussam (Kamerun Barat)', pulau: 'Luar Negeri', prov: 'Kamerun', tema: 'pelabuhan', ramai: 1.66, ket: 'Pelabuhan Utama Afrika Tengah, Gunung Kamerun & Gerbang Nigeria' },
+    cm_garoua: { nama: 'Garoua, Ngaoundéré & Maroua (Kamerun Utara)', pulau: 'Luar Negeri', prov: 'Kamerun', tema: 'tanah', ramai: 1.32, ket: 'Taman Nasional Waza & Jembatan Kousséri ↔ N\'Djamena Chad' },
+    ga_libreville: { nama: 'Libreville, Port-Gentil & Oyem (Ibu Kota Gabon)', pulau: 'Luar Negeri', prov: 'Gabon', tema: 'pelabuhan', ramai: 1.50, ket: 'Pesisir Khatulistiwa, Taman Nasional Loango & Gerbang Kamerun' },
+    ga_franceville: { nama: 'Franceville, Lambaréné & Lopé (Gabon Pedalaman)', pulau: 'Luar Negeri', prov: 'Gabon', tema: 'bukit', ramai: 1.24, ket: 'Taman Nasional Lopé UNESCO & Gerbang Rep. Kongo' },
+    gq_malabo: { nama: 'Malabo & Pulau Bioko (Guinea Khatulistiwa)', pulau: 'Luar Negeri', prov: 'Guinea Khatulistiwa', tema: 'pelabuhan', ramai: 1.36, ket: 'Ibu Kota di Pulau Vulkanik Bioko & Pico Basilé' },
+    gq_bata: { nama: 'Bata, Oyala & Mongomo (Río Muni)', pulau: 'Luar Negeri', prov: 'Guinea Khatulistiwa', tema: 'pelabuhan', ramai: 1.32, ket: 'Kota Pelabuhan Daratan & Ciudad de la Paz' },
+    td_ndjamena: { nama: 'N\'Djamena, Moundou & Sarh (Ibu Kota Chad)', pulau: 'Luar Negeri', prov: 'Chad', tema: 'kotaBesar', ramai: 1.44, ket: 'Tepi Sungai Chari, Danau Chad & Gerbang Kamerun/CAR' },
+    td_abeche: { nama: 'Abéché, Faya-Largeau & Ennedi (Chad Timur/Utara)', pulau: 'Luar Negeri', prov: 'Chad', tema: 'tanah', ramai: 1.14, ket: 'Dataran Tinggi Ennedi UNESCO & Gerbang Adré ↔ Darfur Sudan' },
+    cf_bangui: { nama: 'Bangui, Bouar & Berbérati (Rep. Afrika Tengah)', pulau: 'Luar Negeri', prov: 'Rep. Afrika Tengah', tema: 'kotaBesar', ramai: 1.34, ket: 'Tepi Sungai Ubangi, Air Terjun Boali & Dzanga-Sangha UNESCO' },
+    st_saotome: { nama: 'São Tomé & Pulau Príncipe (Teluk Guinea)', pulau: 'Luar Negeri', prov: 'São Tomé & Príncipe', tema: 'pantai', ramai: 1.22, ket: 'Pico Cão Grande, Perkebunan Kakao & Garis Khatulistiwa 0°' },
+    ao_luanda: { nama: 'Luanda & M\'banza-Kongo (Ibu Kota Angola)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'metropolis', ramai: 1.72, ket: 'Marginal Luanda, Ilha de Luanda & Air Terjun Kalandula' },
+    ao_cabinda: { nama: 'Cabinda (Enklave Utara Angola)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'pelabuhan', ramai: 1.28, ket: 'Pelabuhan Minyak Cabinda & Hutan Maiombe' },
+    ao_benguela: { nama: 'Benguela, Lobito & Huambo (Angola Tengah)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'pelabuhan', ramai: 1.44, ket: 'Pelabuhan Lobito & Koridor Kereta Benguela ↔ Katanga' },
+    ao_lubango: { nama: 'Lubango, Namibe & Ondjiva (Angola Selatan)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'gunung', ramai: 1.34, ket: 'Serra da Leba Pass, Gurun Namib & Gerbang Santa Clara ↔ Namibia' }
   };
   /* ruas: a-b dua arah. km jalan, tol golongan I (Rp), laut = penyeberangan kapal */
   var RUAS = [
@@ -5713,7 +5735,40 @@
     { a: 'zw_harare', b: 'mz_beira', km: 555, tol: 22000, jalan: 'Beira Corridor N6 (Harare–Mutare ↔ Machipanda–Chimoio–Beira)', kondisi: 'mulus' },
     { a: 'mw_blantyre', b: 'mz_beira', km: 590, tol: 0, jalan: 'Blantyre–Mwanza ↔ Tete–Chimoio–Beira Highway', kondisi: 'mulus' },
     { a: 'mz_beira', b: 'mz_nampula', km: 920, tol: 0, jalan: 'Mozambique EN1 North (Beira–Quelimane–Nampula–Pemba)', kondisi: 'mulus' },
-    { a: 'mz_beira', b: 'mz_maputo', km: 1185, tol: 25000, jalan: 'Mozambique EN1 Coastal Highway (Beira–Vilankulo–Inhambane–Xai-Xai–Maputo)', kondisi: 'mulus' }
+    { a: 'mz_beira', b: 'mz_maputo', km: 1185, tol: 25000, jalan: 'Mozambique EN1 Coastal Highway (Beira–Vilankulo–Inhambane–Xai-Xai–Maputo)', kondisi: 'mulus' },
+    /* === JARINGAN JALAN & FERI AFRIKA TENGAH (LAGOS–MOMBASA TAH-8 & TRIPOLI–WINDHOEK TAH-3) === */
+    /* Nigeria ↔ Kamerun ↔ Chad ↔ Sudan */
+    { a: 'ng_portharcourt', b: 'cm_douala', km: 410, tol: 0, jalan: 'Trans-African Highway 8 (Calabar–Ekok Nigeria ↔ Kumba–Douala Kamerun)', kondisi: 'bukit' },
+    { a: 'ng_maiduguri', b: 'cm_garoua', km: 420, tol: 0, jalan: 'Maiduguri–Mubi ↔ Maroua–Garoua Highway', kondisi: 'tanah' },
+    { a: 'cm_douala', b: 'cm_yaounde', km: 245, tol: 12000, jalan: 'Cameroon N3 Highway (Douala–Edéa–Yaoundé)', kondisi: 'mulus' },
+    { a: 'cm_yaounde', b: 'cm_garoua', km: 820, tol: 0, jalan: 'Cameroon N1 Highway (Yaoundé–Bertoua–Ngaoundéré–Garoua)', kondisi: 'mulus' },
+    { a: 'cm_garoua', b: 'td_ndjamena', km: 440, tol: 0, jalan: 'Garoua–Maroua–Kousséri ↔ Jembatan Chari N\'Djamena Chad', kondisi: 'mulus' },
+    { a: 'td_ndjamena', b: 'td_abeche', km: 760, tol: 0, jalan: 'Trans-Sahelian East (N\'Djamena–Ati–Abéché)', kondisi: 'tanah' },
+    { a: 'td_abeche', b: 'sd_darfur', km: 345, tol: 0, jalan: 'Abéché–Adré Chad ↔ El-Geneina–Nyala Darfur Sudan', kondisi: 'tanah' },
+    /* Kamerun ↔ Rep. Afrika Tengah ↔ RD Kongo */
+    { a: 'cm_yaounde', b: 'cf_bangui', km: 960, tol: 0, jalan: 'TAH-8 (Yaoundé–Bertoua–Garoua-Boulaï ↔ Bouar–Bangui)', kondisi: 'mulus' },
+    { a: 'td_ndjamena', b: 'cf_bangui', km: 1120, tol: 0, jalan: 'N\'Djamena–Moundou–Sarh ↔ Bossangoa–Bangui Corridor', kondisi: 'tanah' },
+    { a: 'cf_bangui', b: 'cd_kisangani', km: 1150, tol: 0, jalan: 'TAH-8 (Bangui–Zongo ↔ Gemena–Kisangani RD Kongo)', kondisi: 'tanah' },
+    { a: 'cd_kisangani', b: 'cd_goma', km: 685, tol: 0, jalan: 'Kisangani–Beni–Goma Trans-Congo Road', kondisi: 'tanah' },
+    { a: 'cd_goma', b: 'rw_kivu', km: 12, tol: 0, jalan: 'Pos Goma (RD Kongo) ↔ Rubavu / Gisenyi (Rwanda)', kondisi: 'mulus' },
+    { a: 'cd_goma', b: 'bi_bujumbura', km: 235, tol: 0, jalan: 'Goma–Bukavu–Uvira ↔ Gatumba–Bujumbura Corridor', kondisi: 'bukit' },
+    /* Kamerun ↔ Guinea Khatulistiwa ↔ Gabon ↔ São Tomé ↔ Rep. Kongo ↔ RD Kongo ↔ Angola */
+    { a: 'cm_douala', b: 'gq_malabo', km: 115, tol: 0, laut: 1, pelabuhan: ['Port de Douala (Kamerun)', 'Puerto de Malabo (Pulau Bioko)'], jalan: 'Feri Teluk Guinea (Douala ↔ Malabo Pulau Bioko)', kondisi: 'mulus' },
+    { a: 'gq_malabo', b: 'gq_bata', km: 240, tol: 0, laut: 1, pelabuhan: ['Puerto de Malabo (Bioko)', 'Puerto de Bata (Río Muni)'], jalan: 'Feri Cepat Malabo ↔ Bata (Guinea Khatulistiwa)', kondisi: 'mulus' },
+    { a: 'cm_yaounde', b: 'gq_bata', km: 410, tol: 0, jalan: 'Yaoundé–Ebolowa–Ambam ↔ Ebebiyín–Bata Highway', kondisi: 'mulus' },
+    { a: 'gq_bata', b: 'ga_libreville', km: 345, tol: 0, jalan: 'Bata–Ebebiyín ↔ Bitam–Oyem–Libreville Highway', kondisi: 'mulus' },
+    { a: 'ga_libreville', b: 'st_saotome', km: 310, tol: 0, laut: 1, pelabuhan: ['Port d\'Owendo Libreville (Gabon)', 'Porto de Ana Chaves (São Tomé)'], jalan: 'Pelayaran Teluk Guinea (Libreville Gabon ↔ Kepulauan São Tomé & Príncipe)', kondisi: 'mulus' },
+    { a: 'ga_libreville', b: 'ga_franceville', km: 720, tol: 0, jalan: 'Trans-Gabonaise N1/N3 (Libreville–Lambaréné–Lopé–Franceville)', kondisi: 'mulus' },
+    { a: 'ga_franceville', b: 'cg_pointenoire', km: 540, tol: 0, jalan: 'Franceville–Ndendé ↔ Dolisie–Pointe-Noire Highway', kondisi: 'bukit' },
+    { a: 'cg_pointenoire', b: 'cg_brazzaville', km: 515, tol: 18000, jalan: 'Congo RN1 Expressway (Pointe-Noire–Dolisie–Brazzaville)', kondisi: 'tol' },
+    { a: 'cg_brazzaville', b: 'cd_kinshasa', km: 6, tol: 0, laut: 1, pelabuhan: ['Beach de Brazzaville (Rep. Kongo)', 'Beach Ngobila Kinshasa (RD Kongo)'], jalan: 'Feri Sungai Kongo (Brazzaville ↔ Kinshasa — 2 Ibu Kota Terdekat Dunia)', kondisi: 'mulus' },
+    { a: 'cg_pointenoire', b: 'ao_cabinda', km: 120, tol: 0, jalan: 'Pointe-Noire–Nzassi ↔ Yema–Cabinda Coastal Road', kondisi: 'mulus' },
+    { a: 'cd_kinshasa', b: 'ao_luanda', km: 790, tol: 0, jalan: 'TAH-3 (Kinshasa–Matadi–Noqui ↔ M\'banza-Kongo–Luanda Angola)', kondisi: 'mulus' },
+    { a: 'cd_kinshasa', b: 'cd_lubumbashi', km: 1920, tol: 0, jalan: 'DRC RN1 (Kinshasa–Kikwit–Kananga–Mbuji-Mayi–Lubumbashi)', kondisi: 'tanah' },
+    { a: 'cd_lubumbashi', b: 'zm_copperbelt', km: 225, tol: 15000, jalan: 'Lubumbashi–Kasumbalesa ↔ Chingola–Kitwe–Ndola Highway', kondisi: 'mulus' },
+    { a: 'ao_luanda', b: 'ao_benguela', km: 540, tol: 0, jalan: 'Angola EN100 Coastal Highway (Luanda–Sumbe–Lobito–Benguela)', kondisi: 'mulus' },
+    { a: 'ao_benguela', b: 'cd_lubumbashi', km: 1680, tol: 0, jalan: 'Lobito–Huambo–Luena ↔ Dilolo–Kolwezi–Lubumbashi Corridor', kondisi: 'tanah' },
+    { a: 'ao_benguela', b: 'ao_lubango', km: 355, tol: 0, jalan: 'Benguela–Serra da Leba–Lubango–Namibe Highway', kondisi: 'bukit' }
   ];
   /* 5 level kecepatan mobil: 1 (0-25), 2 (25-50), 3 (50-75), 4 (75-100), 5 (100 - top speed asli mobil) */
   var GIGI = [
