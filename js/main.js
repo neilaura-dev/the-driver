@@ -7411,8 +7411,11 @@
     var sudahNafkahBln = (S.nafkahTerbayarSampai || 0) >= blnIniKel;
     var blnKosongN = S.bulanTanpaNafkah || 0;
     var sumberB = app.sumberBayar || 'suami';
-    var html = kepalaApp('Keluarga', kel.length + ' anggota · HB ' + Math.round(S.diri.hb || 0) + '% · Kondom ' + (ks.kondom || 0)) +
-      segTab('kelTab', [['nafkah', '💝 Nafkah'], ['pasangan', '❤️ Pasangan'], ['anggota', '👨‍👩‍👧 Anggota (' + kel.length + ')'], ['silsilah', '🌳 Silsilah'], ['tambah', '➕ Tambah']], kTab) + pesanApp();
+    var SL_ANG = window.KK_SILSILAH;
+    var slAng = SL_ANG ? SL_ANG.siapkan(S) : null;
+    var totAnggotaTab = kel.length + (slAng ? (4 + (slAng.kerabat ? slAng.kerabat.length : 0)) : 0);
+    var html = kepalaApp('Keluarga', totAnggotaTab + ' anggota · HB ' + Math.round(S.diri.hb || 0) + '% · Kondom ' + (ks.kondom || 0)) +
+      segTab('kelTab', [['nafkah', '💝 Nafkah'], ['pasangan', '❤️ Pasangan'], ['anggota', '👨‍👩‍👧 Anggota (' + totAnggotaTab + ')'], ['silsilah', '🌳 Silsilah'], ['tambah', '➕ Tambah']], kTab) + pesanApp();
 
     if (kTab === 'silsilah') {
       var SL = window.KK_SILSILAH;
@@ -7624,12 +7627,14 @@
     }
 
     if (kTab === 'anggota') {
-      if (!kel.length) return html + '<p class="catatan">Belum ada anggota keluarga. Tambahkan di tab <b>➕ Tambah & WA</b>.</p>';
       var kelTertinggal = kel.filter(function (kl) {
         if (!kl || kl.phLuar) return false;
         var kKl = DIRI.kotaKeluarga ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || S.kota);
         return kKl !== S.kota;
       });
+      if (!kel.length) {
+        html += '<p class="catatan">Belum ada penghuni serumah. Kamu bisa menambah di tab <b>➕ Tambah</b> atau mengajak saudara di bawah tinggal serumah.</p>';
+      } else {
       html += (kelTertinggal.length ? '<div class="kartu-pesanan" style="margin-bottom:8px;padding:9px 12px;border-radius:12px;background:rgba(14,116,144,.12);border:1px solid rgba(14,116,144,.3)"><b>✈️ ' + kelTertinggal.length + ' Anggota Keluarga di Kota/Negara Sebelumnya</b><small>Pindahkan mereka menyusul ke hunianmu saat ini (Pesawat / Kapal / Travel sesuai harga tiket tahun ' + thn + ').</small><div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="susulKeluarga:semua">👨‍👩‍👧‍👦 Pindahkan Semua ke Sini</button></div></div>' : '') +
         '<small style="display:block;margin-bottom:4px"><b>Sumber bayar sekolah, kuliah & kebutuhan:</b></small>' +
         chipTab('sumberBayar', [['suami', 'Sendiri'], ['istri', 'Pasangan'], ['patungan', 'Patungan 50/50']], sumberB) +
@@ -7806,6 +7811,45 @@
             '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="hapusKel:' + kl.id + '">Hapus</button></div>' +
             '<details class="kartu-lipat"><summary>⚙️ Edit Profil, Pendidikan, Kerja & Lainnya</summary>' + isiLipat + '</details></li>';
         }).join('') + '</ul>';
+      }
+      /* P646: Tampilkan juga seluruh anggota Silsilah Keluarga (Orang Tua, Mertua, Kakak/Adik Ipar & Kandung) langsung di tab Anggota Keluarga */
+      if (SL_ANG && slAng) {
+        var nmKtAng = function (id) { return (RUTE && RUTE.nama) ? RUTE.nama(id) : (id || 'Jakarta'); };
+        var fmtKyAng = function (v) { return SL_ANG.formatKekayaan ? SL_ANG.formatKekayaan(v || 0) : rupiah(v || 0); };
+        html += '<h3 class="subjudul" style="margin-top:10px">🌳 Orang Tua, Mertua &amp; Saudara (Silsilah Keluarga)</h3>';
+        [
+          { pihak: 'ortu', judul: 'Orang Tua Kamu', obj: slAng.ortuPemain },
+          { pihak: 'mertua', judul: 'Orang Tua Pasangan (Mertua)', obj: slAng.mertua }
+        ].forEach(function (it) {
+          var o = it.obj; if (!o) return;
+          html += '<div class="kartu-item" style="margin-bottom:6px"><div>' +
+            '<div class="ki-top"><span class="ki-tag milik">' + esc(it.judul) + '</span><span class="ki-tag">📍 ' + esc(nmKtAng(o.domisili)) + '</span><span class="ki-tag">❤️ ' + Math.round(o.hubungan || 80) + '%</span><span class="ki-tag milik">💰 ' + esc(fmtKyAng(o.kekayaan)) + '</span></div>' +
+            '<b>👨 ' + esc(o.ayah.nama) + ' (' + (o.ayah.usia || 55) + ' th · ' + esc(o.ayah.pekerjaan) + ')</b>' +
+            '<b style="display:block;margin-top:2px">👩 ' + esc(o.ibu.nama) + ' (' + (o.ibu.usia || 51) + ' th · ' + esc(o.ibu.pekerjaan) + ')</b>' +
+            '<small>Etnis: ' + esc(o.etnis) + ' · Agama: ' + esc(o.agama) + ' · Kekayaan: <b>' + esc(fmtKyAng(o.kekayaan)) + '</b>' + ((o.utang || 0) > 0 ? (' · 🧾 Utang: <b style="color:#b91c1c">' + esc(fmtKyAng(o.utang)) + '</b>') : '') + '</small>' +
+            '</div><div class="chip-baris" style="margin-top:5px">' +
+            '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + it.pihak + '|telepon">📞 Telp</button>' +
+            '<button type="button" class="chip-tombol" data-aksi="bukaPinjamSilsilah:' + it.pihak + '">🤝 Pinjam Uang' + ((o.utang || 0) > 0 ? ' / Bayar' : '') + '</button>' +
+            '<button type="button" class="chip-tombol pilih" data-aksi="bukaMudikSilsilah:' + it.pihak + '">🏡 Kunjungi</button>' +
+            '</div></div>';
+        });
+        (slAng.kerabat || []).forEach(function (kr) {
+          if (!kr) return;
+          var sudahSerumah = kel.some(function (k) { return k && (k.silsilahId === kr.id || (k.nama && k.nama.toLowerCase() === String(kr.nama || '').toLowerCase())); });
+          html += '<div class="kartu-item" style="margin-bottom:6px"><div style="display:flex;gap:10px;align-items:flex-start">' +
+            fotoWajah('', 44, kr.gender === 'cowok' ? '#2563eb' : '#ec4899', kr.nama, kr.gender, kr.usia || 26, 'teman', kr.tampilan, kr.tampilan && kr.tampilan.baju) +
+            '<div style="flex:1;min-width:0">' +
+            '<div class="ki-top"><span class="ki-tag">' + esc(SL_ANG.labelPeran(kr.peran)) + '</span><span class="ki-tag">📍 ' + esc(nmKtAng(kr.domisili)) + '</span><span class="ki-tag">❤️ ' + Math.round(kr.hubungan || 70) + '%</span><span class="ki-tag milik">💰 ' + esc(fmtKyAng(kr.kekayaan)) + '</span></div>' +
+            '<b>' + (kr.gender === 'cowok' ? '👨 ' : '👩 ') + esc(kr.nama) + ' (' + kr.usia + ' th)</b>' +
+            '<small>💼 ' + esc(kr.pekerjaan) + ' · ' + esc(kr.etnis) + ' · ' + esc(kr.agama) + ((kr.utang || 0) > 0 ? (' · 🧾 Utang: <b style="color:#b91c1c">' + esc(fmtKyAng(kr.utang)) + '</b>') : '') + '</small>' +
+            '</div></div><div class="chip-baris" style="margin-top:5px">' +
+            '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + esc(kr.id) + '|telepon">📞 Telp</button>' +
+            '<button type="button" class="chip-tombol" data-aksi="bukaPinjamSilsilah:' + esc(kr.id) + '">🤝 Pinjam Uang' + ((kr.utang || 0) > 0 ? ' / Bayar' : '') + '</button>' +
+            '<button type="button" class="chip-tombol pilih" data-aksi="bukaMudikSilsilah:' + esc(kr.id) + '">🏡 Kunjungi</button>' +
+            (!sudahSerumah ? '<button type="button" class="chip-tombol" data-aksi="ajakKerabatSerumah:' + esc(kr.id) + '">🏠 Ajak Serumah</button>' : '<span class="ki-tag milik">🏠 Serumah</span>') +
+            '</div></div>';
+        });
+      }
       /* P256 (Poin 9 & 10): Anak Kandung di Hak Asuh Mantan Istri / Hidup Terpisah (Hak Kunjung + Kewajiban Nafkah + Ancaman Pidana Penjara 5 Tahun) */
       if (S.anakTerpisah && S.anakTerpisah.length) {
         html += '<h3 class="subjudul">👶 Anak Kandung (Tinggal Bersama Ibu) & Nafkah Wajib</h3>' +
@@ -9753,6 +9797,32 @@
     }
     else if (nama === 'bukaMudikSilsilah') {
       return bukaMudikSilsilah(nilai);
+    }
+    else if (nama === 'ajakKerabatSerumah') {
+      var SL_aj = window.KK_SILSILAH;
+      if (!SL_aj || !S) return;
+      var slAj = SL_aj.siapkan(S);
+      var krAj = (slAj && slAj.kerabat || []).filter(function (k) { return k && k.id === nilai; })[0];
+      if (!krAj) return toast('Anggota silsilah tidak ditemukan.', 2000);
+      if (!Array.isArray(S.keluarga)) S.keluarga = [];
+      if (S.keluarga.some(function (k) { return k && (k.silsilahId === krAj.id || (k.nama && k.nama.toLowerCase() === String(krAj.nama || '').toLowerCase())); })) {
+        return toast(krAj.nama + ' sudah tinggal serumah di daftar keluarga.', 2200);
+      }
+      var thnNowAj = KAL.tgl(S.hari || 0).y;
+      var ttlAj = (thnNowAj - Math.max(12, Math.min(75, krAj.usia || 25))) + '-06-15';
+      var peranKelAj = krAj.peran === 'kakak_ipar' ? 'kakak_ipar' : krAj.peran === 'adik_ipar' ? 'adik_ipar' : krAj.peran === 'kakak_kandung' ? 'kakak' : 'adik';
+      var rTmbAj = DIRI.tambahKeluarga ? DIRI.tambahKeluarga(S, krAj.nama, krAj.gender, ttlAj, peranKelAj, krAj.tampilan ? JSON.parse(JSON.stringify(krAj.tampilan)) : null) : null;
+      if (rTmbAj === true || (rTmbAj && rTmbAj.ok)) {
+        var baruKl = S.keluarga[S.keluarga.length - 1];
+        if (baruKl) {
+          baruKl.silsilahId = krAj.id;
+          if (krAj.tampilan) baruKl.tampilan = JSON.parse(JSON.stringify(krAj.tampilan));
+        }
+        hasilAksi(true, '🏠 ' + krAj.nama + ' (' + SL_aj.labelPeran(krAj.peran) + ') resmi masuk ke tab Anggota Keluarga & tinggal serumah!');
+        app.kelTab = 'anggota';
+      } else {
+        hasilAksi(typeof rTmbAj === 'string' ? rTmbAj : 'Gagal mengajak tinggal serumah.');
+      }
     }
     else if (nama === 'bukaPinjamSilsilah') {
       return bukaPinjamSilsilah(nilai);
