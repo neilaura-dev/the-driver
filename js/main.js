@@ -776,9 +776,39 @@
     if (!S._tetapModePewaris && S.riwayatGenerasi && S.riwayatGenerasi[0] && S.riwayatGenerasi[0].status === 'Meninggal Dunia' && DIRI && DIRI.pulihkanDariModePewaris) {
       pulihPewaris = !!DIRI.pulihkanDariModePewaris(S);
     }
+    /* Perbaikan 1× untuk save yang baru saja dipulihkan P642: kembalikan istri ke kota rumah asal & posisi pemain ke kota mobilnya */
+    var perbaikanP643 = false;
+    if (!S._p643PulihLokasi && S.keluarga && S.keluarga.some(function (k) { return k && /^pulih_/.test(k.id || ''); })) {
+      S._p643PulihLokasi = true;
+      var dftRmP = (PROPERTI && PROPERTI.daftarRumah) ? PROPERTI.daftarRumah(S) : ((S.properti && S.properti.daftar) || (S.properti && S.properti.rumah ? [S.properti.rumah] : []));
+      var rmLainP = dftRmP.filter(function (r) { return r && r.kota && r.kota !== S.kota; })[0];
+      var kotaMilik = (rmLainP && rmLainP.kota)
+        || ((S.rumahLama && S.rumahLama.kota && S.rumahLama.kota !== S.kota) ? S.rumahLama.kota : null);
+      if (kotaMilik) {
+        S.keluarga.forEach(function (k) {
+          if (k && /^pulih_/.test(k.id || '') && !k.kabId) {
+            k.kabId = kotaMilik;
+            k.ldr = { aktif: true, kotaId: kotaMilik };
+            perbaikanP643 = true;
+          }
+        });
+      }
+      var kabMob = (S.travel && S.travel.di && S.travel.di !== S.kota)
+        ? S.travel.di
+        : ((S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId && S.ojek.lokasi.kabId !== S.kota)
+          ? S.ojek.lokasi.kabId
+          : ((S.mobil && S.mobil.kotaLokasi && S.mobil.kotaLokasi !== S.kota) ? S.mobil.kotaLokasi : null));
+      if (kabMob && S.diri.posisi === 'kos') {
+        S.diri.posisi = 'kedai';
+        if (S.travel) S.travel.di = kabMob;
+        if (S.ojek && window.KK_WILAYAH && window.KK_WILAYAH.titikAwal) S.ojek.lokasi = window.KK_WILAYAH.titikAwal(kabMob);
+        if (window.KK_LN && window.KK_LN.sinkronNegaraLokasi) window.KK_LN.sinkronNegaraLokasi(S, kabMob);
+        perbaikanP643 = true;
+      }
+    }
     var d = S.diri;
     var perlu = !!(d.memicuMeninggal || d.memicuPingsan || (d.kesehatan != null && d.kesehatan <= 0));
-    if (!perlu && !pulihPewaris) return false;
+    if (!perlu && !pulihPewaris && !perbaikanP643) return false;
     d.memicuMeninggal = null;
     d.memicuPingsan = null;
     d.sakit = null;
@@ -797,7 +827,7 @@
       S.travel.trip.wajibHenti = false;
       S.travel.trip.menitNyetirTerus = 0;
     }
-    if (pulihPewaris) sinkronTampilan();
+    if (pulihPewaris || perbaikanP643) sinkronTampilan();
     return true;
   }
   function lanjut(data) {

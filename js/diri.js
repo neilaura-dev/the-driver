@@ -6863,6 +6863,10 @@
       var tpPewaris = (S.profil && S.profil.tampilan) ? JSON.parse(JSON.stringify(S.profil.tampilan)) : null;
       var adaLagi = (S.keluarga || []).some(function (k) { return k && k.nama === S.namaPemain; });
       if (!adaLagi && S.namaPemain && S.namaPemain !== rg0.nama) {
+        var dftRmD = (g.KK_PROPERTI && g.KK_PROPERTI.daftarRumah) ? g.KK_PROPERTI.daftarRumah(S) : ((S.properti && S.properti.daftarRumah) || (S.properti && S.properti.rumah ? [S.properti.rumah] : []));
+        var rmLainD = dftRmD.filter(function (r) { return r && r.kota && r.kota !== S.kota; })[0];
+        var kotaAsalPas = (rmLainD && rmLainD.kota)
+          || ((S.rumahLama && S.rumahLama.kota && S.rumahLama.kota !== S.kota) ? S.rumahLama.kota : null);
         S.keluarga = S.keluarga || [];
         S.keluarga.unshift({
           id: 'pulih_' + Date.now(),
@@ -6874,6 +6878,8 @@
           menikah: !isAnak,
           perasaan: 90,
           bahagia: 85,
+          kabId: kotaAsalPas || undefined,
+          ldr: kotaAsalPas ? { aktif: true, kotaId: kotaAsalPas } : undefined,
           hamil: (!isAnak && S.diri.hamil) ? S.diri.hamil : null
         });
       }
@@ -6900,6 +6906,19 @@
     S.diri.jmlPingsan = 0;
     S.diri.polaBuruk = 0;
     if (S.kabinMobil) { S.kabinMobil.udara = 100; S.kabinMobil.menitDinginBuka = 0; }
+    var kabFisikP = (S.travel && S.travel.di && S.travel.di !== S.kota)
+      ? S.travel.di
+      : ((S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId && S.ojek.lokasi.kabId !== S.kota)
+        ? S.ojek.lokasi.kabId
+        : ((S.mobil && S.mobil.kotaLokasi && S.mobil.kotaLokasi !== S.kota) ? S.mobil.kotaLokasi : null));
+    if (kabFisikP) {
+      S.diri.posisi = 'kedai';
+      if (S.travel) S.travel.di = kabFisikP;
+      if (S.ojek && g.KK_WILAYAH && g.KK_WILAYAH.titikAwal && (!S.ojek.lokasi || S.ojek.lokasi.kabId !== kabFisikP)) {
+        S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kabFisikP);
+      }
+      if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kabFisikP);
+    }
     if (S.travel && S.travel.trip) { S.travel.trip.wajibHenti = false; S.travel.trip.menitNyetirTerus = 0; }
     return true;
   }
