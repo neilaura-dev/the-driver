@@ -189,7 +189,11 @@
     eg: 'eg_kairo', ma: 'ma_rabat', dz: 'dz_algiers', tn: 'tn_tunis', ly: 'ly_tripoli', sd: 'sd_khartoum', mr: 'mr_nouakchott',
     /* Afrika Barat */
     ng: 'ng_abuja', gh: 'gh_accra', ci: 'ci_yamoussoukro', sn: 'sn_dakar', ml: 'ml_bamako', bf: 'bf_ouagadougou', ne: 'ne_niamey',
-    gn: 'gn_conakry', gw: 'gw_bissau', sl: 'sl_freetown', lr: 'lr_monrovia', tg: 'tg_lome', bj: 'bj_portonovo', gm: 'gm_banjul', cv: 'cv_praia'
+    gn: 'gn_conakry', gw: 'gw_bissau', sl: 'sl_freetown', lr: 'lr_monrovia', tg: 'tg_lome', bj: 'bj_portonovo', gm: 'gm_banjul', cv: 'cv_praia',
+    /* Afrika Timur */
+    ke: 'ke_nairobi', tz: 'tz_dodoma', ug: 'ug_kampala', et: 'et_addis', rw: 'rw_kigali', bi: 'bi_gitega', so: 'so_mogadishu',
+    dj: 'dj_djibouti', er: 'er_asmara', ss: 'ss_juba', mg: 'mg_antananarivo', mu: 'mu_portlouis', km: 'km_moroni', sc: 'sc_victoria',
+    mw: 'mw_lilongwe', mz: 'mz_maputo', zm: 'zm_lusaka', zw: 'zw_harare'
   };
   var EKO_KHUSUS = {
     sg: { umk: 26000000, kos: 6500000, makan: 75000 },

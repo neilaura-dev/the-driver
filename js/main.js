@@ -16474,7 +16474,9 @@
     dk: '🇩🇰 Denmark', no: '🇳🇴 Norwegia', se: '🇸🇪 Swedia', fi: '🇫🇮 Finlandia', is: '🇮🇸 Islandia', ee: '🇪🇪 Estonia', lv: '🇱🇻 Latvia', lt: '🇱🇹 Lituania', by: '🇧🇾 Belarus', ua: '🇺🇦 Ukraina', md: '🇲🇩 Moldova', ru: '🇷🇺 Rusia',
     eg: '🇪🇬 Mesir', ma: '🇲🇦 Maroko', dz: '🇩🇿 Aljazair', tn: '🇹🇳 Tunisia', ly: '🇱🇾 Libya', sd: '🇸🇩 Sudan', mr: '🇲🇷 Mauritania',
     ng: '🇳🇬 Nigeria', gh: '🇬🇭 Ghana', ci: '🇨🇮 Pantai Gading', sn: '🇸🇳 Senegal', ml: '🇲🇱 Mali', bf: '🇧🇫 Burkina Faso', ne: '🇳🇪 Niger',
-    gn: '🇬🇳 Guinea', gw: '🇬🇼 Guinea-Bissau', sl: '🇸🇱 Sierra Leone', lr: '🇱🇷 Liberia', tg: '🇹🇬 Togo', bj: '🇧🇯 Benin', gm: '🇬🇲 Gambia', cv: '🇨🇻 Tanjung Verde'
+    gn: '🇬🇳 Guinea', gw: '🇬🇼 Guinea-Bissau', sl: '🇸🇱 Sierra Leone', lr: '🇱🇷 Liberia', tg: '🇹🇬 Togo', bj: '🇧🇯 Benin', gm: '🇬🇲 Gambia', cv: '🇨🇻 Tanjung Verde',
+    ke: '🇰🇪 Kenya', tz: '🇹🇿 Tanzania', ug: '🇺🇬 Uganda', et: '🇪🇹 Ethiopia', rw: '🇷🇼 Rwanda', bi: '🇧🇮 Burundi', so: '🇸🇴 Somalia', dj: '🇩🇯 Djibouti', er: '🇪🇷 Eritrea', ss: '🇸🇸 Sudan Selatan',
+    mg: '🇲🇬 Madagaskar', mu: '🇲🇺 Mauritius', km: '🇰🇲 Komoro', sc: '🇸🇨 Seychelles', mw: '🇲🇼 Malawi', mz: '🇲🇿 Mozambik', zm: '🇿🇲 Zambia', zw: '🇿🇼 Zimbabwe'
   };
   var NEGARA_URUT_PETA = Object.keys(NEGARA_LABEL_PETA);
   window.KK_NEGARA_LABEL = function (nk) { return labelNegaraPeta(nk); };

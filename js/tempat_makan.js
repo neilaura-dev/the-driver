@@ -298,6 +298,12 @@
       nama: { warkop: 'Maquis & Café Touba', coffeeshop: 'West African Roastery', nasgor: 'Jollof & Waakye House', bakso: 'Pepper Soup & Fufu', padang: 'Buka & Chop Bar', warteg: 'Mama Put / Street Grill', soto: 'Egusi & Groundnut Soup', sate: 'Suya & Dibiterie Grill', geprek: 'Yassa & Alloco Spot', khas: 'Kuliner Khas Afrika Barat' },
       ket: { warkop: 'Café Touba, Bissap, Puff-Puff & Akara', warteg: 'Jollof Rice, Waakye & Alloco 24 jam', padang: 'Chop Bar & Maquis autentik Afrika Barat' },
       menu: { kopi: 'Café Touba (Kopi Rempah Senegal)', kopisusu: 'Spiced Palm Latte', tehpanas: 'Ataya (Teh Hijau Afrika Barat)', esteh: 'Iced Bissap / Zobo (Hibiscus)', gorengan: 'Puff-Puff, Akara & Kelewele', mierebus: 'Nigerian Pepper Soup', miegoreng: 'Indomie Suya & Telur', rotibakar: 'Agege Bread & Ewa Agoyin', nasgor: 'Smoky Party Jollof Rice', nasgorspesial: 'Thieboudienne (Nasi Ikan Senegal)', rendang: 'Pounded Yam & Egusi Soup', ayampop: 'Poulet Yassa (Ayam Lemon Bawang)', bakso: 'Banku & Grilled Tilapia', baksourat: 'Fufu & Light Goat Soup', sotoayam: 'Mafé (Sup Kacang Daging)', sateayam: 'Beef Suya Skewers & Bawang', geprek: 'Attiéké, Alloco & Ayam Bakar' }
+    },
+    afrika_timur: {
+      mm: ['Naivas / Carrefour', 'Quickmart / Shoprite'],
+      nama: { warkop: 'Chai & Mandazi Café', coffeeshop: 'Ethiopian Buna Roastery', nasgor: 'Pilau & Biryani House', bakso: 'Ugali & Stew Kitchen', padang: 'Nyama Choma & Injera', warteg: 'Kibanda & Rolex Stall', soto: 'Mtori & Lentil Soup', sate: 'Mishkaki & Nyama Choma', geprek: 'Peri-Peri Chicken Grill', khas: 'Kuliner Khas Afrika Timur' },
+      ket: { warkop: 'Ethiopian Buna, Kenyan Chai & Mandazi', warteg: 'Ugali, Chapati, Rolex & Pilau hemat', padang: 'Nyama Choma, Injera Doro Wat & Peri-Peri' },
+      menu: { kopi: 'Ethiopian Buna (Kopi Yirgacheffe)', kopisusu: 'Spiced Kenyan Chai Latte', tehpanas: 'Tangawizi Tea (Teh Jahe)', esteh: 'Iced Tamarind / Passion Juice', gorengan: 'Mandazi & Beef Samosa', mierebus: 'Zanzibar Urojo Soup', miegoreng: 'Ugandan Rolex (Chapati Telur)', rotibakar: 'Chapati & Mahamri', nasgor: 'Swahili Beef Pilau', nasgorspesial: 'Zanzibar Spiced Biryani', rendang: 'Injera & Doro Wat (Ethiopia)', ayampop: 'Mozambican Peri-Peri Chicken', bakso: 'Ugali, Sukuma Wiki & Beef Stew', baksourat: 'Nshima & Grilled Bream', sotoayam: 'Romazava (Sup Daging Madagaskar)', sateayam: 'Nyama Choma & Mishkaki Grill', geprek: 'Sadza & Flame-Grilled Chicken' }
     }
   };
   function profilKuliner(neg) {
@@ -320,6 +326,7 @@
     if (/^(eg|sd)$/.test(neg)) return PROFIL_LN.afrika_utara_eg;
     if (/^(ma|dz|tn|ly|mr)$/.test(neg)) return PROFIL_LN.afrika_utara_maghreb;
     if (/^(ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv)$/.test(neg)) return PROFIL_LN.afrika_barat;
+    if (/^(ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw)$/.test(neg)) return PROFIL_LN.afrika_timur;
     return PROFIL_LN.eropa_timur;
   }
 
