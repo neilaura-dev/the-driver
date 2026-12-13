@@ -292,6 +292,12 @@
       nama: { warkop: 'Café Maure & Mint Tea', coffeeshop: 'Atlas Coffee House', nasgor: 'Couscous & Tagine', bakso: 'Harira & Lablabi', padang: 'Riad & Maghreb Grill', warteg: 'Msemen & Brik Stall', soto: 'Chorba Frik', sate: 'Brochette & Merguez', geprek: 'Spiced Roast Chicken', khas: 'Kuliner Khas Maghreb' },
       ket: { warkop: 'Atay (Teh Mint Maroko), Msemen & Brik', warteg: 'Lablabi, Shakshuka & Roti Khobz', padang: 'Restoran Tagine, Couscous & Pastilla' },
       menu: { kopi: 'Nous-Nous (Half Coffee Milk)', kopisusu: 'Café Mazagran', tehpanas: 'Atay (Moroccan Mint Tea)', esteh: 'Jus Jeruk Segar Maghreb', gorengan: 'Brik Telur & Briouat', mierebus: 'Harira (Sup Ramadhan)', miegoreng: 'Shakshuka & Khobz', rotibakar: 'Msemen & Madu', nasgor: 'Couscous Royal 7 Sayur', nasgorspesial: 'Lamb Tagine Prune & Almond', rendang: 'Pastilla Ayam & Kayu Manis', ayampop: 'Chicken Tagine Lemon Zaitun', bakso: 'Libyan Bazin & Kuah Domba', baksourat: 'Tunisian Lablabi', sotoayam: 'Chorba Frik Aljazair', sateayam: 'Merguez & Lamb Brochette', geprek: 'Thieboudienne / Ayam Chermoula' }
+    },
+    afrika_barat: {
+      mm: ['Shoprite Express', 'Auchan / Supermart'],
+      nama: { warkop: 'Maquis & Café Touba', coffeeshop: 'West African Roastery', nasgor: 'Jollof & Waakye House', bakso: 'Pepper Soup & Fufu', padang: 'Buka & Chop Bar', warteg: 'Mama Put / Street Grill', soto: 'Egusi & Groundnut Soup', sate: 'Suya & Dibiterie Grill', geprek: 'Yassa & Alloco Spot', khas: 'Kuliner Khas Afrika Barat' },
+      ket: { warkop: 'Café Touba, Bissap, Puff-Puff & Akara', warteg: 'Jollof Rice, Waakye & Alloco 24 jam', padang: 'Chop Bar & Maquis autentik Afrika Barat' },
+      menu: { kopi: 'Café Touba (Kopi Rempah Senegal)', kopisusu: 'Spiced Palm Latte', tehpanas: 'Ataya (Teh Hijau Afrika Barat)', esteh: 'Iced Bissap / Zobo (Hibiscus)', gorengan: 'Puff-Puff, Akara & Kelewele', mierebus: 'Nigerian Pepper Soup', miegoreng: 'Indomie Suya & Telur', rotibakar: 'Agege Bread & Ewa Agoyin', nasgor: 'Smoky Party Jollof Rice', nasgorspesial: 'Thieboudienne (Nasi Ikan Senegal)', rendang: 'Pounded Yam & Egusi Soup', ayampop: 'Poulet Yassa (Ayam Lemon Bawang)', bakso: 'Banku & Grilled Tilapia', baksourat: 'Fufu & Light Goat Soup', sotoayam: 'Mafé (Sup Kacang Daging)', sateayam: 'Beef Suya Skewers & Bawang', geprek: 'Attiéké, Alloco & Ayam Bakar' }
     }
   };
   function profilKuliner(neg) {
@@ -313,6 +319,7 @@
     if (/^(dk|se|no|fi|is)$/.test(neg)) return PROFIL_LN.nordik;
     if (/^(eg|sd)$/.test(neg)) return PROFIL_LN.afrika_utara_eg;
     if (/^(ma|dz|tn|ly|mr)$/.test(neg)) return PROFIL_LN.afrika_utara_maghreb;
+    if (/^(ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv)$/.test(neg)) return PROFIL_LN.afrika_barat;
     return PROFIL_LN.eropa_timur;
   }
 

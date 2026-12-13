@@ -186,7 +186,10 @@
     dk: 'dk_kopenhagen', se: 'se_stockholm', no: 'no_oslo', fi: 'fi_helsinki', is: 'is_reykjavik',
     lt: 'lt_vilnius', lv: 'lv_riga', ee: 'ee_tallinn', ua: 'ua_kyiv', md: 'md_chisinau', by: 'by_minsk', ru: 'ru_moskow',
     /* Afrika Utara */
-    eg: 'eg_kairo', ma: 'ma_rabat', dz: 'dz_algiers', tn: 'tn_tunis', ly: 'ly_tripoli', sd: 'sd_khartoum', mr: 'mr_nouakchott'
+    eg: 'eg_kairo', ma: 'ma_rabat', dz: 'dz_algiers', tn: 'tn_tunis', ly: 'ly_tripoli', sd: 'sd_khartoum', mr: 'mr_nouakchott',
+    /* Afrika Barat */
+    ng: 'ng_abuja', gh: 'gh_accra', ci: 'ci_yamoussoukro', sn: 'sn_dakar', ml: 'ml_bamako', bf: 'bf_ouagadougou', ne: 'ne_niamey',
+    gn: 'gn_conakry', gw: 'gw_bissau', sl: 'sl_freetown', lr: 'lr_monrovia', tg: 'tg_lome', bj: 'bj_portonovo', gm: 'gm_banjul', cv: 'cv_praia'
   };
   var EKO_KHUSUS = {
     sg: { umk: 26000000, kos: 6500000, makan: 75000 },

@@ -283,7 +283,7 @@
     return S.ln;
   }
   function negaraKab(kabId) {
-    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|sg|eg|ma|dz|tn|ly|sd|mr)_/);
+    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|sg|eg|ma|dz|tn|ly|sd|mr|ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv)_/);
     return m ? m[1] : 'id';
   }
   function punyaPaspor(S) { var R = g.KK_REAL && g.KK_REAL.siapkan(S); return !!(R && R.paspor && R.paspor.punya); }
@@ -320,9 +320,10 @@
     es: 'Spanyol', nl: 'Belanda', be: 'Belgia', lu: 'Luksemburg', fr: 'Prancis', mc: 'Monako', ad: 'Andorra', pt: 'Portugal', gb: 'Inggris', ie: 'Irlandia', dk: 'Denmark', se: 'Swedia', no: 'Norwegia', fi: 'Finlandia', is: 'Islandia', lt: 'Lituania', lv: 'Latvia', ee: 'Estonia', ua: 'Ukraina', md: 'Moldova', by: 'Belarus', ca: 'Kanada', us: 'Amerika Serikat', br: 'Brasil', co: 'Kolombia',
     pk: 'Pakistan', ir: 'Iran', iq: 'Irak', kw: 'Kuwait', jo: 'Yordania', sa: 'Arab Saudi',
     la: 'Laos', kh: 'Kamboja', vn: 'Vietnam',
-    eg: 'Mesir', ma: 'Maroko', dz: 'Aljazair', tn: 'Tunisia', ly: 'Libya', sd: 'Sudan', mr: 'Mauritania'
+    eg: 'Mesir', ma: 'Maroko', dz: 'Aljazair', tn: 'Tunisia', ly: 'Libya', sd: 'Sudan', mr: 'Mauritania',
+    ng: 'Nigeria', gh: 'Ghana', ci: 'Pantai Gading', sn: 'Senegal', ml: 'Mali', bf: 'Burkina Faso', ne: 'Niger', gn: 'Guinea', gw: 'Guinea-Bissau', sl: 'Sierra Leone', lr: 'Liberia', tg: 'Togo', bj: 'Benin', gm: 'Gambia', cv: 'Tanjung Verde'
   };
-  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410 };
+  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410, NGN: 10.8, GHS: 1050, XOF: 26.7, GNF: 1.88, SLE: 710, LRD: 84, GMD: 235, CVE: 159 };
   var MATA_NEGARA_KHUSUS = {
     id: { mata: 'IDR', simbol: 'Rp', nama: 'Rupiah', des: 0 },
     sg: { mata: 'SGD', simbol: 'S$', nama: 'Dolar Singapura', des: 2 },
@@ -427,7 +428,23 @@
     tn: { mata: 'TND', simbol: 'DT', nama: 'Dinar Tunisia', des: 2 },
     ly: { mata: 'LYD', simbol: 'LD', nama: 'Dinar Libya', des: 2 },
     sd: { mata: 'SDG', simbol: 'SDG ', nama: 'Pound Sudan', des: 0 },
-    mr: { mata: 'MRU', simbol: 'UM', nama: 'Ouguiya Mauritania', des: 2 }
+    mr: { mata: 'MRU', simbol: 'UM', nama: 'Ouguiya Mauritania', des: 2 },
+    /* Afrika Barat */
+    ng: { mata: 'NGN', simbol: '₦', nama: 'Naira Nigeria', des: 0 },
+    gh: { mata: 'GHS', simbol: 'GH₵', nama: 'Cedi Ghana', des: 2 },
+    ci: { mata: 'XOF', simbol: 'CFA ', nama: 'Franc CFA (Pantai Gading)', des: 0 },
+    sn: { mata: 'XOF', simbol: 'CFA ', nama: 'Franc CFA (Senegal)', des: 0 },
+    ml: { mata: 'XOF', simbol: 'CFA ', nama: 'Franc CFA (Mali)', des: 0 },
+    bf: { mata: 'XOF', simbol: 'CFA ', nama: 'Franc CFA (Burkina Faso)', des: 0 },
+    ne: { mata: 'XOF', simbol: 'CFA ', nama: 'Franc CFA (Niger)', des: 0 },
+    gn: { mata: 'GNF', simbol: 'FG ', nama: 'Franc Guinea', des: 0 },
+    gw: { mata: 'XOF', simbol: 'CFA ', nama: 'Franc CFA (Guinea-Bissau)', des: 0 },
+    sl: { mata: 'SLE', simbol: 'Le ', nama: 'Leone Sierra Leone', des: 2 },
+    lr: { mata: 'LRD', simbol: 'L$', nama: 'Dolar Liberia', des: 0 },
+    tg: { mata: 'XOF', simbol: 'CFA ', nama: 'Franc CFA (Togo)', des: 0 },
+    bj: { mata: 'XOF', simbol: 'CFA ', nama: 'Franc CFA (Benin)', des: 0 },
+    gm: { mata: 'GMD', simbol: 'D ', nama: 'Dalasi Gambia', des: 2 },
+    cv: { mata: 'CVE', simbol: 'Esc ', nama: 'Escudo Tanjung Verde', des: 0 }
   };
   function kursMata(S, mata) {
     if (!mata || mata === 'IDR') return 1;
@@ -486,8 +503,9 @@
     ir: 3.5,
     sa: 3, qa: 3, bh: 3, kw: 3, ye: 3, iq: 3, jo: 3, sy: 3, tr: 3, ru: 3, by: 3,
     lb: 2, ps: 2, cy: 2, gr: 2, bg: 2, ro: 2, fi: 2, ee: 2, lv: 2, lt: 2, ua: 2, md: 2, eg: 2, ly: 2, sd: 2,
-    de: 1, fr: 1, it: 1, es: 1, nl: 1, be: 1, ch: 1, at: 1, pl: 1, cz: 1, sk: 1, hu: 1, hr: 1, si: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, dk: 1, no: 1, se: 1, li: 1, lu: 1, mc: 1, sm: 1, va: 1, mt: 1, ad: 1, ma: 1, dz: 1, tn: 1,
-    gb: 0, ie: 0, pt: 0, is: 0, mr: 0,
+    de: 1, fr: 1, it: 1, es: 1, nl: 1, be: 1, ch: 1, at: 1, pl: 1, cz: 1, sk: 1, hu: 1, hr: 1, si: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, dk: 1, no: 1, se: 1, li: 1, lu: 1, mc: 1, sm: 1, va: 1, mt: 1, ad: 1, ma: 1, dz: 1, tn: 1, ng: 1, ne: 1, bj: 1,
+    gb: 0, ie: 0, pt: 0, is: 0, mr: 0, gh: 0, ci: 0, sn: 0, ml: 0, bf: 0, gn: 0, gw: 0, sl: 0, lr: 0, tg: 0, gm: 0,
+    cv: -1,
     au: 10, us: -5, ca: -5, br: -3, co: -5
   };
   var TZ_SINGKAT = {
@@ -497,7 +515,8 @@
     gb: 'GMT', ie: 'GMT', is: 'GMT', pt: 'WET', gr: 'EET', fi: 'EET', ua: 'EET', ro: 'EET', bg: 'EET',
     de: 'CET', fr: 'CET', it: 'CET', es: 'CET', nl: 'CET', ch: 'CET', at: 'CET', be: 'CET', pl: 'CET', cz: 'CET', dk: 'CET', no: 'CET', se: 'CET',
     ru: 'MSK', au: 'AEST', us: 'EST', ca: 'EST', br: 'BRT', co: 'COT',
-    eg: 'EET', ly: 'EET', sd: 'CAT', ma: 'WAT', dz: 'CET', tn: 'CET', mr: 'GMT'
+    eg: 'EET', ly: 'EET', sd: 'CAT', ma: 'WAT', dz: 'CET', tn: 'CET', mr: 'GMT',
+    ng: 'WAT', ne: 'WAT', bj: 'WAT', gh: 'GMT', ci: 'GMT', sn: 'GMT', ml: 'GMT', bf: 'GMT', gn: 'GMT', gw: 'GMT', sl: 'GMT', lr: 'GMT', tg: 'GMT', gm: 'GMT', cv: 'CVT'
   };
   var RE_WITA_PROV = /^(Bali|Nusa Tenggara|NTB|NTT|Kalimantan\s*(Timur|Selatan|Utara)|Kaltim|Kalsel|Kaltara|Sulawesi|Sulsel|Sulbar|Sultra|Sulteng|Sulut|Gorontalo)/i;
   var RE_WIT_PROV = /^(Maluku|Malut|Papua)/i;
@@ -539,7 +558,8 @@
     pl: 2.15, hu: 2.05, cz: 2.35, ro: 1.95, bg: 1.80, rs: 1.75, ba: 1.65, al: 1.60, mk: 1.55, gr: 2.65, cy: 2.85, pt: 2.65, es: 2.95,
     it: 3.35, de: 3.65, fr: 3.85, nl: 3.95, be: 3.80, at: 3.75, fi: 3.95, se: 4.05, dk: 4.55, ie: 4.25, gb: 4.45,
     lu: 4.75, li: 5.50, ch: 6.10, no: 5.10, is: 5.40,
-    eg: 0.78, ma: 1.25, dz: 0.95, tn: 1.05, ly: 0.95, sd: 0.72, mr: 0.90
+    eg: 0.78, ma: 1.25, dz: 0.95, tn: 1.05, ly: 0.95, sd: 0.72, mr: 0.90,
+    ng: 0.85, gh: 0.95, ci: 1.15, sn: 1.15, ml: 0.85, bf: 0.85, ne: 0.80, gn: 0.90, gw: 0.85, sl: 0.82, lr: 0.95, tg: 0.90, bj: 0.92, gm: 0.82, cv: 1.35
   };
   function indeksHargaNegara(S, negOpt) {
     var neg = negOpt || negaraAktif(S) || 'id';
@@ -660,6 +680,22 @@
     ly: [450, 450, 900, 1000, 1000, 1050, 1100],
     sd: [3000, 3000, 12000, 24000, 45000, 60000, 72000],
     mr: [3000, 3000, 3000, 4500, 4500, 4800, 5000],
+    /* Afrika Barat (2020–2026) */
+    ng: [30000, 30000, 30000, 30000, 70000, 70000, 75000],
+    gh: [320, 340, 365, 402, 490, 540, 580],
+    ci: [60000, 60000, 60000, 75000, 75000, 75000, 78000],
+    sn: [52500, 52500, 52500, 64223, 64223, 66000, 68000],
+    ml: [40000, 40000, 40000, 40000, 40000, 42000, 44000],
+    bf: [34664, 34664, 34664, 45000, 45000, 45000, 47000],
+    ne: [30047, 30047, 30047, 30047, 35000, 36000, 38000],
+    gn: [440000, 440000, 550000, 550000, 550000, 600000, 630000],
+    gw: [19030, 19030, 19030, 25000, 25000, 28000, 30000],
+    sl: [600, 600, 600, 800, 800, 900, 960],
+    lr: [12000, 13000, 14500, 16000, 18000, 19500, 20500],
+    tg: [35000, 35000, 35000, 52500, 52500, 52500, 55000],
+    bj: [40000, 40000, 40000, 52000, 52000, 52000, 54000],
+    gm: [3000, 3200, 3500, 4000, 4500, 4800, 5100],
+    cv: [13000, 13000, 13000, 14000, 15000, 17000, 17800],
     /* Cadangan negara global */
     us: [1730, 1850, 2080, 2200, 2320, 2420, 2520],
     ca: [2420, 2500, 2600, 2750, 2900, 3000, 3100],
@@ -716,7 +752,22 @@
     tn: [0.22, 8.0, 15.0, 35.0],
     ly: [0.35, 12.0, 24.0, 55.0],
     sd: [45, 1600, 3000, 6500],
-    mr: [2.20, 80, 150, 350]
+    mr: [2.20, 80, 150, 350],
+    ng: [85, 2500, 4500, 12000],
+    gh: [0.95, 30, 55, 140],
+    ci: [38, 1200, 2200, 5500],
+    sn: [38, 1200, 2200, 5500],
+    ml: [35, 1100, 2000, 5000],
+    bf: [35, 1100, 2000, 5000],
+    ne: [34, 1000, 1900, 4800],
+    gn: [520, 16000, 30000, 75000],
+    gw: [34, 1000, 1900, 4800],
+    sl: [1.40, 45, 85, 210],
+    lr: [12, 380, 700, 1800],
+    tg: [35, 1100, 2000, 5000],
+    bj: [35, 1100, 2000, 5000],
+    gm: [4.2, 130, 240, 600],
+    cv: [7.5, 240, 450, 1800]
   };
 
   function tahunGame(S) {
@@ -744,7 +795,7 @@
     if (!seri) return fGlob;
     var rUpah = seriNilaiTahun(seri, thn, 0.035) / Math.max(1, seri[seri.length - 1]);
     /* Negara inflasi tinggi (Turki, Iran, Lebanon, Suriah, Laos, Pakistan, Myanmar, Sri Lanka) ikuti laju nominal lokalnya */
-    var inflasiTinggi = /^(ir|tr|lb|sy|la|pk|mm|lk|ua|ye|hu|eg|sd)$/.test(neg);
+    var inflasiTinggi = /^(ir|tr|lb|sy|la|pk|mm|lk|ua|ye|hu|eg|sd|ng|gh|sl)$/.test(neg);
     return inflasiTinggi ? rUpah : (fGlob * 0.55 + rUpah * 0.45);
   }
   function umrNegara(S, negOpt) {
@@ -1089,7 +1140,23 @@
     tn: [['biat', 'BIAT Tunisie', 'BIAT'], ['bna_tn', 'Banque Nationale Agricole (BNA)', 'BNA TN'], ['attijari_tn', 'Attijari Bank Tunisie', 'Attijari TN'], ['amen_tn', 'Amen Bank', 'Amen Bank'], ['stb_tn', 'Société Tunisienne de Banque (STB)', 'STB']],
     ly: [['jumhouria', 'Jumhouria Bank', 'Jumhouria'], ['wahda', 'Wahda Bank', 'Wahda'], ['ncb_ly', 'National Commercial Bank Libya', 'NCB Libya'], ['sahara_ly', 'Sahara Bank', 'Sahara Bank'], ['bcd_ly', 'Bank of Commerce & Development', 'BCD Libya']],
     sd: [['bok_sd', 'Bank of Khartoum', 'BoK'], ['fib_sd', 'Faisal Islamic Bank Sudan', 'Faisal SD'], ['onb_sd', 'Omdurman National Bank', 'ONB'], ['nilein', 'Al-Nilein Bank', 'Al-Nilein'], ['tadamon', 'Tadamon Islamic Bank', 'Tadamon']],
-    mr: [['bmci_mr', 'BMCI Mauritanie', 'BMCI'], ['bnm_mr', 'Banque Nationale de Mauritanie', 'BNM'], ['attijari_mr', 'Attijari Bank Mauritanie', 'Attijari MR'], ['sg_mr', 'Société Générale Mauritanie', 'SG MR'], ['orabank_mr', 'Orabank Mauritanie', 'Orabank']]
+    mr: [['bmci_mr', 'BMCI Mauritanie', 'BMCI'], ['bnm_mr', 'Banque Nationale de Mauritanie', 'BNM'], ['attijari_mr', 'Attijari Bank Mauritanie', 'Attijari MR'], ['sg_mr', 'Société Générale Mauritanie', 'SG MR'], ['orabank_mr', 'Orabank Mauritanie', 'Orabank']],
+    /* Afrika Barat (15 negara × 5 bank) */
+    ng: [['access_ng', 'Access Bank Nigeria', 'Access'], ['zenith_ng', 'Zenith Bank', 'Zenith'], ['fbn_ng', 'First Bank of Nigeria', 'FirstBank'], ['gtb_ng', 'Guaranty Trust Bank (GTBank)', 'GTBank'], ['uba_ng', 'United Bank for Africa (UBA)', 'UBA']],
+    gh: [['gcb_gh', 'GCB Bank Ghana', 'GCB Bank'], ['eco_gh', 'Ecobank Ghana', 'Ecobank GH'], ['fid_gh', 'Fidelity Bank Ghana', 'Fidelity GH'], ['cal_gh', 'CalBank Ghana', 'CalBank'], ['stanbic_gh', 'Stanbic Bank Ghana', 'Stanbic GH']],
+    ci: [['sg_ci', 'Société Générale Côte d\'Ivoire', 'SGCI'], ['sib_ci', 'Société Ivoirienne de Banque (SIB)', 'SIB'], ['nsia_ci', 'NSIA Banque Côte d\'Ivoire', 'NSIA CI'], ['eco_ci', 'Ecobank Côte d\'Ivoire', 'Ecobank CI'], ['boa_ci', 'Bank of Africa Côte d\'Ivoire', 'BOA CI']],
+    sn: [['cba_sn', 'CBAO Groupe Attijariwafa', 'CBAO'], ['sg_sn', 'Société Générale Sénégal', 'SG Sénégal'], ['eco_sn', 'Ecobank Sénégal', 'Ecobank SN'], ['bhs_sn', 'Banque de l\'Habitat du Sénégal', 'BHS'], ['boa_sn', 'Bank of Africa Sénégal', 'BOA SN']],
+    ml: [['bdm_ml', 'Banque de Développement du Mali (BDM)', 'BDM-SA'], ['bnda_ml', 'BNDA Mali', 'BNDA'], ['boa_ml', 'Bank of Africa Mali', 'BOA Mali'], ['eco_ml', 'Ecobank Mali', 'Ecobank ML'], ['bms_ml', 'Banque Malienne de Solidarité', 'BMS']],
+    bf: [['coris_bf', 'Coris Bank International', 'Coris Bank'], ['eco_bf', 'Ecobank Burkina', 'Ecobank BF'], ['boa_bf', 'Bank of Africa Burkina Faso', 'BOA BF'], ['sg_bf', 'Société Générale Burkina Faso', 'SG BF'], ['uba_bf', 'UBA Burkina Faso', 'UBA BF']],
+    ne: [['sonibank', 'Sonibank Niger', 'Sonibank'], ['boa_ne', 'Bank of Africa Niger', 'BOA Niger'], ['eco_ne', 'Ecobank Niger', 'Ecobank NE'], ['bia_ne', 'BIA Niger', 'BIA Niger'], ['orabank_ne', 'Orabank Niger', 'Orabank NE']],
+    gn: [['bicigui', 'VistaGui (ex-BICIGUI)', 'VistaGui'], ['sg_gn', 'Société Générale Guinée', 'SG Guinée'], ['eco_gn', 'Ecobank Guinée', 'Ecobank GN'], ['uba_gn', 'UBA Guinée', 'UBA GN'], ['orabank_gn', 'Orabank Guinée', 'Orabank GN']],
+    gw: [['eco_gw', 'Ecobank Guiné-Bissau', 'Ecobank GW'], ['bao_gw', 'Banco da África Ocidental (BAO)', 'BAO'], ['bdu_gw', 'Banco da União (BDU)', 'BDU'], ['orabank_gw', 'Orabank Guiné-Bissau', 'Orabank GW'], ['coris_gw', 'Coris Bank Guiné-Bissau', 'Coris GW']],
+    sl: [['slcb_sl', 'Sierra Leone Commercial Bank', 'SLCB'], ['rcb_sl', 'Rokel Commercial Bank', 'Rokel Bank'], ['eco_sl', 'Ecobank Sierra Leone', 'Ecobank SL'], ['gtb_sl', 'GTBank Sierra Leone', 'GTBank SL'], ['uba_sl', 'UBA Sierra Leone', 'UBA SL']],
+    lr: [['lbdi_lr', 'Liberian Bank for Dev. & Inv. (LBDI)', 'LBDI'], ['eco_lr', 'Ecobank Liberia', 'Ecobank LR'], ['gtb_lr', 'GTBank Liberia', 'GTBank LR'], ['uba_lr', 'UBA Liberia', 'UBA LR'], ['ib_lr', 'International Bank (Liberia)', 'IB Liberia']],
+    tg: [['eco_tg', 'Ecobank Togo (Headquarters)', 'Ecobank TG'], ['orabank_tg', 'Orabank Togo', 'Orabank TG'], ['utb_tg', 'Union Togolaise de Banque (UTB)', 'UTB'], ['bia_tg', 'BIA Togo', 'BIA Togo'], ['boa_tg', 'Bank of Africa Togo', 'BOA Togo']],
+    bj: [['boa_bj', 'Bank of Africa Bénin', 'BOA Bénin'], ['eco_bj', 'Ecobank Bénin', 'Ecobank BJ'], ['nsia_bj', 'NSIA Banque Bénin', 'NSIA BJ'], ['orabank_bj', 'Orabank Bénin', 'Orabank BJ'], ['uba_bj', 'UBA Bénin', 'UBA Bénin']],
+    gm: [['tb_gm', 'Trust Bank Gambia', 'Trust Bank'], ['gtb_gm', 'GTBank Gambia', 'GTBank GM'], ['eco_gm', 'Ecobank Gambia', 'Ecobank GM'], ['access_gm', 'Access Bank Gambia', 'Access GM'], ['sc_gm', 'Standard Chartered Gambia', 'StanChart GM']],
+    cv: [['bca_cv', 'Banco Comercial do Atlântico (BCA)', 'BCA'], ['cecv_cv', 'Caixa Económica de Cabo Verde', 'CECV'], ['bcn_cv', 'Banco Caboverdiano de Negócios', 'BCN'], ['bi_cv', 'Banco Interatlântico', 'BI CV'], ['eco_cv', 'Ecobank Cabo Verde', 'Ecobank CV']]
   };
   function daftarBankNegara(neg) {
     var list = BANK_DUNIA[neg] || [
