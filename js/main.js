@@ -6600,7 +6600,7 @@
     var LN = window.KK_LN; if (!LN) return '';
     var ln = LN.siapkan(S), h = '<h3 class="subjudul">🛂 Lintas Batas Darat & Feri · ASEAN, Asia Selatan, Timur Tengah & Arab Saudi</h3>';
     if (LN.diLN(S)) {
-      var N = LN.NEGARA[ln.neg], sisa = ln.batas - (S.hari || 0), infoU = LN.infoMataUang ? LN.infoMataUang(S, ln.neg) : { mata: N.mata, simbol: N.simbol, saldo: 0 };
+      var N = LN.NEGARA[ln.neg] || { nama: (LN.NAMA_NEGARA_ID && LN.NAMA_NEGARA_ID[ln.neg]) || ln.neg, bendera: '🌍', hari: 30, mata: 'USD', simbol: '$' }, sisa = ln.batas - (S.hari || 0), infoU = LN.infoMataUang ? LN.infoMataUang(S, ln.neg) : { mata: N.mata, simbol: N.simbol, saldo: 0 };
       h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + N.bendera + ' ' + N.nama + ' · izin ' + N.hari + ' hari</small><b>Sisa ' + sisa + ' hari (sampai hari ke-' + ln.batas + ')</b><small>Dompet ' + infoU.mata + ': ' + infoU.simbol + (Math.round((infoU.saldo || 0) * 100) / 100).toLocaleString('id-ID') + '</small></div>';
     } else h += '<p class="catatan">Wajib E-Paspor RI. Bebas visa / VOA WNI: Malaysia 30 hr · Brunei 14 hr · Thailand 30 hr · Myanmar 28 hr · Laos 30 hr · Kamboja 30 hr · Vietnam 30 hr · Filipina 30 hr · Bangladesh 30 hr · India 30 hr · Pakistan 30 hr · Iran 30 hr · Irak 30 hr · Kuwait 30 hr · Yordania 30 hr · Arab Saudi 90 hr. Lewat batas = overstay → dideportasi & dilarang masuk ' + LN.BAN_HARI + ' hari.</p>';
     h += '<div class="grid-2">' + LN.daftarPos(S).map(function (o) {
@@ -16512,7 +16512,7 @@
     az: '🇦🇿 Azerbaijan', ge: '🇬🇪 Georgia', am: '🇦🇲 Armenia', cx: '🇨🇽 P. Christmas', cc: '🇨🇨 Kep. Cocos',
     tr: '🇹🇷 Turki', cy: '🇨🇾 Siprus', gr: '🇬🇷 Yunani', bg: '🇧🇬 Bulgaria', ro: '🇷🇴 Rumania', rs: '🇷🇸 Serbia', ba: '🇧🇦 Bosnia', hr: '🇭🇷 Kroasia', si: '🇸🇮 Slovenia', al: '🇦🇱 Albania', mk: '🇲🇰 Mak. Utara', me: '🇲🇪 Montenegro',
     hu: '🇭🇺 Hungaria', sk: '🇸🇰 Slovakia', cz: '🇨🇿 Ceko', pl: '🇵🇱 Polandia', at: '🇦🇹 Austria', ch: '🇨🇭 Swiss', li: '🇱🇮 Liechtenstein', de: '🇩🇪 Jerman',
-    it: '🇮🇹 Italia', sm: '🇸🇲 San Marino', va: '🇻🇦 Vatikan', fr: '🇫🇷 Prancis', mc: '🇲🇨 Monako', es: '🇪🇸 Spanyol', pt: '🇵🇹 Portugal', ad: '🇦🇩 Andorra', be: '🇧🇪 Belgia', nl: '🇳🇱 Belanda', lu: '🇱🇺 Luksemburg', gb: '🇬🇧 Inggris', ie: '🇮🇪 Irlandia',
+    it: '🇮🇹 Italia', sm: '🇸🇲 San Marino', va: '🇻🇦 Vatikan', mt: '🇲🇹 Malta', fr: '🇫🇷 Prancis', mc: '🇲🇨 Monako', es: '🇪🇸 Spanyol', pt: '🇵🇹 Portugal', ad: '🇦🇩 Andorra', be: '🇧🇪 Belgia', nl: '🇳🇱 Belanda', lu: '🇱🇺 Luksemburg', gb: '🇬🇧 Inggris', ie: '🇮🇪 Irlandia',
     dk: '🇩🇰 Denmark', no: '🇳🇴 Norwegia', se: '🇸🇪 Swedia', fi: '🇫🇮 Finlandia', is: '🇮🇸 Islandia', ee: '🇪🇪 Estonia', lv: '🇱🇻 Latvia', lt: '🇱🇹 Lituania', by: '🇧🇾 Belarus', ua: '🇺🇦 Ukraina', md: '🇲🇩 Moldova', ru: '🇷🇺 Rusia',
     eg: '🇪🇬 Mesir', ma: '🇲🇦 Maroko', dz: '🇩🇿 Aljazair', tn: '🇹🇳 Tunisia', ly: '🇱🇾 Libya', sd: '🇸🇩 Sudan', mr: '🇲🇷 Mauritania',
     ng: '🇳🇬 Nigeria', gh: '🇬🇭 Ghana', ci: '🇨🇮 Pantai Gading', sn: '🇸🇳 Senegal', ml: '🇲🇱 Mali', bf: '🇧🇫 Burkina Faso', ne: '🇳🇪 Niger',

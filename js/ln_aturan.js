@@ -100,9 +100,68 @@
     la: { id: 'la', nama: 'Laos', bendera: '🇱🇦', hari: 30, mata: 'LAK', simbol: '₭', tarifKm: 2200, tarifMin: 15000 },
     kh: { id: 'kh', nama: 'Kamboja', bendera: '🇰🇭', hari: 30, mata: 'KHR', simbol: '៛', tarifKm: 450, tarifMin: 4000 },
     vn: { id: 'vn', nama: 'Vietnam', bendera: '🇻🇳', hari: 30, mata: 'VND', simbol: '₫', tarifKm: 2500, tarifMin: 15000 },
-    ph: { id: 'ph', nama: 'Filipina', bendera: '🇵🇭', hari: 30, mata: 'PHP', simbol: '₱', tarifKm: 5.5, tarifMin: 35 }
+    ph: { id: 'ph', nama: 'Filipina', bendera: '🇵🇭', hari: 30, mata: 'PHP', simbol: '₱', tarifKm: 5.5, tarifMin: 35 },
+    /* Afrika Utara (7) */
+    eg: { id: 'eg', nama: 'Mesir', bendera: '🇪🇬', hari: 30, mata: 'EGP', simbol: 'E£', tarifKm: 3.5, tarifMin: 20, voaUsd: 25 },
+    ma: { id: 'ma', nama: 'Maroko', bendera: '🇲🇦', hari: 90, mata: 'MAD', simbol: 'DH ', tarifKm: 1.0, tarifMin: 8 },
+    dz: { id: 'dz', nama: 'Aljazair', bendera: '🇩🇿', hari: 30, mata: 'DZD', simbol: 'DA ', tarifKm: 12, tarifMin: 80, voaUsd: 35 },
+    tn: { id: 'tn', nama: 'Tunisia', bendera: '🇹🇳', hari: 30, mata: 'TND', simbol: 'DT ', tarifKm: 0.35, tarifMin: 2.5 },
+    ly: { id: 'ly', nama: 'Libya', bendera: '🇱🇾', hari: 30, mata: 'LYD', simbol: 'LD ', tarifKm: 0.5, tarifMin: 3, voaUsd: 35 },
+    sd: { id: 'sd', nama: 'Sudan', bendera: '🇸🇩', hari: 30, mata: 'SDG', simbol: 'SDG ', tarifKm: 60, tarifMin: 400, voaUsd: 50 },
+    mr: { id: 'mr', nama: 'Mauritania', bendera: '🇲🇷', hari: 30, mata: 'MRU', simbol: 'UM ', tarifKm: 4.0, tarifMin: 25, voaUsd: 55 },
+    /* Afrika Barat (15) */
+    ng: { id: 'ng', nama: 'Nigeria', bendera: '🇳🇬', hari: 30, mata: 'NGN', simbol: '₦', tarifKm: 120, tarifMin: 800, voaUsd: 45 },
+    gh: { id: 'gh', nama: 'Ghana', bendera: '🇬🇭', hari: 30, mata: 'GHS', simbol: 'GH₵', tarifKm: 1.5, tarifMin: 10, voaUsd: 60 },
+    ci: { id: 'ci', nama: 'Pantai Gading', bendera: '🇨🇮', hari: 30, mata: 'XOF', simbol: 'CFA ', tarifKm: 55, tarifMin: 400, voaUsd: 50 },
+    sn: { id: 'sn', nama: 'Senegal', bendera: '🇸🇳', hari: 30, mata: 'XOF', simbol: 'CFA ', tarifKm: 55, tarifMin: 400 },
+    ml: { id: 'ml', nama: 'Mali', bendera: '🇲🇱', hari: 30, mata: 'XOF', simbol: 'CFA ', tarifKm: 50, tarifMin: 350 },
+    bf: { id: 'bf', nama: 'Burkina Faso', bendera: '🇧🇫', hari: 30, mata: 'XOF', simbol: 'CFA ', tarifKm: 50, tarifMin: 350, voaUsd: 45 },
+    ne: { id: 'ne', nama: 'Niger', bendera: '🇳🇪', hari: 30, mata: 'XOF', simbol: 'CFA ', tarifKm: 50, tarifMin: 350, voaUsd: 45 },
+    gn: { id: 'gn', nama: 'Guinea', bendera: '🇬🇳', hari: 30, mata: 'GNF', simbol: 'FG ', tarifKm: 800, tarifMin: 5000, voaUsd: 60 },
+    gw: { id: 'gw', nama: 'Guinea-Bissau', bendera: '🇬🇼', hari: 30, mata: 'XOF', simbol: 'CFA ', tarifKm: 50, tarifMin: 350, voaUsd: 45 },
+    sl: { id: 'sl', nama: 'Sierra Leone', bendera: '🇸🇱', hari: 30, mata: 'SLE', simbol: 'Le ', tarifKm: 2.0, tarifMin: 15, voaUsd: 80 },
+    lr: { id: 'lr', nama: 'Liberia', bendera: '🇱🇷', hari: 30, mata: 'LRD', simbol: 'L$', tarifKm: 20, tarifMin: 120, voaUsd: 50 },
+    tg: { id: 'tg', nama: 'Togo', bendera: '🇹🇬', hari: 30, mata: 'XOF', simbol: 'CFA ', tarifKm: 50, tarifMin: 350, voaUsd: 35 },
+    bj: { id: 'bj', nama: 'Benin', bendera: '🇧🇯', hari: 30, mata: 'XOF', simbol: 'CFA ', tarifKm: 50, tarifMin: 350, voaUsd: 50 },
+    gm: { id: 'gm', nama: 'Gambia', bendera: '🇬🇲', hari: 30, mata: 'GMD', simbol: 'D ', tarifKm: 6.0, tarifMin: 40 },
+    cv: { id: 'cv', nama: 'Tanjung Verde', bendera: '🇨🇻', hari: 30, mata: 'CVE', simbol: 'Esc ', tarifKm: 12, tarifMin: 90, voaUsd: 35 },
+    /* Afrika Timur & Kepulauan (18) */
+    ke: { id: 'ke', nama: 'Kenya', bendera: '🇰🇪', hari: 90, mata: 'KES', simbol: 'KSh ', tarifKm: 14, tarifMin: 100, voaUsd: 30 },
+    tz: { id: 'tz', nama: 'Tanzania', bendera: '🇹🇿', hari: 90, mata: 'TZS', simbol: 'TSh ', tarifKm: 250, tarifMin: 1500, voaUsd: 50 },
+    ug: { id: 'ug', nama: 'Uganda', bendera: '🇺🇬', hari: 90, mata: 'UGX', simbol: 'USh ', tarifKm: 350, tarifMin: 2000, voaUsd: 50 },
+    et: { id: 'et', nama: 'Ethiopia', bendera: '🇪🇹', hari: 30, mata: 'ETB', simbol: 'Br ', tarifKm: 12, tarifMin: 80, voaUsd: 62 },
+    rw: { id: 'rw', nama: 'Rwanda', bendera: '🇷🇼', hari: 30, mata: 'RWF', simbol: 'RF ', tarifKm: 120, tarifMin: 800 },
+    bi: { id: 'bi', nama: 'Burundi', bendera: '🇧🇮', hari: 30, mata: 'BIF', simbol: 'FBu ', tarifKm: 250, tarifMin: 1500, voaUsd: 40 },
+    so: { id: 'so', nama: 'Somalia', bendera: '🇸🇴', hari: 30, mata: 'SOS', simbol: 'Sh ', tarifKm: 60, tarifMin: 400, voaUsd: 60 },
+    dj: { id: 'dj', nama: 'Djibouti', bendera: '🇩🇯', hari: 30, mata: 'DJF', simbol: 'Fdj ', tarifKm: 20, tarifMin: 150, voaUsd: 23 },
+    er: { id: 'er', nama: 'Eritrea', bendera: '🇪🇷', hari: 30, mata: 'ERN', simbol: 'Nfk ', tarifKm: 1.5, tarifMin: 10, voaUsd: 50 },
+    ss: { id: 'ss', nama: 'Sudan Selatan', bendera: '🇸🇸', hari: 30, mata: 'SSP', simbol: 'SSP ', tarifKm: 350, tarifMin: 2500, voaUsd: 50 },
+    mg: { id: 'mg', nama: 'Madagaskar', bendera: '🇲🇬', hari: 30, mata: 'MGA', simbol: 'Ar ', tarifKm: 400, tarifMin: 2500, voaUsd: 35 },
+    mu: { id: 'mu', nama: 'Mauritius', bendera: '🇲🇺', hari: 90, mata: 'MUR', simbol: '₨', tarifKm: 6.0, tarifMin: 45 },
+    km: { id: 'km', nama: 'Komoro', bendera: '🇰🇲', hari: 45, mata: 'KMF', simbol: 'CF ', tarifKm: 45, tarifMin: 300, voaUsd: 35 },
+    sc: { id: 'sc', nama: 'Seychelles', bendera: '🇸🇨', hari: 90, mata: 'SCR', simbol: 'SR ', tarifKm: 2.5, tarifMin: 20 },
+    mw: { id: 'mw', nama: 'Malawi', bendera: '🇲🇼', hari: 30, mata: 'MWK', simbol: 'MK ', tarifKm: 150, tarifMin: 1000, voaUsd: 50 },
+    mz: { id: 'mz', nama: 'Mozambik', bendera: '🇲🇿', hari: 30, mata: 'MZN', simbol: 'MT ', tarifKm: 6.0, tarifMin: 40, voaUsd: 50 },
+    zm: { id: 'zm', nama: 'Zambia', bendera: '🇿🇲', hari: 30, mata: 'ZMW', simbol: 'ZK ', tarifKm: 2.5, tarifMin: 18, voaUsd: 50 },
+    zw: { id: 'zw', nama: 'Zimbabwe', bendera: '🇿🇼', hari: 30, mata: 'USD', simbol: '$', tarifKm: 0.12, tarifMin: 1.0, voaUsd: 30 },
+    /* Afrika Tengah (9) */
+    cd: { id: 'cd', nama: 'RD Kongo', bendera: '🇨🇩', hari: 30, mata: 'CDF', simbol: 'FC ', tarifKm: 250, tarifMin: 1500, voaUsd: 50 },
+    cg: { id: 'cg', nama: 'Republik Kongo', bendera: '🇨🇬', hari: 30, mata: 'XAF', simbol: 'FCFA ', tarifKm: 60, tarifMin: 400, voaUsd: 50 },
+    cm: { id: 'cm', nama: 'Kamerun', bendera: '🇨🇲', hari: 30, mata: 'XAF', simbol: 'FCFA ', tarifKm: 55, tarifMin: 350, voaUsd: 50 },
+    ga: { id: 'ga', nama: 'Gabon', bendera: '🇬🇦', hari: 30, mata: 'XAF', simbol: 'FCFA ', tarifKm: 75, tarifMin: 500, voaUsd: 50 },
+    gq: { id: 'gq', nama: 'Guinea Khatulistiwa', bendera: '🇬🇶', hari: 30, mata: 'XAF', simbol: 'FCFA ', tarifKm: 70, tarifMin: 500, voaUsd: 50 },
+    td: { id: 'td', nama: 'Chad', bendera: '🇹🇩', hari: 30, mata: 'XAF', simbol: 'FCFA ', tarifKm: 55, tarifMin: 350, voaUsd: 50 },
+    cf: { id: 'cf', nama: 'Rep. Afrika Tengah', bendera: '🇨🇫', hari: 30, mata: 'XAF', simbol: 'FCFA ', tarifKm: 55, tarifMin: 350, voaUsd: 50 },
+    st: { id: 'st', nama: 'São Tomé & Príncipe', bendera: '🇸🇹', hari: 30, mata: 'STN', simbol: 'Db ', tarifKm: 2.5, tarifMin: 18, voaUsd: 25 },
+    ao: { id: 'ao', nama: 'Angola', bendera: '🇦🇴', hari: 30, mata: 'AOA', simbol: 'Kz ', tarifKm: 95, tarifMin: 600 },
+    /* Afrika Selatan (5) */
+    za: { id: 'za', nama: 'Afrika Selatan', bendera: '🇿🇦', hari: 30, mata: 'ZAR', simbol: 'R ', tarifKm: 2.2, tarifMin: 18 },
+    na: { id: 'na', nama: 'Namibia', bendera: '🇳🇦', hari: 30, mata: 'NAD', simbol: 'N$', tarifKm: 2.2, tarifMin: 18 },
+    bw: { id: 'bw', nama: 'Botswana', bendera: '🇧🇼', hari: 90, mata: 'BWP', simbol: 'P ', tarifKm: 1.6, tarifMin: 12 },
+    sz: { id: 'sz', nama: 'Eswatini', bendera: '🇸🇿', hari: 30, mata: 'SZL', simbol: 'E ', tarifKm: 1.8, tarifMin: 15 },
+    ls: { id: 'ls', nama: 'Lesotho', bendera: '🇱🇸', hari: 30, mata: 'LSL', simbol: 'L ', tarifKm: 1.8, tarifMin: 15, voaUsd: 35 }
   };
-  var KODE_LN = ['my', 'bn', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa', 'ae', 'qa', 'bh', 'om', 'ye', 'cn', 'hk', 'mo', 'tw', 'kr', 'jp', 'kz', 'kg', 'uz', 'tm', 'tj', 'af', 'np', 'bt', 'lk', 'mv', 'sy', 'lb', 'ps', 'az', 'ge', 'am', 'mn', 'kp', 'cx', 'cc', 'tr', 'cy', 'gr', 'bg', 'ro', 'rs', 'mk', 'al', 'me', 'ba', 'hr', 'si', 'hu', 'at', 'cz', 'sk', 'pl', 'de', 'ch', 'li', 'it', 'va', 'sm', 'mt', 'nl', 'be', 'lu', 'fr', 'mc', 'ad', 'es', 'pt', 'gb', 'ie', 'dk', 'se', 'no', 'fi', 'is', 'lt', 'lv', 'ee', 'ua', 'md', 'by', 'ru'];
+  var KODE_LN = Object.keys(NEGARA);
   function setAksesLn(aktif) {
     var a = {};
     KODE_LN.forEach(function (k) { a[k] = aktif === k; });
@@ -491,7 +550,7 @@
     }
     if (mata === 'SGD') return (S && S.eko && S.eko.kursSgd) || KURS_DEF.SGD;
     if (g.KK_EKO && g.KK_EKO.kursLn && S) {
-      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, AED: 1, QAR: 1, BHD: 1, OMR: 1, YER: 1, CNY: 1, HKD: 1, MOP: 1, TWD: 1, KRW: 1, JPY: 1, KZT: 1, KGS: 1, UZS: 1, TMT: 1, TJS: 1, AFN: 1, NPR: 1, BTN: 1, LKR: 1, MVR: 1, SYP: 1, LBP: 1, ILS: 1, AZN: 1, GEL: 1, AMD: 1, MNT: 1, KPW: 1, AUD: 1, TRY: 1, EUR: 1, BGN: 1, RON: 1, RSD: 1, MKD: 1, ALL: 1, BAM: 1, HUF: 1, CZK: 1, PLN: 1, CHF: 1, GBP: 1, DKK: 1, SEK: 1, NOK: 1, ISK: 1, UAH: 1, MDL: 1, BYN: 1, RUB: 1, LAK: 1, KHR: 1, VND: 1, PHP: 1, USD: 1 };
+      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, AED: 1, QAR: 1, BHD: 1, OMR: 1, YER: 1, CNY: 1, HKD: 1, MOP: 1, TWD: 1, KRW: 1, JPY: 1, KZT: 1, KGS: 1, UZS: 1, TMT: 1, TJS: 1, AFN: 1, NPR: 1, BTN: 1, LKR: 1, MVR: 1, SYP: 1, LBP: 1, ILS: 1, AZN: 1, GEL: 1, AMD: 1, MNT: 1, KPW: 1, AUD: 1, TRY: 1, EUR: 1, BGN: 1, RON: 1, RSD: 1, MKD: 1, ALL: 1, BAM: 1, HUF: 1, CZK: 1, PLN: 1, CHF: 1, GBP: 1, DKK: 1, SEK: 1, NOK: 1, ISK: 1, UAH: 1, MDL: 1, BYN: 1, RUB: 1, LAK: 1, KHR: 1, VND: 1, PHP: 1, USD: 1, EGP: 1, MAD: 1, DZD: 1, TND: 1, LYD: 1, SDG: 1, MRU: 1, NGN: 1, GHS: 1, XOF: 1, GNF: 1, SLE: 1, LRD: 1, GMD: 1, CVE: 1, KES: 1, TZS: 1, UGX: 1, ETB: 1, RWF: 1, BIF: 1, SOS: 1, DJF: 1, ERN: 1, SSP: 1, MGA: 1, MUR: 1, KMF: 1, SCR: 1, MWK: 1, MZN: 1, ZMW: 1, CDF: 1, XAF: 1, STN: 1, AOA: 1, ZAR: 1, NAD: 1, BWP: 1, SZL: 1, LSL: 1 };
       if (M_EKO[mata]) return g.KK_EKO.kursLn(S, mata);
     }
     return KURS_DEF[mata] || KURS_DEF.USD;
@@ -502,8 +561,8 @@
     var meta = MATA_NEGARA_KHUSUS[neg] || { mata: 'USD', simbol: '$', nama: 'Dolar AS (Internasional)', des: 2 };
     var k = kursMata(S, meta.mata);
     var e = (S && S.eko) || {};
-    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', AED: 'tabunganAed', QAR: 'tabunganQar', BHD: 'tabunganBhd', OMR: 'tabunganOmr', YER: 'tabunganYer', CNY: 'tabunganCny', HKD: 'tabunganHkd', MOP: 'tabunganMop', TWD: 'tabunganTwd', KRW: 'tabunganKrw', JPY: 'tabunganJpy', KZT: 'tabunganKzt', KGS: 'tabunganKgs', UZS: 'tabunganUzs', TMT: 'tabunganTmt', TJS: 'tabunganTjs', AFN: 'tabunganAfn', NPR: 'tabunganNpr', BTN: 'tabunganBtn', LKR: 'tabunganLkr', MVR: 'tabunganMvr', SYP: 'tabunganSyp', LBP: 'tabunganLbp', ILS: 'tabunganIls', AZN: 'tabunganAzn', GEL: 'tabunganGel', AMD: 'tabunganAmd', MNT: 'tabunganMnt', KPW: 'tabunganKpw', AUD: 'tabunganAud', TRY: 'tabunganTry', EUR: 'tabunganEur', BGN: 'tabunganBgn', RON: 'tabunganRon', RSD: 'tabunganRsd', MKD: 'tabunganMkd', ALL: 'tabunganAll', BAM: 'tabunganBam', HUF: 'tabunganHuf', CZK: 'tabunganCzk', PLN: 'tabunganPln', CHF: 'tabunganChf', GBP: 'tabunganGbp', DKK: 'tabunganDkk', SEK: 'tabunganSek', NOK: 'tabunganNok', ISK: 'tabunganIsk', UAH: 'tabunganUah', MDL: 'tabunganMdl', BYN: 'tabunganByn', RUB: 'tabunganRub', LAK: 'tabunganLak', KHR: 'tabunganKhr', VND: 'tabunganVnd', PHP: 'tabunganPhp', USD: 'tabunganUsd' };
-    var kunci = kunciMap[meta.mata] || 'tabunganUsd';
+    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', AED: 'tabunganAed', QAR: 'tabunganQar', BHD: 'tabunganBhd', OMR: 'tabunganOmr', YER: 'tabunganYer', CNY: 'tabunganCny', HKD: 'tabunganHkd', MOP: 'tabunganMop', TWD: 'tabunganTwd', KRW: 'tabunganKrw', JPY: 'tabunganJpy', KZT: 'tabunganKzt', KGS: 'tabunganKgs', UZS: 'tabunganUzs', TMT: 'tabunganTmt', TJS: 'tabunganTjs', AFN: 'tabunganAfn', NPR: 'tabunganNpr', BTN: 'tabunganBtn', LKR: 'tabunganLkr', MVR: 'tabunganMvr', SYP: 'tabunganSyp', LBP: 'tabunganLbp', ILS: 'tabunganIls', AZN: 'tabunganAzn', GEL: 'tabunganGel', AMD: 'tabunganAmd', MNT: 'tabunganMnt', KPW: 'tabunganKpw', AUD: 'tabunganAud', TRY: 'tabunganTry', EUR: 'tabunganEur', BGN: 'tabunganBgn', RON: 'tabunganRon', RSD: 'tabunganRsd', MKD: 'tabunganMkd', ALL: 'tabunganAll', BAM: 'tabunganBam', HUF: 'tabunganHuf', CZK: 'tabunganCzk', PLN: 'tabunganPln', CHF: 'tabunganChf', GBP: 'tabunganGbp', DKK: 'tabunganDkk', SEK: 'tabunganSek', NOK: 'tabunganNok', ISK: 'tabunganIsk', UAH: 'tabunganUah', MDL: 'tabunganMdl', BYN: 'tabunganByn', RUB: 'tabunganRub', LAK: 'tabunganLak', KHR: 'tabunganKhr', VND: 'tabunganVnd', PHP: 'tabunganPhp', USD: 'tabunganUsd', EGP: 'tabunganEgp', MAD: 'tabunganMad', DZD: 'tabunganDzd', TND: 'tabunganTnd', LYD: 'tabunganLyd', SDG: 'tabunganSdg', MRU: 'tabunganMru', NGN: 'tabunganNgn', GHS: 'tabunganGhs', XOF: 'tabunganXof', GNF: 'tabunganGnf', SLE: 'tabunganSle', LRD: 'tabunganLrd', GMD: 'tabunganGmd', CVE: 'tabunganCve', KES: 'tabunganKes', TZS: 'tabunganTzs', UGX: 'tabunganUgx', ETB: 'tabunganEtb', RWF: 'tabunganRwf', BIF: 'tabunganBif', SOS: 'tabunganSos', DJF: 'tabunganDjf', ERN: 'tabunganErn', SSP: 'tabunganSsp', MGA: 'tabunganMga', MUR: 'tabunganMur', KMF: 'tabunganKmf', SCR: 'tabunganScr', MWK: 'tabunganMwk', MZN: 'tabunganMzn', ZMW: 'tabunganZmw', CDF: 'tabunganCdf', XAF: 'tabunganXaf', STN: 'tabunganStn', AOA: 'tabunganAoa', ZAR: 'tabunganZar', NAD: 'tabunganNad', BWP: 'tabunganBwp', SZL: 'tabunganSzl', LSL: 'tabunganLsl' };
+    var kunci = kunciMap[meta.mata] || ('tabungan' + meta.mata.charAt(0) + meta.mata.slice(1).toLowerCase());
     return {
       neg: neg, mata: meta.mata, simbol: meta.simbol, nama: meta.nama,
       namaNegara: (NEGARA[neg] && NEGARA[neg].nama) || NAMA_NEGARA_ID[neg] || 'Luar Negeri',
@@ -546,9 +605,9 @@
     au: 10, us: -5, ca: -5, br: -3, co: -5
   };
   var TZ_SINGKAT = {
-    jp: 'JST', kr: 'KST', kp: 'KST', cn: 'CST', tw: 'CST', hk: 'HKT', mo: 'CST', sg: 'SGT', my: 'MYT', bn: 'BNT', ph: 'PHT',
-    th: 'ICT', vn: 'ICT', kh: 'ICT', la: 'ICT', mm: 'MMT', bd: 'BST', 'in': 'IST', pk: 'PKT', ir: 'IRST',
-    sa: 'AST', qa: 'AST', bh: 'AST', kw: 'AST', iq: 'AST', ye: 'AST', ae: 'GST', om: 'GST', tr: 'TRT',
+    jp: 'JST', kr: 'KST', kp: 'KST', tl: 'TLT', cn: 'CST', tw: 'CST', hk: 'HKT', mo: 'CST', mn: 'ULAT', sg: 'SGT', my: 'MYT', bn: 'BNT', ph: 'PHT',
+    th: 'ICT', vn: 'ICT', kh: 'ICT', la: 'ICT', cx: 'CXT', mm: 'MMT', cc: 'CCT', bd: 'BST', bt: 'BTT', kg: 'KGT', np: 'NPT', 'in': 'IST', lk: 'IST', pk: 'PKT', kz: 'ALMT', uz: 'UZT', tj: 'TJT', tm: 'TMT', mv: 'MVT', af: 'AFT', ir: 'IRST',
+    sa: 'AST', qa: 'AST', bh: 'AST', kw: 'AST', iq: 'AST', ye: 'AST', jo: 'AST', sy: 'AST', ae: 'GST', om: 'GST', az: 'AZT', ge: 'GET', am: 'AMT', tr: 'TRT',
     gb: 'GMT', ie: 'GMT', is: 'GMT', pt: 'WET', gr: 'EET', cy: 'EET', fi: 'EET', ee: 'EET', lv: 'EET', lt: 'EET', ua: 'EET', md: 'EET', ro: 'EET', bg: 'EET', lb: 'EET', ps: 'EET',
     de: 'CET', fr: 'CET', it: 'CET', es: 'CET', nl: 'CET', ch: 'CET', at: 'CET', be: 'CET', pl: 'CET', cz: 'CET', sk: 'CET', hu: 'CET', hr: 'CET', si: 'CET', rs: 'CET', ba: 'CET', me: 'CET', al: 'CET', mk: 'CET', dk: 'CET', no: 'CET', se: 'CET', li: 'CET', lu: 'CET', mc: 'CET', sm: 'CET', va: 'CET', mt: 'CET', ad: 'CET',
     ru: 'MSK', by: 'MSK', au: 'AEST', us: 'EST', ca: 'EST', br: 'BRT', co: 'COT',
@@ -947,7 +1006,18 @@
     na: [1.55, 50, 95, 240],
     bw: [1.10, 35, 65, 180],
     sz: [1.30, 40, 75, 200],
-    ls: [1.25, 38, 70, 190]
+    ls: [1.25, 38, 70, 190],
+    /* Asia & Eropa pelengkap agar 149/149 negara LN memiliki tarif travel lokal realistis */
+    iq: [95, 3000, 5500, 14000], kw: [0.045, 1.5, 3.0, 8.0], jo: [0.08, 2.5, 5.0, 14], bh: [0.06, 2.0, 4.0, 12], om: [0.055, 1.8, 3.5, 10], ye: [22, 700, 1200, 3500],
+    sy: [1200, 35000, 65000, 160000], lb: [9000, 280000, 500000, 1200000], ps: [0.42, 14, 26, 65],
+    kz: [38, 1200, 2200, 6000], kg: [6.0, 190, 350, 950], uz: [900, 28000, 50000, 130000], tm: [0.28, 9, 16, 45], tj: [0.85, 28, 50, 130], af: [5.0, 160, 300, 800],
+    np: [10, 320, 600, 1600], bt: [7.5, 240, 450, 1200], lk: [22, 700, 1300, 3500], mv: [2.2, 65, 120, 420],
+    az: [0.14, 4.5, 8.5, 24], ge: [0.22, 7.0, 13, 36], am: [32, 1000, 1800, 5000], mn: [280, 9000, 16000, 42000], kp: [65, 2000, 3800, 9500], cx: [0.42, 14, 26, 85], cc: [0.42, 14, 26, 85],
+    cy: [0.22, 7.5, 14, 48], gr: [0.20, 6.5, 12, 42], bg: [0.28, 9.0, 16, 45], ro: [0.75, 24, 44, 120], rs: [16, 520, 950, 2600], mk: [8.5, 270, 500, 1350],
+    al: [14, 450, 820, 2200], me: [0.15, 5.0, 9.5, 28], ba: [0.28, 9.0, 16, 45], hr: [0.19, 6.0, 11, 38], si: [0.20, 6.5, 12, 35], hu: [55, 1800, 3400, 9500],
+    sk: [0.18, 6.0, 11, 32], li: [0.42, 14, 26, 65], va: [0.25, 8.0, 15, 42], sm: [0.24, 7.5, 14, 40], mt: [0.20, 6.5, 12, 45], lu: [0.28, 9.5, 18, 48],
+    mc: [0.32, 11, 20, 55], ad: [0.22, 7.5, 14, 40], fi: [0.26, 9.0, 17, 52], is: [48, 1600, 3000, 9500], lt: [0.17, 5.5, 10, 32], lv: [0.17, 5.5, 10, 32],
+    ee: [0.18, 6.0, 11, 36], ua: [3.2, 105, 195, 520], md: [1.5, 48, 90, 240], by: [0.26, 8.5, 16, 45]
   };
 
   function tahunGame(S) {

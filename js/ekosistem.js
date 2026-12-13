@@ -812,9 +812,51 @@
     KHR: { kunci: 'tabunganKhr', simbol: '៛', nama: 'Riel Kamboja', kurs: 'kursKhr', minTukar: 2000 },
     VND: { kunci: 'tabunganVnd', simbol: '₫', nama: 'Dong Vietnam', kurs: 'kursVnd', minTukar: 10000 },
     PHP: { kunci: 'tabunganPhp', simbol: '₱', nama: 'Peso Filipina', kurs: 'kursPhp' },
-    USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' }
+    USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' },
+    /* Mata uang Benua Afrika (41 mata uang lokal) */
+    EGP: { kunci: 'tabunganEgp', simbol: 'E£', nama: 'Pound Mesir', kurs: 'kursEgp', minTukar: 50 },
+    MAD: { kunci: 'tabunganMad', simbol: 'DH ', nama: 'Dirham Maroko', kurs: 'kursMad' },
+    DZD: { kunci: 'tabunganDzd', simbol: 'DA ', nama: 'Dinar Aljazair', kurs: 'kursDzd', minTukar: 200 },
+    TND: { kunci: 'tabunganTnd', simbol: 'DT ', nama: 'Dinar Tunisia', kurs: 'kursTnd' },
+    LYD: { kunci: 'tabunganLyd', simbol: 'LD ', nama: 'Dinar Libya', kurs: 'kursLyd' },
+    SDG: { kunci: 'tabunganSdg', simbol: 'SDG ', nama: 'Pound Sudan', kurs: 'kursSdg', minTukar: 1000 },
+    MRU: { kunci: 'tabunganMru', simbol: 'UM ', nama: 'Ouguiya Mauritania', kurs: 'kursMru', minTukar: 50 },
+    NGN: { kunci: 'tabunganNgn', simbol: '₦', nama: 'Naira Nigeria', kurs: 'kursNgn', minTukar: 2000 },
+    GHS: { kunci: 'tabunganGhs', simbol: 'GH₵', nama: 'Cedi Ghana', kurs: 'kursGhs' },
+    XOF: { kunci: 'tabunganXof', simbol: 'CFA ', nama: 'Franc CFA Afrika Barat', kurs: 'kursXof', minTukar: 1000 },
+    GNF: { kunci: 'tabunganGnf', simbol: 'FG ', nama: 'Franc Guinea', kurs: 'kursGnf', minTukar: 10000 },
+    SLE: { kunci: 'tabunganSle', simbol: 'Le ', nama: 'Leone Sierra Leone', kurs: 'kursSle' },
+    LRD: { kunci: 'tabunganLrd', simbol: 'L$', nama: 'Dolar Liberia', kurs: 'kursLrd', minTukar: 200 },
+    GMD: { kunci: 'tabunganGmd', simbol: 'D ', nama: 'Dalasi Gambia', kurs: 'kursGmd', minTukar: 100 },
+    CVE: { kunci: 'tabunganCve', simbol: 'Esc ', nama: 'Escudo Tanjung Verde', kurs: 'kursCve', minTukar: 200 },
+    KES: { kunci: 'tabunganKes', simbol: 'KSh ', nama: 'Shilling Kenya', kurs: 'kursKes', minTukar: 200 },
+    TZS: { kunci: 'tabunganTzs', simbol: 'TSh ', nama: 'Shilling Tanzania', kurs: 'kursTzs', minTukar: 5000 },
+    UGX: { kunci: 'tabunganUgx', simbol: 'USh ', nama: 'Shilling Uganda', kurs: 'kursUgx', minTukar: 5000 },
+    ETB: { kunci: 'tabunganEtb', simbol: 'Br ', nama: 'Birr Ethiopia', kurs: 'kursEtb', minTukar: 200 },
+    RWF: { kunci: 'tabunganRwf', simbol: 'RF ', nama: 'Franc Rwanda', kurs: 'kursRwf', minTukar: 2000 },
+    BIF: { kunci: 'tabunganBif', simbol: 'FBu ', nama: 'Franc Burundi', kurs: 'kursBif', minTukar: 5000 },
+    SOS: { kunci: 'tabunganSos', simbol: 'Sh ', nama: 'Shilling Somalia', kurs: 'kursSos', minTukar: 1000 },
+    DJF: { kunci: 'tabunganDjf', simbol: 'Fdj ', nama: 'Franc Djibouti', kurs: 'kursDjf', minTukar: 200 },
+    ERN: { kunci: 'tabunganErn', simbol: 'Nfk ', nama: 'Nakfa Eritrea', kurs: 'kursErn' },
+    SSP: { kunci: 'tabunganSsp', simbol: 'SSP ', nama: 'Pound Sudan Selatan', kurs: 'kursSsp', minTukar: 5000 },
+    MGA: { kunci: 'tabunganMga', simbol: 'Ar ', nama: 'Ariary Madagaskar', kurs: 'kursMga', minTukar: 10000 },
+    MUR: { kunci: 'tabunganMur', simbol: '₨', nama: 'Rupee Mauritius', kurs: 'kursMur', minTukar: 100 },
+    KMF: { kunci: 'tabunganKmf', simbol: 'CF ', nama: 'Franc Komoro', kurs: 'kursKmf', minTukar: 1000 },
+    SCR: { kunci: 'tabunganScr', simbol: 'SR ', nama: 'Rupee Seychelles', kurs: 'kursScr' },
+    MWK: { kunci: 'tabunganMwk', simbol: 'MK ', nama: 'Kwacha Malawi', kurs: 'kursMwk', minTukar: 5000 },
+    MZN: { kunci: 'tabunganMzn', simbol: 'MT ', nama: 'Metical Mozambik', kurs: 'kursMzn', minTukar: 100 },
+    ZMW: { kunci: 'tabunganZmw', simbol: 'ZK ', nama: 'Kwacha Zambia', kurs: 'kursZmw' },
+    CDF: { kunci: 'tabunganCdf', simbol: 'FC ', nama: 'Franc Kongo', kurs: 'kursCdf', minTukar: 5000 },
+    XAF: { kunci: 'tabunganXaf', simbol: 'FCFA ', nama: 'Franc CFA Afrika Tengah', kurs: 'kursXaf', minTukar: 1000 },
+    STN: { kunci: 'tabunganStn', simbol: 'Db ', nama: 'Dobra São Tomé', kurs: 'kursStn' },
+    AOA: { kunci: 'tabunganAoa', simbol: 'Kz ', nama: 'Kwanza Angola', kurs: 'kursAoa', minTukar: 1000 },
+    ZAR: { kunci: 'tabunganZar', simbol: 'R ', nama: 'Rand Afrika Selatan', kurs: 'kursZar' },
+    NAD: { kunci: 'tabunganNad', simbol: 'N$', nama: 'Dolar Namibia', kurs: 'kursNad' },
+    BWP: { kunci: 'tabunganBwp', simbol: 'P ', nama: 'Pula Botswana', kurs: 'kursBwp' },
+    SZL: { kunci: 'tabunganSzl', simbol: 'E ', nama: 'Lilangeni Eswatini', kurs: 'kursSzl' },
+    LSL: { kunci: 'tabunganLsl', simbol: 'L ', nama: 'Loti Lesotho', kurs: 'kursLsl' }
   };
-  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
+  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410, NGN: 10.8, GHS: 1050, XOF: 26.7, GNF: 1.88, SLE: 710, LRD: 84, GMD: 235, CVE: 159, KES: 125, TZS: 6.2, UGX: 4.4, ETB: 130, RWF: 11.8, BIF: 5.5, SOS: 28, DJF: 91, ERN: 1080, SSP: 4.5, MGA: 3.5, MUR: 350, KMF: 35.5, SCR: 1160, MWK: 9.3, MZN: 254, ZMW: 615, CDF: 5.7, XAF: 26.7, STN: 714, AOA: 17.8, ZAR: 880, NAD: 880, BWP: 1190, SZL: 880, LSL: 880 };
   function kursLn(S, mata) {
     var e = siapkan(S);
     if (S && g.KK_SEJARAH && g.KK_SEJARAH.kursAsing) {
