@@ -772,9 +772,13 @@
   }
   function pulihkanKarakterHidup(S) {
     if (!S || !S.diri) return false;
+    var pulihPewaris = false;
+    if (!S._tetapModePewaris && S.riwayatGenerasi && S.riwayatGenerasi[0] && S.riwayatGenerasi[0].status === 'Meninggal Dunia' && DIRI && DIRI.pulihkanDariModePewaris) {
+      pulihPewaris = !!DIRI.pulihkanDariModePewaris(S);
+    }
     var d = S.diri;
     var perlu = !!(d.memicuMeninggal || d.memicuPingsan || (d.kesehatan != null && d.kesehatan <= 0));
-    if (!perlu) return false;
+    if (!perlu && !pulihPewaris) return false;
     d.memicuMeninggal = null;
     d.memicuPingsan = null;
     d.sakit = null;
@@ -785,10 +789,15 @@
     d.jmlPingsan = 0;
     d.polaBuruk = 0;
     if (S.kabinMobil) { S.kabinMobil.udara = 100; S.kabinMobil.menitDinginBuka = 0; }
+    if (S._bakTravelDarurat && (!S.travel || !S.travel.aktif)) {
+      S.travel = S._bakTravelDarurat;
+      delete S._bakTravelDarurat;
+    }
     if (S.travel && S.travel.trip) {
       S.travel.trip.wajibHenti = false;
       S.travel.trip.menitNyetirTerus = 0;
     }
+    if (pulihPewaris) sinkronTampilan();
     return true;
   }
   function lanjut(data) {
@@ -10367,6 +10376,19 @@
       var rcr = DIRI.ceraiPasangan(S, nilai, 'Keputusan perceraian');
       hasilAksi(rcr && rcr.ok ? true : rcr, rcr && rcr.ok ? rcr.teks : '');
     }
+    else if (nama === 'pulihkanPewaris') {
+      if (S && DIRI && DIRI.pulihkanDariModePewaris && DIRI.pulihkanDariModePewaris(S)) {
+        delete S._tetapModePewaris;
+        if (S._bakTravelDarurat) { S.travel = S._bakTravelDarurat; delete S._bakTravelDarurat; }
+        if (S.travel && S.travel.trip) { S.travel.trip.wajibHenti = false; S.travel.trip.menitNyetirTerus = 0; }
+        sinkronTampilan();
+        tutupLembar();
+        simpan(); perbaruiHUD(true); perbaruiAksi();
+        toast('💚 Karakter utama ' + esc(S.namaPemain) + ' berhasil dihidupkan kembali!', 3600);
+        return;
+      }
+      return toast('Tidak ada data kematian yang perlu dipulihkan.', 2200);
+    }
     else if (nama === 'teruskanAnak') {
       var rta = DIRI.teruskanKeAnakManual ? DIRI.teruskanKeAnakManual(S, nilai) : 'Fitur belum siap.';
       if (rta && rta.ok) {
@@ -16384,12 +16406,15 @@
       baris('Dompet Tunai', rupiah(UANG.dompet(S))) +
       baris('Kendaraan Diwariskan', ((S.armadaMotor ? S.armadaMotor.length : 0) + ' Motor · ' + (S.armadaMobil ? S.armadaMobil.length : 0) + ' Mobil')) +
       '</ul>' + riwHtml +
-      '<div style="margin-top:14px"><button type="button" class="aksi" data-tutup>Lanjutkan Hidup sebagai ' + esc(res.pewarisNama) + '</button></div>');
+      '<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">' +
+      (!isManual ? '<button type="button" class="aksi" style="background:#16a34a;color:#fff;box-shadow:0 3px 0 #15803d" data-aksi="pulihkanPewaris:1">💚 Batalkan Kematian &amp; Hidupkan Kembali ' + esc(res.namaLama) + '</button>' : '') +
+      '<button type="button" class="aksi" data-tutup>Lanjutkan Hidup sebagai ' + esc(res.pewarisNama) + '</button></div>');
   }
   function alamiMeninggalDunia(sebab) {
     if (!S || !S.diri) return;
     S.diri.memicuMeninggal = null;
     S.diri.memicuPingsan = null;
+    if (S.travel && S.travel.aktif) S._bakTravelDarurat = JSON.parse(JSON.stringify(S.travel));
     hentikanSemuaAktivitasDarurat();
     gelapSebentar();
     if (SUARA) SUARA.bunyi('salah');

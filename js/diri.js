@@ -6736,6 +6736,16 @@
     var usiaLama = KAL.usia(S.hari, S.profil && S.profil.tglLahir);
     var tampilanLama = (S.profil && S.profil.tampilan) ? JSON.parse(JSON.stringify(S.profil.tampilan)) : null;
     var genLama = S.generasiKe || 1;
+    if (!masihHidup) {
+      S._bakSebelumSuksesi = {
+        namaPemain: namaLama,
+        profil: S.profil ? JSON.parse(JSON.stringify(S.profil)) : null,
+        keluarga: S.keluarga ? JSON.parse(JSON.stringify(S.keluarga)) : [],
+        generasiKe: genLama,
+        riwayatGenerasi: S.riwayatGenerasi ? JSON.parse(JSON.stringify(S.riwayatGenerasi)) : [],
+        riwayatHb: S.riwayatHb ? JSON.parse(JSON.stringify(S.riwayatHb)) : null
+      };
+    }
     S.riwayatGenerasi = S.riwayatGenerasi || [];
     S.riwayatGenerasi.unshift({
       generasi: genLama,
@@ -6834,6 +6844,64 @@
         ? ('👑 Tongkat estafet keluarga resmi diteruskan kepada anakmu: ' + S.namaPemain + ' (' + usiaPewaris + ' tahun, Generasi ke-' + S.generasiKe + ')! Seluruh harta, kendaraan, rumah, dan usaha kini dikelola oleh ' + S.namaPemain + '.')
         : ('🕊️ ' + namaLama + ' (' + usiaLama + ' thn) telah meninggal dunia karena ' + (sebabWafat || 'pola hidup tidak sehat') + '. Perjuangan hidup & seluruh aset keluarga kini diteruskan oleh ' + (jenisPewaris === 'pasangan' ? ('pasangannya: ' + S.namaPemain + ' (' + usiaPewaris + ' thn). Rawat anak hingga berusia 18 tahun untuk meneruskan generasi, atau menikah lagi!') : ('anak kandungnya yang telah dewasa: ' + S.namaPemain + ' (' + usiaPewaris + ' thn, Generasi ke-' + S.generasiKe + ')!')))
     };
+  }
+  function pulihkanDariModePewaris(S) {
+    if (!S || !S.diri) return false;
+    var bak = S._bakSebelumSuksesi;
+    if (bak) {
+      S.namaPemain = bak.namaPemain || S.namaPemain;
+      if (bak.profil) { S.profil = bak.profil; S.tampilan = bak.profil.tampilan || S.tampilan; }
+      if (Array.isArray(bak.keluarga)) S.keluarga = bak.keluarga;
+      S.generasiKe = bak.generasiKe || 1;
+      S.riwayatGenerasi = Array.isArray(bak.riwayatGenerasi) ? bak.riwayatGenerasi : [];
+      if (bak.riwayatHb) S.riwayatHb = bak.riwayatHb;
+      delete S._bakSebelumSuksesi;
+    } else if (S.riwayatGenerasi && S.riwayatGenerasi[0] && S.riwayatGenerasi[0].status === 'Meninggal Dunia') {
+      var rg0 = S.riwayatGenerasi.shift();
+      var alm = S.riwayatHb && S.riwayatHb.daftar && S.riwayatHb.daftar[0];
+      var isAnak = rg0.peranPenerus === 'Anak Kandung';
+      var tpPewaris = (S.profil && S.profil.tampilan) ? JSON.parse(JSON.stringify(S.profil.tampilan)) : null;
+      var adaLagi = (S.keluarga || []).some(function (k) { return k && k.nama === S.namaPemain; });
+      if (!adaLagi && S.namaPemain && S.namaPemain !== rg0.nama) {
+        S.keluarga = S.keluarga || [];
+        S.keluarga.unshift({
+          id: 'pulih_' + Date.now(),
+          nama: S.namaPemain,
+          gender: (S.profil && S.profil.gender) || 'cewek',
+          tglLahir: (S.profil && S.profil.tglLahir) || '2000-05-15',
+          tampilan: tpPewaris,
+          peran: isAnak ? 'anak' : 'pasangan',
+          menikah: !isAnak,
+          perasaan: 90,
+          bahagia: 85,
+          hamil: (!isAnak && S.diri.hamil) ? S.diri.hamil : null
+        });
+      }
+      S.namaPemain = rg0.nama || 'Driver';
+      S.profil = S.profil || {};
+      S.profil.gender = rg0.gender || 'cowok';
+      if (alm && alm.tampilan) S.profil.tampilan = JSON.parse(JSON.stringify(alm.tampilan));
+      S.tampilan = S.profil.tampilan;
+      S.generasiKe = rg0.generasi || Math.max(1, (S.generasiKe || 2) - 1);
+      if (alm && /^almarhum_gen_/.test(alm.id || '')) {
+        S.riwayatHb = { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
+      }
+    } else {
+      return false;
+    }
+    S.diri.kesehatan = Math.max(80, S.diri.kesehatan || 0);
+    S.diri.stamina = Math.max(70, S.diri.stamina || 0);
+    S.diri.kenyang = Math.max(65, S.diri.kenyang || 0);
+    S.diri.minum = Math.max(65, S.diri.minum || 0);
+    S.diri.sakit = null;
+    S.diri.hamil = null;
+    S.diri.memicuMeninggal = null;
+    S.diri.memicuPingsan = null;
+    S.diri.jmlPingsan = 0;
+    S.diri.polaBuruk = 0;
+    if (S.kabinMobil) { S.kabinMobil.udara = 100; S.kabinMobil.menitDinginBuka = 0; }
+    if (S.travel && S.travel.trip) { S.travel.trip.wajibHenti = false; S.travel.trip.menitNyetirTerus = 0; }
+    return true;
   }
   function teruskanKeAnakManual(S, anakId) {
     var ank = (S.keluarga || []).filter(function (x) { return x.id === anakId && x.peran === 'anak'; })[0];
@@ -8979,7 +9047,7 @@
   function ramah(S) { var d = S.diri; return d ? 4.4 - (d.stamina < 25 ? 1.2 : 0) - (d.kenyang < 15 || d.minum < 15 ? 0.5 : 0) - (d.sakit ? 0.6 : 0) : 4.4; }
   function lambat(S) { var d = S.diri; return d && (d.stamina < 20 || d.sakit) ? 2 : 1; }
 
-  g.KK_DIRI = { tugasCharger: tugasCharger, setTugasCharger: setTugasCharger, pilihCharger: pilihCharger, chargerUntukPonsel: chargerUntukPonsel, pbUrutanList: pbUrutanList, geserPb: geserPb, toggleAutoPasangPb: toggleAutoPasangPb, setAmbangPb: setAmbangPb, TARGET_CHARGER: TARGET_CHARGER, istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, prosesKematianPemain: prosesKematianPemain,
+  g.KK_DIRI = { tugasCharger: tugasCharger, setTugasCharger: setTugasCharger, pilihCharger: pilihCharger, chargerUntukPonsel: chargerUntukPonsel, pbUrutanList: pbUrutanList, geserPb: geserPb, toggleAutoPasangPb: toggleAutoPasangPb, setAmbangPb: setAmbangPb, TARGET_CHARGER: TARGET_CHARGER, istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, pulihkanDariModePewaris: pulihkanDariModePewaris, prosesKematianPemain: prosesKematianPemain,
     beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang, uninstalBarang: uninstalBarang, instalBarangGudang: instalBarangGudang,
     siapkanButterfly: siapkanButterfly, siapkanRiwayatHb: siapkanRiwayatHb, catatRiwayatHb: catatRiwayatHb, obatiIms: obatiIms,
     cekPengkhianatanTeman: cekPengkhianatanTeman, aborsiKehamilan: aborsiKehamilan,
