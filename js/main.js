@@ -13359,7 +13359,7 @@
     var kb = TRAVEL.infoKabin(S);
     var valWin = kb.jendela.fl;
     var bahayaK = !!(kb.bahayaDingin || kb.bahayaSesak);
-    var keyD = [kb.modeAc, kb.acTarget, bahayaK ? 1 : 0, kb.bahayaSesak ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0, valWin].join('|');
+    var keyD = [kb.modeAc, kb.acTarget, kb.orangDiKabin || 1, bahayaK ? 1 : 0, kb.bahayaSesak ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0, valWin >= 95 ? 1 : 0].join('|');
     if (dock.innerHTML && ((_dockSedangSentuh && !paksa) || (keyD === _kabinDockKunci))) {
       var suEl = $('kd-suhu'), udEl = $('kd-udara-txt');
       if (suEl) suEl.textContent = kb.suhu + '°C';
@@ -13367,28 +13367,32 @@
       return;
     }
     _kabinDockKunci = keyD;
-    var prevScroll = dock.scrollTop || 0;
     dock.className = 'kabin-dock' + (bahayaK ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
-    var modeCls = kb.modeAc === 'ac' ? 'aktif' : kb.modeAc === 'heater' ? 'heat' : 'off';
-    var modeIkon = kb.modeAc === 'ac' ? '❄️' : kb.modeAc === 'heater' ? '🔥' : '🌿';
-    var modeLbl = kb.modeAc === 'ac' ? ('AC ' + kb.acTarget + '°') : kb.modeAc === 'heater' ? ('Htr ' + kb.acTarget + '°') : 'OFF';
     var pctBbmD = Math.round((kb.faktorBbm || 1) * 100);
     var bbmD = pctBbmD < 100 ? ('⛽ −' + (100 - pctBbmD) + '%') : pctBbmD > 100 ? ('⛽ +' + (pctBbmD - 100) + '%') : '⛽ 100%';
     var subCls = bahayaK ? ' warn' : (kb.basah >= 10 ? ' wet' : (pctBbmD < 100 ? ' eco' : ''));
     var subTxt = kb.bahayaSesak ? '🫁 SESAK!' : kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
+    var kacaTutup = valWin >= 95;
+    var targetLbl = kb.modeAc === 'ac' ? (kb.targetAc + '°') : kb.modeAc === 'heater' ? (kb.targetHeater + '°') : kb.modeAc === 'fan' ? 'FAN' : 'OFF';
     var htmlD = '<div class="kd-meta">' +
       '<div class="kd-suhu" id="kd-suhu">' + kb.suhu + '°C</div>' +
       '<div class="kd-sub' + subCls + '" id="kd-udara-txt">' + subTxt + '</div>' +
-      '<div class="kd-sub">' + bbmD + '</div></div>' +
-      '<button type="button" class="kd-btn ' + (kb.modeAc === 'ac' ? 'ac-on' : 'off') + '" data-kd="setMode:ac" title="Nyalakan / matikan AC Dingin (0–30°C)"><span>❄️ ' + (kb.modeAc === 'ac' ? ('AC ' + kb.acTarget + '°') : 'AC') + '</span></button>' +
-      '<button type="button" class="kd-btn ' + (kb.modeAc === 'heater' ? 'heat' : 'off') + '" data-kd="setMode:heater" title="Nyalakan / matikan Heater (20–45°C)"><span>🔥 ' + (kb.modeAc === 'heater' ? ('Htr ' + kb.acTarget + '°') : 'Heater') + '</span></button>' +
-      '<div class="kd-row"><button type="button" class="kd-mini" data-kd="suhu:-1" title="Lebih dingin">−</button><button type="button" class="kd-mini" data-kd="suhu:1" title="Lebih hangat">+</button></div>' +
-      '<button type="button" class="kd-btn aktif" data-hold-win="semua:1" title="Tahan untuk menaikkan 4 kaca">▲</button>' +
-      '<div class="kd-door-wrap"><div class="kd-glass-fill" id="kd-glass-fill" style="height:' + valWin + '%"></div><div class="kd-glass-pct" id="kd-glass-pct">' + valWin + '%</div></div>' +
-      '<button type="button" class="kd-btn" data-hold-win="semua:-1" title="Tahan untuk menurunkan 4 kaca">▼</button>' +
+      '<div class="kd-sub">' + bbmD + ' · 👥' + (kb.orangDiKabin || 1) + '</div></div>' +
+      '<div class="kd-grid-2">' +
+      '<button type="button" class="kd-btn ' + (kb.modeAc === 'ac' ? 'ac-on' : 'off') + '" data-kd="setMode:ac" title="AC Dingin (16–25°C)">❄️ AC</button>' +
+      '<button type="button" class="kd-btn ' + (kb.modeAc === 'heater' ? 'heat' : 'off') + '" data-kd="setMode:heater" title="Heater (22–33°C)">🔥 Htr</button>' +
+      '</div>' +
+      '<div class="kd-grid-2">' +
+      '<button type="button" class="kd-btn ' + (kb.modeAc === 'fan' ? 'fan-on' : 'off') + '" data-kd="setMode:fan" title="Kipas Kabin (sirkulasi 30% lebih awet)">🌀 Fan</button>' +
+      '<button type="button" class="kd-btn ' + (kb.modeAc === 'off' ? 'aktif' : 'off') + '" data-kd="setMode:off" title="Matikan AC/Heater/Fan">⏻ Off</button>' +
+      '</div>' +
+      '<div class="kd-row"><button type="button" class="kd-mini" data-kd="suhu:-1" title="Turunkan suhu">−</button><span class="kd-tgt">' + targetLbl + '</span><button type="button" class="kd-mini" data-kd="suhu:1" title="Naikkan suhu">+</button></div>' +
+      '<div class="kd-grid-2">' +
+      '<button type="button" class="kd-mini' + (!kacaTutup ? ' aktif' : '') + '" data-kd="winPreset:0" title="Buka semua jendela">🪟 Buka</button>' +
+      '<button type="button" class="kd-mini' + (kacaTutup ? ' aktif' : '') + '" data-kd="winPreset:100" title="Tutup rapat semua jendela">🔒 Tutup</button>' +
+      '</div>' +
       '<button type="button" class="kd-mini" style="width:100%" data-kd="info" title="Detail kabin">ℹ️ Detail</button>';
     dock.innerHTML = htmlD;
-    if (prevScroll > 0) dock.scrollTop = prevScroll;
   }
   function panelTravel(paksa) {
     var T = S.travel, el = $('travel-panel');
@@ -13988,11 +13992,12 @@
       '<div class="stat-box"><small>🌬️ Udara · 💦 Basah</small><b><span id="kb-udara">' + kb.udara + '%</span> · <span id="kb-basah">' + (kb.basah || 0) + '%</span></b></div>' +
       '<div class="stat-box"><small>⛽ Konsumsi BBM</small><b id="kb-bbm">' + bbmLbl + '</b></div>' +
       '<div class="stat-box"><small>❤️ Kesehatan</small><b id="kb-sehat">' + (adaPnp ? ('PNP ' + kb.pnpKesehatanMin + '% · ') : '') + 'Kamu ' + sehatPemain + '%</b></div></div>' +
-      '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag' + (kb.modeAc !== 'off' ? ' milik' : ' promo') + '">' + (kb.modeAc === 'ac' ? ('❄️ AC Dingin · Target ' + kb.acTarget + '°C') : kb.modeAc === 'heater' ? ('🔥 Heater · Target ' + kb.acTarget + '°C') : '🌿 Mati · Hemat BBM 10%') + '</span><b>Pengatur AC &amp; Heater Kabin</b><small>Atur dingin (0–30°C) atau hangat (20–45°C).</small></div>' +
+      '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag' + (kb.modeAc !== 'off' ? ' milik' : ' promo') + '">' + (kb.modeAc === 'ac' ? ('❄️ AC Dingin · Kunci ' + kb.targetAc + '°C') : kb.modeAc === 'heater' ? ('🔥 Heater · Kunci ' + kb.targetHeater + '°C') : kb.modeAc === 'fan' ? '🌀 Fan / Kipas Kabin · Hemat BBM' : '🌿 Mati · Hemat BBM 10%') + '</span><b>Pengatur AC, Heater &amp; Fan (' + (kb.orangDiKabin || 1) + ' orang di kabin)</b><small>AC 16–25°C · Heater 22–33°C · Setelan terkunci permanen per mobil.</small></div>' +
       '<div class="ki-aksi" style="display:flex;gap:4px;flex-wrap:wrap">' +
       '<button type="button" class="chip-tombol' + (kb.modeAc === 'ac' ? ' pilih' : '') + '" data-trv="setModeAc:ac">❄️ AC</button>' +
       '<button type="button" class="chip-tombol' + (kb.modeAc === 'heater' ? ' pilih' : '') + '" data-trv="setModeAc:heater">🔥 Heater</button>' +
-      '<button type="button" class="chip-tombol' + (kb.modeAc === 'off' ? ' pilih' : '') + '" data-trv="setModeAc:off">🌿 Off</button>' +
+      '<button type="button" class="chip-tombol' + (kb.modeAc === 'fan' ? ' pilih' : '') + '" data-trv="setModeAc:fan">🌀 Fan</button>' +
+      '<button type="button" class="chip-tombol' + (kb.modeAc === 'off' ? ' pilih' : '') + '" data-trv="setModeAc:off">⏻ Off</button>' +
       '<button type="button" class="chip-tombol" data-trv="suhuAc:-1">−1°</button>' +
       '<button type="button" class="chip-tombol" data-trv="suhuAc:1">+1°</button></div></div>' +
       '<h3 class="subjudul" style="margin:6px 0">🪟 4 Jendela Mobil (100% Tertutup → 0% Terbuka)</h3>' +
@@ -17735,6 +17740,7 @@
       }
     }
     else if (main && trv) panelTravel();
+    else if (main && S.transit && S.transit.kend === 'mobil') panelKabinDock(false);
     else if ($('kabin-dock') && !$('kabin-dock').hidden) panelKabinDock(false);
     if (main && !S.hotelAktif && !trv && S.kapalExpress && S.kapalExpress.trip) panelKapal();
     if (main && S.transit) panelTransit();
@@ -18075,9 +18081,10 @@
         var kd = b.dataset.kd.split(':'), act = kd[0], val = kd[1];
         if (act === 'setMode') {
           var kbM = TRAVEL.infoKabin(S);
-          var nxtM = kbM.modeAc === val ? 'off' : val;
+          var nxtM = (val === 'off') ? 'off' : (kbM.modeAc === val ? 'off' : val);
           return aksiTravel('setModeAc', nxtM);
         }
+        if (act === 'winPreset') return aksiTravel('jendelaPreset', val);
         if (act === 'modeCycle') {
           var kb = TRAVEL.infoKabin(S);
           var nxt = kb.modeAc === 'ac' ? 'heater' : kb.modeAc === 'heater' ? 'off' : 'ac';
