@@ -820,9 +820,25 @@
     var pamitHud = (S.keluarga || []).filter(function (k) { return k && k.pamitSyuting; })[0];
     var tawPhHud = (S.keluarga || []).filter(function (k) { return k && k.tawaranPh; })[0];
     var infoUangHud = (window.KK_LN && window.KK_LN.infoMataUang) ? window.KK_LN.infoMataUang(S) : { asing: false, neg: 'id', mata: 'IDR', simbol: 'Rp', saldo: 0, des: 0 };
-    var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + (dinasTruk() ? 'T' + Math.round(S.distrib.truk.bbm) : '') + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + (kunLnHud ? (kunLnHud.negaraId + ':' + kunLnHud.sampaiHari) : '') + ':' + (pamitHud ? pamitHud.pamitSyuting.id : '') + ':' + (tawPhHud ? tawPhHud.tawaranPh.phId : '') + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '') + ':' + infoUangHud.neg + ':' + Math.round((infoUangHud.saldo || 0) * 100) + ':' + Math.round((S.bank && S.bank.saldo) || 0) + ':' + Math.round(UANG.dompet(S) || 0);
+    var tzNowHud = (window.KK_LN && window.KK_LN.zonaWaktu) ? window.KK_LN.zonaWaktu(S, lokHud && lokHud.lon) : 7;
+    if (S._tzAktif == null) {
+      S._tzAktif = tzNowHud;
+    } else if (Math.abs(tzNowHud - S._tzAktif) > 0.001) {
+      var dMntTz = Math.round((tzNowHud - S._tzAktif) * 60);
+      if (dMntTz !== 0) {
+        var totMTz = (S.menit || 0) + dMntTz;
+        while (totMTz >= 1440) { totMTz -= 1440; S.hari = (S.hari || 1) + 1; S.hariKe = (S.hariKe || 1) + 1; }
+        while (totMTz < 0) { totMTz += 1440; S.hari = Math.max(1, (S.hari || 1) - 1); S.hariKe = Math.max(1, (S.hariKe || 1) - 1); }
+        S.menit = totMTz;
+      }
+      var selJamTz = Math.round((tzNowHud - S._tzAktif) * 100) / 100;
+      S._tzAktif = tzNowHud;
+      var lblTzToast = (window.KK_LN && window.KK_LN.labelZonaWaktu) ? window.KK_LN.labelZonaWaktu(S, lokHud && lokHud.lon) : ('UTC' + (tzNowHud >= 0 ? '+' : '') + tzNowHud);
+      toast('🕒 Memasuki zona waktu ' + lblTzToast + ' (' + (selJamTz > 0 ? '+' : '') + selJamTz + ' jam) — jam lokal sekarang ' + jam(S.menit) + '.', 3400);
+    }
+    var lblTz = (window.KK_LN && window.KK_LN.labelZonaWaktu) ? ' ' + window.KK_LN.labelZonaWaktu(S, lokHud && lokHud.lon) : '';
+    var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + tzNowHud + ':' + lblTz + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + (dinasTruk() ? 'T' + Math.round(S.distrib.truk.bbm) : '') + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + (kunLnHud ? (kunLnHud.negaraId + ':' + kunLnHud.sampaiHari) : '') + ':' + (pamitHud ? pamitHud.pamitSyuting.id : '') + ':' + (tawPhHud ? tawPhHud.tawaranPh.phId : '') + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '') + ':' + infoUangHud.neg + ':' + Math.round((infoUangHud.saldo || 0) * 100) + ':' + Math.round((S.bank && S.bank.saldo) || 0) + ':' + Math.round(UANG.dompet(S) || 0);
     if (!paksa && kunciHUD === hudTerakhir) return; hudTerakhir = kunciHUD;
-    var lblTz = (window.KK_LN && window.KK_LN.labelZonaWaktu) ? ' ' + window.KK_LN.labelZonaWaktu(S) : '';
     setTeks($('h-jam'), String(jam(S.menit) + lblTz));
     var kabHud = kunLnHud ? null : ((lokHud && lokHud.kabId) || kotaAktifSekarang() || S.kota);
     var negHud = kunLnHud ? (kunLnHud.negaraId || 'id') : ((window.KK_LN && window.KK_LN.negaraKab && kabHud) ? window.KK_LN.negaraKab(kabHud) : (infoUangHud.neg || 'id'));
@@ -17221,7 +17237,7 @@
     return kabar;
   }
   /* P196: kait uji otomatis, hanya aktif bila URL memuat ?uji=1 */
-  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { bukaHP: function (n) { return bukaHP(n); }, S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v) { return aksiHP(n, v); }, aksiDiri: function (n, v) { return aksiDiri(n, v); }, panelKabinDock: function (p) { return panelKabinDock(p); } };
+  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { bukaHP: function (n) { return bukaHP(n); }, S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v) { return aksiHP(n, v); }, aksiDiri: function (n, v) { return aksiDiri(n, v); }, panelKabinDock: function (p) { return panelKabinDock(p); }, perbaruiHUD: function (p) { return perbaruiHUD(p); } };
   function aksiPesanan(nama, id) {
     var r, kabar;
     if (nama === 'terima') r = ANTAR.terima(S, id);

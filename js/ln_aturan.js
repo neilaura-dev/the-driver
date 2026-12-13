@@ -304,6 +304,11 @@
     }
     if (S.sg && S.sg.diSG) return 'sg';
     if (S.ln && S.ln.neg && S.ln.neg !== 'id') return S.ln.neg;
+    if (S.diri && S.diri.posisi !== 'kos' && g.KK_DIRI && g.KK_DIRI.kabDi) {
+      var kDr = g.KK_DIRI.kabDi(S);
+      var nDr = kDr ? negaraKab(kDr) : 'id';
+      if (nDr && nDr !== 'id') return nDr;
+    }
     if (S.kunjunganIstriLn && S.kunjunganIstriLn.negaraId && S.kunjunganIstriLn.negaraId !== 'id') return S.kunjunganIstriLn.negaraId;
     return 'id';
   }
@@ -473,21 +478,34 @@
     sa: 3, qa: 3, bh: 3, kw: 3, ye: 3, iq: 3, jo: 3, sy: 3, tr: 3, ru: 3, by: 3,
     lb: 2, ps: 2, cy: 2, gr: 2, bg: 2, ro: 2, fi: 2, ee: 2, lv: 2, lt: 2, ua: 2, md: 2,
     de: 1, fr: 1, it: 1, es: 1, nl: 1, be: 1, ch: 1, at: 1, pl: 1, cz: 1, sk: 1, hu: 1, hr: 1, si: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, dk: 1, no: 1, se: 1, li: 1, lu: 1, mc: 1, sm: 1, va: 1, mt: 1, ad: 1,
-    gb: 0, ie: 0, pt: 0, is: 0
+    gb: 0, ie: 0, pt: 0, is: 0,
+    au: 10, us: -5, ca: -5, br: -3, co: -5
   };
   var TZ_SINGKAT = {
     jp: 'JST', kr: 'KST', kp: 'KST', cn: 'CST', tw: 'CST', hk: 'HKT', mo: 'CST', sg: 'SGT', my: 'MYT', bn: 'BNT', ph: 'PHT',
     th: 'ICT', vn: 'ICT', kh: 'ICT', la: 'ICT', mm: 'MMT', bd: 'BST', 'in': 'IST', pk: 'PKT', ir: 'IRST',
     sa: 'AST', qa: 'AST', bh: 'AST', kw: 'AST', iq: 'AST', ye: 'AST', ae: 'GST', om: 'GST', tr: 'TRT',
-    gb: 'GMT', de: 'CET', fr: 'CET', it: 'CET', es: 'CET', nl: 'CET', ch: 'CET', ru: 'MSK'
+    gb: 'GMT', ie: 'GMT', is: 'GMT', pt: 'WET', gr: 'EET', fi: 'EET', ua: 'EET', ro: 'EET', bg: 'EET',
+    de: 'CET', fr: 'CET', it: 'CET', es: 'CET', nl: 'CET', ch: 'CET', at: 'CET', be: 'CET', pl: 'CET', cz: 'CET', dk: 'CET', no: 'CET', se: 'CET',
+    ru: 'MSK', au: 'AEST', us: 'EST', ca: 'EST', br: 'BRT', co: 'COT'
   };
+  var RE_WITA_PROV = /^(Bali|Nusa Tenggara|NTB|NTT|Kalimantan\s*(Timur|Selatan|Utara)|Kaltim|Kalsel|Kaltara|Sulawesi|Sulsel|Sulbar|Sultra|Sulteng|Sulut|Gorontalo)/i;
+  var RE_WIT_PROV = /^(Maluku|Malut|Papua)/i;
   function zonaWaktu(S, lonOpt, negOpt) {
     var neg = negOpt || negaraAktif(S) || 'id';
     if (neg === 'id') {
+      var kabId = (g.KK_DIRI && g.KK_DIRI.kabDi && S) ? g.KK_DIRI.kabDi(S) : (S && S.kota);
+      var kObj = (kabId && g.KK_WILAYAH && g.KK_WILAYAH.kab) ? g.KK_WILAYAH.kab(kabId) : null;
+      var pv = kObj && (kObj.prov || kObj.provId || '');
+      if (pv) {
+        if (RE_WIT_PROV.test(pv)) return 9;
+        if (RE_WITA_PROV.test(pv)) return 8;
+        return 7;
+      }
       var lon = lonOpt;
       if (lon == null && g.KK_OJEK && g.KK_OJEK.lokasiSekarang && S) { var lk = g.KK_OJEK.lokasiSekarang(S); if (lk) lon = lk.lon; }
       if (lon == null) return 7;
-      return lon >= 131 ? 9 : lon >= 115.5 ? 8 : 7;
+      return lon >= 131 ? 9 : lon >= 114.4 ? 8 : 7;
     }
     return TZ_NEGARA[neg] != null ? TZ_NEGARA[neg] : 7;
   }
