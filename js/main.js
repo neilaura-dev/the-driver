@@ -13357,17 +13357,15 @@
     var vh = window.innerHeight || document.documentElement.clientHeight || 480;
     var hudB = (hudEl && !hudEl.hidden && hudEl.getBoundingClientRect) ? Math.round(hudEl.getBoundingClientRect().bottom) : 48;
     var chipB = (chipEl && !chipEl.hidden && chipEl.offsetHeight && chipEl.getBoundingClientRect) ? Math.round(chipEl.getBoundingClientRect().bottom) : 0;
-    var topSafe = Math.max(48, Math.max(hudB, chipB) + 6);
+    var topSafe = Math.max(44, Math.max(hudB, chipB) + 3);
     var bwTop = (bwEl && !bwEl.hidden && bwEl.getBoundingClientRect && bwEl.offsetHeight) ? Math.round(bwEl.getBoundingClientRect().top) : vh;
-    var botSafe = Math.max(topSafe + 70, bwTop - 6);
+    var botSafe = Math.max(topSafe + 70, bwTop - 3);
     var availH = Math.max(70, botSafe - topSafe);
-    dock.style.top = topSafe + 'px';
     dock.style.bottom = 'auto';
-    dock.style.maxHeight = availH + 'px';
+    dock.style.maxHeight = 'none';
     if (jDock) {
-      jDock.style.top = topSafe + 'px';
       jDock.style.bottom = 'auto';
-      jDock.style.maxHeight = availH + 'px';
+      jDock.style.maxHeight = 'none';
     }
     var kb = TRAVEL.infoKabin(S);
     var valWin = kb.jendela.fl;
@@ -13381,10 +13379,9 @@
         jDock.className = 'kabin-dock jendela-dock' + (bahayaK ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
         if (!jDock.querySelector('#jd-slider')) {
           jDock.innerHTML =
-            '<div class="kd-sub" style="font-weight:900">🪟 Kaca</div>' +
+            '<div class="kd-sub" style="font-weight:900">🪟 <span id="jd-pct">' + valWin + '%</span></div>' +
             '<div class="kd-slider-wrap">' +
               '<input type="range" id="jd-slider" class="kd-range" min="0" max="100" value="' + valWin + '" aria-label="Buka atau tutup kaca mobil">' +
-              '<div class="kd-sub" id="jd-pct" style="font-weight:900">' + valWin + '%</div>' +
             '</div>' +
             '<div class="kd-grid-2">' +
               '<button type="button" class="kd-mini" data-kd="winPreset:100" title="Tutup rapat">🔒</button>' +
@@ -13396,27 +13393,30 @@
           if (pc) pc.textContent = valWin + '%';
         }
       }
+      var jH = jDock.offsetHeight || 0;
+      jDock.style.top = (jH && availH > jH ? topSafe + Math.floor((availH - jH) / 2) : topSafe) + 'px';
     }
 
     /* 2) Bar KANAN: AC, Heater, Fan (bisa hidup di AC/Heater/Off) & Suhu */
     var keyD = [kb.modeAc, kb.kipasOn ? 1 : 0, kb.acTarget, kb.orangDiKabin || 1, bahayaK ? 1 : 0, kb.bahayaSesak ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0].join('|');
+    var pctBbmD = Math.round((kb.faktorBbm || 1) * 100);
+    var bbmD = pctBbmD < 100 ? ('⛽−' + (100 - pctBbmD) + '%') : pctBbmD > 100 ? ('⛽+' + (pctBbmD - 100) + '%') : '⛽100%';
+    var subTxt = kb.bahayaSesak ? '🫁SESAK' : kb.bahayaDingin ? '🥶DNGN' : (kb.basah >= 10 ? ('💦' + kb.basah + '%') : ('🌬️' + kb.udara + '%'));
     if (dock.innerHTML && ((_dockSedangSentuh && !paksa) || (keyD === _kabinDockKunci))) {
       var suEl = $('kd-suhu'), udEl = $('kd-udara-txt');
       if (suEl) suEl.textContent = kb.suhu + '°C';
-      if (udEl) udEl.textContent = kb.bahayaSesak ? '🫁 SESAK!' : kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
+      if (udEl) udEl.textContent = subTxt + ' · ' + bbmD;
+      var dH0 = dock.offsetHeight || 0;
+      dock.style.top = (dH0 && availH > dH0 ? topSafe + Math.floor((availH - dH0) / 2) : topSafe) + 'px';
       return;
     }
     _kabinDockKunci = keyD;
     dock.className = 'kabin-dock' + (bahayaK ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
-    var pctBbmD = Math.round((kb.faktorBbm || 1) * 100);
-    var bbmD = pctBbmD < 100 ? ('⛽−' + (100 - pctBbmD) + '%') : pctBbmD > 100 ? ('⛽+' + (pctBbmD - 100) + '%') : '⛽100%';
     var subCls = bahayaK ? ' warn' : (kb.basah >= 10 ? ' wet' : (pctBbmD < 100 ? ' eco' : ''));
-    var subTxt = kb.bahayaSesak ? '🫁 SESAK!' : kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
     var targetLbl = kb.modeAc === 'ac' ? (kb.targetAc + '°') : kb.modeAc === 'heater' ? (kb.targetHeater + '°') : (kb.kipasOn ? 'FAN' : 'OFF');
     var htmlD = '<div class="kd-meta">' +
       '<div class="kd-suhu" id="kd-suhu">' + kb.suhu + '°C</div>' +
-      '<div class="kd-sub' + subCls + '" id="kd-udara-txt">' + subTxt + '</div>' +
-      '<div class="kd-sub">' + bbmD + ' · 👥' + (kb.orangDiKabin || 1) + '</div></div>' +
+      '<div class="kd-sub' + subCls + '" id="kd-udara-txt">' + subTxt + ' · ' + bbmD + '</div></div>' +
       '<div class="kd-grid-2">' +
       '<button type="button" class="kd-btn ' + (kb.modeAc === 'ac' ? 'ac-on' : 'off') + '" data-kd="setMode:ac" title="AC Dingin (16–25°C)">❄️ AC</button>' +
       '<button type="button" class="kd-btn ' + (kb.modeAc === 'heater' ? 'heat' : 'off') + '" data-kd="setMode:heater" title="Heater (22–33°C)">🔥 Htr</button>' +
@@ -13425,9 +13425,10 @@
       '<button type="button" class="kd-btn ' + (kb.kipasOn ? 'fan-on' : 'off') + '" data-kd="toggleFan" title="Fan: bisa nyala di AC/Heater untuk penyebaran, atau saat Off">🌀 Fan</button>' +
       '<button type="button" class="kd-btn ' + (kb.modeAc === 'off' && !kb.kipasOn ? 'aktif' : 'off') + '" data-kd="setMode:off" title="Matikan AC & Heater">⏻ Off</button>' +
       '</div>' +
-      '<div class="kd-row"><button type="button" class="kd-mini" data-kd="suhu:-1" title="Turunkan suhu">−</button><span class="kd-tgt">' + targetLbl + '</span><button type="button" class="kd-mini" data-kd="suhu:1" title="Naikkan suhu">+</button></div>' +
-      '<button type="button" class="kd-mini" style="width:100%" data-kd="info" title="Detail kabin">ℹ️ Detail</button>';
+      '<div class="kd-row"><button type="button" class="kd-mini" data-kd="suhu:-1" title="Turunkan suhu">−</button><span class="kd-tgt">' + targetLbl + '</span><button type="button" class="kd-mini" data-kd="suhu:1" title="Naikkan suhu">+</button><button type="button" class="kd-mini" data-kd="info" title="Detail kabin">ℹ️</button></div>';
     dock.innerHTML = htmlD;
+    var dH = dock.offsetHeight || 0;
+    dock.style.top = (dH && availH > dH ? topSafe + Math.floor((availH - dH) / 2) : topSafe) + 'px';
   }
   function panelTravel(paksa) {
     var T = S.travel, el = $('travel-panel');
