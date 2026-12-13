@@ -1015,7 +1015,7 @@
         skala: 0.90 + Math.random() * 0.12,
         baju: ['#d9534f', '#2e7d9b', '#3f8f5b', '#e29e2e', '#7c5aa8', '#f0f2f5', '#2c3e50'][Math.floor(Math.random() * 7)],
         celana: ['#2b3540', '#3d4c5c', '#1f2937', '#54433a'][Math.floor(Math.random() * 4)],
-        kulit: ['#f3cfae', '#e8b98f', '#d9a273', '#c98f62', '#f6dcc4'][Math.floor(Math.random() * 5)],
+        kulit: ['#fff6ef', '#fdf0e4', '#fff2ee', '#f9e3cb', '#f4d8bc'][Math.floor(Math.random() * 5)],
         rambut: ['#1b1817', '#332620', '#2b2421'][Math.floor(Math.random() * 3)],
         payung: ['#1f8a80', '#d9443a', '#2563eb', '#f59e0b', '#7c3aed'][Math.floor(Math.random() * 5)],
         hijab: Math.random() < 0.38,

@@ -1544,10 +1544,14 @@
     if (!p || !p.riwayatHb || !Array.isArray(p.riwayatHb.daftar)) return [];
     return p.riwayatHb.daftar.filter(function (d) { return d && (d.selingkuh || /^sling_/.test(d.id || '')); });
   }
-  function buatNamaOrangBaru(genderPasangan) {
+  function buatNamaOrangBaru(S, genderPasangan) {
+    var gLawan = genderPasangan === 'cewek' ? 'cowok' : 'cewek';
+    if (g.KK_NAMA && g.KK_NAMA.acak) {
+      return g.KK_NAMA.acak(S, { gender: gLawan });
+    }
     var depan = (genderPasangan === 'cewek') ? acak(NAMA_L) : acak(NAMA_P);
     var marga = acak(MARGA_POOL).trim();
-    return rapiNama(depan + ' ' + marga, genderPasangan === 'cewek' ? 'cowok' : 'cewek');
+    return rapiNama(depan + ' ' + marga, gLawan);
   }
 
   /* dipanggil tiap menit permainan; bertindak sekali per jam. Mengembalikan daftar kabar dan dapat mengisi S.popupSelingkuh */
@@ -1571,7 +1575,7 @@
       var ldrAktif = !!(p.ldr && p.ldr.aktif);
       var jedaMin = (jmlBaru >= 2 ? 14 : jmlBaru === 1 ? 20 : 30) + (hashStr((p.id || p.nama) + '_' + (S.hari || 0)) % (jmlBaru >= 2 ? 14 : jmlBaru === 1 ? 18 : 24));
       var jamSejak = jamNo - (p.terakhirSelingkuhJam == null ? -999 : p.terakhirSelingkuhJam);
-      var bolehCoba = (lamaTanpaHb >= 100);
+      var bolehCoba = (lamaTanpaHb > 100);
       if (bolehCoba && jamSejak >= jedaMin && h >= 9 && h <= 23) {
         var peluang = 0.035 * Math.max(0, tolak - 2) + (bahagia < 40 ? (40 - bahagia) * 0.0025 : 0);
         if (lamaTanpaHb >= 7) peluang += Math.min(0.14, (lamaTanpaHb - 5) * 0.005);
@@ -1582,12 +1586,12 @@
         if (Math.random() < peluang) {
           var lawan = null;
           if (jmlBaru >= 2) {
-            if (jmlBaru < 3 && Math.random() < 0.12) lawan = buatNamaOrangBaru(p.gender);
+            if (jmlBaru < 3 && Math.random() < 0.12) lawan = buatNamaOrangBaru(S, p.gender);
             else lawan = acak(orangBaru).nama;
           } else if (jmlBaru === 1) {
-            lawan = (Math.random() < 0.72) ? orangBaru[0].nama : buatNamaOrangBaru(p.gender);
+            lawan = (Math.random() < 0.72) ? orangBaru[0].nama : buatNamaOrangBaru(S, p.gender);
           } else {
-            lawan = buatNamaOrangBaru(p.gender);
+            lawan = buatNamaOrangBaru(S, p.gender);
           }
           var rumah = !dirumah && Math.random() < 0.42;
           var tempatLuar = acak(['hotel', 'apartemen', 'vila']);

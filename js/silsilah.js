@@ -10,14 +10,132 @@
     'Arsitek / Kontraktor', 'Chef / Kuliner', 'Ibu Rumah Tangga', 'Pensiunan', 'Mahasiswa / Pelajar'
   ];
 
-  var ETNIS_LIST = [
-    'Jawa', 'Sunda', 'Batak', 'Minangkabau', 'Melayu', 'Bugis', 'Makassar', 'Betawi',
-    'Banjar', 'Dayak', 'Madura', 'Bali', 'Sasak', 'Minahasa', 'Toraja', 'Ambon',
-    'Papua', 'Aceh', 'Lampung', 'Tionghoa', 'Arab-Indonesia', 'India-Indonesia',
-    'Jepang', 'Korea', 'Jerman', 'Prancis', 'Inggris', 'Italia', 'Belanda', 'Turki', 'Eropa Lainnya', 'Lainnya'
-  ];
+  var ETNIS_LIST = (g.KK_NYATA && g.KK_NYATA.karakterOpsi && g.KK_NYATA.karakterOpsi.etnis && g.KK_NYATA.karakterOpsi.etnis.length)
+    ? g.KK_NYATA.karakterOpsi.etnis.slice()
+    : [
+      'Jawa', 'Sunda', 'Batak', 'Minangkabau', 'Melayu', 'Bugis', 'Makassar', 'Betawi',
+      'Banjar', 'Dayak', 'Madura', 'Bali', 'Sasak', 'Minahasa', 'Toraja', 'Ambon',
+      'Papua', 'Aceh', 'Lampung', 'Tionghoa-Indonesia', 'Arab-Indonesia', 'India-Indonesia',
+      'Jepang', 'Korea', 'Jerman', 'Prancis', 'Inggris', 'Italia', 'Belanda', 'Turki', 'Eropa Lainnya', 'Lainnya'
+    ];
 
-  var AGAMA_LIST = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+  var AGAMA_LIST = (g.KK_NYATA && g.KK_NYATA.karakterOpsi && g.KK_NYATA.karakterOpsi.agama && g.KK_NYATA.karakterOpsi.agama.length)
+    ? g.KK_NYATA.karakterOpsi.agama.slice()
+    : ['Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Yahudi', 'Shinto', 'Sikh', 'Kristen Ortodoks', 'Agnostik / Lainnya'];
+
+  var KEKAYAAN_MERTUA_DEFAULT = 789000000000; /* Rp789 Miliar */
+  var KEKAYAAN_ORTU_DEFAULT = 8000000;        /* Rp8 Juta */
+
+  var KEKAYAAN_KERJA_DASAR = {
+    'Pengusaha / Wiraswasta': 480000000,
+    'Dokter / Tenaga Medis': 620000000,
+    'Pengacara / Notaris': 550000000,
+    'Arsitek / Kontraktor': 380000000,
+    'Manajer Perusahaan': 320000000,
+    'Programmer / IT': 280000000,
+    'Akuntan / Bankir': 260000000,
+    'Pedagang / Toko': 145000000,
+    'Pensiunan': 125000000,
+    'PNS / ASN': 115000000,
+    'TNI / Polri': 120000000,
+    'Guru / Dosen': 95000000,
+    'Chef / Kuliner': 85000000,
+    'Karyawan Swasta': 65000000,
+    'Perawat / Bidan': 58000000,
+    'Teknisi / Bengkel': 42000000,
+    'Supir / Logistik': 35000000,
+    'Ibu Rumah Tangga': 30000000,
+    'Petani / Pekebun': 28000000,
+    'Nelayan': 24000000,
+    'Mahasiswa / Pelajar': 5000000
+  };
+
+  function faktorNegaraKekayaan(domisili) {
+    var d = String(domisili || '').toLowerCase();
+    var m = /^([a-z]{2})_/.exec(d);
+    if (!m && d !== 'singapura') return 1;
+    var cc = d === 'singapura' ? 'sg' : m[1];
+    if ({ ch: 1, lu: 1, mc: 1, no: 1, sg: 1, ae: 1, qa: 1, dk: 1, se: 1, de: 1, nl: 1, gb: 1, fr: 1, at: 1, be: 1, ie: 1, fi: 1, is: 1 }[cc]) return 2.8;
+    if ({ jp: 1, kr: 1, it: 1, es: 1, pt: 1, sa: 1, kw: 1, bh: 1, om: 1, hk: 1, tw: 1, mo: 1, cy: 1, mt: 1, cz: 1, pl: 1, si: 1 }[cc]) return 2.0;
+    if ({ my: 1, bn: 1, cn: 1, tr: 1, za: 1, ru: 1, hu: 1, hr: 1, gr: 1, th: 1 }[cc]) return 1.4;
+    return 1.1;
+  }
+
+  function taksirKekayaan(pekerjaan, domisili, peran) {
+    var base = KEKAYAAN_KERJA_DASAR[pekerjaan] || 55000000;
+    var fNeg = faktorNegaraKekayaan(domisili);
+    var isIpar = (peran === 'kakak_ipar' || peran === 'adik_ipar');
+    var fKeluarga = isIpar ? 4.5 : 0.65;
+    if (isIpar && (pekerjaan === 'Pengusaha / Wiraswasta' || peran === 'kakak_ipar')) base = Math.max(base, 350000000);
+    if (isIpar && pekerjaan === 'Mahasiswa / Pelajar') base = 85000000;
+    if (isIpar && pekerjaan === 'Ibu Rumah Tangga') base = 220000000;
+    return Math.max(2000000, Math.round((base * fNeg * fKeluarga) / 500000) * 500000);
+  }
+
+  function formatKekayaan(rp) {
+    var n = Math.max(0, Math.round(Number(rp) || 0));
+    if (n >= 1e12) return 'Rp' + (n / 1e12).toFixed(2).replace(/\.00$/, '').replace('.', ',') + ' Triliun';
+    if (n >= 1e9) return 'Rp' + (n / 1e9).toFixed(n % 1e9 === 0 ? 0 : 2).replace(/\.00$/, '').replace('.', ',') + ' Miliar';
+    if (n >= 1e6) return 'Rp' + (n / 1e6).toFixed(n % 1e6 === 0 ? 0 : 1).replace(/\.0$/, '').replace('.', ',') + ' Juta';
+    if (n >= 1e3) return 'Rp' + Math.round(n / 1e3) + ' Ribu';
+    return 'Rp' + n.toLocaleString('id-ID');
+  }
+
+  var RAMBUT_CEWEK_VARIASI = ['bob', 'sebahu', 'gelombang', 'kuncir', 'poni', 'wolfcut', 'hime', 'kepang', 'bun', 'panjang_korea', 'bob_klasik', 'low_ponytail'];
+  var RAMBUT_COWOK_VARIASI = ['rapi', 'undercut', 'sidepart', 'koma', 'pompadour', 'quiff', 'twoblock', 'crew', 'classic_taper'];
+  var KULIT_CERAH_AMAN = [
+    { id: 'putih', hex: '#fff6ef', bayang: '#e8cbb8' },
+    { id: 'putih_asia', hex: '#fdf0e4', bayang: '#e2c2aa' },
+    { id: 'putih_merona', hex: '#fff2ee', bayang: '#e5bfb6' },
+    { id: 'kuning_langsat', hex: '#f9e3cb', bayang: '#d8b392' },
+    { id: 'cerah_hangat', hex: '#f4d8bc', bayang: '#cda682' }
+  ];
+  var BAJU_KERABAT_P = ['#ec4899', '#8b5cf6', '#14b8a6', '#e11d48', '#2563eb', '#d97706', '#0d9488'];
+  var BAJU_KERABAT_L = ['#1e3a8a', '#0f766e', '#334155', '#4338ca', '#15803d', '#7c2d12', '#1d4ed8'];
+
+  function hashSeed(str) {
+    var h = 2166136261, s = String(str || 'sl');
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  /* P645: Wajah saudara istri (kakak/adik ipar) dibuat mirip istri (kulit cerah sama, mata & fitur wajah sama), bedakan gaya rambut & baju */
+  function buatTampilanKerabat(S, peran, gender, seedStr) {
+    var isIpar = (peran === 'kakak_ipar' || peran === 'adik_ipar');
+    var gnd = gender === 'cowok' ? 'cowok' : 'cewek';
+    var h = hashSeed(seedStr || (peran + '_' + gnd));
+    var basis = null;
+    if (isIpar && g.KK_DIRI && g.KK_DIRI.pasanganAktif) {
+      var pas = g.KK_DIRI.pasanganAktif(S);
+      if (pas && pas.tampilan) basis = pas.tampilan;
+    } else if (!isIpar && S && S.profil && S.profil.tampilan) {
+      basis = S.profil.tampilan;
+    }
+    var klDef = KULIT_CERAH_AMAN[h % KULIT_CERAH_AMAN.length];
+    var tp = basis ? JSON.parse(JSON.stringify(basis)) : {};
+    /* Pastikan tidak pernah berkulit hitam/gelap */
+    var kulitValid = KULIT_CERAH_AMAN.some(function (k) { return k.id === tp.kulit; });
+    if (!kulitValid) {
+      tp.kulit = klDef.id;
+      tp.kulitHex = klDef.hex;
+      tp.kulitBayang = klDef.bayang;
+    } else if (!tp.kulitHex) {
+      var km = KULIT_CERAH_AMAN.filter(function (k) { return k.id === tp.kulit; })[0] || klDef;
+      tp.kulitHex = km.hex;
+      tp.kulitBayang = km.bayang;
+    }
+    var poolR = gnd === 'cowok' ? RAMBUT_COWOK_VARIASI : RAMBUT_CEWEK_VARIASI;
+    var basisR = basis && basis.rambut != null ? String(basis.rambut) : '';
+    var kandidatR = poolR.filter(function (r) { return r !== basisR; });
+    if (!kandidatR.length) kandidatR = poolR;
+    tp.rambut = kandidatR[h % kandidatR.length];
+    if (!tp.warnaRambut) tp.warnaRambut = 'hitam';
+    if (!tp.mata) tp.mata = 'cerah';
+    if (!tp.mulut) tp.mulut = 'senyum';
+    tp.baju = (gnd === 'cowok' ? BAJU_KERABAT_L : BAJU_KERABAT_P)[(h >>> 4) % 7];
+    tp.warnaBaju = tp.baju;
+    return tp;
+  }
 
   function namaKota(kabId) {
     if (!kabId) return 'Jakarta';
@@ -64,31 +182,54 @@
           etnis: etDef,
           agama: agDef,
           domisili: ktDef,
+          kekayaan: KEKAYAAN_ORTU_DEFAULT,
+          utang: 0,
           hubungan: 84,
           terakhirKontak: S.hari || 0,
           terakhirMudik: -999
         },
         mertua: {
-          ayah: { nama: 'Bapak Suryanto', usia: 56, pekerjaan: 'Pensiunan', hidup: true },
-          ibu: { nama: 'Ibu Ratna Dewi', usia: 52, pekerjaan: 'Pedagang / Toko', hidup: true },
+          ayah: { nama: 'Bapak Suryanto', usia: 56, pekerjaan: 'Pengusaha / Wiraswasta', hidup: true },
+          ibu: { nama: 'Ibu Ratna Dewi', usia: 52, pekerjaan: 'Pengusaha / Wiraswasta', hidup: true },
           etnis: etDef,
           agama: agDef,
           domisili: ktDef === 'jakarta' ? 'bandung' : 'jakarta',
+          kekayaan: KEKAYAAN_MERTUA_DEFAULT,
+          utang: 0,
           hubungan: 76,
           terakhirKontak: S.hari || 0,
           terakhirMudik: -999
         },
         kerabat: [],
         riwayatMudik: [],
-        sudahNotifRayaTahun: {}
+        sudahNotifRayaTahun: {},
+        _p645Kekayaan: true
       };
     }
     var sl = S.silsilah;
-    if (!sl.ortuPemain) sl.ortuPemain = { ayah: { nama: 'Bapak Hendra', usia: 54, pekerjaan: 'Wiraswasta', hidup: true }, ibu: { nama: 'Ibu Sri Rahayu', usia: 51, pekerjaan: 'Ibu Rumah Tangga', hidup: true }, etnis: etDef, agama: agDef, domisili: ktDef, hubungan: 84, terakhirKontak: S.hari || 0, terakhirMudik: -999 };
-    if (!sl.mertua) sl.mertua = { ayah: { nama: 'Bapak Suryanto', usia: 56, pekerjaan: 'Pensiunan', hidup: true }, ibu: { nama: 'Ibu Ratna Dewi', usia: 52, pekerjaan: 'Pedagang / Toko', hidup: true }, etnis: etDef, agama: agDef, domisili: ktDef === 'jakarta' ? 'bandung' : 'jakarta', hubungan: 76, terakhirKontak: S.hari || 0, terakhirMudik: -999 };
+    if (!sl.ortuPemain) sl.ortuPemain = { ayah: { nama: 'Bapak Hendra', usia: 54, pekerjaan: 'Wiraswasta', hidup: true }, ibu: { nama: 'Ibu Sri Rahayu', usia: 51, pekerjaan: 'Ibu Rumah Tangga', hidup: true }, etnis: etDef, agama: agDef, domisili: ktDef, kekayaan: KEKAYAAN_ORTU_DEFAULT, utang: 0, hubungan: 84, terakhirKontak: S.hari || 0, terakhirMudik: -999 };
+    if (!sl.mertua) sl.mertua = { ayah: { nama: 'Bapak Suryanto', usia: 56, pekerjaan: 'Pengusaha / Wiraswasta', hidup: true }, ibu: { nama: 'Ibu Ratna Dewi', usia: 52, pekerjaan: 'Pengusaha / Wiraswasta', hidup: true }, etnis: etDef, agama: agDef, domisili: ktDef === 'jakarta' ? 'bandung' : 'jakarta', kekayaan: KEKAYAAN_MERTUA_DEFAULT, utang: 0, hubungan: 76, terakhirKontak: S.hari || 0, terakhirMudik: -999 };
     if (!Array.isArray(sl.kerabat)) sl.kerabat = [];
     if (!Array.isArray(sl.riwayatMudik)) sl.riwayatMudik = [];
     if (!sl.sudahNotifRayaTahun) sl.sudahNotifRayaTahun = {};
+    /* P645: Migrasi 1x kekayaan orang tua kandung (Rp8 Juta) & mertua (Rp789 Miliar) + wajah & kekayaan kerabat */
+    if (!sl._p645Kekayaan) {
+      sl._p645Kekayaan = true;
+      sl.ortuPemain.kekayaan = KEKAYAAN_ORTU_DEFAULT;
+      sl.mertua.kekayaan = KEKAYAAN_MERTUA_DEFAULT;
+      if (typeof sl.ortuPemain.utang !== 'number') sl.ortuPemain.utang = 0;
+      if (typeof sl.mertua.utang !== 'number') sl.mertua.utang = 0;
+    }
+    if (typeof sl.ortuPemain.kekayaan !== 'number') sl.ortuPemain.kekayaan = KEKAYAAN_ORTU_DEFAULT;
+    if (typeof sl.mertua.kekayaan !== 'number') sl.mertua.kekayaan = KEKAYAAN_MERTUA_DEFAULT;
+    if (typeof sl.ortuPemain.utang !== 'number') sl.ortuPemain.utang = 0;
+    if (typeof sl.mertua.utang !== 'number') sl.mertua.utang = 0;
+    sl.kerabat.forEach(function (kr) {
+      if (!kr) return;
+      if (typeof kr.kekayaan !== 'number') kr.kekayaan = taksirKekayaan(kr.pekerjaan, kr.domisili, kr.peran);
+      if (typeof kr.utang !== 'number') kr.utang = 0;
+      if (!kr.tampilan) kr.tampilan = buatTampilanKerabat(S, kr.peran, kr.gender, kr.id || kr.nama);
+    });
     return sl;
   }
 
@@ -117,23 +258,29 @@
     var gender = (data && data.gender) === 'cowok' ? 'cowok' : 'cewek';
     var usia = Math.max(12, Math.min(75, Math.round(+(data && data.usia) || 26)));
     var refOrtu = (peran === 'kakak_ipar' || peran === 'adik_ipar') ? sl.mertua : sl.ortuPemain;
+    var krId = 'krb_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 999);
+    var krKerja = (data && data.pekerjaan) || 'Karyawan Swasta';
+    var krDom = (data && data.domisili) || refOrtu.domisili || S.kota || 'jakarta';
     var item = {
-      id: 'krb_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 999),
+      id: krId,
       nama: nm,
       peran: peran,
       gender: gender,
       usia: usia,
       etnis: (data && data.etnis) || refOrtu.etnis || 'Jawa',
       agama: (data && data.agama) || refOrtu.agama || 'Islam',
-      pekerjaan: (data && data.pekerjaan) || 'Karyawan Swasta',
-      domisili: (data && data.domisili) || refOrtu.domisili || S.kota || 'jakarta',
+      pekerjaan: krKerja,
+      domisili: krDom,
+      kekayaan: (data && data.kekayaan != null && +data.kekayaan > 0) ? Math.round(+data.kekayaan) : taksirKekayaan(krKerja, krDom, peran),
+      utang: 0,
+      tampilan: buatTampilanKerabat(S, peran, gender, krId + '_' + nm),
       pasanganNama: String((data && data.pasanganNama) || '').trim().slice(0, 24),
       jumlahAnak: Math.max(0, Math.min(8, Math.round(+(data && data.jumlahAnak) || 0))),
       hubungan: 72,
       terakhirKontak: S.hari || 0
     };
     sl.kerabat.push(item);
-    return { ok: true, item: item, teks: '✅ ' + item.nama + ' (' + labelPeran(peran) + ' · ' + item.pekerjaan + ' · ' + namaKota(item.domisili) + ') ditambahkan ke silsilah keluarga!' };
+    return { ok: true, item: item, teks: '✅ ' + item.nama + ' (' + labelPeran(peran) + ' · ' + item.pekerjaan + ' · Kekayaan ' + formatKekayaan(item.kekayaan) + ' · ' + namaKota(item.domisili) + ') ditambahkan ke silsilah keluarga!' };
   }
 
   function hapusKerabat(S, id) {
@@ -336,10 +483,88 @@
     return kabar;
   }
 
+  function cariTarget(S, target) {
+    var sl = siapkan(S); if (!sl) return null;
+    if (target === 'ortu') return { obj: sl.ortuPemain, nama: sl.ortuPemain.ayah.nama + ' & ' + sl.ortuPemain.ibu.nama, jenis: 'ortu' };
+    if (target === 'mertua') return { obj: sl.mertua, nama: sl.mertua.ayah.nama + ' & ' + sl.mertua.ibu.nama, jenis: 'mertua' };
+    var kr = sl.kerabat.filter(function (k) { return k && k.id === target; })[0];
+    if (kr) return { obj: kr, nama: kr.nama + ' (' + labelPeran(kr.peran) + ')', jenis: 'kerabat' };
+    return null;
+  }
+
+  function batasPinjam(S, target) {
+    var t = cariTarget(S, target);
+    if (!t || !t.obj) return 0;
+    var obj = t.obj;
+    var kaya = Math.max(0, Number(obj.kekayaan) || 0);
+    var hub = obj.hubungan == null ? 70 : obj.hubungan;
+    var rasio = hub >= 85 ? 0.35 : hub >= 70 ? 0.25 : hub >= 50 ? 0.15 : 0.05;
+    var maks = Math.floor((kaya * rasio) / 50000) * 50000;
+    return Math.max(0, Math.min(kaya, maks));
+  }
+
+  function pinjamUang(S, target, nominalRp) {
+    var t = cariTarget(S, target);
+    if (!t || !t.obj) return 'Anggota keluarga tidak ditemukan.';
+    var obj = t.obj;
+    var nom = Math.round(+nominalRp || 0);
+    if (nom < 50000) return 'Minimal pinjam Rp50.000.';
+    var maks = batasPinjam(S, target);
+    if (maks < 50000) return t.nama + ' sedang tidak punya dana lebih untuk dipinjamkan (Kekayaan: ' + formatKekayaan(obj.kekayaan) + ').';
+    if (nom > maks) return 'Maksimal yang bisa dipinjam dari ' + t.nama + ' saat ini adalah ' + formatKekayaan(maks) + ' (sesuai kekayaan ' + formatKekayaan(obj.kekayaan) + ' & hubungan ' + Math.round(obj.hubungan || 70) + '%).';
+    if (g.KK_UANG && g.KK_UANG.tambahBank) {
+      g.KK_UANG.tambahBank(S, nom, 'Pinjam uang dari ' + t.nama);
+    } else {
+      if (!S.bank) S.bank = { saldo: 0 };
+      S.bank.saldo = (S.bank.saldo || 0) + nom;
+    }
+    obj.kekayaan = Math.max(0, (obj.kekayaan || 0) - nom);
+    obj.utang = (obj.utang || 0) + nom;
+    var turun = nom >= (obj.kekayaan + nom) * 0.2 ? 4 : 2;
+    obj.hubungan = Math.max(20, (obj.hubungan || 70) - turun);
+    obj.terakhirKontak = S.hari || 0;
+    return {
+      ok: true, menit: 10,
+      teks: '🤝 Berhasil meminjam ' + formatKekayaan(nom) + ' dari ' + t.nama + '! Dana masuk ke rekening bankmu. Total utang ke mereka: ' + formatKekayaan(obj.utang) + '.'
+    };
+  }
+
+  function bayarUtang(S, target, nominalRp) {
+    var t = cariTarget(S, target);
+    if (!t || !t.obj) return 'Anggota keluarga tidak ditemukan.';
+    var obj = t.obj;
+    var utg = Math.max(0, Math.round(obj.utang || 0));
+    if (utg <= 0) return 'Kamu tidak punya utang ke ' + t.nama + '.';
+    var nom = Math.min(utg, Math.max(50000, Math.round(+nominalRp || utg)));
+    var metB = (S && S._metodeBayar) || 'bank';
+    var byr = (g.KK_UANG && g.KK_UANG.bayarPilihan)
+      ? (g.KK_UANG.bayarPilihan(S, nom, 'Bayar utang ke ' + t.nama, metB, { tanpaIndeks: true }) === true ||
+         g.KK_UANG.bayarPilihan(S, nom, 'Bayar utang ke ' + t.nama, 'dompet', { tanpaIndeks: true }) === true ||
+         g.KK_UANG.bayarPilihan(S, nom, 'Bayar utang ke ' + t.nama, 'ewallet', { tanpaIndeks: true }) === true)
+      : false;
+    if (byr !== true) return 'Saldo tidak cukup untuk membayar utang sebesar ' + formatKekayaan(nom) + '.';
+    obj.utang = Math.max(0, utg - nom);
+    obj.kekayaan = (obj.kekayaan || 0) + nom;
+    obj.hubungan = Math.min(100, (obj.hubungan || 70) + (obj.utang === 0 ? 10 : 5));
+    obj.terakhirKontak = S.hari || 0;
+    return {
+      ok: true, menit: 5,
+      teks: '✅ Berhasil membayar utang ' + formatKekayaan(nom) + ' ke ' + t.nama + '!' + (obj.utang === 0 ? ' Utang LUNAS & hubungan naik ke ' + Math.round(obj.hubungan) + '%!' : (' Sisa utang: ' + formatKekayaan(obj.utang) + '.'))
+    };
+  }
+
   g.KK_SILSILAH = {
     PEKERJAAN_LIST: PEKERJAAN_LIST,
     ETNIS_LIST: ETNIS_LIST,
     AGAMA_LIST: AGAMA_LIST,
+    KEKAYAAN_MERTUA_DEFAULT: KEKAYAAN_MERTUA_DEFAULT,
+    KEKAYAAN_ORTU_DEFAULT: KEKAYAAN_ORTU_DEFAULT,
+    taksirKekayaan: taksirKekayaan,
+    formatKekayaan: formatKekayaan,
+    buatTampilanKerabat: buatTampilanKerabat,
+    batasPinjam: batasPinjam,
+    pinjamUang: pinjamUang,
+    bayarUtang: bayarUtang,
     siapkan: siapkan,
     simpanOrtu: simpanOrtu,
     tambahKerabat: tambahKerabat,

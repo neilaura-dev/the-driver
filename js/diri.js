@@ -2052,7 +2052,72 @@
   }
   function istriBolehHbLuar(S, kl) {
     if (!kl || !adalahPasangan(kl)) return true;
-    return hariTanpaHbPemainKl(S, kl) >= 100;
+    return hariTanpaHbPemainKl(S, kl) > 100;
+  }
+  function targetHariSelingkuhIstri(S, kl) {
+    if (!kl || !adalahPasangan(kl)) return null;
+    var lama = hariTanpaHbPemainKl(S, kl);
+    if (lama <= 100) {
+      kl._targetHariSelingkuh = null;
+      return null;
+    }
+    if (kl._targetHariSelingkuh == null || kl._targetHariSelingkuh < 101 || kl._targetHariSelingkuh > 199) {
+      kl._targetHariSelingkuh = 101 + Math.floor(Math.random() * 99);
+    }
+    return kl._targetHariSelingkuh;
+  }
+  /* P645: Migrasi 1x riwayat HB pemain (637x Hubungan, BO reset 0) & istri (525x: Calvin 18x, Tim Cornel 7x, Finn Richter 450x; tanpa BO/selingkuh) */
+  function migrasiP645HbDanIstri(S) {
+    if (!S || S._p645HbReset) return false;
+    S._p645HbReset = true;
+    var hariNow = S.hari || 0;
+    var pasAktif = (S.keluarga || []).filter(function (kl) { return kl && adalahPasangan(kl); });
+    var istriNeil = pasAktif.filter(function (kl) { return /neil/i.test(kl.nama || ''); })[0] || pasAktif[0] || null;
+    var neilId = (istriNeil && istriNeil.id) || 'istri_neil_aura';
+    var neilTp = (istriNeil && istriNeil.tampilan) || null;
+    var neilUsia = (istriNeil && istriNeil.tglLahir && KAL && KAL.usia) ? KAL.usia(hariNow, istriNeil.tglLahir) : 25;
+    S.riwayatHb = {
+      total: 637,
+      hubunganTotal: 637,
+      boTotal: 0,
+      boDaftar: [],
+      michatTotal: 0,
+      michatDaftar: [],
+      daftar: [
+        { id: neilId, nama: 'Neil Aura', gender: 'cewek', usia: neilUsia, tampilan: neilTp, jumlah: 450, terakhirHari: hariNow, sumber: 'pasangan', kategori: 'hubungan', ket: 'Istri', durasiDetik: 0, sikapPasca: 'mesra' },
+        { id: 'pacar_zee_asadel', nama: 'Zee Asadel', gender: 'cewek', usia: 23, tampilan: null, jumlah: 182, terakhirHari: Math.max(0, hariNow - 60), sumber: 'pacar', kategori: 'hubungan', ket: 'Pacar', durasiDetik: 0, sikapPasca: 'mesra' },
+        { id: 'pacar_zara_adesthy', nama: 'Zara Adesthy', gender: 'cewek', usia: 22, tampilan: null, jumlah: 5, terakhirHari: Math.max(0, hariNow - 180), sumber: 'pacar', kategori: 'hubungan', ket: 'Pacar', durasiDetik: 0, sikapPasca: 'perhatian' }
+      ]
+    };
+    pasAktif.forEach(function (kl) {
+      var hNikah = hariNikahKl(S, kl);
+      var hAkhirSuami = kl.terakhirHbPemainHari != null ? kl.terakhirHbPemainHari : hariNow;
+      kl.pernahHb = 525;
+      kl.pernahBo = 0;
+      kl.selingkuh = 0;
+      kl.selingkuhDiam = [];
+      kl.pacarNpc = null;
+      kl._targetHariSelingkuh = null;
+      kl._sudahHbLuarSiklus = null;
+      if (kl.ldr && kl.ldr.riwayatPendampingHb) kl.ldr.riwayatPendampingHb = [];
+      kl.riwayatHb = {
+        total: 525,
+        daftar: [
+          { id: 'pemain', nama: 'Finn Richter', jml: 450, terakhir: hAkhirSuami, sumber: 'suami' },
+          { id: 'mantan_calvin', nama: 'Calvin', jml: 18, terakhir: Math.max(0, hNikah - 90), sumber: 'mantan' },
+          { id: 'mantan_tim_cornel', nama: 'Tim Cornel', jml: 7, terakhir: Math.max(0, hNikah - 150), sumber: 'mantan' }
+        ]
+      };
+      if (kl.temanId && Array.isArray(S.teman)) {
+        var tmM = S.teman.filter(function (t) { return t && t.id === kl.temanId; })[0];
+        if (tmM) {
+          tmM.pernahHb = 525;
+          tmM.riwayatHb = JSON.parse(JSON.stringify(kl.riwayatHb));
+        }
+      }
+    });
+    if (S.selingkuhan) S.selingkuhan = {};
+    return true;
   }
   var PELUANG_PASANGAN_LUAR = 0.035;
   /* P559: perbaiki save lama — riwayat HB pasangan sah hanya dengan pemain; hitungan HB dengan orang lain pindah ke pemain (HB & jam terbang pemain ikut bertambah). */
@@ -2094,52 +2159,90 @@
     });
   }
   function siapkanRiwayatHb(S) {
-    if (!S) return { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
-    if (!S.riwayatHb) S.riwayatHb = { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
+    if (!S) return { total: 0, hubunganTotal: 0, boTotal: 0, daftar: [], boDaftar: [], michatTotal: 0, michatDaftar: [] };
+    if (!S.riwayatHb) S.riwayatHb = { total: 0, hubunganTotal: 0, boTotal: 0, daftar: [], boDaftar: [], michatTotal: 0, michatDaftar: [] };
     if (!Array.isArray(S.riwayatHb.daftar)) S.riwayatHb.daftar = [];
+    if (!Array.isArray(S.riwayatHb.boDaftar)) S.riwayatHb.boDaftar = [];
     if (!Array.isArray(S.riwayatHb.michatDaftar)) S.riwayatHb.michatDaftar = [];
     if (typeof S.riwayatHb.michatTotal !== 'number') S.riwayatHb.michatTotal = 0;
+    if (typeof S.riwayatHb.boTotal !== 'number') S.riwayatHb.boTotal = 0;
     migrasiHbP378(S);
     migrasiIstriSetiaP559(S);
+    migrasiP645HbDanIstri(S);
+    if (typeof S.riwayatHb.hubunganTotal !== 'number') {
+      S.riwayatHb.hubunganTotal = S.riwayatHb.daftar.reduce(function (a, x) { return a + (x && x.jumlah ? x.jumlah : 1); }, 0);
+    }
+    S.riwayatHb.total = Math.max(S.riwayatHb.total || 0, (S.riwayatHb.hubunganTotal || 0) + (S.riwayatHb.boTotal || 0));
     return S.riwayatHb;
   }
   function catatRiwayatHb(S, partner, opsi) {
     var rw = siapkanRiwayatHb(S);
     var bf = siapkanButterfly(S);
     opsi = opsi || {};
-    rw.total = (rw.total || 0) + 1;
+    var isJasaJual = !!(opsi.dariMichatJasa || opsi.sumber === 'michat' || opsi.sumber === 'tawar_jasa');
+    var isNonHubungan = !!(isJasaJual || opsi.sumber === 'psk' || opsi.sumber === 'bo' || opsi.sumber === 'kasual' || opsi.kategori === 'non_hubungan');
     if (bf.hariHbTerakhir !== (S.hari || 0)) { bf.hariHbTerakhir = S.hari || 0; bf.hbHariIni = 0; }
     bf.hbHariIni = (bf.hbHariIni || 0) + 1;
 
     var pNama = (partner && partner.nama) || 'Seseorang';
     var pId = (partner && (partner.npcId || partner.id)) || ('hb_' + pNama.toLowerCase().replace(/\s+/g, '_'));
-    var ada = rw.daftar.filter(function (x) { return x.id === pId || x.nama === pNama; })[0];
-    if (ada) {
-      ada.jumlah = (ada.jumlah || 1) + 1;
-      ada.terakhirHari = S.hari || 0;
-      if (opsi.ket) ada.ket = opsi.ket;
-      if (opsi.durasiDetik) ada.durasiDetik = (ada.durasiDetik || 0) + Math.round(opsi.durasiDetik);
-      if (partner && partner.tampilan) ada.tampilan = partner.tampilan;
-      if (opsi.sikapPasca) ada.sikapPasca = opsi.sikapPasca;
+    if (isNonHubungan) {
+      rw.boTotal = (rw.boTotal || 0) + 1;
+      var adaBo = rw.boDaftar.filter(function (x) { return x.id === pId || x.nama === pNama; })[0];
+      if (adaBo) {
+        adaBo.jumlah = (adaBo.jumlah || 1) + 1;
+        adaBo.terakhirHari = S.hari || 0;
+        if (opsi.ket) adaBo.ket = opsi.ket;
+        if (opsi.durasiDetik) adaBo.durasiDetik = (adaBo.durasiDetik || 0) + Math.round(opsi.durasiDetik);
+        if (partner && partner.tampilan) adaBo.tampilan = partner.tampilan;
+      } else {
+        rw.boDaftar.unshift({
+          id: pId,
+          nama: pNama,
+          gender: (partner && partner.gender) || (((S.profil && S.profil.gender) === 'cowok') ? 'cewek' : 'cowok'),
+          usia: (partner && partner.usia) || 23,
+          tampilan: (partner && partner.tampilan) || null,
+          jumlah: 1,
+          terakhirHari: S.hari || 0,
+          sumber: opsi.sumber || 'bo',
+          kategori: 'non_hubungan',
+          ket: opsi.ket || 'Non-Hubungan / BO',
+          durasiDetik: opsi.durasiDetik ? Math.round(opsi.durasiDetik) : 0,
+          sikapPasca: opsi.sikapPasca || 'mau_gratis'
+        });
+      }
+      if (rw.boDaftar.length > 80) rw.boDaftar.length = 80;
     } else {
-      rw.daftar.unshift({
-        id: pId,
-        nama: pNama,
-        gender: (partner && partner.gender) || (((S.profil && S.profil.gender) === 'cowok') ? 'cewek' : 'cowok'),
-        usia: (partner && partner.usia) || 23,
-        tampilan: (partner && partner.tampilan) || null,
-        jumlah: 1,
-        terakhirHari: S.hari || 0,
-        sumber: opsi.sumber || 'hubungan',
-        ket: opsi.ket || '',
-        durasiDetik: opsi.durasiDetik ? Math.round(opsi.durasiDetik) : 0,
-        sikapPasca: opsi.sikapPasca || 'perhatian'
-      });
+      rw.hubunganTotal = (rw.hubunganTotal || 0) + 1;
+      var ada = rw.daftar.filter(function (x) { return x.id === pId || x.nama === pNama; })[0];
+      if (ada) {
+        ada.jumlah = (ada.jumlah || 1) + 1;
+        ada.terakhirHari = S.hari || 0;
+        if (opsi.ket) ada.ket = opsi.ket;
+        if (opsi.durasiDetik) ada.durasiDetik = (ada.durasiDetik || 0) + Math.round(opsi.durasiDetik);
+        if (partner && partner.tampilan) ada.tampilan = partner.tampilan;
+        if (opsi.sikapPasca) ada.sikapPasca = opsi.sikapPasca;
+      } else {
+        rw.daftar.unshift({
+          id: pId,
+          nama: pNama,
+          gender: (partner && partner.gender) || (((S.profil && S.profil.gender) === 'cowok') ? 'cewek' : 'cowok'),
+          usia: (partner && partner.usia) || 23,
+          tampilan: (partner && partner.tampilan) || null,
+          jumlah: 1,
+          terakhirHari: S.hari || 0,
+          sumber: opsi.sumber || 'hubungan',
+          kategori: 'hubungan',
+          ket: opsi.ket || '',
+          durasiDetik: opsi.durasiDetik ? Math.round(opsi.durasiDetik) : 0,
+          sikapPasca: opsi.sikapPasca || 'perhatian'
+        });
+      }
+      if (rw.daftar.length > 80) rw.daftar.length = 80;
     }
-    if (rw.daftar.length > 80) rw.daftar.length = 80;
+    rw.total = (rw.hubunganTotal || 0) + (rw.boTotal || 0);
 
     /* P86 (Fix #6): Catat riwayat penjualan jasa MiChat terkelompok per klien (Nama N×) */
-    var isJasaJual = !!(opsi.dariMichatJasa || opsi.sumber === 'michat' || opsi.sumber === 'tawar_jasa');
     if (isJasaJual) {
       rw.michatTotal = (rw.michatTotal || 0) + 1;
       var adaMc = rw.michatDaftar.filter(function (x) { return x.id === pId || x.nama === pNama; })[0];
@@ -2159,8 +2262,17 @@
       if (rw.michatDaftar.length > 80) rw.michatDaftar.length = 80;
     }
 
-    /* P86 (Fix #8): Bar Kebersihan/Mandi — Jual jasa MiChat -> 0%; HB pasangan resmi (Istri/Suami) -> tidak turun; selain itu turun dinamis 20–50% */
-    var isPasanganResmi = !isJasaJual && (!!(partner && (adalahPasangan(partner) || partner.peran === 'Istri' || partner.peran === 'Suami')) || opsi.sumber === 'pasangan');
+    /* Reset target selingkuh istri bila HB dengan pasangan resmi */
+    var isPasanganResmi = !isNonHubungan && (!!(partner && (adalahPasangan(partner) || partner.peran === 'Istri' || partner.peran === 'Suami')) || opsi.sumber === 'pasangan');
+    if (isPasanganResmi && S.keluarga) {
+      S.keluarga.forEach(function (kl) {
+        if (kl && adalahPasangan(kl) && (kl.id === pId || kl.nama === pNama)) {
+          kl.terakhirHbPemainHari = S.hari || 0;
+          kl._targetHariSelingkuh = null;
+          kl._sudahHbLuarSiklus = null;
+        }
+      });
+    }
     if (S.diri) {
       if (isJasaJual) {
         S.diri.kebersihan = 0;
@@ -9039,16 +9151,23 @@
         return;
       }
 
-      /* 4. P288 + P316 + P378: Jika hubungan < 50%, terlalu lama tidak HB (>= 10 hr), atau khilaf random -> bisa tergoda HB dgn org lain */
+      /* 4. P645: Aturan ketat >100 hari tanpa HB suami -> pasti terjadi di hari ke-101..199 (acak, <200 hari) */
       var hariHbAkhir = (kl.ldr && kl.ldr.hariHbTerakhir) || kl.hariHbTerakhir || (kl.ldr && kl.ldr.sejakHari) || nBaru;
       var lamaTanpaHb = nBaru - hariHbAkhir;
       var hubP = kl.hubungan || 70;
+      var lamaTanpaSuami = adalahPasangan(kl) ? hariTanpaHbPemainKl(S, kl) : lamaTanpaHb;
+      var tgtSlg = adalahPasangan(kl) ? targetHariSelingkuhIstri(S, kl) : null;
+      var paksaSiklus101 = !!(adalahPasangan(kl) && lamaTanpaSuami > 100 && tgtSlg && lamaTanpaSuami >= tgtSlg && kl._sudahHbLuarSiklus !== (kl.terakhirHbPemainHari || 0));
       var peluangLuar = adalahPasangan(kl) ? PELUANG_PASANGAN_LUAR : hubP < 50 ? 0.18 : lamaTanpaHb >= 10 ? 0.15 : 0.03;
-      if ((kl.hb || 0) >= 85 && istriBolehHbLuar(S, kl) && (sedangLdr || hubP < 50 || (S.diri && S.diri.posisi !== 'kos')) && Math.random() < peluangLuar) {
+      if (istriBolehHbLuar(S, kl) && (paksaSiklus101 || ((kl.hb || 0) >= 85 && (sedangLdr || hubP < 50 || (S.diri && S.diri.posisi !== 'kos')) && Math.random() < peluangLuar))) {
         var nmSlg = acakNamaNeg(kl.gender === 'cewek' ? 'cowok' : 'cewek');
         kl.hb = kl.peran === 'istri' ? 28 : 10;
         kl.pernahHb = (kl.pernahHb || 0) + 1;
         kl.hariHbTerakhir = nBaru;
+        if (adalahPasangan(kl)) {
+          kl._sudahHbLuarSiklus = (kl.terakhirHbPemainHari || 0);
+          kl._targetHariSelingkuh = null;
+        }
         if (kl.ldr) kl.ldr.hariHbTerakhir = nBaru;
         if (g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) {
           g.KK_TEMAN.catatRiwayatHbNpc(kl, 'asing_' + nmSlg.toLowerCase().replace(/\s+/g, '_'), nmSlg, nBaru);
@@ -9060,7 +9179,7 @@
           else kl.riwayatHb.daftar.unshift({ id: nmSlg, nama: nmSlg, jml: 1, terakhir: nBaru });
         }
         kl.selingkuhDiam = kl.selingkuhDiam || [];
-        kl.selingkuhDiam.unshift({ hari: nBaru, dengan: nmSlg, peran: 'Kenalan Luar', alasan: hubP < 50 ? 'Hubungan renggang (<50%)' : lamaTanpaHb >= 10 ? ('Lama tanpa HB (' + lamaTanpaHb + ' hr)') : 'Khilaf sesaat' });
+        kl.selingkuhDiam.unshift({ hari: nBaru, dengan: nmSlg, peran: 'Kenalan Luar', alasan: lamaTanpaSuami > 100 ? ('Lebih dari 100 hari tanpa HB suami (' + lamaTanpaSuami + ' hr)') : hubP < 50 ? 'Hubungan renggang (<50%)' : 'Khilaf sesaat' });
         if (kl.selingkuhDiam.length > 20) kl.selingkuhDiam.length = 20;
       }
 
@@ -9166,5 +9285,5 @@
     infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, toggleTutupRentalPs: toggleTutupRentalPs, tutupUsahaRentalPs: tutupUsahaRentalPs, tarikKasRentalPs: tarikKasRentalPs, aturJamRentalPs: aturJamRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs, jualUnitRentalPs: jualUnitRentalPs,
     aturTarifRentalPs: aturTarifRentalPs, beliKasetRentalPs: beliKasetRentalPs, aturPenjagaRentalPs: aturPenjagaRentalPs, aturGajiPenjagaRentalPs: aturGajiPenjagaRentalPs, aturShiftPenjagaRentalPs: aturShiftPenjagaRentalPs, upgradeTempatRentalPs: upgradeTempatRentalPs, pindahLokasiRentalPs: pindahLokasiRentalPs,
     stokMinumRentalPs: stokMinumRentalPs, beliTokenRentalPs: beliTokenRentalPs, jalanRentalPs: jalanRentalPs,
-    beliTokenKos: beliTokenKos, punya: punya, milik: milik, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, istriBolehHbLuar: istriBolehHbLuar, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
+    beliTokenKos: beliTokenKos, punya: punya, milik: milik, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, istriBolehHbLuar: istriBolehHbLuar, targetHariSelingkuhIstri: targetHariSelingkuhIstri, migrasiP645HbDanIstri: migrasiP645HbDanIstri, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
 })(window);

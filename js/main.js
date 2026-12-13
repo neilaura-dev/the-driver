@@ -776,6 +776,11 @@
     if (!S._tetapModePewaris && S.riwayatGenerasi && S.riwayatGenerasi[0] && S.riwayatGenerasi[0].status === 'Meninggal Dunia' && DIRI && DIRI.pulihkanDariModePewaris) {
       pulihPewaris = !!DIRI.pulihkanDariModePewaris(S);
     }
+    /* P645: Jalankan migrasi 1x riwayat HB pemain (637x Hubungan, BO reset 0) & istri (525x) segera saat save dimuat */
+    if (!S._p645HbReset && DIRI && DIRI.siapkanRiwayatHb) {
+      DIRI.siapkanRiwayatHb(S);
+      if (SIMPAN && SIMPAN.tulis) SIMPAN.tulis(S);
+    }
     /* Perbaikan 1× untuk save yang baru saja dipulihkan P642: kembalikan istri ke kota rumah asal, riwayat HB, & posisi pemain ke kota mobilnya */
     var perbaikanP643 = false;
     if ((!S._p643PulihLokasi || !S._p644PulihHb) && S.keluarga && S.keluarga.some(function (k) { return k && /^pulih_/.test(k.id || ''); })) {
@@ -2903,6 +2908,40 @@
     bukaLembar('aturSilsilah', kepala('🌳 Profil Orang Tua & Mertua', 'Atur etnis, agama, pekerjaan & domisili (berlaku untuk save lama maupun baru)', '<button type="button" class="panah" data-aksi="kembaliAtur:1" aria-label="Kembali">‹</button>') +
       blokOrtu('ortu', 'or', 'Orang Tua Kamu', sl.ortuPemain) +
       blokOrtu('mertua', 'mr', 'Orang Tua Pasangan (Mertua)', sl.mertua));
+  }
+  function bukaPinjamSilsilah(target) {
+    var SL = window.KK_SILSILAH;
+    if (!SL || !S) return;
+    var sl = SL.siapkan(S);
+    var obj = target === 'ortu' ? sl.ortuPemain : target === 'mertua' ? sl.mertua : sl.kerabat.filter(function (k) { return k && k.id === target; })[0];
+    if (!obj) return toast('Anggota keluarga tidak ditemukan.', 2200);
+    var namaT = (target === 'ortu' || target === 'mertua') ? (obj.ayah.nama + ' & ' + obj.ibu.nama) : (obj.nama + ' (' + SL.labelPeran(obj.peran) + ')');
+    var kaya = obj.kekayaan || 0;
+    var utg = obj.utang || 0;
+    var maks = SL.batasPinjam(S, target);
+    var kandidat = [500000, 1000000, 5000000, 25000000, 100000000, 500000000, 1000000000, 5000000000, 25000000000];
+    var pilihan = kandidat.filter(function (v) { return v <= maks; });
+    if (maks >= 50000 && !pilihan.length) pilihan.push(maks);
+    if (pilihan.length > 6) pilihan = pilihan.slice(pilihan.length - 6);
+    bukaLembar('pinjamSilsilah',
+      kepala('🤝 Pinjam Uang Keluarga', esc(namaT)) +
+      '<div class="isbat" style="margin-bottom:8px">💰 Kekayaan: <b>' + esc(SL.formatKekayaan(kaya)) + '</b> · ❤️ Hubungan: <b>' + Math.round(obj.hubungan || 70) + '%</b><br>' +
+      '🏦 Batas pinjaman saat ini: <b>' + esc(SL.formatKekayaan(maks)) + '</b>' + (utg > 0 ? (' · 🧾 Utang berjalan: <b style="color:#b91c1c">' + esc(SL.formatKekayaan(utg)) + '</b>') : '') + '</div>' +
+      (pilihan.length
+        ? ('<div class="grid-nominal">' + pilihan.map(function (nom) {
+            return '<button type="button" class="chip-tombol pilih" data-aksi="pinjamSilsilah:' + esc(target) + '|' + nom + '">' + esc(SL.formatKekayaan(nom)) + '</button>';
+          }).join('') + '</div>' +
+          '<div class="chip-baris" style="margin-top:8px;align-items:center">' +
+          '<input id="in-pinjam-sl" class="input-teks" type="number" min="50000" max="' + maks + '" step="50000" placeholder="Nominal pinjam (Rp)" style="margin:0;flex:1;padding:7px 10px">' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="pinjamSilsilah:' + esc(target) + '|input">Pinjam</button></div>')
+        : '<p class="catatan">Dana ' + esc(namaT) + ' sedang terbatas sehingga belum bisa meminjamkan uang saat ini.</p>') +
+      (utg > 0
+        ? '<div class="kartu-pesanan" style="margin-top:10px;padding:10px 12px;border-radius:12px"><b>💳 Bayar Utang (' + esc(SL.formatKekayaan(utg)) + ')</b>' +
+          '<div class="chip-baris" style="margin-top:6px">' +
+          (utg >= 200000 ? '<button type="button" class="chip-tombol" data-aksi="bayarUtangSilsilah:' + esc(target) + '|' + Math.round(utg / 2) + '">Cicil 50% (' + esc(SL.formatKekayaan(Math.round(utg / 2))) + ')</button>' : '') +
+          '<button type="button" class="chip-tombol pilih" data-aksi="bayarUtangSilsilah:' + esc(target) + '|' + utg + '">Lunasi Semua (' + esc(SL.formatKekayaan(utg)) + ')</button>' +
+          '</div></div>'
+        : ''));
   }
   function bukaMudikSilsilah(target) {
     var SL = window.KK_SILSILAH;
@@ -7391,15 +7430,18 @@
           '</div></div>';
       }
       function kartuOrtu(pihak, judul, obj) {
+        var fmtKaya = SL.formatKekayaan ? SL.formatKekayaan(obj.kekayaan || 0) : rupiah(obj.kekayaan || 0);
+        var fmtUtg = (obj.utang || 0) > 0 ? (SL.formatKekayaan ? SL.formatKekayaan(obj.utang) : rupiah(obj.utang)) : '';
         return '<div class="kartu-item" style="margin-bottom:8px"><div>' +
-          '<div class="ki-top"><span class="ki-tag milik">' + esc(judul) + '</span><span class="ki-tag">📍 ' + esc(nmKtS(obj.domisili)) + '</span><span class="ki-tag">❤️ ' + Math.round(obj.hubungan || 80) + '%</span></div>' +
+          '<div class="ki-top"><span class="ki-tag milik">' + esc(judul) + '</span><span class="ki-tag">📍 ' + esc(nmKtS(obj.domisili)) + '</span><span class="ki-tag">❤️ ' + Math.round(obj.hubungan || 80) + '%</span><span class="ki-tag milik">💰 ' + esc(fmtKaya) + '</span>' + (fmtUtg ? ('<span class="ki-tag promo">🧾 Utang ' + esc(fmtUtg) + '</span>') : '') + '</div>' +
           '<b>👨 ' + esc(obj.ayah.nama) + ' (' + (obj.ayah.usia || 55) + ' th · ' + esc(obj.ayah.pekerjaan) + ')</b>' +
           '<b style="display:block;margin-top:2px">👩 ' + esc(obj.ibu.nama) + ' (' + (obj.ibu.usia || 51) + ' th · ' + esc(obj.ibu.pekerjaan) + ')</b>' +
-          '<small>Etnis: <b>' + esc(obj.etnis) + '</b> · Agama: <b>' + esc(obj.agama) + '</b> · Domisili: <b>' + esc(nmKtS(obj.domisili)) + '</b></small>' +
+          '<small>Etnis: <b>' + esc(obj.etnis) + '</b> · Agama: <b>' + esc(obj.agama) + '</b> · Domisili: <b>' + esc(nmKtS(obj.domisili)) + '</b> · Kekayaan: <b>' + esc(fmtKaya) + '</b></small>' +
           '</div><div class="chip-baris" style="margin-top:6px">' +
           '<button type="button" class="chip-tombol" data-aksi="bukaAturSilsilah:1">✏️ Edit Profil</button>' +
           '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + pihak + '|telepon">📞 Telepon</button>' +
           '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + pihak + '|kirim|500000">💸 Kirim ' + formatUangAktifPendek(500000, { tanpaIndeks: true }) + '</button>' +
+          '<button type="button" class="chip-tombol" data-aksi="bukaPinjamSilsilah:' + pihak + '">🤝 Pinjam Uang' + (fmtUtg ? ' / Bayar' : '') + '</button>' +
           '<button type="button" class="chip-tombol pilih" data-aksi="bukaMudikSilsilah:' + pihak + '">' + (raya ? '🌙 Mudik Raya' : '🏡 Kunjungi') + '</button>' +
           '</div></div>';
       }
@@ -7407,13 +7449,18 @@
       html += '<h3 class="subjudul">👨‍👩‍👧‍👦 Kakak / Adik Ipar &amp; Saudara Kandung (' + sl.kerabat.length + ')</h3>';
       if (sl.kerabat.length) {
         html += sl.kerabat.map(function (kr) {
-          return '<div class="kartu-item" style="margin-bottom:6px"><div>' +
-            '<div class="ki-top"><span class="ki-tag">' + esc(SL.labelPeran(kr.peran)) + '</span><span class="ki-tag">📍 ' + esc(nmKtS(kr.domisili)) + '</span><span class="ki-tag">❤️ ' + Math.round(kr.hubungan || 70) + '%</span></div>' +
+          var fmtKrKaya = SL.formatKekayaan ? SL.formatKekayaan(kr.kekayaan || 0) : rupiah(kr.kekayaan || 0);
+          var fmtKrUtg = (kr.utang || 0) > 0 ? (SL.formatKekayaan ? SL.formatKekayaan(kr.utang) : rupiah(kr.utang)) : '';
+          return '<div class="kartu-item" style="margin-bottom:6px"><div style="display:flex;gap:10px;align-items:flex-start">' +
+            fotoWajah('', 46, kr.gender === 'cowok' ? '#2563eb' : '#ec4899', kr.nama, kr.gender, kr.usia || 26, 'teman', kr.tampilan, kr.tampilan && kr.tampilan.baju) +
+            '<div style="flex:1;min-width:0">' +
+            '<div class="ki-top"><span class="ki-tag">' + esc(SL.labelPeran(kr.peran)) + '</span><span class="ki-tag">📍 ' + esc(nmKtS(kr.domisili)) + '</span><span class="ki-tag">❤️ ' + Math.round(kr.hubungan || 70) + '%</span><span class="ki-tag milik">💰 ' + esc(fmtKrKaya) + '</span>' + (fmtKrUtg ? ('<span class="ki-tag promo">🧾 Utang ' + esc(fmtKrUtg) + '</span>') : '') + '</div>' +
             '<b>' + (kr.gender === 'cowok' ? '👨 ' : '👩 ') + esc(kr.nama) + ' (' + kr.usia + ' th)</b>' +
-            '<small>💼 ' + esc(kr.pekerjaan) + ' · ' + esc(kr.etnis) + ' · ' + esc(kr.agama) + (kr.pasanganNama ? (' · 💍 ' + esc(kr.pasanganNama) + (kr.jumlahAnak ? (' (' + kr.jumlahAnak + ' anak)') : '')) : '') + '</small>' +
-            '</div><div class="chip-baris" style="margin-top:5px">' +
+            '<small>💼 ' + esc(kr.pekerjaan) + ' · Kekayaan: <b>' + esc(fmtKrKaya) + '</b> · ' + esc(kr.etnis) + ' · ' + esc(kr.agama) + (kr.pasanganNama ? (' · 💍 ' + esc(kr.pasanganNama) + (kr.jumlahAnak ? (' (' + kr.jumlahAnak + ' anak)') : '')) : '') + '</small>' +
+            '</div></div><div class="chip-baris" style="margin-top:5px">' +
             '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + esc(kr.id) + '|telepon">📞 Telepon</button>' +
             '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + esc(kr.id) + '|kirim|250000">💸 THR ' + formatUangAktifPendek(250000, { tanpaIndeks: true }) + '</button>' +
+            '<button type="button" class="chip-tombol" data-aksi="bukaPinjamSilsilah:' + esc(kr.id) + '">🤝 Pinjam Uang' + (fmtKrUtg ? ' / Bayar' : '') + '</button>' +
             '<button type="button" class="chip-tombol pilih" data-aksi="bukaMudikSilsilah:' + esc(kr.id) + '">🏡 Kunjungi</button>' +
             '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="hapusKerabatSilsilah:' + esc(kr.id) + '">🗑️</button>' +
             '</div></div>';
@@ -9706,6 +9753,36 @@
     }
     else if (nama === 'bukaMudikSilsilah') {
       return bukaMudikSilsilah(nilai);
+    }
+    else if (nama === 'bukaPinjamSilsilah') {
+      return bukaPinjamSilsilah(nilai);
+    }
+    else if (nama === 'pinjamSilsilah') {
+      var pPj = String(nilai || '').split('|');
+      var nomPj = pPj[1] === 'input' ? ($('in-pinjam-sl') ? +$('in-pinjam-sl').value : 0) : (+pPj[1] || 0);
+      var rPj = window.KK_SILSILAH ? window.KK_SILSILAH.pinjamUang(S, pPj[0], nomPj) : 'Tidak tersedia.';
+      if (rPj && rPj.ok) {
+        if (rPj.menit) lompatWaktu(rPj.menit);
+        hasilAksi(true, rPj.teks);
+        tutupLembar();
+        app.kelTab = 'silsilah';
+        bukaHP('keluarga');
+        return toast(rPj.teks, 4000);
+      }
+      return toast(typeof rPj === 'string' ? rPj : 'Gagal meminjam uang.', 2600);
+    }
+    else if (nama === 'bayarUtangSilsilah') {
+      var pBu = String(nilai || '').split('|');
+      var rBu = window.KK_SILSILAH ? window.KK_SILSILAH.bayarUtang(S, pBu[0], +pBu[1] || 0) : 'Tidak tersedia.';
+      if (rBu && rBu.ok) {
+        if (rBu.menit) lompatWaktu(rBu.menit);
+        hasilAksi(true, rBu.teks);
+        tutupLembar();
+        app.kelTab = 'silsilah';
+        bukaHP('keluarga');
+        return toast(rBu.teks, 3800);
+      }
+      return toast(typeof rBu === 'string' ? rBu : 'Gagal membayar utang.', 2600);
     }
     else if (nama === 'jalankanMudikSilsilah') {
       var pMd = String(nilai || '').split('|');
@@ -15273,36 +15350,42 @@
         kartuT('tamuPulang:1', '👋', 'Pamit / Pulangkan', 'Akhiri kunjungan tamu', false) +
       '</div>');
   }
-  /* P85 + P86 (Fix #6): Daftar riwayat HB terkelompok (Nama N×) + Riwayat Jasa MiChat + Tap nama NPC buka profil lengkap */
+  /* P85 + P86 + P645: Riwayat HB terpisah antara Kategori Hubungan (Pacar/Istri) vs Non-Hubungan (BO) + Jasa MiChat, tetap dijumlahkan di Total */
   function bukaRiwayatHb(tabAwal) {
-    var tabR = tabAwal === 'michat' ? 'michat' : 'hb';
+    var tabR = tabAwal === 'michat' ? 'michat' : (tabAwal === 'bo' ? 'bo' : 'hb');
     app._diriView = 'riwHb|' + tabR;
-    var rw = (DIRI && DIRI.siapkanRiwayatHb) ? DIRI.siapkanRiwayatHb(S) : { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
-    var list = tabR === 'michat' ? (rw.michatDaftar || []) : (rw.daftar || []);
+    var rw = (DIRI && DIRI.siapkanRiwayatHb) ? DIRI.siapkanRiwayatHb(S) : { total: 0, hubunganTotal: 0, boTotal: 0, daftar: [], boDaftar: [], michatTotal: 0, michatDaftar: [] };
+    var hubTot = rw.hubunganTotal != null ? rw.hubunganTotal : (rw.daftar || []).reduce(function (a, x) { return a + (x && x.jumlah ? x.jumlah : 1); }, 0);
+    var boTot = rw.boTotal != null ? rw.boTotal : (rw.boDaftar || []).reduce(function (a, x) { return a + (x && x.jumlah ? x.jumlah : 1); }, 0);
+    var grandTot = Math.max(rw.total || 0, hubTot + boTot);
+    var list = tabR === 'michat' ? (rw.michatDaftar || []) : (tabR === 'bo' ? (rw.boDaftar || []) : (rw.daftar || []));
     var jtRwH = (DIRI && DIRI.siapkanJamTerbangPemain) ? DIRI.siapkanJamTerbangPemain(S) : null;
     bukaLembar('diri',
-      kepala('📜 Riwayat HB & Jasa MiChat', 'HB: ' + (rw.total || 0) + '× · Jual Jasa MiChat: ' + (rw.michatTotal || 0) + '×') +
+      kepala('📜 Riwayat HB', 'Total: ' + grandTot + '× (Hubungan ' + hubTot + '× · BO ' + boTot + '×)') +
       '<div class="opsi-chip" style="margin-bottom:10px">' +
-        '<button type="button" class="chip-tombol' + (tabR === 'hb' ? ' pilih' : '') + '" data-diri="riwayatHb:hb">❤️ Riwayat HB (' + (rw.total || 0) + '×)</button>' +
-        '<button type="button" class="chip-tombol' + (tabR === 'michat' ? ' pilih' : '') + '" data-diri="riwayatHb:michat">💚 Riwayat Jasa MiChat (' + (rw.michatTotal || 0) + '×)</button>' +
+        '<button type="button" class="chip-tombol' + (tabR === 'hb' ? ' pilih' : '') + '" data-diri="riwayatHb:hb">❤️ Hubungan (' + hubTot + '×)</button>' +
+        '<button type="button" class="chip-tombol' + (tabR === 'bo' ? ' pilih' : '') + '" data-diri="riwayatHb:bo">🔥 Non-Hubungan / BO (' + boTot + '×)</button>' +
+        '<button type="button" class="chip-tombol' + (tabR === 'michat' ? ' pilih' : '') + '" data-diri="riwayatHb:michat">💚 Jasa MiChat (' + (rw.michatTotal || 0) + '×)</button>' +
       '</div>' +
-      '<div class="kartu-hero" style="background:' + (tabR === 'michat' ? 'linear-gradient(135deg,#047857,#10b981)' : 'linear-gradient(135deg,#be185d,#e11d48)') + ';margin-bottom:10px">' +
-        '<small>Ketuk nama karakter untuk membuka profilnya</small>' +
-        '<b>' + (tabR === 'michat' ? ('💚 Total Jual Jasa: ' + (rw.michatTotal || 0) + ' kali (' + list.length + ' Klien)') : ('❤️ Total HB: ' + (rw.total || 0) + ' kali (' + list.length + ' Partner)')) + '</b>' +
+      '<div class="kartu-hero" style="background:' + (tabR === 'michat' ? 'linear-gradient(135deg,#047857,#10b981)' : tabR === 'bo' ? 'linear-gradient(135deg,#9a3412,#ea580c)' : 'linear-gradient(135deg,#be185d,#e11d48)') + ';margin-bottom:10px">' +
+        '<small>Total Keseluruhan HB: <b>' + grandTot + '×</b> (Hubungan ' + hubTot + '× + Non-Hubungan/BO ' + boTot + '×) · Ketuk nama untuk profil</small>' +
+        '<b>' + (tabR === 'michat' ? ('💚 Jual Jasa MiChat: ' + (rw.michatTotal || 0) + ' kali (' + list.length + ' Klien)') : tabR === 'bo' ? ('🔥 Non-Hubungan / BO: ' + boTot + ' kali (' + list.length + ' Partner)') : ('❤️ Kategori Hubungan: ' + hubTot + ' kali (' + list.length + ' Partner)')) + '</b>' +
         (jtRwH ? '<small style="display:block;margin-top:3px;color:#fef08a;font-weight:800">' + jtRwH.info.ikon + ' ' + esc(jtRwH.info.gelar) + ' · ⏱️ Jam Terbang HB Kamu: ' + esc(jtRwH.teks) + '</small>' : '') +
       '</div>' +
       (list.length
         ? list.map(function (p) {
             var badge = tabR === 'michat'
               ? ('<span class="ki-tag milik">💸 ' + rupiahPendek(p.totalTarif || 0) + '</span>')
-              : (p.sikapPasca === 'mau_gratis' || p.sikap === 'mau_gratis' ? '<span class="ki-tag promo">🔥 Sering Ajak Santai</span>' : '<span class="ki-tag milik">💝 Makin Perhatian</span>');
+              : tabR === 'bo'
+                ? '<span class="ki-tag promo">🔥 Non-Hubungan / BO</span>'
+                : (p.sumber === 'pasangan' ? '<span class="ki-tag milik">💍 Istri / Pasangan</span>' : p.sumber === 'pacar' ? '<span class="ki-tag milik">💕 Pacar</span>' : '<span class="ki-tag milik">💝 Hubungan</span>');
             return '<div class="meet-kartu" style="cursor:pointer" data-diri="profilNpc:' + esc(p.id || p.nama) + '">' +
-              fotoWajah('', 48, tabR === 'michat' ? '#10b981' : '#e11d48', p.nama, p.gender, p.usia || 24, 'teman', p.tampilan, p.tampilan && p.tampilan.baju) +
+              fotoWajah('', 48, tabR === 'michat' ? '#10b981' : tabR === 'bo' ? '#ea580c' : '#e11d48', p.nama, p.gender, p.usia || 24, 'teman', p.tampilan, p.tampilan && p.tampilan.baju) +
               '<div class="meet-info"><b>' + esc(p.nama) + ' <span style="color:#e11d48">' + (p.jumlah || 1) + '×</span></b>' +
               '<small>' + (p.gender === 'cowok' ? '♂' : '♀') + ' ' + (p.usia || 24) + ' thn · Terakhir: ' + namaTanggal(p.terakhirHari || S.hari) + (p.ket ? (' · ' + esc(p.ket)) : '') + ' · Tap profil ›</small>' +
               '<div class="chip-baris" style="margin-top:4px">' + badge + '</div></div></div>';
           }).join('')
-        : '<p class="catatan">' + (tabR === 'michat' ? 'Belum ada riwayat penjualan jasa MiChat.' : 'Belum ada riwayat HB tercatat.') + '</p>'));
+        : '<p class="catatan">' + (tabR === 'michat' ? 'Belum ada riwayat penjualan jasa MiChat.' : tabR === 'bo' ? 'Belum ada riwayat HB Non-Hubungan / BO (0× — dimulai ulang).' : 'Belum ada riwayat HB kategori hubungan.') + '</p>'));
   }
   /* P86 (Fix #6): Tap nama NPC di mana saja -> buka Profil Karakter NPC lengkap */
   function bukaProfilNpc(idOrNama) {

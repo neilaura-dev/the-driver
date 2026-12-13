@@ -133,6 +133,8 @@
   function hariKerja(n) { var d = KAL.tgl(n).dow; return d !== 0 && d !== 6 && !KAL.apakahLibur(n); }
 
   function catat(S, ket, jml, n) {
+    if (!S.bank) S.bank = { saldo: 0, mutasi: [] };
+    if (!Array.isArray(S.bank.mutasi)) S.bank.mutasi = [];
     S.bank.mutasi.unshift({ n: n == null ? S.hari : n, ket: ket, jml: jml });
     if (S.bank.mutasi.length > 40) S.bank.mutasi.length = 40;
   }

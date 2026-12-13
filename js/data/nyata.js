@@ -223,13 +223,21 @@
         { id: 'smirk', nama: 'Percaya Diri' },
         { id: 'mungil', nama: 'Mungil Natural' }
       ],
-      agama: ['Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Khonghucu'],
+      agama: [
+        'Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Konghucu',
+        'Yahudi', 'Shinto', 'Sikh', 'Kristen Ortodoks', 'Agnostik / Lainnya'
+      ],
       etnis: [
         'Jawa', 'Sunda', 'Batak', 'Minangkabau', 'Betawi', 'Melayu',
         'Bugis', 'Makassar', 'Banjar', 'Dayak', 'Bali', 'Sasak',
         'Madura', 'Aceh', 'Palembang', 'Lampung', 'Banten', 'Cirebon',
         'Minahasa', 'Toraja', 'Gorontalo', 'Ambon / Maluku', 'Flores / NTT',
-        'Papua', 'Tionghoa-Indonesia', 'Arab-Indonesia', 'India-Indonesia'
+        'Papua', 'Nias', 'Tionghoa-Indonesia', 'Arab-Indonesia', 'India-Indonesia', 'Indo-Eropa',
+        'Jepang', 'Korea', 'Tionghoa', 'Vietnam', 'Thailand', 'Filipina', 'Melayu-Malaysia',
+        'India', 'Pakistan', 'Arab', 'Persia / Iran', 'Turki', 'Asia Tengah',
+        'Jerman', 'Belanda', 'Inggris', 'Prancis', 'Italia', 'Spanyol', 'Portugis',
+        'Rusia', 'Ukraina', 'Polandia', 'Skandinavia', 'Yunani', 'Swiss / Austria',
+        'Afrikaner / Afrika Selatan', 'Arab Afrika Utara', 'Amerika / Latin', 'Australia', 'Lainnya'
       ]
     },
     biFast: 2500,
@@ -1899,7 +1907,62 @@
       cowok: ['Jose', 'Juan', 'Mark', 'Carlo', 'Angelo', 'Miguel', 'Rafael', 'Gabriel', 'Christian', 'Joshua', 'Paolo', 'Marco', 'Andres', 'Lorenzo'],
       cewek: ['Maria', 'Angel', 'Nicole', 'Camille', 'Bea', 'Andrea', 'Jasmine', 'Sofia', 'Bianca', 'Patricia', 'Clarisse', 'Mikaela', 'Tricia', 'Katrina'],
       belakang: ['Santos', 'Reyes', 'Cruz', 'Bautista', 'Ocampo', 'Garcia', 'Mendoza', 'Torres', 'Tomas', 'Andales', 'Gonzales', 'Ramos', 'Aquino', 'Navarro']
-    }
+    },
+    /* P645: Bank nama lengkap 54 negara Afrika agar nama NPC selalu sesuai negara */
+    eg: { cowok: ['Omar', 'Youssef', 'Ahmed', 'Karim', 'Tarek', 'Mostafa', 'Mahmoud', 'Khaled'], cewek: ['Nour', 'Mariam', 'Salma', 'Yasmine', 'Farah', 'Hana', 'Aya'], belakang: ['Hassan', 'El-Sayed', 'Mansour', 'Ibrahim', 'Farouk', 'Nabil', 'Kamel'] },
+    ma: { cowok: ['Youssef', 'Amine', 'Mehdi', 'Hamza', 'Anas', 'Omar', 'Saad'], cewek: ['Salma', 'Ines', 'Kenza', 'Yasmine', 'Nadia', 'Imane', 'Lina'], belakang: ['Benali', 'El-Amrani', 'Berrada', 'Tazi', 'Fassi', 'Idrissi', 'Chraibi'] },
+    dz: { cowok: ['Rayan', 'Adam', 'Yanis', 'Karim', 'Walid', 'Mehdi', 'Sofiane'], cewek: ['Ines', 'Lina', 'Yasmine', 'Amira', 'Sarah', 'Meriem', 'Nour'], belakang: ['Benali', 'Mansouri', 'Boudiaf', 'Haddad', 'Khelifi', 'Rahmani'] },
+    tn: { cowok: ['Youssef', 'Aziz', 'Mehdi', 'Rayen', 'Malek', 'Sami', 'Firas'], cewek: ['Yasmine', 'Nour', 'Mariem', 'Ines', 'Sarra', 'Eya', 'Amira'], belakang: ['Trabelsi', 'Ben Amor', 'Gharbi', 'Jaziri', 'Mejri', 'Sassi'] },
+    ly: { cowok: ['Tariq', 'Omar', 'Khaled', 'Faisal', 'Nasser', 'Adel'], cewek: ['Amina', 'Nadia', 'Salma', 'Huda', 'Layla', 'Rania'], belakang: ['Al-Mansouri', 'Al-Sharif', 'Al-Maghrabi', 'Al-Gaddafi', 'Al-Zawi'] },
+    sd: { cowok: ['Ahmed', 'Omer', 'Tariq', 'Mustafa', 'Khalid', 'Hassan'], cewek: ['Razan', 'Aya', 'Maha', 'Reem', 'Noha', 'Dalia'], belakang: ['Osman', 'Ibrahim', 'Abdallah', 'Babiker', 'El-Amin', 'Siddig'] },
+    za: { cowok: ['Liam', 'Pieter', 'Johan', 'Willem', 'Hendrik', 'Stefan', 'Ruan', 'Francois', 'Dylan', 'Luke'], cewek: ['Annelize', 'Chloé', 'Mia', 'Emma', 'Zoe', 'Hannah', 'Clarissa', 'Nadia', 'Bianca', 'Lize'], belakang: ['van der Merwe', 'Botha', 'Pretorius', 'du Plessis', 'Venter', 'Coetzee', 'Richter', 'Nel', 'Steyn', 'Joubert'] },
+    na: { cowok: ['Lukas', 'Hendrik', 'Johannes', 'Stefan', 'Markus', 'David', 'Daniel'], cewek: ['Anna', 'Lena', 'Maria', 'Sophia', 'Emma', 'Helena', 'Lina'], belakang: ['Becker', 'Shikongo', 'Kruger', 'Nghipondoka', 'Botha', 'Schmidt'] },
+    bw: { cowok: ['Kagiso', 'Thabo', 'Tshepo', 'Neo', 'Kabelo', 'Olebogeng'], cewek: ['Lesego', 'Tshegofatso', 'Kefilwe', 'Mpho', 'Lorato', 'Boitumelo'], belakang: ['Modise', 'Kgosi', 'Molefe', 'Phiri', 'Motsumi', 'Khumalo'] },
+    sz: { cowok: ['Sibusiso', 'Sipho', 'Mandla', 'Bongani', 'Thulani', 'Muzi'], cewek: ['Nomcebo', 'Nokuthula', 'Thandi', 'Zanele', 'Lindiwe', 'Nomsa'], belakang: ['Dlamini', 'Nkosi', 'Mamba', 'Zwane', 'Simelane', 'Khumalo'] },
+    ls: { cowok: ['Thabo', 'Tshepo', 'Katleho', 'Teboho', 'Lehlohonolo', 'Neo'], cewek: ['Lineo', 'Palesa', 'Rethabile', 'Mpho', 'Refiloe', 'Lerato'], belakang: ['Mokoena', 'Molapo', 'Letsoela', 'Mohale', 'Ntsane', 'Ramoholi'] },
+    ng: { cowok: ['Chidi', 'Tunde', 'Emeka', 'Femi', 'Ayo', 'Samuel', 'David', 'Daniel'], cewek: ['Amaka', 'Chioma', 'Tolu', 'Zainab', 'Ada', 'Grace', 'Esther'], belakang: ['Okafor', 'Adebayo', 'Balogun', 'Okonkwo', 'Eze', 'Bello', 'Adeyemi'] },
+    gh: { cowok: ['Kwame', 'Kofi', 'Yaw', 'Kojo', 'Samuel', 'Daniel', 'Prince'], cewek: ['Ama', 'Abena', 'Akua', 'Efua', 'Nana', 'Grace', 'Mercy'], belakang: ['Mensah', 'Osei', 'Boateng', 'Appiah', 'Owusu', 'Asante', 'Adjei'] },
+    sn: { cowok: ['Mamadou', 'Ibrahima', 'Ousmane', 'Cheikh', 'Moussa', 'Abdoulaye'], cewek: ['Aminata', 'Fatou', 'Awa', 'Mariama', 'Khady', 'Ndeye'], belakang: ['Diop', 'Ndiaye', 'Fall', 'Sow', 'Ba', 'Diallo', 'Gueye'] },
+    ci: { cowok: ['Kouassi', 'Yao', 'Jean', 'Franck', 'Serge', 'Didier'], cewek: ['Aya', 'Akissi', 'Marie', 'Christelle', 'Nadège', 'Aminata'], belakang: ['Koné', 'Kouyaté', 'Traoré', 'Bamba', 'Ouattara', 'Diabaté'] },
+    ke: { cowok: ['Brian', 'Kevin', 'Dennis', 'David', 'Samuel', 'Peter', 'James'], cewek: ['Faith', 'Grace', 'Mercy', 'Esther', 'Wanjiku', 'Sharon', 'Joy'], belakang: ['Kamau', 'Ochieng', 'Mwangi', 'Njoroge', 'Otieno', 'Mutua', 'Kipchoge'] },
+    tz: { cowok: ['Juma', 'Hassan', 'Baraka', 'Kelvin', 'Emmanuel', 'Joseph'], cewek: ['Amina', 'Neema', 'Grace', 'Rehema', 'Halima', 'Upendo'], belakang: ['Mwita', 'Mushi', 'Ngowi', 'Kileo', 'Massawe', 'Juma', 'Bakari'] },
+    ug: { cowok: ['Ronald', 'Ivan', 'Brian', 'Denis', 'Samuel', 'Joseph'], cewek: ['Sarah', 'Grace', 'Prossy', 'Brenda', 'Esther', 'Joan'], belakang: ['Mukasa', 'Ssemwogerere', 'Okello', 'Kato', 'Byaruhanga', 'Kiggundu'] },
+    et: { cowok: ['Dawit', 'Yonas', 'Samuel', 'Bereket', 'Daniel', 'Abel', 'Natnael'], cewek: ['Selam', 'Hanna', 'Bethlehem', 'Rahel', 'Mekdes', 'Tigist'], belakang: ['Tesfaye', 'Bekele', 'Tadesse', 'Girma', 'Kebede', 'Alemu'] },
+    rw: { cowok: ['Jean', 'Eric', 'Patrick', 'Olivier', 'Emmanuel', 'Claude'], cewek: ['Diane', 'Claudine', 'Aline', 'Sandrine', 'Grace', 'Chantal'], belakang: ['Habimana', 'Niyonzima', 'Uwimana', 'Mugisha', 'Nshimiyimana'] },
+    bi: { cowok: ['Jean', 'Eric', 'Patrick', 'Thierry', 'Alain', 'Fabrice'], cewek: ['Diane', 'Nadine', 'Chantal', 'Aline', 'Clarisse', 'Carine'], belakang: ['Ndayishimiye', 'Nkurunziza', 'Hakizimana', 'Bizimana', 'Irakoze'] },
+    cm: { cowok: ['Jean', 'Samuel', 'Franck', 'Alain', 'Patrick', 'Christian'], cewek: ['Marie', 'Nadine', 'Sandrine', 'Clarisse', 'Mireille', 'Christelle'], belakang: ['Mbarga', 'Ngo', 'Fokou', 'Tchouameni', 'Kamga', 'Nkoulou'] },
+    ao: { cowok: ['João', 'Pedro', 'Carlos', 'Manuel', 'Miguel', 'Mateus'], cewek: ['Maria', 'Ana', 'Isabel', 'Beatriz', 'Helena', 'Sofia'], belakang: ['da Silva', 'dos Santos', 'Ferreira', 'Mendes', 'Neto', 'Tavares'] },
+    mz: { cowok: ['Carlos', 'João', 'Armando', 'Pedro', 'Miguel', 'Lucas'], cewek: ['Maria', 'Ana', 'Helena', 'Sofia', 'Beatriz', 'Célia'], belakang: ['Machel', 'Chissano', 'Mondlane', 'Sitoe', 'Cossa', 'Tembe'] },
+    zm: { cowok: ['Chanda', 'Mwansa', 'Kelvin', 'Joseph', 'David', 'Bwalya'], cewek: ['Mutale', 'Chileshe', 'Grace', 'Mary', 'Esther', 'Natasha'], belakang: ['Phiri', 'Banda', 'Tembo', 'Mulenga', 'Zulu', 'Mumba'] },
+    zw: { cowok: ['Tinashe', 'Tendai', 'Tatenda', 'Kudzai', 'Takudzwa', 'Farai'], cewek: ['Rumbidzai', 'Chiedza', 'Nyasha', 'Rutendo', 'Tariro', 'Anesu'], belakang: ['Moyo', 'Ncube', 'Sibanda', 'Dube', 'Ndlovu', 'Mpofu'] },
+    mw: { cowok: ['Chisomo', 'Kondwani', 'Yamikani', 'Dalitso', 'Pemphero', 'Blessings'], cewek: ['Thandiwe', 'Tadala', 'Chimwemwe', 'Mercy', 'Grace', 'Memory'], belakang: ['Banda', 'Phiri', 'Mwale', 'Gondwe', 'Kamanga', 'Chirwa'] },
+    cd: { cowok: ['Patrick', 'Christian', 'Jonathan', 'Junior', 'Cedric', 'Olivier'], cewek: ['Grace', 'Sarah', 'Deborah', 'Esther', 'Naomi', 'Ruth'], belakang: ['Kabila', 'Mbemba', 'Kasongo', 'Ilunga', 'Mutombo', 'Tshisekedi'] },
+    cg: { cowok: ['Jean', 'Brice', 'Arnaud', 'Kevin', 'Serge', 'Gildas'], cewek: ['Nadine', 'Mireille', 'Chantal', 'Sylvie', 'Christelle', 'Carine'], belakang: ['Sassou', 'Mabiala', 'Ngoma', 'Makaya', 'Bikindou', 'Nkouka'] },
+    mg: { cowok: ['Hery', 'Tojo', 'Mamy', 'Fidy', 'Rivo', 'Tahina'], cewek: ['Fanja', 'Lanto', 'Nirina', 'Soa', 'Volatiana', 'Mialy'], belakang: ['Rakoto', 'Rabe', 'Andrianina', 'Rasoa', 'Randria', 'Rajaona'] },
+    mu: { cowok: ['Rohan', 'Kevin', 'Dylan', 'Yannick', 'Aryan', 'Nicolas'], cewek: ['Priya', 'Chloe', 'Aisha', 'Ananya', 'Emilie', 'Camille'], belakang: ['Ramgoolam', 'Jugnauth', 'Boodhoo', 'Laurent', 'Naidoo', 'Duval'] },
+    sc: { cowok: ['Jean', 'Marc', 'Daniel', 'Kevin', 'Ryan', 'Liam'], cewek: ['Marie', 'Chloe', 'Sarah', 'Nadine', 'Emma', 'Celine'], belakang: ['Michel', 'Hoareau', 'Payet', 'Monthy', 'Vidot', 'Labrosse'] },
+    km: { cowok: ['Ahmed', 'Mohamed', 'Said', 'Ibrahim', 'Ali', 'Youssouf'], cewek: ['Fatima', 'Amina', 'Halima', 'Mariama', 'Zainab', 'Salima'], belakang: ['Mohamed', 'Said', 'Ali', 'Soilihi', 'Hassani', 'Mbae'] },
+    dj: { cowok: ['Hassan', 'Mohamed', 'Abdi', 'Ismail', 'Omar', 'Youssouf'], cewek: ['Amina', 'Fatouma', 'Halima', 'Khadija', 'Nadia', 'Zahra'], belakang: ['Guelleh', 'Farah', 'Warsama', 'Robleh', 'Hassan', 'Ibrahim'] },
+    er: { cowok: ['Dawit', 'Yonas', 'Samuel', 'Robel', 'Biniam', 'Amanuel'], cewek: ['Selam', 'Hanna', 'Rahel', 'Helen', 'Senait', 'Meron'], belakang: ['Tesfai', 'Ghebre', 'Berhane', 'Kidane', 'Alem', 'Tekle'] },
+    so: { cowok: ['Mohamed', 'Ahmed', 'Abdi', 'Hassan', 'Ali', 'Omar', 'Yusuf'], cewek: ['Halima', 'Amina', 'Fadumo', 'Khadija', 'Hodan', 'Ayan'], belakang: ['Farah', 'Hassan', 'Warsame', 'Abdi', 'Nur', 'Ali', 'Mohamud'] },
+    ss: { cowok: ['Deng', 'Garang', 'Bol', 'John', 'Peter', 'Samuel'], cewek: ['Achol', 'Nyan', 'Grace', 'Mary', 'Rebecca', 'Sarah'], belakang: ['Kiir', 'Machar', 'Mayardit', 'Akol', 'Lual', 'Garang'] },
+    mr: { cowok: ['Mohamed', 'Sidi', 'Ahmed', 'Oumar', 'Moustapha', 'Cheikh'], cewek: ['Mariem', 'Fatimetou', 'Aichetou', 'Khadija', 'Aminata', 'Zeinab'], belakang: ['Ould Ahmed', 'Ould Mohamed', 'Mint Sidi', 'Diallo', 'Ba', 'Kane'] },
+    ml: { cowok: ['Mamadou', 'Ibrahim', 'Moussa', 'Modibo', 'Oumar', 'Sekou'], cewek: ['Aminata', 'Fatoumata', 'Mariam', 'Aissata', 'Kadiatou', 'Oumou'], belakang: ['Traoré', 'Diallo', 'Keïta', 'Coulibaly', 'Touré', 'Sidibé'] },
+    ne: { cowok: ['Ibrahim', 'Moussa', 'Abdoulaye', 'Issoufou', 'Mahamadou', 'Oumarou'], cewek: ['Amina', 'Fatima', 'Mariama', 'Zeinabou', 'Hadiza', 'Aissata'], belakang: ['Issoufou', 'Mahamadou', 'Oumarou', 'Moussa', 'Amadou', 'Garba'] },
+    bf: { cowok: ['Ibrahim', 'Ousmane', 'Adama', 'Seydou', 'Moussa', 'Boubacar'], cewek: ['Aminata', 'Mariam', 'Fatimata', 'Rasmata', 'Salimata', 'Bintou'], belakang: ['Ouédraogo', 'Sawadogo', 'Kaboré', 'Zongo', 'Compaoré', 'Traoré'] },
+    gm: { cowok: ['Lamin', 'Modou', 'Ebrima', 'Ousman', 'Bakary', 'Alieu'], cewek: ['Fatou', 'Isatou', 'Mariama', 'Awa', 'Binta', 'Jainaba'], belakang: ['Jallow', 'Ceesay', 'Camara', 'Sowe', 'Touray', 'Nyang'] },
+    gw: { cowok: ['João', 'Carlos', 'Amilcar', 'Malam', 'Bubacar', 'Domingos'], cewek: ['Maria', 'Ana', 'Fatuma', 'Mariama', 'Cadi', 'Helena'], belakang: ['Mendes', 'Vieira', 'Gomes', 'Lopes', 'Pereira', 'Camará'] },
+    gn: { cowok: ['Mamadou', 'Ibrahima', 'Alpha', 'Ousmane', 'Sekou', 'Amadou'], cewek: ['Mariama', 'Fatoumata', 'Kadiatou', 'Aissatou', 'Aminata', 'Binta'], belakang: ['Diallo', 'Barry', 'Bah', 'Camara', 'Sylla', 'Condé'] },
+    sl: { cowok: ['Mohamed', 'Ibrahim', 'Samuel', 'Abdul', 'Joseph', 'David'], cewek: ['Aminata', 'Mariama', 'Fatmata', 'Isata', 'Kadiatu', 'Hawa'], belakang: ['Kamara', 'Sesay', 'Koroma', 'Bangura', 'Mansaray', 'Conteh'] },
+    lr: { cowok: ['George', 'Joseph', 'Samuel', 'Emmanuel', 'Prince', 'Morris'], cewek: ['Grace', 'Mary', 'Esther', 'Comfort', 'Mercy', 'Beatrice'], belakang: ['Weah', 'Johnson', 'Kollie', 'Flomo', 'Cooper', 'Freeman'] },
+    tg: { cowok: ['Kossi', 'Komi', 'Yao', 'Kodjo', 'Amevi', 'Koffi'], cewek: ['Afi', 'Akossiwa', 'Ama', 'Adjo', 'Abla', 'Essi'], belakang: ['Mensah', 'Lawson', 'Agbeko', 'Amouzou', 'Gnassingbé', 'Koffi'] },
+    bj: { cowok: ['Jean', 'Ulrich', 'Romaric', 'Brice', 'Arnaud', 'Hervé'], cewek: ['Nadine', 'Clarisse', 'Gisèle', 'Carine', 'Estelle', 'Chantal'], belakang: ['Houngbédji', 'Soglo', 'Talon', 'Dossou', 'Kossou', 'Gbaguidi'] },
+    cv: { cowok: ['João', 'Carlos', 'Pedro', 'Tiago', 'Bruno', 'Diogo'], cewek: ['Maria', 'Ana', 'Sofia', 'Inês', 'Beatriz', 'Helena'], belakang: ['Lopes', 'Mendes', 'Tavares', 'Semedo', 'Silva', 'Monteiro'] },
+    ga: { cowok: ['Jean', 'Brice', 'Kevin', 'Patrick', 'Olivier', 'Franck'], cewek: ['Marie', 'Nadine', 'Sylvie', 'Christelle', 'Sandrine', 'Grace'], belakang: ['Bongo', 'Nkoghe', 'Ndong', 'Ondo', 'Mba', 'Nguema'] },
+    gq: { cowok: ['Juan', 'Carlos', 'Pedro', 'Miguel', 'José', 'Luis'], cewek: ['María', 'Ana', 'Carmen', 'Isabel', 'Lucía', 'Elena'], belakang: ['Obiang', 'Nguema', 'Nsue', 'Mba', 'Esono', 'Ondo'] },
+    td: { cowok: ['Mahamat', 'Abakar', 'Ibrahim', 'Moussa', 'Hassan', 'Oumar'], cewek: ['Fatime', 'Amina', 'Mariam', 'Khadija', 'Halime', 'Zara'], belakang: ['Déby', 'Mahamat', 'Abakar', 'Oumar', 'Brahim', 'Haroun'] },
+    cf: { cowok: ['Jean', 'Eric', 'Patrick', 'Christian', 'Olivier', 'Serge'], cewek: ['Marie', 'Nadine', 'Chantal', 'Grace', 'Sylvie', 'Aline'], belakang: ['Touadéra', 'Bozizé', 'Ndotoloum', 'Koyambounou', 'Samba'] },
+    st: { cowok: ['João', 'Carlos', 'Pedro', 'Manuel', 'Tiago', 'Miguel'], cewek: ['Maria', 'Ana', 'Isabel', 'Sofia', 'Beatriz', 'Helena'], belakang: ['Trovoada', 'Pinto', 'Costa', 'Lima', 'Santos', 'Vaz'] }
   };
 
   var RIWAYAT_NAMA = [];
@@ -1912,7 +1975,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)_/.exec(k);
+    var mNeg = /^([a-z]{2})_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';

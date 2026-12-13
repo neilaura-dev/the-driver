@@ -1084,7 +1084,7 @@
     S._godaanCekHari = S.hari || 0;
     if (!paksa && Math.random() > 0.48) return null;
     var sk = SKENARIO_GODA_COWOK[Math.floor(Math.random() * SKENARIO_GODA_COWOK.length)];
-    var nm = NAMA_COWOK_GODA[Math.floor(Math.random() * NAMA_COWOK_GODA.length)];
+    var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok' }) : NAMA_COWOK_GODA[Math.floor(Math.random() * NAMA_COWOK_GODA.length)];
     var usiaC = 23 + Math.floor(Math.random() * 14);
     var tpC = (g.KK_ADEGAN && g.KK_ADEGAN.tampilanDariNama) ? g.KK_ADEGAN.tampilanDariNama(nm, 'cowok') : null;
     S.godaanCowok = {
@@ -1303,7 +1303,8 @@
     if (saldoD + saldoB < pk.tarif) return 'Uang tidak cukup (butuh Rp' + pk.tarif.toLocaleString('id-ID') + '/hari).';
     if (saldoD >= pk.tarif) S.uang.dompet -= pk.tarif;
     else { var sisa = pk.tarif - saldoD; S.uang.dompet = 0; S.uang.bank -= sisa; }
-    var nm = NAMA_BODYGUARD[Math.floor(Math.random() * NAMA_BODYGUARD.length)];
+    var nmBg = (g.KK_NAMA && g.KK_NAMA.acak) ? (g.KK_NAMA.acak(S, { gender: 'cowok' }) + ' (' + (pk.id === 'vip' ? 'VIP Security' : 'Bodyguard Pro') + ')') : NAMA_BODYGUARD[Math.floor(Math.random() * NAMA_BODYGUARD.length)];
+    var nm = nmBg;
     S.bodyguard = { aktif: true, paket: pk.id, namaPaket: pk.nama, tarif: pk.tarif, nama: nm, mulaiHari: S.hari || 0 };
     if (S.penguntit) {
       var stNama = S.penguntit.nama;
@@ -1335,7 +1336,7 @@
     });
     if (!calonSk.length) calonSk = SKENARIO_PENGUNTIT.filter(function (x) { return /Parkiran|Kafe/.test(x.gaya); });
     var sk = calonSk[Math.floor(Math.random() * calonSk.length)];
-    var nm = NAMA_COWOK_GODA[Math.floor(Math.random() * NAMA_COWOK_GODA.length)];
+    var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok' }) : NAMA_COWOK_GODA[Math.floor(Math.random() * NAMA_COWOK_GODA.length)];
     if (S.bodyguard && S.bodyguard.aktif) {
       if (S.eko) S.eko.reputasi = Math.min(100, (S.eko.reputasi || 65) + 1);
       return {
