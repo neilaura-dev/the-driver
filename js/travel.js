@@ -1620,7 +1620,7 @@
     if (mc < 1) { v *= mc; if (!ket || res.tikungan) ket = (mc < 0.5 ? 'Macet parah masuk kota' : 'Jalan padat masuk kota') + (res.tikungan ? ' · tikungan' : '.'); }
     var diHotelTrv = !!(S && S.hotelAktif && S.hotelAktif.id);
     var berhentiLelah = !!(T.trip && T.trip.wajibHenti);
-    if (berhentiLelah && S.diri && (S.diri.stamina || 0) >= 55) {
+    if (berhentiLelah && S.diri && (S.diri.stamina || 0) >= 30) {
       T.trip.wajibHenti = false;
       T.trip.menitNyetirTerus = 0;
       berhentiLelah = false;
@@ -1655,11 +1655,11 @@
       else { tr.menitHenti += dMenit; return kabar; }
     }
     var d = S.diri, w = waktu(S);
-    /* P600: Logika wajib berhenti saat kelelahan/mengantuk & gantian supir pengganti */
+    /* P600 + P640: Logika wajib berhenti saat kelelahan/mengantuk (hanya saat stamina < 30%) & gantian supir pengganti */
     if (tr.wajibHenti) {
       if (tr.sedangDiganti && tr.supirGanti) {
         tr.wajibHenti = false;
-      } else if ((d.stamina || 0) >= 55 || ((d.stamina || 0) >= 30 && (tr.menitNyetirTerus || 0) < 240)) {
+      } else if ((d.stamina || 0) >= 30) {
         tr.wajibHenti = false;
         tr.menitNyetirTerus = 0;
         kabar.push('Kondisi sudah segar setelah beristirahat. Mobil kembali melaju.');
@@ -1681,15 +1681,15 @@
       }
     } else {
       tr.menitNyetirTerus = (tr.menitNyetirTerus || 0) + dMenit;
-      if ((d.stamina || 0) <= 18 || tr.menitNyetirTerus >= 240) {
+      if ((d.stamina || 0) < 30) {
         if (tr.supirGanti) {
           tr.sedangDiganti = true;
           tr.menitSupirGanti = 0;
           tr.menitNyetirTerus = 0;
-          kabar.push('🔄 Kamu mulai lelah/mengantuk — ' + tr.supirGanti.nama + ' mengambil alih kemudi! Kamu istirahat sambil perjalanan terus berlanjut.');
-        } else if ((d.stamina || 0) <= 15 || tr.menitNyetirTerus >= 300) {
+          kabar.push('🔄 Stamina di bawah 30% (mulai lelah/mengantuk) — ' + tr.supirGanti.nama + ' mengambil alih kemudi! Kamu istirahat sambil perjalanan terus berlanjut.');
+        } else {
           tr.wajibHenti = true;
-          kabar.push('😴 Kamu terlalu mengantuk/kelelahan setelah menyetir lama! Mobil WAJIB menepi berhenti. Tidur menepi, masuk hotel, atau bawa Supir Pengganti untuk perjalanan jauh.');
+          kabar.push('😴 Stamina di bawah 30% — kamu mulai mengantuk & kelelahan! Mobil WAJIB menepi berhenti. Istirahat, masuk hotel, atau bawa Supir Pengganti.');
           return kabar;
         }
       }
@@ -1782,6 +1782,8 @@
     var akhirTdr = (S.hari || 0) * 1440 + Math.floor(S.menit || 0) + skipMenit;
     d.riwayatTidur = (d.riwayatTidur || []).concat([{ akhir: akhirTdr, jam: Math.round((skipMenit / 60) * 10) / 10 }]).slice(-4);
     d._melekSejak = null;
+    tr.wajibHenti = false;
+    tr.menitNyetirTerus = 0;
     var kabarDiri = (g.KK_DIRI && g.KK_DIRI.jalan) ? g.KK_DIRI.jalan(S, skipMenit) : [];
     var kabarKapal = langkahKapal(S, skipMenit);
     var durTeks = skipMenit >= 60 ? (Math.floor(skipMenit / 60) + 'j ' + (skipMenit % 60 ? (skipMenit % 60) + 'm' : '')) : (skipMenit + ' menit');
@@ -1833,7 +1835,7 @@
       var t2 = T.trip; t2.menitHenti += x.menit;
       if ((x.stamina || 0) > 0 || jenis === 'rehat' || jenis === 'menepi' || jenis === 'penginapan') {
         t2.menitNyetirTerus = 0;
-        if (d.stamina >= 25) t2.wajibHenti = false;
+        if (d.stamina >= 30) t2.wajibHenti = false;
       }
       if (pnp) {
         if (jenis === 'penginapan') { t2.penalti += 1.5; t2.kejadian.push('Menginap 7 jam di tengah perjalanan.'); }
