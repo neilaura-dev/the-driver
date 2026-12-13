@@ -6845,6 +6845,69 @@
         : ('🕊️ ' + namaLama + ' (' + usiaLama + ' thn) telah meninggal dunia karena ' + (sebabWafat || 'pola hidup tidak sehat') + '. Perjuangan hidup & seluruh aset keluarga kini diteruskan oleh ' + (jenisPewaris === 'pasangan' ? ('pasangannya: ' + S.namaPemain + ' (' + usiaPewaris + ' thn). Rawat anak hingga berusia 18 tahun untuk meneruskan generasi, atau menikah lagi!') : ('anak kandungnya yang telah dewasa: ' + S.namaPemain + ' (' + usiaPewaris + ' thn, Generasi ke-' + S.generasiKe + ')!')))
     };
   }
+  function pulihkanRiwayatHbIstri(S, klOpt, jmlFallback, hariFallback) {
+    if (!S || !Array.isArray(S.keluarga)) return false;
+    var berubah = false;
+    var daftarPas = klOpt ? [klOpt] : S.keluarga.filter(function (k) { return k && adalahPasangan(k); });
+    daftarPas.forEach(function (kl) {
+      if (!kl) return;
+      var tmMatch = Array.isArray(S.teman)
+        ? S.teman.filter(function (t) { return t && ((kl.temanId && t.id === kl.temanId) || (t.nama === kl.nama && t.gender === kl.gender)); })[0]
+        : null;
+      if (tmMatch) {
+        if (!kl.temanId) { kl.temanId = tmMatch.id; berubah = true; }
+        if (tmMatch.hariNikah != null && kl.hariNikah == null) { kl.hariNikah = tmMatch.hariNikah; berubah = true; }
+        if (tmMatch.terakhirHbPemainHari != null && (kl.terakhirHbPemainHari == null || tmMatch.terakhirHbPemainHari > kl.terakhirHbPemainHari)) {
+          kl.terakhirHbPemainHari = tmMatch.terakhirHbPemainHari;
+          kl.terakhirHbHari = tmMatch.terakhirHbPemainHari;
+          berubah = true;
+        }
+        if ((tmMatch.pernahHb || 0) > (kl.pernahHb || 0)) { kl.pernahHb = tmMatch.pernahHb; berubah = true; }
+        if (tmMatch.riwayatHb && (!kl.riwayatHb || (tmMatch.riwayatHb.total || 0) > (kl.riwayatHb.total || 0))) {
+          kl.riwayatHb = JSON.parse(JSON.stringify(tmMatch.riwayatHb));
+          berubah = true;
+        }
+      }
+      var rwS = S.riwayatHb && Array.isArray(S.riwayatHb.daftar) ? S.riwayatHb.daftar : [];
+      var entS = rwS.filter(function (e) { return e && (e.id === kl.id || e.nama === kl.nama); })[0];
+      var jmlAda = Math.max(kl.pernahHb || 0, (kl.riwayatHb && kl.riwayatHb.total) || 0, (entS && entS.jumlah) || 0, jmlFallback || 0);
+      if (jmlAda > 0 && (kl.pernahHb || 0) < jmlAda) { kl.pernahHb = jmlAda; berubah = true; }
+      var hariRef = kl.terakhirHbPemainHari != null ? kl.terakhirHbPemainHari
+        : (entS && entS.terakhirHari != null ? entS.terakhirHari
+          : (kl.terakhirHbHari != null ? kl.terakhirHbHari
+            : (hariFallback != null ? hariFallback : (S.hari != null ? S.hari : 0))));
+      if (kl.terakhirHbPemainHari == null && hariRef != null) {
+        kl.terakhirHbPemainHari = hariRef;
+        kl.terakhirHbHari = hariRef;
+        berubah = true;
+      }
+      if (kl.hariNikah == null) {
+        kl.hariNikah = (S.pekanPengantin && S.pekanPengantin.mulaiHari != null) ? S.pekanPengantin.mulaiHari : Math.max(0, (hariRef != null ? hariRef : (S.hari || 0)) - 30);
+        berubah = true;
+      }
+      if (jmlAda > 0) {
+        if (!kl.riwayatHb || !Array.isArray(kl.riwayatHb.daftar) || (kl.riwayatHb.total || 0) < jmlAda) {
+          kl.riwayatHb = {
+            total: jmlAda,
+            daftar: [{ id: 'pemain', nama: S.namaPemain || 'Suami', jumlah: jmlAda, terakhir: hariRef }]
+          };
+          berubah = true;
+        }
+        if (!S.riwayatHb || !Array.isArray(S.riwayatHb.daftar)) S.riwayatHb = { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
+        if (!entS) {
+          S.riwayatHb.daftar.unshift({
+            id: kl.id, nama: kl.nama, gender: kl.gender || 'cewek',
+            usia: (g.KK_KAL && g.KK_KAL.usia) ? g.KK_KAL.usia(S.hari, kl.tglLahir) : 24,
+            tampilan: kl.tampilan || null, jumlah: jmlAda, terakhirHari: hariRef,
+            sumber: 'pasangan', sikapPasca: 'perhatian'
+          });
+          S.riwayatHb.total = S.riwayatHb.daftar.reduce(function (a, b) { return a + (b.jumlah || 0); }, 0);
+          berubah = true;
+        }
+      }
+    });
+    return berubah;
+  }
   function pulihkanDariModePewaris(S) {
     if (!S || !S.diri) return false;
     var bak = S._bakSebelumSuksesi;
@@ -6862,13 +6925,14 @@
       var isAnak = rg0.peranPenerus === 'Anak Kandung';
       var tpPewaris = (S.profil && S.profil.tampilan) ? JSON.parse(JSON.stringify(S.profil.tampilan)) : null;
       var adaLagi = (S.keluarga || []).some(function (k) { return k && k.nama === S.namaPemain; });
+      var klBaru = null;
       if (!adaLagi && S.namaPemain && S.namaPemain !== rg0.nama) {
         var dftRmD = (g.KK_PROPERTI && g.KK_PROPERTI.daftarRumah) ? g.KK_PROPERTI.daftarRumah(S) : ((S.properti && S.properti.daftarRumah) || (S.properti && S.properti.rumah ? [S.properti.rumah] : []));
         var rmLainD = dftRmD.filter(function (r) { return r && r.kota && r.kota !== S.kota; })[0];
         var kotaAsalPas = (rmLainD && rmLainD.kota)
           || ((S.rumahLama && S.rumahLama.kota && S.rumahLama.kota !== S.kota) ? S.rumahLama.kota : null);
         S.keluarga = S.keluarga || [];
-        S.keluarga.unshift({
+        klBaru = {
           id: 'pulih_' + Date.now(),
           nama: S.namaPemain,
           gender: (S.profil && S.profil.gender) || 'cewek',
@@ -6881,7 +6945,8 @@
           kabId: kotaAsalPas || undefined,
           ldr: kotaAsalPas ? { aktif: true, kotaId: kotaAsalPas } : undefined,
           hamil: (!isAnak && S.diri.hamil) ? S.diri.hamil : null
-        });
+        };
+        S.keluarga.unshift(klBaru);
       }
       S.namaPemain = rg0.nama || 'Driver';
       S.profil = S.profil || {};
@@ -6889,9 +6954,12 @@
       if (alm && alm.tampilan) S.profil.tampilan = JSON.parse(JSON.stringify(alm.tampilan));
       S.tampilan = S.profil.tampilan;
       S.generasiKe = rg0.generasi || Math.max(1, (S.generasiKe || 2) - 1);
-      if (alm && /^almarhum_gen_/.test(alm.id || '')) {
-        S.riwayatHb = { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
+      var almHari = (alm && alm.terakhirHari != null) ? alm.terakhirHari : rg0.hari;
+      if (S.riwayatHb && Array.isArray(S.riwayatHb.daftar)) {
+        S.riwayatHb.daftar = S.riwayatHb.daftar.filter(function (e) { return e && !/^almarhum_gen_/.test(e.id || ''); });
+        S.riwayatHb.total = S.riwayatHb.daftar.reduce(function (a, b) { return a + (b.jumlah || 0); }, 0);
       }
+      pulihkanRiwayatHbIstri(S, klBaru, null, almHari);
     } else {
       return false;
     }
@@ -9066,7 +9134,7 @@
   function ramah(S) { var d = S.diri; return d ? 4.4 - (d.stamina < 25 ? 1.2 : 0) - (d.kenyang < 15 || d.minum < 15 ? 0.5 : 0) - (d.sakit ? 0.6 : 0) : 4.4; }
   function lambat(S) { var d = S.diri; return d && (d.stamina < 20 || d.sakit) ? 2 : 1; }
 
-  g.KK_DIRI = { tugasCharger: tugasCharger, setTugasCharger: setTugasCharger, pilihCharger: pilihCharger, chargerUntukPonsel: chargerUntukPonsel, pbUrutanList: pbUrutanList, geserPb: geserPb, toggleAutoPasangPb: toggleAutoPasangPb, setAmbangPb: setAmbangPb, TARGET_CHARGER: TARGET_CHARGER, istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, pulihkanDariModePewaris: pulihkanDariModePewaris, prosesKematianPemain: prosesKematianPemain,
+  g.KK_DIRI = { tugasCharger: tugasCharger, setTugasCharger: setTugasCharger, pilihCharger: pilihCharger, chargerUntukPonsel: chargerUntukPonsel, pbUrutanList: pbUrutanList, geserPb: geserPb, toggleAutoPasangPb: toggleAutoPasangPb, setAmbangPb: setAmbangPb, TARGET_CHARGER: TARGET_CHARGER, istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, pulihkanDariModePewaris: pulihkanDariModePewaris, pulihkanRiwayatHbIstri: pulihkanRiwayatHbIstri, prosesKematianPemain: prosesKematianPemain,
     beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang, uninstalBarang: uninstalBarang, instalBarangGudang: instalBarangGudang,
     siapkanButterfly: siapkanButterfly, siapkanRiwayatHb: siapkanRiwayatHb, catatRiwayatHb: catatRiwayatHb, obatiIms: obatiIms,
     cekPengkhianatanTeman: cekPengkhianatanTeman, aborsiKehamilan: aborsiKehamilan,

@@ -776,10 +776,12 @@
     if (!S._tetapModePewaris && S.riwayatGenerasi && S.riwayatGenerasi[0] && S.riwayatGenerasi[0].status === 'Meninggal Dunia' && DIRI && DIRI.pulihkanDariModePewaris) {
       pulihPewaris = !!DIRI.pulihkanDariModePewaris(S);
     }
-    /* Perbaikan 1× untuk save yang baru saja dipulihkan P642: kembalikan istri ke kota rumah asal & posisi pemain ke kota mobilnya */
+    /* Perbaikan 1× untuk save yang baru saja dipulihkan P642: kembalikan istri ke kota rumah asal, riwayat HB, & posisi pemain ke kota mobilnya */
     var perbaikanP643 = false;
-    if (!S._p643PulihLokasi && S.keluarga && S.keluarga.some(function (k) { return k && /^pulih_/.test(k.id || ''); })) {
+    if ((!S._p643PulihLokasi || !S._p644PulihHb) && S.keluarga && S.keluarga.some(function (k) { return k && /^pulih_/.test(k.id || ''); })) {
       S._p643PulihLokasi = true;
+      S._p644PulihHb = true;
+      if (DIRI && DIRI.pulihkanRiwayatHbIstri && DIRI.pulihkanRiwayatHbIstri(S)) perbaikanP643 = true;
       var dftRmP = (PROPERTI && PROPERTI.daftarRumah) ? PROPERTI.daftarRumah(S) : ((S.properti && S.properti.daftar) || (S.properti && S.properti.rumah ? [S.properti.rumah] : []));
       var rmLainP = dftRmP.filter(function (r) { return r && r.kota && r.kota !== S.kota; })[0];
       var kotaMilik = (rmLainP && rmLainP.kota)
