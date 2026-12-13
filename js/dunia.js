@@ -65,35 +65,107 @@
   /* P562: negara dengan pegunungan Alpen/tinggi (salju musim dingin lebih sering) */
   var ALPEN_NEG = { de: 1, at: 1, ch: 1, it: 1, si: 1, li: 1, fr: 1, jp: 1, cn: 1, kz: 1, kg: 1, np: 1, tr: 1, ge: 1, am: 1, az: 1, ir: 1, af: 1, pl: 1, cz: 1, sk: 1, ro: 1, bg: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, gr: 1, hu: 1, kr: 1 };
   function musimTropisLabel(m) { return (m >= 11 || m <= 3) ? 'Musim hujan' : (m >= 6 && m <= 9) ? 'Musim kemarau' : 'Pancaroba'; }
-  function musimEmpatLabel(m) {
+  function musimEmpatLabel(m, belSel) {
+    if (belSel) {
+      if (m === 12 || m <= 2) return { nama: 'Musim panas', ikon: '☀️' };
+      if (m <= 5) return { nama: 'Musim gugur', ikon: '🍂' };
+      if (m <= 8) return { nama: 'Musim dingin', ikon: '❄️' };
+      return { nama: 'Musim semi', ikon: '🌸' };
+    }
     if (m === 12 || m <= 2) return { nama: 'Musim dingin', ikon: '❄️' };
     if (m <= 5) return { nama: 'Musim semi', ikon: '🌸' };
     if (m <= 8) return { nama: 'Musim panas', ikon: '☀️' };
     return { nama: 'Musim gugur', ikon: '🍂' };
   }
+  /* Astronomi sumbu miring Bumi (23,44°): menghitung waktu terbit, terbenam, durasi siang, senja, dan elevasi maksimum matahari sesuai lintang, bujur, hari ke-N tahun, dan zona waktu lokal (termasuk DST). */
+  function lokasiKoord(S) {
+    if (!S) return { lat: -1.83, lon: 109.98 };
+    if (S.travel && S.travel.aktif && g.KK_TRAVEL && g.KK_TRAVEL.fase) {
+      var fT = g.KK_TRAVEL.fase(S);
+      if (fT && fT.lokSekarang && fT.lokSekarang.lat != null && fT.lokSekarang.lon != null) {
+        return { lat: +fT.lokSekarang.lat, lon: +fT.lokSekarang.lon };
+      }
+    }
+    var kabAkt = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : S.kota;
+    if (S.ojek && S.ojek.lokasi && S.ojek.lokasi.lat != null && S.ojek.lokasi.lon != null) {
+      if (!kabAkt || S.ojek.lokasi.kabId === kabAkt || S.ojek.online) {
+        return { lat: +S.ojek.lokasi.lat, lon: +S.ojek.lokasi.lon };
+      }
+    }
+    if (kabAkt && g.KK_WILAYAH && g.KK_WILAYAH.titikAwal) {
+      var tk = g.KK_WILAYAH.titikAwal(kabAkt);
+      if (tk && tk.lat != null && tk.lon != null) return { lat: +tk.lat, lon: +tk.lon };
+    }
+    if (kabAkt && g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[kabAkt]) {
+      var rk = g.KK_RUTE.kota[kabAkt];
+      if (rk.lat != null && rk.lon != null) return { lat: +rk.lat, lon: +rk.lon };
+    }
+    return { lat: -1.83, lon: 109.98 };
+  }
+  function matahariHariIni(S, latOpt, lonOpt, tzOpt) {
+    var RAD = Math.PI / 180;
+    var koord = (latOpt != null && lonOpt != null) ? { lat: +latOpt, lon: +lonOpt } : lokasiKoord(S);
+    var lat = Math.max(-84, Math.min(84, +koord.lat || 0));
+    var lon = +koord.lon || 0;
+    var t = (S && S.hari != null && KAL && KAL.tgl) ? KAL.tgl(S.hari) : { y: 2024, m: 6, d: 21 };
+    var dayOfYear = Math.max(1, Math.min(366, Math.floor((Date.UTC(t.y, t.m - 1, t.d) - Date.UTC(t.y, 0, 0)) / 86400000)));
+    var tz = (tzOpt != null) ? +tzOpt : ((g.KK_LN && g.KK_LN.zonaWaktu && S) ? g.KK_LN.zonaWaktu(S, lon) : 7);
+    /* Deklinasi matahari dari kemiringan sumbu Bumi 23.44° & Persamaan Waktu (EoT) */
+    var B = (2 * Math.PI * (dayOfYear - 81)) / 365.2422;
+    var declDeg = 23.44 * Math.sin(B);
+    var eotMin = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+    var noon = 720 + 60 * tz - 4 * lon - eotMin;
+    var latR = lat * RAD, declR = declDeg * RAD;
+    var cosW0 = (Math.sin(-0.833 * RAD) - Math.sin(latR) * Math.sin(declR)) / Math.max(1e-6, Math.cos(latR) * Math.cos(declR));
+    var tw = Math.max(32, Math.min(80, Math.round(36 / Math.max(0.38, Math.cos(Math.abs(latR))))));
+    var elevMax = Math.max(0.12, Math.min(1, Math.cos((lat - declDeg) * RAD)));
+    if (cosW0 <= -1) {
+      return { terbit: 0, terbenam: 1440, siangMenit: 1440, noon: noon, tw: tw, lat: lat, lon: lon, tz: tz, decl: declDeg, elevMax: elevMax, midnightSun: true, polarNight: false };
+    }
+    if (cosW0 >= 1) {
+      return { terbit: 720, terbenam: 720, siangMenit: 0, noon: noon, tw: tw, lat: lat, lon: lon, tz: tz, decl: declDeg, elevMax: 0.08, midnightSun: false, polarNight: true };
+    }
+    var w0Deg = Math.acos(Math.max(-1, Math.min(1, cosW0))) / RAD;
+    var halfDay = w0Deg * 4;
+    var terbit = Math.max(0, Math.min(1435, Math.round(noon - halfDay)));
+    var terbenam = Math.max(terbit + 15, Math.min(1440, Math.round(noon + halfDay)));
+    return {
+      terbit: terbit, terbenam: terbenam, siangMenit: Math.max(0, terbenam - terbit),
+      noon: Math.round(noon), tw: tw, lat: lat, lon: lon, tz: tz,
+      decl: Math.round(declDeg * 100) / 100, elevMax: Math.round(elevMax * 100) / 100,
+      midnightSun: false, polarNight: false
+    };
+  }
   function suhuLuarNegeri(S, neg, t, jam) {
     var gurunPanas = /^(ae|qa|kw|bh|sa|om|iq|eg|ly|sd|mr|ml|bf|ne|so|dj|td)$/.test(neg);
     var diurnal = -Math.cos(((jam - 5) / 24) * Math.PI * 2) * (gurunPanas ? 6.2 : 4.4);
     var tropis = IKLIM_TROPIS[neg] != null;
+    var mat = matahariHariIni(S);
+    var belSel = (mat.lat || 0) < -5;
     var rata, amp;
     if (tropis) { rata = IKLIM_TROPIS[neg]; amp = 1.2; }
     else { var iks = IKLIM_SEDANG[neg] || [18, 10]; rata = iks[0]; amp = iks[1]; }
-    var tahunan = Math.cos(((t.m - 7.5) / 12) * Math.PI * 2);
+    var puncakBulan = belSel ? 1.5 : 7.5;
+    var tahunan = Math.cos(((t.m - puncakBulan) / 12) * Math.PI * 2);
     var variasi = Math.sin(S.hari * 0.73) * 0.9;
     var c = Math.round(rata + tahunan * (tropis ? amp * 0.5 : amp) + diurnal + variasi);
-    var malam = jam >= 18.2 || jam < 5.5;
-    var musim = tropis ? musimTropisLabel(t.m) : musimEmpatLabel(t.m).nama;
+    var mnt = (S.menit || 480) % 1440;
+    var malam = mat.polarNight ? true : mat.midnightSun ? false : (mnt < mat.terbit || mnt >= mat.terbenam);
+    var mEmp = musimEmpatLabel(t.m, belSel);
+    var musim = tropis ? musimTropisLabel(t.m) : mEmp.nama;
+    var blnDingin = belSel ? (t.m >= 5 && t.m <= 9) : (t.m === 12 || t.m <= 2 || t.m === 11 || t.m === 3);
+    var puncakDingin = belSel ? (t.m >= 6 && t.m <= 8) : (t.m === 12 || t.m <= 2);
     /* P562: salju realistis. Hanya musim dingin/pancaroba dingin & suhu ≤ 2°C; peluang per hari bergantung iklim & pegunungan
        (Alpen: Jerman selatan, Austria, Swiss, Italia utara bisa turun salju di Desember walau jauh dari kutub). */
     var salju = false;
-    if (!tropis && (t.m === 12 || t.m <= 2 || t.m === 11 || t.m === 3) && c <= 2) {
-      var peluangSalju = ALPEN_NEG[neg] ? (t.m === 12 || t.m <= 2 ? 0.34 : 0.14) : (rata <= 5 ? 0.6 : rata <= 12 ? 0.18 : 0.08);
+    if (!tropis && blnDingin && c <= 2) {
+      var peluangSalju = ALPEN_NEG[neg] ? (puncakDingin ? 0.34 : 0.14) : (rata <= 5 ? 0.6 : rata <= 12 ? 0.18 : 0.08);
       var acakSalju = Math.abs(Math.sin((S.hari || 0) * 91.7 + neg.charCodeAt(0) * 3.1)) % 1;
       salju = acakSalju < peluangSalju;
     }
     var badaiSalju = !!(salju && c <= -2 && ((Math.abs(Math.sin((S.hari || 0) * 47.3 + neg.charCodeAt(0))) % 1) < 0.45));
     var badaiEs = !!(!tropis && c <= -6 && ((Math.abs(Math.sin((S.hari || 0) * 63.1 + neg.charCodeAt(0) * 1.7)) % 1) < 0.35));
-    var ikon = malam ? (badaiEs ? '🧊' : salju ? '🌨️' : '🌙') : (badaiEs ? '🧊' : badaiSalju ? '❄️' : salju ? '🌨️' : tropis ? '☀️' : (c <= 3 ? '❄️' : musimEmpatLabel(t.m).ikon));
+    var ikon = malam ? (badaiEs ? '🧊' : salju ? '🌨️' : '🌙') : (badaiEs ? '🧊' : badaiSalju ? '❄️' : salju ? '🌨️' : tropis ? '☀️' : (c <= 3 ? '❄️' : mEmp.ikon));
     var ket = badaiEs ? 'Badai Es' : badaiSalju ? 'Badai Salju' : salju ? 'Salju' : musim;
     return { c: c, ikon: ikon, ket: ket, musim: musim, salju: salju, badaiSalju: badaiSalju, badaiEs: badaiEs, kulminasi: false, cuaca: null, luar: true };
   }
@@ -118,7 +190,9 @@
     var koreksiHujan = hInfo.hujan >= 3 ? -6.2 : deras ? -5.0 : hujan ? -3.4 : hInfo.mendung > 0.5 ? -2.0 : hInfo.awan > 0.5 ? -1.0 : 0;
     var variasi = Math.sin(S.hari * 0.73) * 0.9;
     var c = Math.round(base + diurnal + kemarau + koreksiHujan + (kulminasi && jam >= 10 && jam <= 15 ? 2.2 : 0) + variasi);
-    var malam = jam >= 18.2 || jam < 5.5;
+    var matId = matahariHariIni(S);
+    var mntId = (S.menit || 480) % 1440;
+    var malam = mntId < matId.terbit || mntId >= matId.terbenam;
     var ikon = hInfo.ikon || (malam ? '🌙' : '☀️');
     if (hInfo.kode === 'cerah' && malam) ikon = '🌙';
     if (hInfo.kode === 'cerah' && kulminasi && jam >= 11 && jam <= 14) ikon = '☀️';
@@ -496,7 +570,7 @@
     return kabar;
   }
 
-  g.KK_DUNIA = { pasaran: pasaran, BIAYA: BIAYA, PROFIL_CUACA: PROFIL_CUACA, siapkan: siapkan, terapkanHarga: terapkanHarga, ubahHarga: ubahHarga, faktor: faktor, faktorAntar: faktorAntar, hujanSekarang: hujanSekarang, infoCuacaSekarang: infoCuacaSekarang, suhuSekarang: suhuSekarang, statusKeramaian: statusKeramaian, faktorKeramaian: faktorKeramaian,
+  g.KK_DUNIA = { pasaran: pasaran, BIAYA: BIAYA, PROFIL_CUACA: PROFIL_CUACA, siapkan: siapkan, terapkanHarga: terapkanHarga, ubahHarga: ubahHarga, faktor: faktor, faktorAntar: faktorAntar, hujanSekarang: hujanSekarang, infoCuacaSekarang: infoCuacaSekarang, suhuSekarang: suhuSekarang, matahariHariIni: matahariHariIni, statusKeramaian: statusKeramaian, faktorKeramaian: faktorKeramaian,
     catatPembeli: catatPembeli, catatPergi: catatPergi, catatKomplain: catatKomplain, rataMaps: rataMaps, daftarMaps: daftarMaps, tambahFoto: tambahFoto, balas: balas,
     beliUlasan: beliUlasan, posting: posting, siaran: siaran, iklan: iklan, endorse: endorse, beliCekUang: beliCekUang, bersihkan: bersihkan, jalan: jalan, gantiHari: gantiHari };
 })(window);

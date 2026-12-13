@@ -179,17 +179,48 @@
     [1110, '#1d2550', '#5a3f6e'], [1170, '#0e1736', '#1d2b55'], [1440, '#0b1430', '#1c2a55']];
   function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
   function campur(a, b, t) { var A = hex(a), B = hex(b); return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(A[i] + (B[i] - A[i]) * t); }).join(',') + ')'; }
+  var _matAktif = null;
+  function mSolar(m, matOpt) {
+    var mat = matOpt || _matAktif;
+    if (!mat) return m;
+    if (mat.midnightSun) return 600;
+    if (mat.polarNight) return 60;
+    var tb = mat.terbit, tn = mat.terbenam;
+    var durSiang = Math.max(60, tn - tb);
+    var durMalam = Math.max(60, 1440 - durSiang);
+    if (m >= tb && m <= tn) return 360 + ((m - tb) / durSiang) * 720;
+    var jauhMalam = m > tn ? (m - tn) : (m + 1440 - tn);
+    return (1080 + (jauhMalam / durMalam) * 720) % 1440;
+  }
+  function sedangSenja(m, matOpt) {
+    var ms = mSolar(m, matOpt);
+    return (ms >= 325 && ms <= 425) || (ms >= 995 && ms <= 1120);
+  }
   function langit(m) {
-    for (var i = 0; i < KF.length - 1; i++) if (m >= KF[i][0] && m <= KF[i + 1][0]) {
-      var t = (m - KF[i][0]) / (KF[i + 1][0] - KF[i][0]);
+    var ms = mSolar(m);
+    for (var i = 0; i < KF.length - 1; i++) if (ms >= KF[i][0] && ms <= KF[i + 1][0]) {
+      var t = (ms - KF[i][0]) / (KF[i + 1][0] - KF[i][0]);
       return [campur(KF[i][1], KF[i + 1][1], t), campur(KF[i][2], KF[i + 1][2], t)];
     }
     return [KF[0][1], KF[0][2]];
   }
-  function gelap(m) {
-    if (m < 330 || m > 1140) return 1;
-    if (m < 420) return 1 - (m - 330) / 90;
-    if (m > 1050) return (m - 1050) / 90;
+  function gelap(m, matOpt) {
+    var mat = matOpt || _matAktif;
+    if (!mat) {
+      if (m < 330 || m > 1140) return 1;
+      if (m < 420) return 1 - (m - 330) / 90;
+      if (m > 1050) return (m - 1050) / 90;
+      return 0;
+    }
+    if (mat.midnightSun) return 0;
+    if (mat.polarNight) return 0.92;
+    var tw = mat.tw || 45;
+    var tb = mat.terbit, tn = mat.terbenam;
+    var fajar0 = tb - tw, fajar1 = tb + tw * 0.65;
+    var senja0 = tn - tw * 0.35, senja1 = tn + tw;
+    if (m < fajar0 || m > senja1) return 1;
+    if (m < fajar1) return Math.max(0, Math.min(1, 1 - (m - fajar0) / Math.max(15, fajar1 - fajar0)));
+    if (m > senja0) return Math.max(0, Math.min(1, (m - senja0) / Math.max(15, senja1 - senja0)));
     return 0;
   }
 
@@ -207,7 +238,7 @@
     var mendung = cw ? (cw.mendung || 0) : 0;
     var angin = cw ? (cw.angin || 0.15) : 0.15;
     var gp = gelap(m);
-    var senja = (m >= 330 && m <= 420) || (m >= 995 && m <= 1115);
+    var senja = sedangSenja(m);
     /* 1. Lapisan langit mendung / stratus halus di latar agar awan bergerak tidak kontras dengan langit */
     if (awan > 0.18 || mendung > 0.15) {
       var grStr = cx.createLinearGradient(0, 0, 0, H * 0.56);
@@ -447,12 +478,15 @@
         }
       }
     }
-    /* Matahari (05.45–18.15) dengan pencahayaan atmosfer realistis; Bulan (18.15–05.45) dengan fase & arah sabit astronomis nyata */
-    var siang = m >= 345 && m <= 1095;
+    /* Matahari mengikuti astronomi sumbu miring Bumi (terbit–terbenam & elevasi maksimum musiman); Bulan tampil saat malam */
+    var matS = (s && s.matahari) || _matAktif;
+    var tbS = matS ? matS.terbit : 345, tnS = matS ? matS.terbenam : 1095;
+    var elevSkala = matS ? (0.42 + 0.58 * (matS.elevMax || 1)) : 1;
+    var siang = matS ? (matS.midnightSun || (!matS.polarNight && m >= tbS && m <= tnS)) : (m >= 345 && m <= 1095);
     if (siang) {
-      var p = (m - 345) / 750;
-      var elev = Math.sin(p * Math.PI); /* 0 di cakrawala, 1 di zenith */
-      var x = 24 + p * (W - 48), y = H * 0.44 - elev * H * 0.33;
+      var p = (matS && matS.midnightSun) ? ((m / 1440 + 0.5) % 1) : ((m - tbS) / Math.max(30, tnS - tbS));
+      var elev = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI) * elevSkala; /* 0 di cakrawala, elevSkala di kulminasi */
+      var x = 24 + Math.max(0, Math.min(1, p)) * (W - 48), y = H * 0.44 - elev * H * 0.33;
       var redupAwan = 1 - mendung * 0.75;
       var wrInti = elev < 0.25 ? '#ff9d52' : elev < 0.5 ? '#ffd479' : '#fff9dc';
       var wrHalo = elev < 0.25 ? 'rgba(255,140,70,' : 'rgba(255,236,165,';
@@ -469,7 +503,8 @@
         cx.restore();
       }
     } else {
-      var pm = ((m + 345) % 1440) / 690;
+      var durM = Math.max(60, 1440 - Math.max(0, tnS - tbS));
+      var pm = (matS && matS.polarNight) ? (m / 1440) : (((m > tnS ? (m - tnS) : (m + 1440 - tnS)) / durM));
       var elevM = Math.sin(Math.min(1, Math.max(0, pm)) * Math.PI);
       var xm = 30 + Math.min(1, Math.max(0, pm)) * (W - 60), ym = H * 0.40 - elevM * H * 0.28;
       var fb = (s && s.faseBulan) || { fase: 0.2, iluminasi: 0.35, waxing: true };
@@ -514,7 +549,8 @@
         var bintangJatuh = malamBintang && gpS > 0.65 && mdS < 0.3 && ((t / 9500) % 1) < 0.09;
         var fbS = s && s.faseBulan;
         var suK = infoSuasanaDunia(s);
-        var kunci = cv.width + ',' + cv.height + ',' + W + ',' + Math.round(H) + ',' + Math.floor(m) + ',' + mdS.toFixed(2) + ',' + suK.musimKode + '|' + suK.iklim + '|' + (suK.salju ? 1 : 0) + ',' + (fbS ? fbS.fase + '|' + fbS.iluminasi + '|' + fbS.waxing : '-');
+        var matK = (s && s.matahari) || _matAktif;
+        var kunci = cv.width + ',' + cv.height + ',' + W + ',' + Math.round(H) + ',' + Math.floor(m) + ',' + mdS.toFixed(2) + ',' + suK.musimKode + '|' + suK.iklim + '|' + (suK.salju ? 1 : 0) + ',' + (matK ? (Math.round(matK.terbit) + '|' + Math.round(matK.terbenam) + '|' + (matK.midnightSun ? 'S' : matK.polarNight ? 'N' : '0')) : '-') + ',' + (fbS ? fbS.fase + '|' + fbS.iluminasi + '|' + fbS.waxing : '-');
         if (kunci !== skyKey || bintangJatuh || t < skyT || (malamBintang && (t - skyT) > 110)) {
           if (skyCv.width !== cv.width || skyCv.height !== cv.height) { skyCv.width = cv.width; skyCv.height = cv.height; }
           var cxAsli = cx; cx = skyCx;
@@ -5786,7 +5822,7 @@
 
   /* ---------- pencahayaan realistis & hujan sungguhan ---------- */
   function pencahayaanRuangan(m, tidur, t) {
-    var jam = (m % 1440) / 60, gp = gelap(m);
+    var jam = (mSolar(m % 1440) % 1440) / 60, gp = gelap(m);
     if (tidur) {
       cx.fillStyle = 'rgba(8,14,38,.58)'; cx.fillRect(0, 0, W, H);
       var ml = cx.createRadialGradient(W * 0.25, H * 0.2, 10, W * 0.25, H * 0.2, 220);
@@ -5821,7 +5857,7 @@
   }
   function pencahayaanLuar(m, t, yJalan, hx, hy, biled, ar) {
     ar = ar || 1;
-    var jam = (m % 1440) / 60, gp = gelap(m);
+    var jam = (mSolar(m % 1440) % 1440) / 60, gp = gelap(m);
     if (jam >= 4.5 && jam < 6.2) {
       var kD = 1 - Math.abs(jam - 5.3) / 1.0;
       cx.fillStyle = 'rgba(70,95,165,' + (0.18 * Math.max(0, kD)).toFixed(3) + ')'; cx.fillRect(0, 0, W, H);
@@ -12119,7 +12155,7 @@
   /* suasana Ramadan: bulan sabit, bintang, lentera bergoyang di tali */
   function hiasRamadan(s, t) {
     cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
-    var m = s.menit % 1440, malam = m >= 1080 || m < 330, a = malam ? 1 : 0.55;
+    var m = s.menit % 1440, malam = gelap(m) > 0.35, a = malam ? 1 : 0.55;
     cx.save(); cx.globalAlpha = a;
     /* bulan sabit */
     cx.fillStyle = '#ffe9a6'; cx.beginPath(); cx.arc(318, 214, 15, 0, Math.PI * 2); cx.fill();
@@ -12212,7 +12248,7 @@
   /* suasana Hari Raya: Lebaran, Natal (23-31 Des), Tahun Baru (1-7 Jan), Imlek & Cap Go Meh Chinatown, Iduladha, Tahun Baru Islam, Nyepi, Waisak, 17 Agustus */
   function hiasHariRaya(s, t) {
     cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
-    var m = s.menit % 1440, malam = m >= 1080 || m < 340;
+    var m = s.menit % 1440, malam = gelap(m) > 0.35;
     var ev = s.evVis || {};
     var lebLvl = s.lebaran || ev.lebaran || 0;
     if (lebLvl === 1 || lebLvl === 2) {
@@ -12468,6 +12504,7 @@
   function gambar(s, t) {
     if (!cx) return;
     _sAdgTamu = s;
+    _matAktif = (s && s.matahari) || null;
     pulihKanvas();
     _geserRumahX = 0; _rumZm = 1; _rumX = 0; _rumY = 0;
     try {
@@ -12503,7 +12540,7 @@
     var cwCah = s && s.cuacaInfo;
     var hjCah = cwCah ? (cwCah.hujan || 0) : ((s && s.hujan) || 0);
     _cahayaAdegan.gp = gelap(mCah);
-    _cahayaAdegan.senja = (mCah >= 330 && mCah <= 430) || (mCah >= 990 && mCah <= 1125);
+    _cahayaAdegan.senja = sedangSenja(mCah);
     _cahayaAdegan.mendung = hjCah > 0 || !!(cwCah && (cwCah.mendung || 0) > 0.38);
     _cahayaAdegan.basah = hjCah > 0;
     if (s) s._dt = dt;

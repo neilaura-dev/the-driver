@@ -104,8 +104,9 @@
     if (fKp && fKp.kabId && fKp.kabId !== S.kota) return fKp.kabId;
     if (S && S.diri && S.diri.posisi === 'kos') return S.kota;
     if (S && S.hotelAktif && S.hotelAktif.kota && S.hotelAktif.kota !== S.kota) return S.hotelAktif.kota;
-    if (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) return S.ojek.lokasi.kabId;
+    if (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId && S.ojek.lokasi.kabId !== S.kota) return S.ojek.lokasi.kabId;
     if (S && S.travel && S.travel.di && S.travel.di !== S.kota) return S.travel.di;
+    if (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) return S.ojek.lokasi.kabId;
     return S && S.kota;
   }
   /* daerah terpencil: harga lebih mahal karena ongkos angkut dari ibu kota provinsi terdekat (+0% s/d +30%) */

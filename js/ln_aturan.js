@@ -543,15 +543,82 @@
     jp: 'JST', kr: 'KST', kp: 'KST', cn: 'CST', tw: 'CST', hk: 'HKT', mo: 'CST', sg: 'SGT', my: 'MYT', bn: 'BNT', ph: 'PHT',
     th: 'ICT', vn: 'ICT', kh: 'ICT', la: 'ICT', mm: 'MMT', bd: 'BST', 'in': 'IST', pk: 'PKT', ir: 'IRST',
     sa: 'AST', qa: 'AST', bh: 'AST', kw: 'AST', iq: 'AST', ye: 'AST', ae: 'GST', om: 'GST', tr: 'TRT',
-    gb: 'GMT', ie: 'GMT', is: 'GMT', pt: 'WET', gr: 'EET', fi: 'EET', ua: 'EET', ro: 'EET', bg: 'EET',
-    de: 'CET', fr: 'CET', it: 'CET', es: 'CET', nl: 'CET', ch: 'CET', at: 'CET', be: 'CET', pl: 'CET', cz: 'CET', dk: 'CET', no: 'CET', se: 'CET',
-    ru: 'MSK', au: 'AEST', us: 'EST', ca: 'EST', br: 'BRT', co: 'COT',
+    gb: 'GMT', ie: 'GMT', is: 'GMT', pt: 'WET', gr: 'EET', cy: 'EET', fi: 'EET', ee: 'EET', lv: 'EET', lt: 'EET', ua: 'EET', md: 'EET', ro: 'EET', bg: 'EET', lb: 'EET', ps: 'EET',
+    de: 'CET', fr: 'CET', it: 'CET', es: 'CET', nl: 'CET', ch: 'CET', at: 'CET', be: 'CET', pl: 'CET', cz: 'CET', sk: 'CET', hu: 'CET', hr: 'CET', si: 'CET', rs: 'CET', ba: 'CET', me: 'CET', al: 'CET', mk: 'CET', dk: 'CET', no: 'CET', se: 'CET', li: 'CET', lu: 'CET', mc: 'CET', sm: 'CET', va: 'CET', mt: 'CET', ad: 'CET',
+    ru: 'MSK', by: 'MSK', au: 'AEST', us: 'EST', ca: 'EST', br: 'BRT', co: 'COT',
     eg: 'EET', ly: 'EET', sd: 'CAT', ma: 'WAT', dz: 'CET', tn: 'CET', mr: 'GMT',
     ng: 'WAT', ne: 'WAT', bj: 'WAT', gh: 'GMT', ci: 'GMT', sn: 'GMT', ml: 'GMT', bf: 'GMT', gn: 'GMT', gw: 'GMT', sl: 'GMT', lr: 'GMT', tg: 'GMT', gm: 'GMT', cv: 'CVT',
     ke: 'EAT', tz: 'EAT', ug: 'EAT', et: 'EAT', so: 'EAT', dj: 'EAT', er: 'EAT', mg: 'EAT', km: 'EAT',
     rw: 'CAT', bi: 'CAT', ss: 'CAT', mw: 'CAT', mz: 'CAT', zm: 'CAT', zw: 'CAT', mu: 'MUT', sc: 'SCT',
     cd: 'WAT', cg: 'WAT', cm: 'WAT', ga: 'WAT', gq: 'WAT', td: 'WAT', cf: 'WAT', ao: 'WAT', st: 'GMT'
   };
+  /* Aturan Daylight Saving Time (DST) dunia nyata:
+     - Eropa (EU/UK/CH/NO/Balkan/UA/MD/LB/PS): Minggu terakhir Maret s/d sebelum Minggu terakhir Oktober (+1 jam). Islandia (is), Rusia (ru), Belarus (by), Turki (tr) tidak memakai DST.
+     - Mesir (eg): aktif lagi mulai 2023 (Jumat terakhir April s/d sebelum Jumat terakhir Oktober).
+     - AS & Kanada (us/ca): Minggu ke-2 Maret s/d sebelum Minggu ke-1 November.
+     - Australia (au, belahan selatan): Minggu ke-1 Oktober s/d sebelum Minggu ke-1 April.
+     - Iran (ir): memakai DST hingga 2022 (22 Mar s/d 21 Sep), dihapus sejak 2023. */
+  var DST_EU = {
+    de: 1, fr: 1, it: 1, es: 1, nl: 1, be: 1, ch: 1, at: 1, pl: 1, cz: 1, sk: 1, hu: 1, hr: 1, si: 1,
+    rs: 1, ba: 1, me: 1, al: 1, mk: 1, dk: 1, no: 1, se: 1, li: 1, lu: 1, mc: 1, sm: 1, va: 1, mt: 1, ad: 1,
+    gb: 1, ie: 1, pt: 1, gr: 1, cy: 1, bg: 1, ro: 1, fi: 1, ee: 1, lv: 1, lt: 1, ua: 1, md: 1, lb: 1, ps: 1
+  };
+  var TZ_SINGKAT_DST = {
+    gb: 'BST', ie: 'IST', pt: 'WEST',
+    de: 'CEST', fr: 'CEST', it: 'CEST', es: 'CEST', nl: 'CEST', ch: 'CEST', at: 'CEST', be: 'CEST', pl: 'CEST', cz: 'CEST', sk: 'CEST', hu: 'CEST', hr: 'CEST', si: 'CEST', rs: 'CEST', ba: 'CEST', me: 'CEST', al: 'CEST', mk: 'CEST', dk: 'CEST', no: 'CEST', se: 'CEST', li: 'CEST', lu: 'CEST', mc: 'CEST', sm: 'CEST', va: 'CEST', mt: 'CEST', ad: 'CEST',
+    gr: 'EEST', cy: 'EEST', bg: 'EEST', ro: 'EEST', fi: 'EEST', ee: 'EEST', lv: 'EEST', lt: 'EEST', ua: 'EEST', md: 'EEST', lb: 'EEST', ps: 'EEST', eg: 'EEST',
+    us: 'EDT', ca: 'EDT', au: 'AEDT', ir: 'IRDT'
+  };
+  function hariTerakhirBulan(y, m, dowTarget) {
+    var dt = new Date(Date.UTC(y, m, 0));
+    var diff = (dt.getUTCDay() - dowTarget + 7) % 7;
+    return dt.getUTCDate() - diff;
+  }
+  function hariKeNBulan(y, m, dowTarget, n) {
+    var dt = new Date(Date.UTC(y, m - 1, 1));
+    var diff = (dowTarget - dt.getUTCDay() + 7) % 7;
+    return 1 + diff + (n - 1) * 7;
+  }
+  function apakahDst(S, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    if (!neg || neg === 'id') return false;
+    var t = (S && S.hari != null && g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari) : null;
+    if (!t) return false;
+    var y = t.y, m = t.m, d = t.d;
+    if (DST_EU[neg]) {
+      if (m > 3 && m < 10) return true;
+      if (m === 3) return d >= hariTerakhirBulan(y, 3, 0);
+      if (m === 10) return d < hariTerakhirBulan(y, 10, 0);
+      return false;
+    }
+    if (neg === 'eg') {
+      if (y < 2023) return false;
+      if (m > 4 && m < 10) return true;
+      if (m === 4) return d >= hariTerakhirBulan(y, 4, 5);
+      if (m === 10) return d < hariTerakhirBulan(y, 10, 5);
+      return false;
+    }
+    if (neg === 'us' || neg === 'ca') {
+      if (m > 3 && m < 11) return true;
+      if (m === 3) return d >= hariKeNBulan(y, 3, 0, 2);
+      if (m === 11) return d < hariKeNBulan(y, 11, 0, 1);
+      return false;
+    }
+    if (neg === 'au') {
+      if (m > 10 || m < 4) return true;
+      if (m === 10) return d >= hariKeNBulan(y, 10, 0, 1);
+      if (m === 4) return d < hariKeNBulan(y, 4, 0, 1);
+      return false;
+    }
+    if (neg === 'ir') {
+      if (y > 2022) return false;
+      if (m > 3 && m < 9) return true;
+      if (m === 3) return d >= 22;
+      if (m === 9) return d < 22;
+      return false;
+    }
+    return false;
+  }
   var RE_WITA_PROV = /^(Bali|Nusa Tenggara|NTB|NTT|Kalimantan\s*(Timur|Selatan|Utara)|Kaltim|Kalsel|Kaltara|Sulawesi|Sulsel|Sulbar|Sultra|Sulteng|Sulut|Gorontalo)/i;
   var RE_WIT_PROV = /^(Maluku|Malut|Papua)/i;
   function zonaWaktu(S, lonOpt, negOpt) {
@@ -570,12 +637,14 @@
       if (lon == null) return 7;
       return lon >= 131 ? 9 : lon >= 114.4 ? 8 : 7;
     }
-    return TZ_NEGARA[neg] != null ? TZ_NEGARA[neg] : 7;
+    var baseTz = TZ_NEGARA[neg] != null ? TZ_NEGARA[neg] : 7;
+    return baseTz + (apakahDst(S, neg) ? 1 : 0);
   }
   function labelZonaWaktu(S, lonOpt, negOpt) {
     var neg = negOpt || negaraAktif(S) || 'id';
     var tz = zonaWaktu(S, lonOpt, neg);
     if (neg === 'id') return tz === 9 ? 'WIT' : tz === 8 ? 'WITA' : 'WIB';
+    if (apakahDst(S, neg) && TZ_SINGKAT_DST[neg]) return TZ_SINGKAT_DST[neg];
     var sg = TZ_SINGKAT[neg];
     if (sg) return sg;
     var jamInt = Math.trunc(tz);
@@ -985,7 +1054,11 @@
     var nomRp = (+rpJml || 0) * (opsi.pakaiIndeks ? indeksHargaNegara(S, info.neg) : 1);
     return formatNominalLokal(dariRupiah(S, nomRp, info), info);
   }
-  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)_/.test(String(w.kabId))); }
+  function rumahDiLN(S) {
+    var w = S && S.rumah && S.rumah.wilayah;
+    var kb = (w && w.kabId) || (S && S.kota);
+    return !!(kb && negaraKab(kb) !== 'id');
+  }
   function pindahKe(S, kab, kec) {
     if (g.KK_WILAYAH && S.ojek) { S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kab, kec); if (S.diri) S.diri.posisi = 'kedai'; }
   }
@@ -1098,9 +1171,13 @@
     return 'Pemegang paspor RI dengan bebas visa tidak boleh bekerja di ' + infoNegaraLn(S.ln.neg).nama + ' (ojol/taksi daring butuh izin kerja & lisensi setempat).';
   }
   function rumahJauh(S) {
-    if (!diLN(S)) return null;
-    if (rumahDiLN(S)) return null;
-    return '🏠 Rumahmu ada di Indonesia. Untuk pulang pakai Layanan Warga → Imigrasi → pos lintas batas (atau pindahkan domisili lewat Info Lokasi).';
+    var kabRumah = (S && S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || (S && S.kota) || '';
+    var negRumah = negaraKab(kabRumah) || 'id';
+    var negAkt = negaraAktif(S) || 'id';
+    if (negAkt === negRumah) return null;
+    var nmRumah = negRumah === 'id' ? 'Indonesia' : infoNegaraLn(negRumah).nama;
+    var nmAkt = negAkt === 'id' ? 'Indonesia' : infoNegaraLn(negAkt).nama;
+    return '🏠 Hunianmu ada di ' + nmRumah + ', sedangkan kamu sedang berada di ' + nmAkt + '. Sewa kos/apartemen atau beli rumah di sini dulu.';
   }
 
   function sinkronNegaraLokasi(S, kabId) {
@@ -1640,7 +1717,7 @@
     daftarBankNegara: daftarBankNegara, daftarRekeningBankNegara: daftarRekeningBankNegara, bankLnAktif: bankLnAktif, pilihBankLn: pilihBankLn, transferAntarBankLn: transferAntarBankLn,
     estimasiTukarBankKeLn: estimasiTukarBankKeLn, transferBankIndoKeBankLn: transferBankIndoKeBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet, saldoTabunganBankLn: saldoTabunganBankLn, tabunganBankLn: tabunganBankLn,
     estimasiBayarLintasMata: estimasiBayarLintasMata, bayarLangsungLintasBank: bayarLangsungLintasBank, setorDompetLokalKeBankLain: setorDompetLokalKeBankLain, daftarBankSumberBayar: daftarBankSumberBayar,
-    zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, indeksHargaNegara: indeksHargaNegara,
+    zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, apakahDst: apakahDst, indeksHargaNegara: indeksHargaNegara,
     UMR_LOKAL_SERI: UMR_LOKAL_SERI, TARIF_TRAVEL_LOKAL: TARIF_TRAVEL_LOKAL, tahunGame: tahunGame,
     umrIndoRef: umrIndoRef, faktorTahunHargaNegara: faktorTahunHargaNegara, umrNegara: umrNegara,
     faktorGajiNegara: faktorGajiNegara, tarifTravelNegara: tarifTravelNegara,
