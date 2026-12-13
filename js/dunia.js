@@ -61,9 +61,11 @@
     /* Sahel Afrika Barat (Mali, Burkina Faso, Niger) */
     ml: [30, 5], bf: [29, 5], ne: [31, 6],
     /* Tanduk Afrika & Sahara Chad */
-    et: [19, 3], so: [29, 4], dj: [31, 5], er: [24, 5], td: [31, 6] };
+    et: [19, 3], so: [29, 4], dj: [31, 5], er: [24, 5], td: [31, 6],
+    /* Afrika Selatan (Belahan Bumi Selatan: Des–Feb Musim Panas, Jun–Agu Musim Dingin) */
+    za: [18, 6], na: [20, 7], bw: [21, 7], sz: [19, 5], ls: [12, 8] };
   /* P562: negara dengan pegunungan Alpen/tinggi (salju musim dingin lebih sering) */
-  var ALPEN_NEG = { de: 1, at: 1, ch: 1, it: 1, si: 1, li: 1, fr: 1, jp: 1, cn: 1, kz: 1, kg: 1, np: 1, tr: 1, ge: 1, am: 1, az: 1, ir: 1, af: 1, pl: 1, cz: 1, sk: 1, ro: 1, bg: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, gr: 1, hu: 1, kr: 1 };
+  var ALPEN_NEG = { de: 1, at: 1, ch: 1, it: 1, si: 1, li: 1, fr: 1, jp: 1, cn: 1, kz: 1, kg: 1, np: 1, tr: 1, ge: 1, am: 1, az: 1, ir: 1, af: 1, pl: 1, cz: 1, sk: 1, ro: 1, bg: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, gr: 1, hu: 1, kr: 1, ls: 1, za: 1 };
   function musimTropisLabel(m) { return (m >= 11 || m <= 3) ? 'Musim hujan' : (m >= 6 && m <= 9) ? 'Musim kemarau' : 'Pancaroba'; }
   function musimEmpatLabel(m, belSel) {
     if (belSel) {

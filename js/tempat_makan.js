@@ -310,6 +310,12 @@
       nama: { warkop: 'Nganda & Café Kongo', coffeeshop: 'Cameroon Highlands Coffee', nasgor: 'Funge & Plantain Grill', bakso: 'Moambe & Saka-Saka', padang: 'Maquis & Ndolé House', warteg: 'Braise & Beignet Stall', soto: 'Mbongo & Pepper Broth', sate: 'Soya & Poisson Braisé', geprek: 'Poulet DG & Alloco', khas: 'Kuliner Khas Afrika Tengah' },
       ket: { warkop: 'Kopi Kamerun, Beignet, Haricots & Jus Jahe', warteg: 'Ikan bakar, Chikwangue & Plantain 24 jam', padang: 'Restoran Ndolé, Poulet Moambe & Funge' },
       menu: { kopi: 'Cameroon Arabica Black', kopisusu: 'Spiced Café au Lait', tehpanas: 'Thé Citronnelle (Serai)', esteh: 'Jus Gingembre (Jahe Dingin)', gorengan: 'Beignets Haricots & Makala', mierebus: 'Mbongo Tchobi (Sup Rempah Hitam)', miegoreng: 'Plantain Goreng & Saus Pedas', rotibakar: 'Chikwangue & Ikan Asap', nasgor: 'Poulet DG (Ayam Plantain Kamerun)', nasgorspesial: 'Ndolé Udang & Daging Sapi', rendang: 'Poulet Moambe / Nyembwe', ayampop: 'Funge & Muamba de Galinha Angola', bakso: 'Saka-Saka / Pondu & Ikan', baksourat: 'Calulu Ikan São Tomé', sotoayam: 'Bouillon de Carpe Kongo', sateayam: 'Soya Beef & Poisson Braisé', geprek: 'Liboke Ikan & Ayam Bakar' }
+    },
+    afrika_selatan: {
+      mm: ['Shoprite / Checkers', 'Pick n Pay / Spar'],
+      nama: { warkop: 'Rooibos & Rusks Café', coffeeshop: 'Cape Town Espresso Roastery', nasgor: 'Cape Malay Curry House', bakso: 'Potjiekos & Pap Kitchen', padang: 'Braai & Shisa Nyama', warteg: 'Bunny Chow & Gatsby Corner', soto: 'Oxtail & Chakalaka Bowl', sate: 'Boerewors & Kapana Grill', geprek: 'Peri-Peri & Shisa Nyama', khas: 'Kuliner Khas Afrika Selatan' },
+      ket: { warkop: 'Teh Rooibos, Flat White, Rusks & Vetkoek hangat', warteg: 'Bunny Chow Durban, Gatsby & Pap Chakalaka', padang: 'Braai Shisa Nyama, Bobotie Cape Malay & Seswaa' },
+      menu: { kopi: 'Cape Town Flat White', kopisusu: 'Red Espresso Rooibos Latte', tehpanas: 'South African Rooibos Tea', esteh: 'Iced Rooibos Peach Tea', gorengan: 'Vetkoek & Biltong Chips', mierebus: 'Potjiekos (Semur Panci Besi)', miegoreng: 'Gatsby Sandwich Cape Town', rotibakar: 'Boerewors Roll & Chakalaka', nasgor: 'Durban Bunny Chow (Kari Roti)', nasgorspesial: 'Cape Malay Bobotie & Nasi Kuning', rendang: 'Seswaa (Daging Sapi Suwir Botswana)', ayampop: 'Peri-Peri Flame-Grilled Chicken', bakso: 'Pap & Braai Beef Stew', baksourat: 'Maluti Lamb Potjie (Lesotho)', sotoayam: 'Cape Malay Bredie Soup', sateayam: 'Shisa Nyama & Kapana Grill Namibia', geprek: 'Braai Lamb Chops & Sosaties' }
     }
   };
   function profilKuliner(neg) {
@@ -334,6 +340,7 @@
     if (/^(ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv)$/.test(neg)) return PROFIL_LN.afrika_barat;
     if (/^(ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw)$/.test(neg)) return PROFIL_LN.afrika_timur;
     if (/^(cd|cg|cm|ga|gq|td|cf|st|ao)$/.test(neg)) return PROFIL_LN.afrika_tengah;
+    if (/^(za|na|bw|sz|ls)$/.test(neg)) return PROFIL_LN.afrika_selatan;
     return PROFIL_LN.eropa_timur;
   }
 

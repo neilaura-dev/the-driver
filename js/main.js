@@ -2080,14 +2080,17 @@
   function bukaPopupValasBenua(step, val) {
     var LN = window.KK_LN; if (!LN) return;
     var semuaNegMap = LN.NEGARA || {};
-    var semuaKeys = Object.keys(semuaNegMap).concat(['sg']).filter(function (v, idx, arr) { return v !== 'id' && arr.indexOf(v) === idx; });
+    var semuaBankMap = LN.BANK_DUNIA || {};
+    var semuaKeys = Object.keys(semuaNegMap).concat(Object.keys(semuaBankMap)).concat(['sg']).filter(function (v, idx, arr) { return v !== 'id' && arr.indexOf(v) === idx; });
     if (step === 'benua') {
-      var jmlAsia = semuaKeys.filter(function (k) { return !/^eropa_/.test(regionDariNegara(k)); }).length;
+      var jmlAsia = semuaKeys.filter(function (k) { return /^asia_/.test(regionDariNegara(k)); }).length;
       var jmlEur = semuaKeys.filter(function (k) { return /^eropa_/.test(regionDariNegara(k)); }).length;
+      var jmlAfr = semuaKeys.filter(function (k) { return /^afrika_/.test(regionDariNegara(k)); }).length;
       bukaLembar('valasPop', kepala('🌍 Valas & Bank Dunia', 'Pilih benua untuk melihat daftar negara & 5 bank asli', '', '<button type="button" class="chip-tombol" data-app="bank">‹ Bank</button>') +
         '<div class="grid-2">' +
         '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:asia"><div><span class="ki-tag milik">' + jmlAsia + ' negara</span><b>🌏 Asia &amp; Timur Tengah</b></div></button>' +
-        '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:eropa"><div><span class="ki-tag milik">' + jmlEur + ' negara</span><b>🌍 Eropa</b></div></button></div>');
+        '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:eropa"><div><span class="ki-tag milik">' + jmlEur + ' negara</span><b>🌍 Eropa</b></div></button>' +
+        '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:afrika"><div><span class="ki-tag milik">' + jmlAfr + ' negara</span><b>🌍 Afrika</b></div></button></div>');
       return;
     }
     if (step === 'region') {
@@ -16516,7 +16519,8 @@
     gn: '🇬🇳 Guinea', gw: '🇬🇼 Guinea-Bissau', sl: '🇸🇱 Sierra Leone', lr: '🇱🇷 Liberia', tg: '🇹🇬 Togo', bj: '🇧🇯 Benin', gm: '🇬🇲 Gambia', cv: '🇨🇻 Tanjung Verde',
     ke: '🇰🇪 Kenya', tz: '🇹🇿 Tanzania', ug: '🇺🇬 Uganda', et: '🇪🇹 Ethiopia', rw: '🇷🇼 Rwanda', bi: '🇧🇮 Burundi', so: '🇸🇴 Somalia', dj: '🇩🇯 Djibouti', er: '🇪🇷 Eritrea', ss: '🇸🇸 Sudan Selatan',
     mg: '🇲🇬 Madagaskar', mu: '🇲🇺 Mauritius', km: '🇰🇲 Komoro', sc: '🇸🇨 Seychelles', mw: '🇲🇼 Malawi', mz: '🇲🇿 Mozambik', zm: '🇿🇲 Zambia', zw: '🇿🇼 Zimbabwe',
-    cd: '🇨🇩 RD Kongo', cg: '🇨🇬 Rep. Kongo', cm: '🇨🇲 Kamerun', ga: '🇬🇦 Gabon', gq: '🇬🇶 Guinea Khatulistiwa', td: '🇹🇩 Chad', cf: '🇨🇫 Rep. Afrika Tengah', st: '🇸🇹 São Tomé', ao: '🇦🇴 Angola'
+    cd: '🇨🇩 RD Kongo', cg: '🇨🇬 Rep. Kongo', cm: '🇨🇲 Kamerun', ga: '🇬🇦 Gabon', gq: '🇬🇶 Guinea Khatulistiwa', td: '🇹🇩 Chad', cf: '🇨🇫 Rep. Afrika Tengah', st: '🇸🇹 São Tomé', ao: '🇦🇴 Angola',
+    za: '🇿🇦 Afrika Selatan', na: '🇳🇦 Namibia', bw: '🇧🇼 Botswana', sz: '🇸🇿 Eswatini', ls: '🇱🇸 Lesotho'
   };
   var NEGARA_URUT_PETA = Object.keys(NEGARA_LABEL_PETA);
   window.KK_NEGARA_LABEL = function (nk) { return labelNegaraPeta(nk); };

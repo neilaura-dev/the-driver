@@ -2302,7 +2302,21 @@
     ao_luanda: { nama: 'Luanda & M\'banza-Kongo (Ibu Kota Angola)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'metropolis', ramai: 1.72, ket: 'Marginal Luanda, Ilha de Luanda & Air Terjun Kalandula' },
     ao_cabinda: { nama: 'Cabinda (Enklave Utara Angola)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'pelabuhan', ramai: 1.28, ket: 'Pelabuhan Minyak Cabinda & Hutan Maiombe' },
     ao_benguela: { nama: 'Benguela, Lobito & Huambo (Angola Tengah)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'pelabuhan', ramai: 1.44, ket: 'Pelabuhan Lobito & Koridor Kereta Benguela ↔ Katanga' },
-    ao_lubango: { nama: 'Lubango, Namibe & Ondjiva (Angola Selatan)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'gunung', ramai: 1.34, ket: 'Serra da Leba Pass, Gurun Namib & Gerbang Santa Clara ↔ Namibia' }
+    ao_lubango: { nama: 'Lubango, Namibe & Ondjiva (Angola Selatan)', pulau: 'Luar Negeri', prov: 'Angola', tema: 'gunung', ramai: 1.34, ket: 'Serra da Leba Pass, Gurun Namib & Gerbang Santa Clara ↔ Namibia' },
+    /* === AFRIKA SELATAN (5 NEGARA — PENUTUP 54/54 AFRIKA) === */
+    za_pretoria: { nama: 'Pretoria & Johannesburg (Gauteng Afrika Selatan)', pulau: 'Luar Negeri', prov: 'Afrika Selatan', tema: 'metropolis', ramai: 1.94, ket: 'Union Buildings, Sandton CBD, Soweto & Bandara O.R. Tambo' },
+    za_polokwane: { nama: 'Polokwane, Musina & Kruger (Limpopo–Mpumalanga)', pulau: 'Luar Negeri', prov: 'Afrika Selatan', tema: 'mulus', ramai: 1.56, ket: 'Taman Nasional Kruger, Blyde River Canyon & Gerbang Zimbabwe/Mozambik' },
+    za_durban: { nama: 'Durban, Pietermaritzburg & Drakensberg (KwaZulu-Natal)', pulau: 'Luar Negeri', prov: 'Afrika Selatan', tema: 'pelabuhan', ramai: 1.72, ket: 'Golden Mile, Pelabuhan Durban, Pegunungan Drakensberg & Sani Pass' },
+    za_capetown: { nama: 'Cape Town, Garden Route & Gqeberha (Western/Eastern Cape)', pulau: 'Luar Negeri', prov: 'Afrika Selatan', tema: 'pantai', ramai: 1.88, ket: 'Table Mountain, V&A Waterfront, Tanjung Harapan & Garden Route' },
+    za_bloemfontein: { nama: 'Bloemfontein, Kimberley & Upington (Free State–Karoo)', pulau: 'Luar Negeri', prov: 'Afrika Selatan', tema: 'mulus', ramai: 1.48, ket: 'Ibu Kota Yudisial, Kimberley Big Hole & Gerbang Lesotho/Botswana/Namibia' },
+    na_windhoek: { nama: 'Windhoek & Gobabis (Ibu Kota Namibia)', pulau: 'Luar Negeri', prov: 'Namibia', tema: 'kotaBesar', ramai: 1.46, ket: 'Christuskirche, Dataran Tinggi Khomas & Trans-Kalahari ↔ Botswana' },
+    na_walvisbay: { nama: 'Walvis Bay, Swakopmund & Skeleton Coast (Namibia)', pulau: 'Luar Negeri', prov: 'Namibia', tema: 'pelabuhan', ramai: 1.36, ket: 'Pelabuhan Atlantik, Dune 7 Gurun Namib & Skeleton Coast' },
+    na_oshakati: { nama: 'Oshakati, Etosha NP & Katima Mulilo (Namibia Utara)', pulau: 'Luar Negeri', prov: 'Namibia', tema: 'mulus', ramai: 1.32, ket: 'Taman Nasional Etosha, Jalur Zambezi & Gerbang Angola/Zambia' },
+    na_luderitz: { nama: 'Keetmanshoop, Sossusvlei & Lüderitz (Namibia Selatan)', pulau: 'Luar Negeri', prov: 'Namibia', tema: 'tanah', ramai: 1.24, ket: 'Bukit Pasir Sossusvlei UNESCO, Fish River Canyon & Gerbang Afrika Selatan' },
+    bw_gaborone: { nama: 'Gaborone, Lobatse & Palapye (Ibu Kota Botswana)', pulau: 'Luar Negeri', prov: 'Botswana', tema: 'kotaBesar', ramai: 1.52, ket: 'Three Dikgosi Monument, Tambang Berlian Jwaneng & Gerbang Afrika Selatan' },
+    bw_francistown: { nama: 'Francistown, Maun (Okavango) & Kasane (Botswana Utara)', pulau: 'Luar Negeri', prov: 'Botswana', tema: 'mulus', ramai: 1.44, ket: 'Delta Okavango UNESCO, Taman Nasional Chobe & Jembatan Kazungula' },
+    sz_mbabane: { nama: 'Mbabane, Lobamba & Manzini (Kerajaan Eswatini)', pulau: 'Luar Negeri', prov: 'Eswatini', tema: 'bukit', ramai: 1.34, ket: 'Lembah Ezulwini, Istana Kerajaan Lobamba & Hlane Royal NP' },
+    ls_maseru: { nama: 'Maseru, Leribe & Sani Top (Kerajaan Lesotho)', pulau: 'Luar Negeri', prov: 'Lesotho', tema: 'gunung', ramai: 1.36, ket: 'Kerajaan di Atas Awan, Thaba-Bosiu & Resor Salju Afriski Maluti' }
   };
   /* ruas: a-b dua arah. km jalan, tol golongan I (Rp), laut = penyeberangan kapal */
   var RUAS = [
@@ -5768,7 +5782,33 @@
     { a: 'cd_lubumbashi', b: 'zm_copperbelt', km: 225, tol: 15000, jalan: 'Lubumbashi–Kasumbalesa ↔ Chingola–Kitwe–Ndola Highway', kondisi: 'mulus' },
     { a: 'ao_luanda', b: 'ao_benguela', km: 540, tol: 0, jalan: 'Angola EN100 Coastal Highway (Luanda–Sumbe–Lobito–Benguela)', kondisi: 'mulus' },
     { a: 'ao_benguela', b: 'cd_lubumbashi', km: 1680, tol: 0, jalan: 'Lobito–Huambo–Luena ↔ Dilolo–Kolwezi–Lubumbashi Corridor', kondisi: 'tanah' },
-    { a: 'ao_benguela', b: 'ao_lubango', km: 355, tol: 0, jalan: 'Benguela–Serra da Leba–Lubango–Namibe Highway', kondisi: 'bukit' }
+    { a: 'ao_benguela', b: 'ao_lubango', km: 355, tol: 0, jalan: 'Benguela–Serra da Leba–Lubango–Namibe Highway', kondisi: 'bukit' },
+    /* === AFRIKA SELATAN (5 NEGARA — JARINGAN TRANS-AFRIKA CAPE TO CAIRO) === */
+    { a: 'zw_bulawayo', b: 'za_polokwane', km: 395, tol: 42000, jalan: 'TAH-4 Cairo–Cape Town (Bulawayo–Beitbridge ↔ Musina–Polokwane N1)', kondisi: 'mulus' },
+    { a: 'mz_maputo', b: 'za_polokwane', km: 385, tol: 48000, jalan: 'EN4 / N4 Maputo Corridor (Maputo–Lebombo ↔ Komatipoort–Mbombela–Polokwane)', kondisi: 'tol' },
+    { a: 'mz_maputo', b: 'sz_mbabane', km: 215, tol: 18000, jalan: 'EN2 / MR3 Highway (Maputo–Namaacha ↔ Lomahasha–Mbabane Eswatini)', kondisi: 'mulus' },
+    { a: 'za_polokwane', b: 'za_pretoria', km: 265, tol: 65000, jalan: 'South Africa N1 Toll Highway (Polokwane–Pretoria–Johannesburg)', kondisi: 'tol' },
+    { a: 'za_pretoria', b: 'sz_mbabane', km: 360, tol: 45000, jalan: 'N4 / N17 / MR3 Highway (Pretoria–Oshoek ↔ Ngwenya–Mbabane)', kondisi: 'tol' },
+    { a: 'sz_mbabane', b: 'za_durban', km: 390, tol: 38000, jalan: 'MR3 / N2 Highway (Mbabane–Lavumisa ↔ Golela–Richards Bay–Durban)', kondisi: 'mulus' },
+    { a: 'za_pretoria', b: 'za_durban', km: 595, tol: 145000, jalan: 'South Africa N3 Toll Corridor (Johannesburg–Pietermaritzburg–Durban)', kondisi: 'tol' },
+    { a: 'za_pretoria', b: 'za_bloemfontein', km: 455, tol: 95000, jalan: 'South Africa N1 Highway (Pretoria–Johannesburg–Bloemfontein)', kondisi: 'tol' },
+    { a: 'za_bloemfontein', b: 'ls_maseru', km: 140, tol: 0, jalan: 'South Africa N8 Highway (Bloemfontein–Maseru Bridge ↔ Maseru Lesotho)', kondisi: 'mulus' },
+    { a: 'ls_maseru', b: 'za_durban', km: 485, tol: 35000, jalan: 'Maluti Highlands–Sani Pass / Drakensberg–Pietermaritzburg–Durban', kondisi: 'bukit' },
+    { a: 'za_bloemfontein', b: 'za_capetown', km: 1005, tol: 88000, jalan: 'TAH-4 South Africa N1 (Bloemfontein–Great Karoo–Paarl–Cape Town)', kondisi: 'tol' },
+    { a: 'za_durban', b: 'za_capetown', km: 1635, tol: 72000, jalan: 'South Africa N2 Coastal & Garden Route (Durban–East London–Gqeberha–Knysna–Cape Town)', kondisi: 'mulus' },
+    { a: 'za_pretoria', b: 'bw_gaborone', km: 345, tol: 42000, jalan: 'N4 / A1 Platinum Highway (Pretoria–Rustenburg–Kopfontein ↔ Tlokweng–Gaborone)', kondisi: 'tol' },
+    { a: 'za_bloemfontein', b: 'bw_gaborone', km: 560, tol: 0, jalan: 'N18 / A1 Highway (Bloemfontein–Kimberley–Mahikeng ↔ Ramatlabama–Lobatse–Gaborone)', kondisi: 'mulus' },
+    { a: 'bw_gaborone', b: 'bw_francistown', km: 435, tol: 0, jalan: 'Botswana A1 Highway (Gaborone–Palapye–Francistown)', kondisi: 'mulus' },
+    { a: 'bw_francistown', b: 'zw_bulawayo', km: 195, tol: 0, jalan: 'A1 / A7 Highway (Francistown–Ramokgwebana ↔ Plumtree–Bulawayo)', kondisi: 'mulus' },
+    { a: 'bw_francistown', b: 'zm_livingstone', km: 510, tol: 22000, jalan: 'A33 Highway (Francistown–Nata–Kasane–Jembatan 4 Negara Kazungula ↔ Livingstone)', kondisi: 'mulus' },
+    { a: 'bw_francistown', b: 'na_windhoek', km: 1180, tol: 0, jalan: 'Trans-Kalahari Corridor (Francistown–Maun Okavango–Ghanzi–Mamuno ↔ Buitepos–Gobabis–Windhoek)', kondisi: 'mulus' },
+    { a: 'ao_lubango', b: 'na_oshakati', km: 390, tol: 0, jalan: 'TAH-3 Tripoli–Windhoek–Cape Town (Lubango–Ondjiva–Santa Clara ↔ Oshikango–Oshakati)', kondisi: 'mulus' },
+    { a: 'zm_livingstone', b: 'na_oshakati', km: 920, tol: 0, jalan: 'Trans-Caprivi / Walvis Bay Corridor (Livingstone–Sesheke ↔ Katima Mulilo–Rundu–Oshakati)', kondisi: 'mulus' },
+    { a: 'na_oshakati', b: 'na_windhoek', km: 715, tol: 0, jalan: 'Namibia B1 Highway (Oshakati–Etosha–Otjiwarongo–Windhoek)', kondisi: 'mulus' },
+    { a: 'na_windhoek', b: 'na_walvisbay', km: 395, tol: 0, jalan: 'Namibia B2 Atlantic Highway (Windhoek–Okahandja–Swakopmund–Walvis Bay)', kondisi: 'mulus' },
+    { a: 'na_windhoek', b: 'na_luderitz', km: 495, tol: 0, jalan: 'Namibia B1 / B4 Highway (Windhoek–Keetmanshoop–Sossusvlei–Lüderitz)', kondisi: 'mulus' },
+    { a: 'na_luderitz', b: 'za_capetown', km: 985, tol: 25000, jalan: 'TAH-3 Namibia B1 / South Africa N7 (Keetmanshoop–Noordoewer ↔ Vioolsdrif–Springbok–Cape Town)', kondisi: 'mulus' },
+    { a: 'na_luderitz', b: 'za_bloemfontein', km: 945, tol: 0, jalan: 'Namibia B3 / South Africa N10–N8 (Keetmanshoop–Ariamsvlei ↔ Nakop–Upington–Kimberley–Bloemfontein)', kondisi: 'mulus' }
   ];
   /* 5 level kecepatan mobil: 1 (0-25), 2 (25-50), 3 (50-75), 4 (75-100), 5 (100 - top speed asli mobil) */
   var GIGI = [

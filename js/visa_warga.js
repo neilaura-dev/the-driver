@@ -195,7 +195,9 @@
     dj: 'dj_djibouti', er: 'er_asmara', ss: 'ss_juba', mg: 'mg_antananarivo', mu: 'mu_portlouis', km: 'km_moroni', sc: 'sc_victoria',
     mw: 'mw_lilongwe', mz: 'mz_maputo', zm: 'zm_lusaka', zw: 'zw_harare',
     /* Afrika Tengah */
-    cd: 'cd_kinshasa', cg: 'cg_brazzaville', cm: 'cm_yaounde', ga: 'ga_libreville', gq: 'gq_malabo', td: 'td_ndjamena', cf: 'cf_bangui', st: 'st_saotome', ao: 'ao_luanda'
+    cd: 'cd_kinshasa', cg: 'cg_brazzaville', cm: 'cm_yaounde', ga: 'ga_libreville', gq: 'gq_malabo', td: 'td_ndjamena', cf: 'cf_bangui', st: 'st_saotome', ao: 'ao_luanda',
+    /* Afrika Selatan */
+    za: 'za_pretoria', na: 'na_windhoek', bw: 'bw_gaborone', sz: 'sz_mbabane', ls: 'ls_maseru'
   };
   var EKO_KHUSUS = {
     sg: { umk: 26000000, kos: 6500000, makan: 75000 },
