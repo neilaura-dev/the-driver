@@ -6509,6 +6509,44 @@
     return S.motor ? 'motor' : S.mobil ? 'mobil' : 'jalan';
   }
   function rumahJauhAny() { return (window.KK_SG && window.KK_SG.rumahJauh(S)) || (window.KK_LN && window.KK_LN.rumahJauh(S)) || (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.kunciPulang(S)) || null; }
+  /* P626: Tombol Rumah / Pulang pintar — jika tidak ada rumah/kos di kota saat ini, langsung buka menu Beli Rumah / Sewa Kos di kota ini (tidak balik ke kota asal) */
+  function aksiTombolPulang(dariHomeBar) {
+    if (!S) return;
+    if (S.kerjaRun) return toast('Sedang bekerja di kantor sampai pukul ' + (S.kerjaRun.pulang || 17) + '.00.', 2000);
+    if (S.transit) return toast('Sedang dalam perjalanan, tunggu sampai tiba dulu.', 2000);
+    if (S.travel && S.travel.aktif && S.travel.trip) return toast('Selesaikan perjalanan di jalan dulu sebelum pulang atau cari hunian.', 2400);
+    var kAkt = kotaAktifSekarang();
+    var diKotaLain = !!(kAkt && S.kota && kAkt !== S.kota);
+    if (diKotaLain) {
+      var daftarR = (PROPERTI && PROPERTI.daftarRumah) ? PROPERTI.daftarRumah(S) : (S.properti && S.properti.rumah ? [S.properti.rumah] : []);
+      var punyaRumahDiSini = daftarR.some(function (r) { return r && r.kota === kAkt; });
+      var nmKota = (RUTE && RUTE.nama) ? RUTE.nama(kAkt) : kAkt;
+      app.kotaProp = kAkt;
+      app.propTab = punyaRumahDiSini ? 'milik' : 'sewa';
+      app.pesan = punyaRumahDiSini
+        ? ('Kamu punya rumah milik sendiri di ' + nmKota + '. Pilih Pindah untuk menempatinya.')
+        : ('Kamu belum punya rumah/kos di ' + nmKota + '. Silakan sewa kos/apartemen atau beli rumah langsung di sini!');
+      app.salah = false;
+      tutupLembar();
+      return bukaHP('properti');
+    }
+    var rj = rumahJauhAny();
+    if (rj) {
+      app.kotaProp = kAkt || S.kota;
+      app.propTab = 'sewa';
+      app.pesan = 'Kamu belum punya hunian di sini. Silakan sewa kos/apartemen atau beli rumah langsung!';
+      app.salah = false;
+      tutupLembar();
+      return bukaHP('properti');
+    }
+    if (S.travel && S.travel.aktif) return toast('Tekan Selesai di panel travel dulu.', 2200);
+    if (dariHomeBar && S.diri.posisi === 'kos') {
+      if (S.usaha.berhentiSewa) return toast('Kamu sudah berada di ' + DIRI.tempat(S) + '.', 1800);
+      return pindah('kedai');
+    }
+    tutupLembar();
+    return pindah('kos', true);
+  }
   function htmlLn() {
     var LN = window.KK_LN; if (!LN) return '';
     var ln = LN.siapkan(S), h = '<h3 class="subjudul">🛂 Lintas Batas Darat & Feri · ASEAN, Asia Selatan, Timur Tengah & Arab Saudi</h3>';
@@ -15746,7 +15784,7 @@
     else if (nama === 'tidurMalam') return tidurMalam();
     else if (nama === 'inapMenu') return aksiOjek('inapMenu');
     else if (nama === 'bangun') { S.diri.bangun = Math.max(240, Math.min(720, S.diri.bangun + +nilai)); perbaruiAksi(); return; }
-    else if (nama === 'pulang') { var rjA = rumahJauhAny(); if (rjA) return toast(rjA, 3600); tutupLembar(); return pindah('kos', true); }
+    else if (nama === 'pulang') return aksiTombolPulang(false);
     else if (nama === 'narik') return mulaiNarik();
     else if (nama === 'gocar') return mulaiNarik((nilai === '1' || nilai === 'auto') ? 'auto' : nilai, 'mobil');
     else if (nama === 'pilihKendNarik') {
@@ -18016,19 +18054,12 @@
     };
     if ($('b-home')) $('b-home').onclick = function () {
       if (!S) return;
-    S._apkAktif = app.nama || 'beranda';
-    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
-      app.nama = 'beranda';
-      toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
-    }
-      var rjSg = S.diri.posisi !== 'kos' && rumahJauhAny(); if (rjSg) return toast(rjSg, 3600);
-      if (S.kerjaRun) return toast('Sedang bekerja di kantor sampai pukul ' + (S.kerjaRun.pulang || 17) + '.00.', 2000);
-      if (S.travel && S.travel.aktif) return toast(S.travel.di === S.kota && S.travel.status === 'tunggu' ? 'Tekan Selesai di panel travel dulu.' : 'Kamu sedang travel di ' + RUTE.nama(S.travel.di) + '. Selesaikan dulu perjalanannya.', 2400);
-      if (S.diri.posisi === 'kos') {
-        if (S.usaha.berhentiSewa) return toast('Kamu sudah berada di ' + DIRI.tempat(S) + '.', 1800);
-        pindah('kedai');
+      S._apkAktif = app.nama || 'beranda';
+      if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+        app.nama = 'beranda';
+        toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
       }
-      else pindah('kos', true);
+      return aksiTombolPulang(true);
     };
     $('travel-panel').onclick = function (e) {
       var ak = e.target.closest('[data-aksi]'); if (ak) { e.stopPropagation(); var ap = ak.dataset.aksi.split(':'); return aksiHP(ap[0], ap.slice(1).join(':')); }
@@ -18500,7 +18531,7 @@
       if ((b = e.target.closest('[data-ojek]'))) return aksiOjek(b.dataset.ojek); /* P415: tombol Berangkat di popup Warkop/Kafe */
       if ((b = e.target.closest('[data-hud]'))) { var hu = b.dataset.hud.split(':'); return aksiHud(hu[0], hu.slice(1).join(':')); }
       if ((b = e.target.closest('[data-besok]'))) return besok();
-      if ((b = e.target.closest('[data-pulang]'))) { var rjB = rumahJauhAny(); if (rjB) return toast(rjB, 3600); tutupLembar(); return pindah('kos', true); }
+      if ((b = e.target.closest('[data-pulang]'))) return aksiTombolPulang(false);
       if ((b = e.target.closest('[data-diri]'))) { var dd = b.dataset.diri.split(':'); return aksiDiri(dd[0], dd.slice(1).join(':')); }
       if ((b = e.target.closest('[data-psn]'))) { var ps = b.dataset.psn.split(':'); return aksiPesanan(ps[0], ps.slice(1).join(':')); }
       if ((b = e.target.closest('[data-app]'))) {

@@ -87,8 +87,8 @@
 
   var JS = 'Jerman Barat & Selatan: Rhine–Bavaria (5 Bundesländer)';
   var DE_SELATAN = {
-    de_nrw: bangun(JS, 'North Rhine-Westphalia (Cologne, Düsseldorf, Ruhr & Aachen)', [
-      ['de_nrw_kota', 'Cologne (Köln) & Bonn', 50.9375, 6.9603, 'kota', 'Cologne Cathedral (UNESCO)|Cologne Central Mosque|Ehrenfeld|Deutz|Lindenthal|Bonn|Bad Godesberg|Brühl|Leverkusen'],
+    de_nrw: bangun(JS, 'North Rhine-Westphalia (Köln / Cologne, Düsseldorf, Ruhr & Aachen)', [
+      ['de_nrw_kota', 'Köln / Cologne & Bonn', 50.9375, 6.9603, 'kota', 'Cologne Cathedral (UNESCO)|Cologne Central Mosque|Ehrenfeld|Deutz|Lindenthal|Bonn|Bad Godesberg|Brühl|Leverkusen'],
       ['de_nrw_dusseldorf', 'Düsseldorf, Neuss & Wuppertal', 51.2277, 6.7735, 'kota', 'Düsseldorf Altstadt|Königsallee|MedienHafen|Oberkassel|Neuss|Wuppertal|Solingen|Remscheid|Mönchengladbach|Krefeld'],
       ['de_nrw_ruhr', 'Ruhrgebiet (Dortmund, Essen, Duisburg & Bochum)', 51.5136, 7.4653, 'kota', 'Dortmund|Essen Zollverein (UNESCO)|Duisburg Inland Port|Bochum|Gelsenkirchen|Oberhausen|Mülheim|Hagen|Recklinghausen'],
       ['de_nrw_aachen', 'Aachen & Eifel (Perbatasan Belanda/Belgia)', 50.7753, 6.0839, 'bukit', 'Aachen Cathedral (UNESCO)|Vaals Border (↔ NL/BE)|Monschau|Düren|Jülich|Eschweiler|Euskirchen'],
@@ -110,11 +110,11 @@
       ['de_bw_freiburg', 'Freiburg & Black Forest (Schwarzwald)', 47.9990, 7.8421, 'gunung', 'Freiburg im Breisgau|Titisee-Neustadt|Triberg|Offenburg|Rust Europa-Park|Lörrach (↔ Basel Swiss)|Villingen-Schwenningen'],
       ['de_bw_bodensee', 'Konstanz, Ulm & Bodensee (Danau Constance)', 47.6779, 9.1732, 'mulus', 'Konstanz (↔ Swiss)|Meersburg|Friedrichshafen|Ravensburg|Ulm Münster|Reutlingen|Sigmaringen']
     ]),
-    de_munich: bangun(JS, 'Bavaria / Bayern (Munich, Nuremberg, Augsburg & Alpen)', [
-      ['de_muc_kota', 'Munich (München · Ibu Kota Bayern)', 48.1351, 11.5820, 'kota', 'Marienplatz|Schwabing|Maxvorstadt|Glockenbach|Sendling|Nymphenburg|Freimann Mosque|Allianz Arena|Dachau|Freising Airport'],
+    de_munich: bangun(JS, 'Bavaria / Bayern (München / Munich, Nürnberg, Augsburg & Alpen)', [
+      ['de_muc_kota', 'München / Munich (Ibu Kota Bayern)', 48.1351, 11.5820, 'kota', 'Marienplatz|Schwabing|Maxvorstadt|Glockenbach|Sendling|Nymphenburg|Freimann Mosque|Allianz Arena|Dachau|Freising Airport'],
       ['de_muc_alpen', 'Alpen Bayern: Garmisch, Füssen & Berchtesgaden', 47.4917, 11.0955, 'gunung', 'Füssen|Neuschwanstein Castle|Garmisch-Partenkirchen|Zugspitze|Mittenwald|Tegernsee|Bad Tölz|Berchtesgaden|Königssee|Rosenheim'],
       ['de_muc_augsburg', 'Augsburg, Ingolstadt & Allgäu', 48.3705, 10.8978, 'tol', 'Augsburg Fuggerei|Ingolstadt Audi|Kempten|Lindau Bodensee|Memmingen|Oberstdorf|Landsberg am Lech'],
-      ['de_muc_nuremberg', 'Nuremberg (Nürnberg), Bamberg & Würzburg', 49.4521, 11.0767, 'kota', 'Nuremberg Altstadt|Fürth|Erlangen|Bamberg (UNESCO)|Würzburg Residenz|Rothenburg ob der Tauber|Bayreuth|Coburg|Aschaffenburg'],
+      ['de_muc_nuremberg', 'Nürnberg / Nuremberg, Bamberg & Würzburg', 49.4521, 11.0767, 'kota', 'Nuremberg Altstadt|Fürth|Erlangen|Bamberg (UNESCO)|Würzburg Residenz|Rothenburg ob der Tauber|Bayreuth|Coburg|Aschaffenburg'],
       ['de_muc_regensburg', 'Regensburg, Passau & Bayerischer Wald', 49.0134, 12.1016, 'mulus', 'Regensburg (UNESCO)|Passau (↔ Austria)|Landshut|Straubing|Deggendorf|Zwiesel|Amberg|Weiden']
     ])
   };
