@@ -770,14 +770,37 @@
     if (!S.tutorialSelesai) bukaTutorial(0);
     else toast('Hari pertama di ' + kotaIni().nama + '. Modal awal Rp10.000.000 dan motor lama siap dipakai!', 3200);
   }
+  function pulihkanKarakterHidup(S) {
+    if (!S || !S.diri) return false;
+    var d = S.diri;
+    var perlu = !!(d.memicuMeninggal || d.memicuPingsan || (d.kesehatan != null && d.kesehatan <= 0));
+    if (!perlu) return false;
+    d.memicuMeninggal = null;
+    d.memicuPingsan = null;
+    d.sakit = null;
+    d.kesehatan = Math.max(80, d.kesehatan || 0);
+    d.stamina = Math.max(70, d.stamina || 0);
+    d.kenyang = Math.max(65, d.kenyang || 0);
+    d.minum = Math.max(65, d.minum || 0);
+    d.jmlPingsan = 0;
+    d.polaBuruk = 0;
+    if (S.kabinMobil) { S.kabinMobil.udara = 100; S.kabinMobil.menitDinginBuka = 0; }
+    if (S.travel && S.travel.trip) {
+      S.travel.trip.wajibHenti = false;
+      S.travel.trip.menitNyetirTerus = 0;
+    }
+    return true;
+  }
   function lanjut(data) {
     S = lengkapi(data); JUAL.kosongkan();
+    var baruBangkit = pulihkanKarakterHidup(S);
     if (!S.qris) { kotaDipilih = null; tampil('qris'); return; }
     if (!S.bank) { kotaDipilih = null; tampil('bank'); return; }
     if (S.fase === 'buka' || S.fase === 'pagi') { /* pembeli yang sedang antre tidak ikut tersimpan */ }
     if (S.fase === 'malam') S.menit = S.jamTutup * 60;
     terapkanOrientasi(false);
     tampil('main');
+    if (baruBangkit) { simpan(); toast('💚 Karaktermu dihidupkan kembali (Kesehatan 80% · Stamina 70%) — selamat melanjutkan perjalanan!', 4200); }
     if (S._notifBonus80jt) { delete S._notifBonus80jt; simpan(); toast('🎁 Bonus Khusus Rp80.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
     if (S._notifBonus768jt) { delete S._notifBonus768jt; simpan(); toast('🎁 Dana Uji Coba Rp768.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
     if (S.fase === 'malam' && S.diri.posisi === 'kedai' && !S.laporanDilihat) bukaLaporan();
@@ -16396,7 +16419,9 @@
       baris('Total Saldo Akhir', rupiah((S.bank ? S.bank.saldo : 0) + UANG.dompet(S))) +
       (res.anakBelum18 && res.anakBelum18.length ? baris('Anak Belum Cukup Umur (<18 thn)', esc(res.anakBelum18.join(', ')), 'rugi') : '') +
       '</ul>' + riwGo +
-      '<div style="margin-top:16px"><button type="button" class="aksi" style="background:#dc2626;color:#fff;box-shadow:0 3px 0 #991b1b" data-ulang-gameover="1">🔄 Mulai Hidup Baru</button></div>');
+      '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">' +
+      '<button type="button" class="aksi" style="background:#16a34a;color:#fff;box-shadow:0 3px 0 #15803d" data-bangkit-gameover="1">💚 Hidupkan Kembali &amp; Lanjut Main</button>' +
+      '<button type="button" class="aksi" style="background:#dc2626;color:#fff;box-shadow:0 3px 0 #991b1b" data-ulang-gameover="1">🔄 Mulai Hidup Baru</button></div>');
   }
   function alamiPingsanKeRs(alasan) {
     if (!S || !S.diri) return;
@@ -18545,6 +18570,16 @@
     $('lembar').onclick = function (e) {
       /* P87 Fix #1: Cegah ghost-tap ketika jari baru diangkat setelah mengetuk karakter di kanvas #adegan */
       if (Date.now() - waktuKetukKanvas < 380) { e.preventDefault(); e.stopPropagation(); return; }
+      if (e.target.closest('[data-bangkit-gameover]')) {
+        if (S && S.diri) {
+          S.diri.kesehatan = 0;
+          pulihkanKarakterHidup(S);
+          simpan(); perbaruiHUD(true); perbaruiAksi();
+        }
+        tutupLembar();
+        toast('💚 Karaktermu berhasil dihidupkan kembali! Kesehatan 80%, Stamina 70%.', 3600);
+        return;
+      }
       if (e.target.closest('[data-ulang-gameover]')) {
         SIMPAN.hapus(); S = null; konfirmasiUlang = false; JUAL.kosongkan(); tutupLembar(); tampil('awal'); return;
       }
