@@ -662,9 +662,9 @@
   }
   function simpanSetelanMobil(S, k) {
     var u = unitMobilAktifKabin(S);
-    var st = { modeAc: k.modeAc, targetAc: k.targetAc, targetHeater: k.targetHeater };
-    if (u) u.setelanKabin = { modeAc: st.modeAc, targetAc: st.targetAc, targetHeater: st.targetHeater };
-    if (S && S.mobil && S.mobil !== u) S.mobil.setelanKabin = { modeAc: st.modeAc, targetAc: st.targetAc, targetHeater: st.targetHeater };
+    var st = { modeAc: k.modeAc, kipasOn: !!k.kipasOn, targetAc: k.targetAc, targetHeater: k.targetHeater };
+    if (u) u.setelanKabin = { modeAc: st.modeAc, kipasOn: st.kipasOn, targetAc: st.targetAc, targetHeater: st.targetHeater };
+    if (S && S.mobil && S.mobil !== u) S.mobil.setelanKabin = { modeAc: st.modeAc, kipasOn: st.kipasOn, targetAc: st.targetAc, targetHeater: st.targetHeater };
   }
   function hitungOrangKabin(S) {
     var n = 1; /* pengemudi */
@@ -680,7 +680,8 @@
     if (!S.kabinMobil) {
       S.kabinMobil = {
         acOn: true,
-        modeAc: 'ac', /* 'ac' (16-25°C) | 'heater' (22-33°C) | 'fan' (kipas kabin) | 'off' */
+        modeAc: 'ac', /* 'ac' (16-25°C) | 'heater' (22-33°C) | 'off' */
+        kipasOn: false, /* Fan bisa hidup di mode AC, Heater (untuk penyebaran), maupun saat AC/Heater Off */
         targetAc: 22,
         targetHeater: 26,
         acTarget: 22,
@@ -698,10 +699,13 @@
     if (u && u.setelanKabin) {
       var su = u.setelanKabin;
       if (['ac', 'heater', 'fan', 'off'].indexOf(su.modeAc) >= 0) k.modeAc = su.modeAc;
+      if (typeof su.kipasOn === 'boolean') k.kipasOn = su.kipasOn;
       if (typeof su.targetAc === 'number' && !isNaN(su.targetAc)) k.targetAc = Math.max(16, Math.min(25, Math.round(su.targetAc)));
       if (typeof su.targetHeater === 'number' && !isNaN(su.targetHeater)) k.targetHeater = Math.max(22, Math.min(33, Math.round(su.targetHeater)));
     }
-    if (!k.modeAc || ['ac', 'heater', 'fan', 'off'].indexOf(k.modeAc) < 0) k.modeAc = (k.acOn === false) ? 'off' : 'ac';
+    if (k.modeAc === 'fan') { k.modeAc = 'off'; k.kipasOn = true; }
+    if (!k.modeAc || ['ac', 'heater', 'off'].indexOf(k.modeAc) < 0) k.modeAc = (k.acOn === false) ? 'off' : 'ac';
+    if (typeof k.kipasOn !== 'boolean') k.kipasOn = false;
     if (typeof k.targetAc !== 'number' || isNaN(k.targetAc)) k.targetAc = (k.modeAc === 'ac' && typeof k.acTarget === 'number') ? k.acTarget : 22;
     if (typeof k.targetHeater !== 'number' || isNaN(k.targetHeater)) k.targetHeater = (k.modeAc === 'heater' && typeof k.acTarget === 'number') ? k.acTarget : 26;
     k.targetAc = Math.max(16, Math.min(25, Math.round(k.targetAc)));
@@ -743,24 +747,21 @@
   function faktorBbmKabin(S, kmh) {
     var k = siapkanKabin(S), j = k.jendela;
     var bukaRata = ((100 - j.fl) + (100 - j.fr) + (100 - j.rl) + (100 - j.rr)) / 400;
+    var bebanFan = k.kipasOn ? 0.015 : 0;
     if (k.modeAc === 'off') {
-      /* AC & Heater mati = hemat 10% BBM; hambatan angin sedikit jika kaca terbuka lebar di kecepatan tinggi */
-      return Math.round((0.90 + ((kmh || 0) > 60 ? bukaRata * 0.04 : 0)) * 1000) / 1000;
-    }
-    if (k.modeAc === 'fan') {
-      /* Mode kipas/fan: hanya motor blower ringan (hemat 8% BBM dibanding AC) */
-      return Math.round((0.92 + ((kmh || 0) > 60 ? bukaRata * 0.04 : 0)) * 1000) / 1000;
+      /* AC & Heater mati = hemat 10% BBM; jika Fan nyala hanya +1.5% untuk motor kipas */
+      return Math.round((0.90 + (k.kipasOn ? 0.02 : 0) + ((kmh || 0) > 60 ? bukaRata * 0.04 : 0)) * 1000) / 1000;
     }
     var cBbm = cuacaLuarKabin(S);
     var suhuLuar = (cBbm && typeof cBbm.suhuLuar === 'number') ? cBbm.suhuLuar : 28;
     if (k.modeAc === 'heater') {
       /* P627: Heater 22-33°C — makin tinggi target & selisih suhu luar, beban blower/PTC heater makin besar */
       var bebanHeat = Math.max(0, k.targetHeater - 22) * 0.011 + Math.max(0, k.targetHeater - suhuLuar) * 0.002;
-      return Math.round((0.96 + bebanHeat + bukaRata * 0.05) * 1000) / 1000;
+      return Math.round((0.96 + bebanHeat + bebanFan + bukaRata * 0.05) * 1000) / 1000;
     }
     /* P627: AC dingin 16-25°C — makin dingin target & makin panas suhu luar, beban kompresor makin tinggi */
     var bebanAc = Math.max(0, 25 - k.targetAc) * 0.013 + Math.max(0, suhuLuar - k.targetAc) * 0.003;
-    return Math.round((1.00 + bebanAc + bukaRata * 0.08) * 1000) / 1000;
+    return Math.round((1.00 + bebanAc + bebanFan + bukaRata * 0.08) * 1000) / 1000;
   }
   function infoKabin(S) {
     var k = siapkanKabin(S), j = k.jendela, c = cuacaLuarKabin(S);
@@ -783,6 +784,7 @@
     return {
       acOn: k.modeAc !== 'off',
       modeAc: k.modeAc,
+      kipasOn: !!k.kipasOn,
       targetAc: k.targetAc,
       targetHeater: k.targetHeater,
       acTarget: k.modeAc === 'heater' ? k.targetHeater : k.targetAc,
@@ -801,15 +803,31 @@
       cuaca: c,
       bahayaDingin: bahayaDingin,
       bahayaSesak: bahayaSesak,
-      pengap: (k.modeAc === 'off' || k.modeAc === 'fan') && k.udara < 35,
+      pengap: k.modeAc === 'off' && k.udara < 35,
       panas: k.suhu >= 32,
       pnpKesehatanMin: Math.round(pnpMin),
       pnpTerancam: pnpTerancam
     };
   }
+  function toggleKipasKabin(S) {
+    var k = siapkanKabin(S);
+    k.kipasOn = !k.kipasOn;
+    simpanSetelanMobil(S, k);
+    return {
+      ok: true,
+      modeAc: k.modeAc,
+      kipasOn: k.kipasOn,
+      teks: k.kipasOn
+        ? (k.modeAc === 'off'
+          ? '🌀 Kipas / Fan NYALA (sirkulasi 30% lebih awet, hemat BBM).'
+          : ('🌀 Kipas / Fan NYALA bersama ' + (k.modeAc === 'heater' ? 'Heater' : 'AC') + ' — penyebaran suhu lebih cepat & merata!'))
+        : '🌀 Kipas / Fan dimatikan.'
+    };
+  }
   function setModeAcKabin(S, mode) {
     var k = siapkanKabin(S);
-    if (['ac', 'heater', 'fan', 'off'].indexOf(mode) < 0) return 'Mode AC/Heater/Fan tidak valid.';
+    if (mode === 'fan') return toggleKipasKabin(S);
+    if (['ac', 'heater', 'off'].indexOf(mode) < 0) return 'Mode AC/Heater tidak valid.';
     k.modeAc = mode;
     k.acOn = mode !== 'off';
     k.acTarget = mode === 'heater' ? k.targetHeater : k.targetAc;
@@ -817,15 +835,14 @@
     return {
       ok: true,
       modeAc: k.modeAc,
+      kipasOn: !!k.kipasOn,
       acOn: k.acOn,
       acTarget: k.acTarget,
       teks: mode === 'ac'
-        ? ('❄️ AC Dingin NYALA (terkunci di ' + k.targetAc + '°C · sirkulasi udara segar aman).')
+        ? ('❄️ AC Dingin NYALA (terkunci di ' + k.targetAc + '°C' + (k.kipasOn ? ' + 🌀 Fan penyebaran' : '') + ').')
         : mode === 'heater'
-          ? ('🔥 Heater / Pemanas NYALA (terkunci di ' + k.targetHeater + '°C · hangat untuk hujan/musim dingin).')
-          : mode === 'fan'
-            ? '🌀 Mode Kipas / Fan NYALA — hemat BBM, penurunan sirkulasi 30% lebih pelan.'
-            : '🌿 AC, Heater & Fan MATI — konsumsi BBM hemat 10% (buka kaca sedikit bila pengap).'
+          ? ('🔥 Heater / Pemanas NYALA (terkunci di ' + k.targetHeater + '°C' + (k.kipasOn ? ' + 🌀 Fan penyebaran' : '') + ').')
+          : (k.kipasOn ? '🌿 AC & Heater MATI — 🌀 Fan tetap nyala.' : '🌿 AC & Heater MATI — konsumsi BBM hemat 10%.')
     };
   }
   function ubahSuhuAcKabin(S, delta) {
@@ -904,7 +921,7 @@
     } else {
       k.menitDinginBuka = Math.max(0, k.menitDinginBuka - dMenit * 2);
       /* P611 & P627: OFF = 6 jam (360 mnt) 100 -> 0; FAN = 30% lebih pelan (0.70x) */
-      var faktorFan = k.modeAc === 'fan' ? 0.70 : 1.0;
+      var faktorFan = k.kipasOn ? 0.70 : 1.0;
       /* Makin ramai penumpang, konsumsi oksigen sedikit lebih terasa (+4% per orang ekstra) */
       var faktorOrgUdara = 1 + Math.max(0, nOrg - 1) * 0.04;
       k.udara = Math.max(0, k.udara - dMenit * (100 / 360) * faktorFan * faktorOrgUdara);
@@ -919,8 +936,8 @@
           kabar.push('🫁 BAHAYA KEHABISAN OKSIGEN! Sirkulasi udara kabin 0% — kesehatan turun 25%/jam! Segera buka kaca atau nyalakan AC/Heater!');
         }
       } else if (k.udara < 30) {
-        if (d) d.stamina = Math.max(1, (d.stamina || 0) - dMenit * (k.modeAc === 'fan' ? 0.05 : 0.08));
-        if (tr && T.antri && T.antri.length) tr.penalti += (k.modeAc === 'fan' ? 0.0025 : 0.004) * dMenit;
+        if (d) d.stamina = Math.max(1, (d.stamina || 0) - dMenit * (k.kipasOn ? 0.05 : 0.08));
+        if (tr && T.antri && T.antri.length) tr.penalti += (k.kipasOn ? 0.0025 : 0.004) * dMenit;
         if (w >= (k.peringatanTerakhir || 0)) {
           k.peringatanTerakhir = w + 50;
           kabar.push('😮‍💨 Udara kabin mulai pengap (' + Math.round(k.udara) + '%)! Nyalakan AC/Heater atau buka kaca sebentar.');
@@ -934,34 +951,35 @@
     var targetSuhu;
     if (k.modeAc === 'heater') {
       var bocorH = Math.min(0.88, bukaRata * 0.92 + (adaBuka ? 0.12 : 0));
-      /* Di suhu luar ekstrem dingin (mis. -4°C), heater maks 33°C realistis mencapai ~22–28°C tergantung suhu luar & jumlah org */
-      var rugiDingin = Math.max(0, (12 - c.suhuLuar) * 0.34);
+      /* Di suhu luar ekstrem dingin (mis. -4°C), heater maks 33°C realistis mencapai ~22–28°C; Fan membantu penyebaran hangat */
+      var rugiDingin = Math.max(0, (12 - c.suhuLuar) * (k.kipasOn ? 0.28 : 0.34));
       var baseH = Math.max(c.suhuLuar, k.targetHeater - rugiDingin + Math.min(2.0, Math.max(0, nOrg - 1) * 0.22));
       targetSuhu = baseH * (1 - bocorH) + c.suhuLuar * bocorH;
     } else if (k.modeAc === 'ac') {
       var bocorA = Math.min(0.88, bukaRata * 0.92 + (adaBuka ? 0.12 : 0));
-      /* Di suhu luar panas (mis. 33°C), AC disetel 16°C realistis mencapai ~17.5–18.5°C saat kaca tertutup rapat */
+      /* Di suhu luar panas (mis. 33°C), AC 16°C realistis mencapai ~17.5–18.5°C; Fan membantu penyebaran dingin */
       var selisihPanas = Math.max(0, c.suhuLuar - k.targetAc);
-      var bebanPanasAc = selisihPanas * 0.085 + Math.max(0, nOrg - 1) * 0.14;
+      var bebanPanasAc = selisihPanas * (k.kipasOn ? 0.065 : 0.085) + Math.max(0, nOrg - 1) * 0.14;
       var baseA = c.suhuLuar < k.targetAc
         ? Math.min(k.targetAc, c.suhuLuar + 2.5 + panasTubuh * 0.45)
         : Math.min(c.suhuLuar, k.targetAc + bebanPanasAc);
       targetSuhu = baseA * (1 - bocorA) + c.suhuLuar * bocorA;
-    } else if (k.modeAc === 'fan') {
-      /* Mode kipas: mengaduk udara kabin, sedikit meredam panas matahari dibanding OFF, tapi tidak sedingin AC / sehangat Heater */
+    } else if (k.kipasOn) {
+      /* Mode kipas saja (AC/Heater OFF, Fan ON): mengaduk udara kabin, sedikit meredam panas matahari */
       var efekKacaFan = (!adaBuka && c.suhuLuar >= 22) ? ((jamHari >= 9 && jamHari <= 16) ? 3.5 : 1.5) : 0;
       var tambahTubuhFan = (!adaBuka && c.suhuLuar < 18) ? Math.min(6.5, panasTubuh * 1.15) : panasTubuh * 0.78;
       targetSuhu = c.suhuLuar + efekKacaFan + tambahTubuhFan + (adaBuka ? (1 - bukaRata) * 0.6 : 0);
       if (tr && T.antri && T.antri.length && (c.suhuLuar >= 31 || c.suhuLuar <= 6)) {
-        tr.penalti += 0.002 * dMenit; /* kurang senyaman AC/Heater saat cuaca ekstrem */
+        tr.penalti += 0.002 * dMenit;
       }
     } else {
-      /* Mode OFF: suhu kabin sangat dipengaruhi suhu luar + efek rumah kaca + panas tubuh semua orang di mobil */
+      /* Mode OFF total: suhu kabin sangat dipengaruhi suhu luar + efek rumah kaca + panas tubuh semua orang di mobil */
       var efekKaca = (!adaBuka && c.suhuLuar >= 22) ? ((jamHari >= 9 && jamHari <= 16) ? 5.5 : 2.2) : 0;
       var tambahTubuhOff = (!adaBuka && c.suhuLuar < 18) ? Math.min(8.5, panasTubuh * 1.45) : panasTubuh;
       targetSuhu = c.suhuLuar + efekKaca + tambahTubuhOff + (adaBuka ? (1 - bukaRata) * 1.0 : 0);
     }
-    var lajuSuhu = Math.min(1, dMenit * (adaBuka ? (0.22 + bukaRata * 0.38) : (k.modeAc === 'ac' || k.modeAc === 'heater' ? 0.15 : k.modeAc === 'fan' ? 0.045 : 0.018)));
+    var lajuAcHeat = k.kipasOn ? 0.24 : 0.15; /* Fan membuat penyebaran suhu AC/Heater 60% lebih cepat */
+    var lajuSuhu = Math.min(1, dMenit * (adaBuka ? (0.22 + bukaRata * 0.38) : ((k.modeAc === 'ac' || k.modeAc === 'heater') ? lajuAcHeat : k.kipasOn ? 0.045 : 0.018)));
     k.suhu = Math.round((k.suhu + (targetSuhu - k.suhu) * lajuSuhu) * 100) / 100;
 
     /* 3. Dampak kabin panas & Efek Kebasahan Hujan Deras (P603: buka ≤10% TIDAK menyebabkan basah!) */
@@ -2023,7 +2041,7 @@
     return totalJam;
   }
 
-  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, setModeAcKabin: setModeAcKabin, ubahSuhuAcKabin: ubahSuhuAcKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, segarUdaraKabin: segarUdaraKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
+  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, setModeAcKabin: setModeAcKabin, toggleKipasKabin: toggleKipasKabin, ubahSuhuAcKabin: ubahSuhuAcKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, segarUdaraKabin: segarUdaraKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
     setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, tidurDiKapal: tidurDiKapal, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
     KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,
