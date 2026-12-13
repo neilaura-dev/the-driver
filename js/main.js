@@ -11392,6 +11392,7 @@
       if (T.tujuanTitik && S.ojek) S.ojek.lokasi = T.tujuanTitik;
       if (T.tujuanTitik && T.tujuanTitik.kabId) {
         setKotaKend(T.kend, T.tujuanTitik.kabId);
+        if (S.travel && !S.travel.trip) S.travel.di = T.tujuanTitik.kabId;
         if (window.KK_LN && window.KK_LN.sinkronNegaraLokasi) window.KK_LN.sinkronNegaraLokasi(S, T.tujuanTitik.kabId);
       }
       simpan(); perbaruiAksi(); perbaruiHUD(true);
