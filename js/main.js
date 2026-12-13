@@ -7238,8 +7238,8 @@
       return htmlA + '<div class="grid-2">' + listA.map(function (it) {
         var stokP3k = (ks.obat && ks.obat[it.id]) || 0;
         var tombolA = it.sembuhSemua && daftarSakit.length
-          ? daftarSakit.slice(0, 2).map(function (t) { return '<button type="button" class="chip-tombol pilih" data-aksi="beliApotek:' + it.id + '|bank|' + t.id + '">Obati ' + esc(t.nama.split(' (')[0]) + '</button>'; }).join('')
-          : '<button type="button" class="chip-tombol pilih" data-aksi="beliApotek:' + it.id + '|dompet|pemain">Tunai</button><button type="button" class="chip-tombol" data-aksi="beliApotek:' + it.id + '|bank|pemain">Bank</button>';
+          ? daftarSakit.slice(0, 2).map(function (t) { return '<button type="button" class="chip-tombol pilih" data-aksi="beliApotek:' + it.id + '|pilih|' + t.id + '">Obati ' + esc(t.nama.split(' (')[0]) + '</button>'; }).join('')
+          : '<button type="button" class="chip-tombol pilih" data-aksi="beliApotek:' + it.id + '|pilih|pemain">Beli</button>';
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc(it.kemasan) + '</span>' + (stokP3k > 0 ? '<span class="ki-tag milik">P3K: ' + stokP3k + ' ' + esc(it.satuan || 'butir') + '</span>' : '') + '</div>' +
           '<b>' + esc(it.nama) + '</b><small>' + esc(it.ket) + '</small><div class="ki-harga">' + rupiahPendek(it.harga) + '</div></div>' +
           '<div class="ki-aksi">' + tombolA + '</div></div>';
@@ -8201,6 +8201,26 @@
         var bPsg = (S.rumah && S.rumah.wifi && S.rumah.wifiDetail && S.rumah.wifiDetail.provId === pwf[0]) ? 0 : infW.pasang;
         return { ket: 'Instalasi WiFi ' + infW.nama + ' (' + infW.mbps + ' Mbps)', nominal: bPsg + infW.hargaBulan };
       }
+    } else if (nama === 'beliApotek') {
+      var pbaI = String(nilai || '').split('|'), itAp = (DIRI && DIRI.itemApotek) ? DIRI.itemApotek(pbaI[0]) : (N.apotek || []).filter(function (x) { return x.id === pbaI[0]; })[0];
+      if (itAp && itAp.harga > 0) return { ket: '💊 Apotek K-24: ' + itAp.nama, nominal: itAp.harga };
+    } else if (nama === 'tmJenguk' && TEMAN) {
+      var xJg = (S.teman || []).concat(S.keluarga || []).filter(function (x) { return x && x.id === nilai; })[0];
+      if (xJg && xJg.sakitSampai && S.hari < xJg.sakitSampai) return { ket: '🍎 Jenguk & buah/obat untuk ' + xJg.nama, nominal: 55000 };
+    } else if (nama === 'tmUltah') {
+      var puI = String(nilai || '').split('|');
+      if (puI[1] === '1') return { ket: '🎁 Kado Ulang Tahun', nominal: 150000 };
+    } else if (nama === 'berobatDokter' && DIRI) {
+      var kesB = Math.round(S.diri && S.diri.kesehatan == null ? 100 : S.diri.kesehatan);
+      if ((S.diri && S.diri.sakit) || kesB < 70) {
+        var bpK = S.kesehatan && S.kesehatan.bpjs, bpAkt = !!((bpK && bpK.kelas > 0 && bpK.aktif) || (S.bpjs && S.bpjs.kelas > 0 && (S.bpjs.tunggakan || 0) <= 0));
+        return { ket: '🩺 Berobat ke Dokter / Klinik' + (bpAkt ? ' (BPJS)' : ''), nominal: bpAkt ? 35000 : 120000 };
+      }
+    } else if (nama === 'masukRs' && DIRI && DIRI.hargaRs) {
+      var prsI = String(nilai || '').split('|'), bRsI = DIRI.hargaRs(S, prsI[0]);
+      if (bRsI > 0) return { ket: '🏥 Perawatan Rumah Sakit', nominal: bRsI };
+    } else if (nama === 'mcu' && EKO) {
+      return { ket: '🩺 Medical Check-Up', nominal: 650000 };
     }
     return null;
   }
@@ -8826,7 +8846,7 @@
     else if (nama === 'kuliahUpgrade') { var rku4 = HIDUP.kuliahUpgrade(S); if (rku4 && rku4.ok) { mulaiAktAnim({ jenis: 'kuliah', judul: '🎓 Kuliah & Akademi', sub: 'Mengikuti perkuliahan & ujian...', menit: rku4.menit || 480, mult: 8, pesanAkhir: rku4.teks }); return; } else hasilAksi(rku4); }
     else if (nama === 'lamarKerja') { var rlk4 = HIDUP.lamarKerja(S, nilai); hasilAksi(rlk4 && rlk4.ok ? true : rlk4, rlk4 && rlk4.ok ? rlk4.teks : ''); }
     else if (nama === 'berobatDokter') {
-      var dSbd = danaTotalKu(), rbd = DIRI.berobatDokter ? DIRI.berobatDokter(S, 'dompet') : null; if (rbd && rbd.ok) klaimSehatDari(dSbd, 'berobat ke dokter');
+      var dSbd = danaTotalKu(), rbd = DIRI.berobatDokter ? DIRI.berobatDokter(S, S._metodeBayar || 'dompet') : null; if (rbd && rbd.ok) klaimSehatDari(dSbd, 'berobat ke dokter');
       if (rbd && rbd.ok) {
         mulaiAktAnim({ jenis: 'rs', judul: '🩺 Berobat ke Dokter / Klinik', sub: 'Pemeriksaan dokter, infus vitamin & resep obat...', menit: rbd.menit || 45, durDetik: 3.2, pesanAkhir: rbd.teks });
         return;
@@ -10698,7 +10718,7 @@
     }
     else if (nama === 'apotekTab') { app.apotekTab = nilai; app.pesan = ''; }
     else if (nama === 'beliApotek') {
-      var dSba = danaTotalKu(), pba = nilai.split('|'), rba = DIRI.beliApotek(S, pba[0], pba[1], pba[2]); if (rba && rba.ok && ((N.apotek || []).filter(function (x) { return x.id === pba[0]; })[0] || {}).kat !== 'kb') klaimSehatDari(dSba, 'apotek');
+      var dSba = danaTotalKu(), pba = nilai.split('|'), caraAp = S._metodeBayar || (pba[1] === 'pilih' ? 'dompet' : pba[1]) || 'dompet', rba = DIRI.beliApotek(S, pba[0], caraAp, pba[2]); if (rba && rba.ok && ((N.apotek || []).filter(function (x) { return x.id === pba[0]; })[0] || {}).kat !== 'kb') klaimSehatDari(dSba, 'apotek');
       hasilAksi(rba && rba.ok ? true : rba, rba && rba.ok ? rba.teks : '');
     }
     else if (nama === 'pakaiObat') {
@@ -15924,7 +15944,16 @@
       return bukaKotakP3kModal();
     }
     else if (nama === 'berobatDokter') {
-      var dSbd2 = danaTotalKu(), rbd2 = DIRI.berobatDokter ? DIRI.berobatDokter(S, 'dompet') : null; if (rbd2 && rbd2.ok) klaimSehatDari(dSbd2, 'berobat ke dokter');
+      if (!S._metodeBayar) {
+        var infBd = infoBayarAksi('berobatDokter', nilai);
+        if (infBd && infBd.nominal > 0) {
+          return mintaKonfirmBayar(infBd.ket, infBd.nominal, function (metode) {
+            S._metodeBayar = metode;
+            try { aksiDiri('berobatDokter', nilai); } finally { delete S._metodeBayar; }
+          });
+        }
+      }
+      var dSbd2 = danaTotalKu(), rbd2 = DIRI.berobatDokter ? DIRI.berobatDokter(S, S._metodeBayar || 'dompet') : null; if (rbd2 && rbd2.ok) klaimSehatDari(dSbd2, 'berobat ke dokter');
       if (rbd2 && rbd2.ok) {
         if (SUARA) SUARA.bunyi('beli');
         return mulaiAktAnim({ jenis: 'rs', judul: '🩺 Berobat ke Dokter / Klinik', sub: 'Pemeriksaan dokter, infus vitamin & resep obat...', menit: rbd2.menit || 45, durDetik: 3.2, pesanAkhir: rbd2.teks });

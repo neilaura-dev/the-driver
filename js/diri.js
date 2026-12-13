@@ -6427,9 +6427,8 @@
     var bp = (S.kesehatan && S.kesehatan.bpjs) || { kelas: 0, aktif: false };
     var biaya = hargaRs(S, layananId);
     if (biaya > 0) {
-      if (S.bank.saldo >= biaya) { S.bank.saldo -= biaya; S.bank.mutasi.unshift({ n: S.hari, ket: 'RS: ' + l.nama + (bp.aktif ? ' (BPJS Kls ' + bp.kelas + ')' : ' (Umum)'), jml: -biaya }); }
-      else if ((S.uang.dompet || 0) >= biaya) S.uang.dompet -= biaya;
-      else return 'Uang tidak cukup untuk ' + l.nama + ' (' + rp(biaya) + ').' + (!bp.aktif ? ' Aktifkan BPJS Kesehatan agar jauh lebih murah!' : '');
+      var byRs = bayarBelanja(S, biaya, 'RS: ' + l.nama + (bp.aktif ? ' (BPJS Kls ' + bp.kelas + ')' : ' (Umum)'), S._metodeBayar || 'bank');
+      if (byRs !== true) return byRs;
       S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
     }
     var namaP = S.namaPemain || 'Kamu';
