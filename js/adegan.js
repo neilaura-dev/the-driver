@@ -8070,11 +8070,9 @@
     var iklim = (su && su.iklim) || 'eropa';
     var salju = !!(su && su.saljuLapis);
     var rw = 76, rh = 104 + (tipe % 3) * 26;
-    if (tipe % 2 === 0) {
-      var idReg = tipe === 0 ? 'gedung_kota' : 'rumah_warga';
-      var bhReg = tipe === 0 ? Math.max(115, rh) : 92;
-      if (gambarSpriteLingkungan(idReg, x, y, 78, bhReg, gp)) return;
-    }
+    var idReg = (tipe === 0 || tipe === 3) ? 'gedung_kota' : 'rumah_warga';
+    var bhReg = (tipe === 0 || tipe === 3) ? Math.max(115, rh) : 92;
+    if (gambarSpriteLingkungan(idReg, x, y, 78, bhReg, gp)) return;
     cx.save();
     if (iklim === 'eropa') {
       /* Townhouse / Bäckerei / Café Eropa klasik dengan atap mansard & jendela simetris */
@@ -8454,11 +8452,9 @@
     var tipe = idx % 7;
     var neon = ['#ef4444', '#0284c7', '#f59e0b', '#0f766e', '#ea580c', '#1d4ed8', '#be185d'][tipe];
     var rw = 76, rh = 112;
-    if (tipe % 2 === 0) {
-      var idB = tipe === 0 ? 'gedung_kota' : 'rumah_warga';
-      var bhB = tipe === 0 ? 128 : 88;
-      if (gambarSpriteLingkungan(idB, x, y, 78, bhB, gp)) return;
-    }
+    var idB = (tipe === 0 || tipe === 3 || tipe === 5) ? 'gedung_kota' : 'rumah_warga';
+    var bhB = (tipe === 0 || tipe === 3 || tipe === 5) ? 128 : 88;
+    if (gambarSpriteLingkungan(idB, x, y, 78, bhB, gp)) return;
 
     /* Helper unit outdoor AC & pot tanaman trotoar khas Jakarta Selatan */
     function acOutdoor(ax, ay) {
