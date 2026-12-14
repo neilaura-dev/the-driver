@@ -1709,10 +1709,11 @@
     if (gp >= 0.22) return 'senja';
     return 'siang';
   }
-  function ambilSpriteMobilTinted(id, imSpr, mode) {
+  function ambilSpriteMobilTinted(id, imSpr, mode, warnaKustom) {
     if (!imSpr || !imSpr.complete || imSpr.naturalWidth <= 0) return imSpr;
     if (typeof document === 'undefined' || !document.createElement) return imSpr;
-    var key = id + '|' + mode;
+    var wk = warnaKustom ? String(warnaKustom).toLowerCase() : '';
+    var key = id + '|' + mode + '|' + wk;
     if (_sprTintedCache[key]) return _sprTintedCache[key];
     /* Turunkan resolusi offscreen ke ~280px lebar agar ketajaman sprite realistis seimbang dengan bangunan & latar kanvas */
     var sw = Math.max(120, Math.min(280, Math.round(imSpr.naturalWidth * 0.62)));
@@ -1731,6 +1732,17 @@
     } catch (e) {}
     gT.drawImage(imSpr, 0, 0, sw, sh);
     try { gT.filter = 'none'; } catch (e) {}
+    if (wk && wk !== '#f5f5f4' && wk !== '#ffffff' && wk !== '#f3f1ea') {
+      gT.save();
+      gT.globalCompositeOperation = 'multiply';
+      gT.globalAlpha = 0.82;
+      gT.fillStyle = wk;
+      gT.fillRect(0, 0, sw, sh);
+      gT.globalCompositeOperation = 'destination-in';
+      gT.globalAlpha = 1;
+      gT.drawImage(imSpr, 0, 0, sw, sh);
+      gT.restore();
+    }
     /* Lapisan pencahayaan & kabut tipis eksklusif pada siluet mobil (source-atop di offscreen agar tidak menodai latar) */
     gT.globalCompositeOperation = 'source-atop';
     var gr = gT.createLinearGradient(0, 0, 0, sh);
@@ -2176,7 +2188,7 @@
       var imSpr = ambilSpriteMobilImg(sp.bid);
       if (imSpr && imSpr.complete && imSpr.naturalWidth > 0) {
         var modeL = modeCahayaMobil(opt, lampuNyala);
-        var srcSpr = ambilSpriteMobilTinted(sp.bid, imSpr, modeL);
+        var srcSpr = ambilSpriteMobilTinted(sp.bid, imSpr, modeL, warnaKustom);
         /* Bayangan kontak ban lembut tepat di bawah kedua roda */
         [sprM.wb, sprM.wf].forEach(function (rxB) {
           var grB = cx.createRadialGradient(rxB, 82.6, 1, rxB, 82.6, sprM.wr * 1.25);
