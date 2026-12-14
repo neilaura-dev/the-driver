@@ -1585,7 +1585,7 @@
     ferrari488pista: { src: 'img/mobil/ferrari488pista.webp?v=2', dx: 8,  dy: 31.3, dw: 184, dh: 51.5, wb: 44.5, wf: 152.0, wy: 68.8, wr: 14.0, head: [173, 55, 15, 6] },
     audir8_19:       { src: 'img/mobil/audir8_19.webp?v=2',       dx: 9,  dy: 28.9, dw: 182, dh: 53.9, wb: 44.0, wf: 154.0, wy: 68.8, wr: 14.0, head: [172, 56, 15, 6] },
     phantom19:       { src: 'img/mobil/phantom19.webp?v=2',       dx: 3,  dy: 26.3, dw: 194, dh: 56.5, wb: 44.1, wf: 169.8, wy: 68.4, wr: 14.4, head: [181, 52, 15, 6] },
-    /* alphard: dinonaktifkan sementara dari sprite agar tampil versi Canvas 2D (ubah warna & animasi penuh) */
+    alphard:         { src: 'img/mobil/alphard.webp?v=2',         dx: 10, dy: 10.8, dw: 180, dh: 72.0, wb: 47.8, wf: 155.8, wy: 69.0, wr: 13.8, head: [173, 46, 15, 7] },
     landcruiser:     { src: 'img/mobil/landcruiser.webp?v=2',     dx: 9,  dy: 7.3,  dw: 182, dh: 75.5, wb: 50.0, wf: 155.0, wy: 67.8, wr: 15.0, head: [173, 42, 15, 7] },
     /* Mobil Keluarga 3D Photorealistic Sprites */
     jazzrs:          { src: 'img/mobil/jazzrs.webp?v=1',          dx: 12, dy: 14.4, dw: 176, dh: 68.4, wb: 41.5, wf: 151.9, wy: 69.5, wr: 13.3, head: [167, 53, 15, 7] },
