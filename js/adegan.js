@@ -8334,6 +8334,7 @@
     for (var i = 0; i < nB; i++) {
       var bx = pmod(i * 56 + 24 - off2 + acak(i + 300) * 12, spanSky) - 48;
       var bw = 28 + acak(i + 310) * 26, bh = 58 + acak(i + 320) * 68;
+      if (gambarSpriteLingkungan('gedung_kota', bx, hor, bw * 1.45, bh * 1.15, gp)) continue;
       cx.fillStyle = wMid; cx.fillRect(bx, hor - bh, bw, bh);
       if (acak(i + 330) > 0.62) { cx.fillRect(bx + bw / 2 - 0.6, hor - bh - 14, 1.2, 14); if (gp > 0.3) bulat(bx + bw / 2, hor - bh - 14, 1.4, '#ef4444'); }
       if (gp > 0.35) {
