@@ -8146,26 +8146,25 @@
       return;
     }
     if (tier === 'kabupaten') {
-      /* kota kabupaten: ruko 2.5D 1-2 lantai, kanopi, atap genteng & pohon peneduh */
+      /* kota kabupaten: rumah/ruko realistis + pohon peneduh */
       bukitLatar(dasar - 12, 42, gp > 0.4 ? '#2d3f4d' : '#8aa8a0', 0, 120, 4);
       for (var kb = 0; kb < 5; kb++) {
-        var kx = 6 + kb * 78, kh = 58 + (kb % 2) * 28, cK = ['#e0d5c1', '#d6dfe6', '#e6d8cc', '#d4e2d4', '#dfd7cb'][kb];
-        var grK = cx.createLinearGradient(kx, dasar - kh, kx, dasar);
-        grK.addColorStop(0, cK); grK.addColorStop(1, geserHex(cK, -24));
-        cx.fillStyle = grK; cx.fillRect(kx, dasar - kh, 62, kh);
-        cx.fillStyle = 'rgba(15,23,42,0.16)'; cx.fillRect(kx + 56, dasar - kh, 6, kh);
-        poli([kx - 4, dasar - kh, kx + 31, dasar - kh - 15, kx + 66, dasar - kh], '#8d4e3a');
-        kotak(kx - 2, dasar - kh, 66, 3, 'rgba(15,23,42,0.25)');
-        kotak(kx + 6, dasar - 48, 50, 11, ['#1f8a80', '#d97706', '#2563eb', '#059669', '#b91c1c'][kb]);
-        kotak(kx + 7, dasar - 35, 48, 35, '#54626f');
-        cx.fillStyle = 'rgba(255,255,255,0.14)'; cx.fillRect(kx + 10, dasar - 33, 10, 31);
-        if (kh > 70) {
-          kotak(kx + 12, dasar - kh + 10, 14, 16, gp > 0.3 ? 'rgba(255,214,130,0.8)' : '#38516b');
-          kotak(kx + 34, dasar - kh + 10, 14, 16, gp > 0.3 ? 'rgba(255,214,130,0.8)' : '#38516b');
+        var kx = 6 + kb * 78, kh = 58 + (kb % 2) * 28;
+        if (!gambarSpriteLingkungan('rumah_warga', kx, dasar, 68, kh + 14, gp)) {
+          var cK = ['#e0d5c1', '#d6dfe6', '#e6d8cc', '#d4e2d4', '#dfd7cb'][kb];
+          var grK = cx.createLinearGradient(kx, dasar - kh, kx, dasar);
+          grK.addColorStop(0, cK); grK.addColorStop(1, geserHex(cK, -24));
+          cx.fillStyle = grK; cx.fillRect(kx, dasar - kh, 62, kh);
+          poli([kx - 4, dasar - kh, kx + 31, dasar - kh - 15, kx + 66, dasar - kh], '#8d4e3a');
         }
         if (kb % 2 === 0) pohonBulat(kx + 68, dasar, 0.95, '#3b8244');
       }
       return;
+    }
+    /* Kota besar: gedung pencakar langit realistis di latar belakang */
+    for (var gd = 0; gd < 5; gd++) {
+      var gx = 10 + gd * 82, gh = 110 + (gd % 3) * 32;
+      gambarSpriteLingkungan('gedung_kota', gx, dasar, 74, gh, gp);
     }
     gambarSkylineKotaKhas(profilKotaVisual(s), m, dasar, t, 0);
     if (su.iklim !== 'asean') {
@@ -9575,8 +9574,61 @@
     kotak(x - 2 * s, d - 36 * s, 4 * s, 36 * s, '#6b4a2e'); cx.strokeStyle = '#2f7a3a'; cx.lineWidth = 3 * s; cx.lineCap = 'round';
     for (var k = -3; k <= 3; k++) { cx.beginPath(); cx.moveTo(x, d - 36 * s); cx.quadraticCurveTo(x + k * 7 * s, d - 52 * s + Math.abs(k) * 3 * s, x + k * 12 * s, d - 36 * s + Math.abs(k) * 6 * s); cx.stroke(); }
   }
-  function pohonBulat(x, d, s, w) { kotak(x - 2 * s, d - 18 * s, 4 * s, 18 * s, '#6b4a2e'); bulat(x, d - 26 * s, 13 * s, w || '#3f8a46'); bulat(x - 7 * s, d - 20 * s, 9 * s, w || '#4c9a52'); }
+  var _sprLingCache = {}, _sprLingImg = {};
+  var SPRITE_LING_SRC = {
+    gedung_kota: 'img/lingkungan/gedung_kota.jpg?v=1',
+    rumah_warga: 'img/lingkungan/rumah_warga.jpg?v=1',
+    pohon_tropis: 'img/lingkungan/pohon_tropis.jpg?v=1',
+    hutan_pinus: 'img/lingkungan/hutan_pinus.jpg?v=1'
+  };
+  function ambilSpriteLingkungan(id) {
+    if (_sprLingCache[id]) return _sprLingCache[id];
+    var src = SPRITE_LING_SRC[id];
+    if (!src || typeof Image === 'undefined') return null;
+    if (!_sprLingImg[id]) {
+      var im = new Image();
+      im.src = src;
+      _sprLingImg[id] = im;
+    }
+    var img = _sprLingImg[id];
+    if (!img.complete || img.naturalWidth <= 0) return null;
+    try {
+      var sw = Math.min(260, img.naturalWidth);
+      var sh = Math.max(24, Math.round(sw * (img.naturalHeight / Math.max(1, img.naturalWidth))));
+      var cv = document.createElement('canvas');
+      cv.width = sw; cv.height = sh;
+      var g = cv.getContext('2d');
+      g.drawImage(img, 0, 0, sw, sh);
+      var dt = g.getImageData(0, 0, sw, sh);
+      var p = dt.data;
+      for (var i = 0; i < p.length; i += 4) {
+        if (p[i] > 235 && p[i + 1] > 235 && p[i + 2] > 235) p[i + 3] = 0;
+      }
+      g.putImageData(dt, 0, 0);
+      _sprLingCache[id] = cv;
+      return cv;
+    } catch (e) { return img; }
+  }
+  function gambarSpriteLingkungan(id, x, yBawah, w, h, gp) {
+    var spr = ambilSpriteLingkungan(id);
+    if (!spr) return false;
+    cx.save();
+    if (gp && gp > 0.2) {
+      var br = Math.max(0.38, 1 - gp * 0.58);
+      try { cx.filter = 'brightness(' + br.toFixed(2) + ')'; } catch (e) {}
+    }
+    cx.drawImage(spr, x, yBawah - h, w, h);
+    cx.restore();
+    return true;
+  }
+  function pohonBulat(x, d, s, w) {
+    var idP = (s >= 1.25 || (w && /1b43|2d5|1e3a|0f3/.test(w))) ? 'hutan_pinus' : 'pohon_tropis';
+    var pw = 36 * s, ph = 46 * s;
+    if (gambarSpriteLingkungan(idP, x - pw * 0.5, d + 2, pw, ph, 0)) return;
+    kotak(x - 2 * s, d - 18 * s, 4 * s, 18 * s, '#6b4a2e'); bulat(x, d - 26 * s, 13 * s, w || '#3f8a46'); bulat(x - 7 * s, d - 20 * s, 9 * s, w || '#4c9a52');
+  }
   function gedung(x, d, w, h, warna, lampu) {
+    if (gambarSpriteLingkungan('gedung_kota', x, d, w, h, lampu ? 0.65 : 0)) return;
     kotak(x, d - h, w, h, warna);
     for (var yy = d - h + 8; yy < d - 10; yy += 14) for (var xx = x + 5; xx < x + w - 6; xx += 11) { cx.fillStyle = lampu ? 'rgba(255,226,140,.9)' : 'rgba(190,215,235,.6)'; cx.fillRect(xx, yy, 5, 7); }
   }
