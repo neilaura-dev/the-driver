@@ -346,13 +346,13 @@
     },
     /* Alphard / Vellfire / Lexus LM: VIP luxury MPV dgn buritan melengkung halus, pilar B sirip hiu, floating roof & grille krom */
     luxvan: {
-      body: 'M 12,67 C 8,62 8,50 10,36 L 13,18 C 15,13 18,12 24,12 L 143,12 L 168,34 L 189,39 C 192,43 192,58 187,67 Z',
-      glass: 'M 16,38 L 17,19 C 18,16 20,16 23,16 L 141,16 L 164,37 Z',
-      pillars: [[115, 16, 4.6, 22], [72, 16, 3.8, 22], [17, 16, 4.0, 22]],
-      crease: 'M 22,49 L 170,46',
-      wb: 44, wf: 158, wy: 68, wr: 14.5, rim: 'alloy10', chromeWin: true,
-      head: [173, 39, 15, 5.6], tail: [10, 31, 10, 8.5], spoiler: [11, 12, 12, 3.2], mirror: [148, 35], handles: [[105, 42], [123, 42]],
-      drvX: 136, drvY: 34, paxX: 78
+      body: 'M 12,67 C 8,62 8,49 11,35 L 14,17 C 16,13 20,12 28,12 L 136,12 C 148,13 158,22 170,35 L 188,39 C 191,44 191,58 186,67 Z',
+      glass: 'M 16,36 L 18,18 C 19,16 22,15 26,15 L 133,15 C 144,16 153,24 164,36 Z',
+      pillars: [[113, 15, 4.6, 21], [68, 15, 3.8, 21], [18, 15, 4.0, 21]],
+      crease: 'M 24,52 C 62,48 110,45 168,47',
+      wb: 47.8, wf: 155.8, wy: 68.5, wr: 13.8, rim: 'alloy10', chromeWin: true,
+      head: [170, 41, 17, 6.2], tail: [10, 32, 11, 7.5], spoiler: [11, 12, 13, 3.2], mirror: [143, 33], handles: [[94, 40], [108, 40]],
+      drvX: 134, drvY: 33, paxX: 78
     },
     /* P339: Archetype Supercar Eropa — Lamborghini (wedge tajam satu sudut) & Ferrari (fender melengkung eksotis) */
     lambo_mid: {
@@ -1585,7 +1585,7 @@
     ferrari488pista: { src: 'img/mobil/ferrari488pista.webp?v=2', dx: 8,  dy: 31.3, dw: 184, dh: 51.5, wb: 44.5, wf: 152.0, wy: 68.8, wr: 14.0, head: [173, 55, 15, 6] },
     audir8_19:       { src: 'img/mobil/audir8_19.webp?v=2',       dx: 9,  dy: 28.9, dw: 182, dh: 53.9, wb: 44.0, wf: 154.0, wy: 68.8, wr: 14.0, head: [172, 56, 15, 6] },
     phantom19:       { src: 'img/mobil/phantom19.webp?v=2',       dx: 3,  dy: 26.3, dw: 194, dh: 56.5, wb: 44.1, wf: 169.8, wy: 68.4, wr: 14.4, head: [181, 52, 15, 6] },
-    alphard:         { src: 'img/mobil/alphard.webp?v=2',         dx: 10, dy: 10.8, dw: 180, dh: 72.0, wb: 47.8, wf: 155.8, wy: 69.0, wr: 13.8, head: [173, 46, 15, 7] },
+    /* alphard: dinonaktifkan sementara dari sprite agar tampil versi Canvas 2D (ubah warna & animasi penuh) */
     landcruiser:     { src: 'img/mobil/landcruiser.webp?v=2',     dx: 9,  dy: 7.3,  dw: 182, dh: 75.5, wb: 50.0, wf: 155.0, wy: 67.8, wr: 15.0, head: [173, 42, 15, 7] },
     /* Mobil Keluarga 3D Photorealistic Sprites */
     jazzrs:          { src: 'img/mobil/jazzrs.webp?v=1',          dx: 12, dy: 14.4, dw: 176, dh: 68.4, wb: 41.5, wf: 151.9, wy: 69.5, wr: 13.3, head: [167, 53, 15, 7] },
