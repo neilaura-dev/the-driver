@@ -8070,6 +8070,11 @@
     var iklim = (su && su.iklim) || 'eropa';
     var salju = !!(su && su.saljuLapis);
     var rw = 76, rh = 104 + (tipe % 3) * 26;
+    if (tipe % 2 === 0) {
+      var idReg = tipe === 0 ? 'gedung_kota' : 'rumah_warga';
+      var bhReg = tipe === 0 ? Math.max(115, rh) : 92;
+      if (gambarSpriteLingkungan(idReg, x, y, 78, bhReg, gp)) return;
+    }
     cx.save();
     if (iklim === 'eropa') {
       /* Townhouse / Bäckerei / Café Eropa klasik dengan atap mansard & jendela simetris */
