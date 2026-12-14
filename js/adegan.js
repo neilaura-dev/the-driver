@@ -8272,6 +8272,10 @@
     var salju = !!(su && su.saljuLapis);
     cx.save(); cx.translate(x, d); cx.scale(k, k);
     cx.fillStyle = 'rgba(0,0,0,0.25)'; cx.beginPath(); cx.ellipse(0, 1, 14, 3, 0, 0, Math.PI * 2); cx.fill();
+    if (iklim !== 'gurun' && !salju && gambarSpriteLingkungan(iklim === 'dingin' ? 'hutan_pinus' : 'pohon_tropis', -22, 2, 44, 58, gp)) {
+      cx.restore();
+      return;
+    }
     if (iklim === 'gurun') {
       /* Pohon Kurma Gurun */
       cx.strokeStyle = gelapT ? '#4a3520' : '#7c5832'; cx.lineWidth = 4.5;
@@ -8445,6 +8449,11 @@
     var tipe = idx % 7;
     var neon = ['#ef4444', '#0284c7', '#f59e0b', '#0f766e', '#ea580c', '#1d4ed8', '#be185d'][tipe];
     var rw = 76, rh = 112;
+    if (tipe % 2 === 0) {
+      var idB = tipe === 0 ? 'gedung_kota' : 'rumah_warga';
+      var bhB = tipe === 0 ? 128 : 88;
+      if (gambarSpriteLingkungan(idB, x, y, 78, bhB, gp)) return;
+    }
 
     /* Helper unit outdoor AC & pot tanaman trotoar khas Jakarta Selatan */
     function acOutdoor(ax, ay) {
