@@ -9195,8 +9195,15 @@
 
     selimutMalam(gp, 0.34);
 
+    /* P658 (Tahap 4): Zona Jembatan Kabel & Terowongan Berlampu (transisi mulus di tol/bukit/pesisir) */
+    gambarTerowonganJembatan25D(HS, jt, roadH, hor, gp, bioCur, su, kmh);
+
     /* P657 (Tahap 3): Bayangan matahari dinamis + Sorot lampu mobil di aspal + Pantulan aspal basah (kota, lampu depan & lampu rem) */
     gambarPencahayaanAspal25D(m, gp, jt, roadH, HS, bioCur, cfg, s, t);
+
+    /* P658 (Tahap 4): 4 Musim Hidup (Sakura/Daun Gugur, Salju, Asap Knalpot Dingin, Fatamorgana Gurun) + Speed Feel & Tetesan Hujan Lensa */
+    gambarPartikelMusim25D(su, gp, jt, roadH, kmh, t, cfg, bioCur);
+    gambarEfekKecepatan25D(kmh, jt, roadH, t, lvlHujan, cfg);
 
     /* Lapis 5 Paralaks 2.5D (Foreground): patok reflektor / rumput tepi bawah yang melintas cepat untuk rasa kedalaman */
     gambarLapisanDepan25D(jt + roadH, gp, su, HS, bioCur);
@@ -9853,6 +9860,191 @@
     var pxG = pmod(Math.round((W - gwG) * 0.5) - (offX || 0) * 0.038, spanG) - 40;
     gambarSpriteLingkungan(idG, pxG, horY + 4, gwG, ghG, gp, { depth: 'far', noShadow: true, alpha: gp > 0.4 ? 0.72 : 0.90 });
     return true;
+  }
+  function gambarTerowonganJembatan25D(offX, jt, roadH, hor, gp, bio, su, kmh) {
+    /* P658 (Tahap 4): Jembatan kabel suspensi di pesisir/perbukitan & Terowongan berlampu hangat di rute tol/pegunungan */
+    if (!bio || Math.abs(offX || 0) < 1) return;
+    var spanSeg = 2600;
+    var pos = pmod(Math.abs(offX || 0), spanSeg);
+    /* A) Jembatan Kabel (Cable-Stayed Bridge) saat melintasi pesisir/perbukitan (segmen 400..950) */
+    if ((bio.laut > 0.25 || bio.bukit > 0.35) && pos >= 360 && pos <= 980) {
+      var aJ = pos < 430 ? (pos - 360) / 70 : pos > 910 ? (980 - pos) / 70 : 1;
+      aJ = Math.max(0, Math.min(1, aJ));
+      var malam = gp > 0.38;
+      cx.save();
+      cx.globalAlpha = aJ * 0.92;
+      /* Pagar baja jembatan di sisi jauh jalan */
+      cx.fillStyle = malam ? '#334155' : '#94a3b8';
+      cx.fillRect(0, jt - 12, W, 3.2);
+      cx.fillRect(0, jt - 6, W, 2.2);
+      var spPylon = 260, pOff = pmod((offX || 0) * 1.15, spPylon);
+      for (var px = -spPylon; px < W + spPylon; px += spPylon) {
+        var bx = px - pOff;
+        /* Tiang menara jembatan + kabel suspensi miring */
+        cx.fillStyle = malam ? '#475569' : '#cbd5e1';
+        cx.fillRect(bx - 5, hor - 98, 10, (jt - hor) + 98);
+        cx.strokeStyle = malam ? 'rgba(203,213,225,0.42)' : 'rgba(226,232,240,0.68)';
+        cx.lineWidth = 1.2;
+        cx.beginPath();
+        for (var cb = 1; cb <= 4; cb++) {
+          cx.moveTo(bx, hor - 92 + cb * 11); cx.lineTo(bx - cb * 26, jt - 10);
+          cx.moveTo(bx, hor - 92 + cb * 11); cx.lineTo(bx + cb * 26, jt - 10);
+        }
+        cx.stroke();
+        if (malam) {
+          bulat(bx, hor - 100, 2.2, '#ef4444');
+        }
+      }
+      cx.restore();
+    }
+    /* B) Terowongan Pegunungan / Tol Berlampu Oranye Hangat (segmen 1650..2120 saat tol/bukit) */
+    if ((bio.tol > 0.30 || bio.bukit > 0.42) && pos >= 1650 && pos <= 2120) {
+      var aT = pos < 1720 ? (pos - 1650) / 70 : pos > 2050 ? (2120 - pos) / 70 : 1;
+      aT = Math.max(0, Math.min(1, aT));
+      cx.save();
+      /* Langit-langit beton gelap terowongan + dinding melengkung di atas horizon */
+      cx.globalAlpha = aT * 0.88;
+      var gTun = cx.createLinearGradient(0, 0, 0, jt);
+      gTun.addColorStop(0, '#0b0f17');
+      gTun.addColorStop(0.65, '#1e2430');
+      gTun.addColorStop(1, '#2b3240');
+      cx.fillStyle = gTun;
+      cx.fillRect(0, 0, W, jt);
+      /* Panel dinding & tiang beton melesat cepat */
+      var pTun = pmod((offX || 0) * 1.45, 96);
+      for (var tx = -96; tx < W + 96; tx += 96) {
+        var xxT = tx - pTun;
+        cx.fillStyle = 'rgba(15,23,42,0.55)';
+        cx.fillRect(xxT, 0, 7, jt);
+        /* Lampu langit-langit terowongan oranye-amber hangat */
+        cx.fillStyle = '#fde68a';
+        cx.fillRect(xxT + 34, 18, 22, 4.2);
+        var gLt = cx.createRadialGradient(xxT + 45, 22, 2, xxT + 45, 22, 54);
+        gLt.addColorStop(0, 'rgba(255,212,128,0.42)');
+        gLt.addColorStop(1, 'rgba(255,212,128,0)');
+        cx.fillStyle = gLt;
+        cx.beginPath(); cx.arc(xxT + 45, 22, 54, 0, Math.PI * 2); cx.fill();
+      }
+      /* Garis reflektor kuning dinding terowongan */
+      cx.fillStyle = 'rgba(250,204,21,0.55)';
+      cx.fillRect(0, jt - 14, W, 2.5);
+      /* Selimut cahaya terowongan lembut pada area jalan */
+      cx.globalAlpha = aT * 0.24;
+      cx.fillStyle = '#0f172a';
+      cx.fillRect(0, jt, W, roadH);
+      cx.restore();
+    }
+  }
+  function gambarPartikelMusim25D(su, gp, jt, roadH, kmh, t, cfg, bio) {
+    /* P658 (Tahap 4): 4 Musim Hidup — kelopak sakura, daun gugur, salju bahu jalan, asap knalpot dingin & fatamorgana gurun */
+    if (!su) return;
+    var tm = (t || 0) * 0.001;
+    var arah = (cfg && cfg.balik) ? -1 : 1;
+    var kecWind = 18 + Math.min(120, Math.max(0, kmh || 0)) * 1.4;
+    cx.save();
+    /* 1. Musim Semi (Sakura pink di Asia Timur, kelopak putih-pink lembut di Eropa) */
+    if (su.musimKode === 'semi' && (su.iklim === 'asia_timur' || su.iklim === 'eropa')) {
+      var nSak = su.iklim === 'asia_timur' ? 18 : 11;
+      for (var si = 0; si < nSak; si++) {
+        var sx = pmod((si * 73 + 20) - tm * kecWind * (0.7 + (si % 3) * 0.2) * arah, W + 40) - 20;
+        var sy = pmod((si * 47 + 15) + tm * (22 + (si % 4) * 6) + Math.sin(tm * 2.2 + si) * 8, jt + 40);
+        cx.save();
+        cx.translate(sx, sy);
+        cx.rotate(tm * 1.8 + si * 1.3);
+        cx.fillStyle = su.iklim === 'asia_timur'
+          ? (si % 2 === 0 ? 'rgba(251,182,206,0.86)' : 'rgba(253,213,229,0.82)')
+          : 'rgba(255,245,248,0.75)';
+        cx.beginPath(); cx.ellipse(0, 0, 3.2, 1.7, 0, 0, Math.PI * 2); cx.fill();
+        cx.restore();
+      }
+    }
+    /* 2. Musim Gugur (Daun maple oranye, merah tua & emas beterbangan tersapu angin mobil) */
+    if (su.musimKode === 'gugur') {
+      var palDaun = ['#ea580c', '#dc2626', '#d97706', '#b45309', '#f59e0b'];
+      for (var di = 0; di < 16; di++) {
+        var dx = pmod((di * 67 + 12) - tm * kecWind * (0.85 + (di % 3) * 0.25) * arah, W + 40) - 20;
+        var dy = pmod((di * 53 + 10) + tm * (26 + (di % 4) * 7) + Math.sin(tm * 2.6 + di) * 10, jt + 55);
+        cx.save();
+        cx.translate(dx, dy);
+        cx.rotate(tm * 2.4 + di);
+        cx.fillStyle = palDaun[di % palDaun.length];
+        cx.globalAlpha = gp > 0.45 ? 0.55 : 0.85;
+        cx.beginPath(); cx.ellipse(0, 0, 3.8, 2.0, 0, 0, Math.PI * 2); cx.fill();
+        cx.restore();
+      }
+    }
+    /* 3. Musim Dingin (Lapisan salju di bahu jalan + asap knalpot putih mengembun saat suhu <= 8°C) */
+    if (su.saljuLapis || su.musimKode === 'dingin') {
+      if (su.saljuLapis) {
+        var gSnw = cx.createLinearGradient(0, jt - 5, 0, jt + 7);
+        gSnw.addColorStop(0, gp > 0.4 ? 'rgba(148,163,184,0.75)' : 'rgba(241,245,249,0.88)');
+        gSnw.addColorStop(1, 'rgba(241,245,249,0)');
+        cx.fillStyle = gSnw;
+        cx.fillRect(0, jt - 5, W, 12);
+      }
+      if ((su.suhuC == null || su.suhuC <= 8) && cfg && cfg.vehX != null && cfg.vehY != null) {
+        var exX = cfg.vehX - arah * (cfg.isCar ? 50 : 28);
+        var exY = cfg.vehY + 2;
+        for (var ei = 0; ei < 4; ei++) {
+          var ph = (tm * 1.9 + ei * 0.25) % 1;
+          var pxE = exX - arah * ph * (28 + Math.min(36, (kmh || 0) * 0.4));
+          var pyE = exY - ph * 11 + Math.sin(tm * 5 + ei) * 2;
+          cx.fillStyle = 'rgba(241,245,249,' + ((1 - ph) * 0.34).toFixed(3) + ')';
+          cx.beginPath(); cx.arc(pxE, pyE, 3.5 + ph * 6.5, 0, Math.PI * 2); cx.fill();
+        }
+      }
+    }
+    /* 4. Fatamorgana / Uap Panas Aspal (Heat Shimmer) di Gurun & Suhu Panas Ekstrem (>= 35°C) saat siang */
+    if ((su.iklim === 'gurun' || (su.suhuC != null && su.suhuC >= 35)) && gp < 0.25 && (!bio || bio.wet < 0.1)) {
+      cx.globalAlpha = 0.22 * (1 - gp * 3.5);
+      for (var hi = 0; hi < 5; hi++) {
+        var hx = pmod(hi * 110 + Math.sin(tm * 3 + hi) * 14, W);
+        var hy = jt + 14 + (hi % 3) * 12;
+        var gHt = cx.createLinearGradient(hx, hy, hx + 68, hy);
+        gHt.addColorStop(0, 'rgba(255,251,235,0)');
+        gHt.addColorStop(0.5, 'rgba(255,251,235,0.75)');
+        gHt.addColorStop(1, 'rgba(255,251,235,0)');
+        cx.fillStyle = gHt;
+        cx.fillRect(hx, hy + Math.sin(tm * 7 + hi * 2) * 1.4, 68, 2.2);
+      }
+    }
+    cx.restore();
+  }
+  function gambarEfekKecepatan25D(kmh, jt, roadH, t, lvlHujan, cfg) {
+    /* P658 (Tahap 4): Garis angin Speed Feel saat ngebut (>=85 km/j) + Vignette kecepatan + Tetesan hujan tipis di sudut layar */
+    var spd = Math.max(0, kmh || 0);
+    var tm = (t || 0) * 0.001;
+    var arah = (cfg && cfg.balik) ? -1 : 1;
+    cx.save();
+    if (spd >= 85) {
+      var intens = Math.min(1, (spd - 85) / 75);
+      cx.strokeStyle = 'rgba(255,255,255,' + (0.14 + intens * 0.18).toFixed(3) + ')';
+      cx.lineWidth = 1.15;
+      for (var li = 0; li < 8; li++) {
+        var lx = pmod((li * 97) - tm * (360 + spd * 3.2) * arah, W + 90) - 45;
+        var ly = li < 4 ? (14 + li * 16) : (jt + 16 + (li - 4) * 18);
+        var lLen = 22 + intens * 44;
+        cx.beginPath(); cx.moveTo(lx, ly); cx.lineTo(lx + lLen, ly); cx.stroke();
+      }
+      if (spd >= 110) {
+        var gVig = cx.createRadialGradient(W * 0.5, H * 0.5, W * 0.34, W * 0.5, H * 0.5, W * 0.68);
+        gVig.addColorStop(0, 'rgba(0,0,0,0)');
+        gVig.addColorStop(1, 'rgba(15,23,42,' + (Math.min(0.24, (spd - 110) * 0.004)).toFixed(3) + ')');
+        cx.fillStyle = gVig; cx.fillRect(0, 0, W, H);
+      }
+    }
+    /* Tetesan air tipis di tepi kaca layar saat hujan deras (lvlHujan >= 2) */
+    if (lvlHujan >= 2) {
+      for (var di = 0; di < 10; di++) {
+        var rxD = (di < 5 ? (12 + di * 22) : (W - 18 - (di - 5) * 22));
+        var ryD = pmod(di * 39 + tm * (14 + (di % 3) * 6), H * 0.65);
+        cx.fillStyle = 'rgba(224,242,254,0.34)';
+        cx.beginPath(); cx.ellipse(rxD, ryD, 2.2, 3.4, 0, 0, Math.PI * 2); cx.fill();
+        cx.fillStyle = 'rgba(255,255,255,0.52)';
+        cx.beginPath(); cx.arc(rxD - 0.6, ryD - 1.1, 0.7, 0, Math.PI * 2); cx.fill();
+      }
+    }
+    cx.restore();
   }
   function gambarPencahayaanAspal25D(m, gp, jt, roadH, offX, bio, cfg, s, t) {
     /* P657 (Tahap 3): Pencahayaan & Refleksi 2.5D — bayangan matahari sesuai jam, sorot lampu mobil di aspal, & pantulan aspal basah */
