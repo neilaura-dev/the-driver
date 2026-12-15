@@ -352,3 +352,363 @@
 .trip-hud-lok { font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
 .trip-hud-sub { font-size: 11.5px; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
 .trip-hud .meteran { height: 8px; }
+
+/* ============================================================================
+   P663: DARK GLASS HUD + SLIM HEADER + FULL-WIDTH BARS + SMART COLLAPSIBLE DOCKS
+   Membuka >72% layar dunia game tanpa mengecilkan bar atau mengurangi fungsi!
+   (Modal .lembar-isi tetap terang bersih agar semua menu tetap mudah dibaca)
+   ============================================================================ */
+#app#app.mode-landscape #hud:not([hidden]) {
+  padding: 4px max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)) !important;
+  gap: 5px !important;
+}
+#app#app.mode-landscape #hud .kartu-hud,
+#app#app.mode-landscape #hud .kartu-hud.tanggal,
+#app#app.mode-landscape #hud .kartu-hud.jam,
+#app#app.mode-landscape #hud .kartu-hud.uang,
+#app#app.mode-landscape #hud .chips .chip,
+#app#app.mode-landscape #bawah #h-diri,
+#app#app.mode-landscape #bawah .dok.dok-utama,
+#app#app.mode-landscape #bawah .trip-hud,
+#app#app.mode-landscape #bawah .ojek-kartu,
+#app#app.mode-landscape #bawah .ojek-kartu.kecil,
+#app#app.mode-landscape #bawah .ojek-kartu.tawaran,
+#app#app.mode-landscape #bawah .kabin-dock,
+#app#app.mode-landscape #bawah #ibadah-btn,
+#app#app.mode-landscape #bawah #kerja-btn,
+#app#app.mode-landscape #bawah #cepat-btn {
+  background: rgba(15, 23, 42, 0.58) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(145%) !important;
+  backdrop-filter: blur(12px) saturate(145%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 4px 16px -6px rgba(2, 6, 23, 0.55) !important;
+  color: #f8fafc !important;
+}
+#app#app.mode-landscape #hud .kartu-hud {
+  min-height: 35px !important;
+  padding: 3px 9px !important;
+  border-radius: 13px !important;
+}
+#app#app.mode-landscape #hud .kartu-hud .foto-hud {
+  width: 28px !important;
+  height: 28px !important;
+  border-width: 1.5px !important;
+}
+#app#app.mode-landscape #hud .kartu-hud b,
+#app#app.mode-landscape #hud .kartu-hud strong,
+#app#app.mode-landscape #hud .tanggal b,
+#app#app.mode-landscape #hud .kartu-hud.uang b,
+#app#app.mode-landscape #bawah #h-diri b,
+#app#app.mode-landscape #bawah .diri > span,
+#app#app.mode-landscape #bawah .diri > span .bar-lbl > span,
+#app#app.mode-landscape #bawah .trip-hud b,
+#app#app.mode-landscape #bawah .trip-hud-lok,
+#app#app.mode-landscape #bawah .ojek-kartu b {
+  color: #f8fafc !important;
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.65) !important;
+}
+#app#app.mode-landscape #hud .kartu-hud small,
+#app#app.mode-landscape #hud .tanggal span,
+#app#app.mode-landscape #hud .jam span,
+#app#app.mode-landscape #hud .hud-pop,
+#app#app.mode-landscape #bawah .trip-hud-sub,
+#app#app.mode-landscape #bawah .ojek-kartu small {
+  color: #cbd5e1 !important;
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.55) !important;
+}
+#app#app.mode-landscape #hud .kartu-hud.jam .jam-atas b,
+#app#app.mode-landscape #hud .kartu-hud.jam .hud-kec,
+#app#app.mode-landscape #bawah .diri > span .bar-lbl em,
+#app#app.mode-landscape #bawah .trip-spd,
+#app#app.mode-landscape #bawah .trip-unit {
+  color: #38bdf8 !important;
+}
+#app#app.mode-landscape #hud .kartu-hud.tanggal b { font-size: 11.5px !important; line-height: 1.1 !important; }
+#app#app.mode-landscape #hud .kartu-hud.tanggal span { font-size: 9.5px !important; line-height: 1.1 !important; }
+#app#app.mode-landscape #hud .kartu-hud.jam { gap: 0 !important; }
+#app#app.mode-landscape #hud .kartu-hud.jam .jam-atas b { font-size: 13.5px !important; }
+#app#app.mode-landscape #hud .kartu-hud.jam .jarak-badge {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #bae6fd !important;
+  border: 1px solid rgba(56, 189, 248, 0.30) !important;
+  font-size: 9px !important;
+  padding: 0 5px !important;
+}
+#app#app.mode-landscape #hud .kartu-hud.jam .hud-kec { font-size: 9.8px !important; line-height: 1.15 !important; }
+#app#app.mode-landscape #hud .kartu-hud.jam .hud-pop { font-size: 9px !important; line-height: 1.1 !important; }
+#app#app.mode-landscape #hud .kartu-hud.uang { gap: 8px !important; padding: 3px 9px !important; }
+#app#app.mode-landscape #hud .kartu-hud.uang small { font-size: 8.5px !important; }
+#app#app.mode-landscape #hud .kartu-hud.uang b { font-size: 11.5px !important; }
+#app#app.mode-landscape #hud[data-event] .kartu-hud {
+  background: rgba(15, 23, 42, 0.68) !important;
+  color: #f8fafc !important;
+}
+#app#app.mode-landscape #hud[data-event] .kartu-hud b,
+#app#app.mode-landscape #hud[data-event] .kartu-hud span,
+#app#app.mode-landscape #hud[data-event] .kartu-hud small { color: #f8fafc !important; }
+#app#app.mode-landscape #hud .chips .chip {
+  height: 18px !important;
+  font-size: 9px !important;
+  padding: 0 7px !important;
+  color: #e2e8f0 !important;
+}
+#app#app.mode-landscape #hud .chips .chip.libur {
+  background: rgba(185, 28, 28, 0.72) !important;
+  border-color: rgba(252, 165, 165, 0.45) !important;
+  color: #fff !important;
+}
+#app#app.mode-landscape #hud .chips .chip.event {
+  background: rgba(15, 118, 110, 0.70) !important;
+  border-color: rgba(94, 234, 212, 0.40) !important;
+  color: #f0fdfa !important;
+}
+
+/* Fix overlapping floating pills: Sholat (kiri), Kerja (tengah), 2x Laju (kanan) */
+#app#app.mode-landscape #bawah:not([hidden]) {
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 6px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+  gap: 4px 8px !important;
+}
+#app#app.mode-landscape #bawah > #ibadah-btn:not([hidden]),
+#app#app.mode-landscape #bawah > #kerja-btn:not([hidden]),
+#app#app.mode-landscape #bawah > #cepat-btn:not([hidden]) {
+  grid-row: 1 !important;
+  grid-column: 1 / -1 !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 10px !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  color: #f8fafc !important;
+}
+#app#app.mode-landscape #bawah > #ibadah-btn:not([hidden]) {
+  justify-self: start !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+}
+#app#app.mode-landscape #bawah > #kerja-btn:not([hidden]) {
+  justify-self: center !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+}
+#app#app.mode-landscape #bawah > #cepat-btn:not([hidden]) {
+  justify-self: end !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+/* Slim Telemetry Travel / Ojek Panel */
+#app#app.mode-landscape #bawah .trip-hud {
+  padding: 4px 11px 5px !important;
+  border-radius: 13px !important;
+  border-left: 3px solid #38bdf8 !important;
+}
+#app#app.mode-landscape #bawah .trip-hud-atas { gap: 8px !important; margin-bottom: 3px !important; }
+#app#app.mode-landscape #bawah .trip-hud-lok { font-size: 11.5px !important; line-height: 1.15 !important; }
+#app#app.mode-landscape #bawah .trip-hud-sub { font-size: 10px !important; line-height: 1.15 !important; }
+#app#app.mode-landscape #bawah .trip-spd { font-size: 16px !important; line-height: 1 !important; }
+#app#app.mode-landscape #bawah .trip-hud .meteran,
+#app#app.mode-landscape #bawah .ojek-kartu .meteran {
+  height: 6px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+#app#app.mode-landscape #bawah .trip-hud .trv-pit-btn {
+  margin-left: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  background: rgba(245, 158, 11, 0.24);
+  color: #fef3c7;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#app#app.mode-landscape #bawah .ojek-kartu .chip-tombol:not(.pilih) {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+#app#app.mode-landscape #bawah .ojek-kartu .chip-pnp:not(.cepat):not(.santai) {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Full-width unclipped #h-diri status bar + sleek compact Nav Dock */
+#app#app.mode-landscape #bawah > #h-diri:not([hidden]) {
+  height: 38px !important;
+  max-width: 560px !important;
+  padding: 4px 12px !important;
+  border-radius: 19px !important;
+  gap: 9px !important;
+}
+#app#app.mode-landscape #bawah #h-diri .meteran {
+  height: 7px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+#app#app.mode-landscape #bawah #h-diri > span .bar-lbl {
+  height: 14px !important;
+  line-height: 14px !important;
+}
+#app#app.mode-landscape #bawah #h-diri > span .bar-lbl > span,
+#app#app.mode-landscape #bawah #h-diri > span .bar-lbl em {
+  font-size: 10.5px !important;
+}
+#app#app.mode-landscape #bawah .dok.dok-utama {
+  height: 38px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+  border-radius: 999px !important;
+}
+#app#app.mode-landscape #bawah .dok-utama .nav-btn,
+#app#app.mode-landscape #bawah #b-home,
+#app#app.mode-landscape #bawah #b-karakter,
+#app#app.mode-landscape #bawah #b-atur {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 9px !important;
+  font-size: 10.5px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: none !important;
+}
+#app#app.mode-landscape #bawah .dok-utama .nav-btn span,
+#app#app.mode-landscape #bawah #b-home span,
+#app#app.mode-landscape #bawah #b-karakter span,
+#app#app.mode-landscape #bawah #b-atur span {
+  color: #f8fafc !important;
+}
+#app#app.mode-landscape #bawah .dok-utama .nav-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+#app#app.mode-landscape #bawah .dok-utama .nav-btn.nav-hp,
+#app#app.mode-landscape #bawah .dok-utama .nav-btn.aktif-home,
+#app#app.mode-landscape #bawah .dok-utama .nav-btn.aktif-aksi {
+  background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+
+/* Smart Collapsible Cabin & Window Docks (Kapsul Ramping Default, Buka 1 Ketuk) */
+#app#app.mode-landscape #bawah .kabin-dock {
+  border-radius: 13px !important;
+  padding: 5px !important;
+  color: #f8fafc !important;
+}
+#app#app.mode-landscape #bawah .kabin-dock.terlipat {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#app#app.mode-landscape #bawah .kd-kapsul {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px -5px rgba(2, 6, 23, 0.65);
+}
+#app#app.mode-landscape #bawah .kabin-dock.ac-aktif .kd-kapsul { border-color: rgba(56, 189, 248, 0.65); }
+#app#app.mode-landscape #bawah .kabin-dock.heat-aktif .kd-kapsul { border-color: rgba(251, 146, 60, 0.72); }
+#app#app.mode-landscape #bawah .kabin-dock.bahaya .kd-kapsul,
+#app#app.mode-landscape #bawah .kabin-dock.bahaya {
+  background: rgba(153, 27, 27, 0.84) !important;
+  border-color: rgba(252, 165, 165, 0.75) !important;
+  color: #fff !important;
+}
+#app#app.mode-landscape #bawah .kabin-dock.basah .kd-kapsul {
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  background: rgba(12, 74, 110, 0.76) !important;
+}
+#app#app.mode-landscape #bawah .kabin-dock .kd-meta {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+#app#app.mode-landscape #bawah .kabin-dock .kd-suhu { color: #38bdf8 !important; }
+#app#app.mode-landscape #bawah .kabin-dock.bahaya .kd-suhu { color: #fecaca !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-sub { color: #cbd5e1 !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-sub.warn { color: #fca5a5 !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-sub.wet { color: #7dd3fc !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-sub.eco { color: #6ee7b7 !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-tgt { color: #f8fafc !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-btn,
+#app#app.mode-landscape #bawah .kabin-dock .kd-mini {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
+#app#app.mode-landscape #bawah .kabin-dock .kd-btn.ac-on { background: #0284c7 !important; border-color: #38bdf8 !important; color: #fff !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-btn.heat { background: #ea580c !important; border-color: #fb923c !important; color: #fff !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-btn.fan-on { background: #0d9488 !important; border-color: #2dd4bf !important; color: #fff !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-btn.aktif { background: #0f766e !important; border-color: #5eead4 !important; color: #fff !important; }
+#app#app.mode-landscape #bawah .kabin-dock .kd-head-tutup {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  width: 100%; padding: 0 2px; font-size: 9.5px; font-weight: 800; color: #cbd5e1;
+}
+#app#app.mode-landscape #bawah .kabin-dock .kd-x {
+  width: 18px; height: 18px; border-radius: 50%; border: 0;
+  background: rgba(255,255,255,0.16); color: #fff; font-size: 10px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
+/* Mode Layar Bersih (1 Ketuk Sembunyikan/Tampilkan HUD — menempel halus di tepi kanan tengah, tidak menabrak panel manapun) */
+.hud-bersih-btn {
+  position: fixed;
+  right: max(6px, env(safe-area-inset-right, 6px));
+  top: 46%;
+  transform: translateY(-50%);
+  z-index: 42;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 23, 42, 0.50);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.78;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px -4px rgba(2, 6, 23, 0.6);
+  transition: opacity .18s ease, transform .15s ease;
+}
+.hud-bersih-btn[hidden] { display: none !important; }
+.hud-bersih-btn:active { transform: translateY(-50%) scale(.93); opacity: 1; }
+#app.hud-bersih #hud,
+#app.hud-bersih #bawah {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity .2s ease;
+}
+#app.hud-bersih .hud-bersih-btn {
+  top: auto;
+  transform: none;
+  bottom: max(10px, env(safe-area-inset-bottom, 10px));
+  right: max(10px, env(safe-area-inset-right, 10px));
+  background: rgba(15, 23, 42, 0.72);
+  opacity: 0.92;
+  padding: 0 11px;
+  font-size: 11px;
+}

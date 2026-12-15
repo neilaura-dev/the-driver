@@ -86,6 +86,8 @@
     $('layar-bank').hidden = nama !== 'bank';
     $('layar-lokasi').hidden = nama !== 'lokasi';
     $('hud').hidden = $('bawah').hidden = nama !== 'main';
+    if ($('b-hud-bersih')) $('b-hud-bersih').hidden = nama !== 'main';
+    if (nama !== 'main' && $('app')) { _hudBersih = false; $('app').classList.remove('hud-bersih'); }
     if (nama === 'awal') isiLayarAwal();
     if (nama === 'karakter') isiKarakterAwal();
     if (nama === 'kota') isiKota();
@@ -13643,6 +13645,7 @@
     }
   }
   var _kabinDockKunci = '', _jendelaDockKunci = '', _kabinDockPos = 'fl', _kabinDockBuka = true, _dockSedangSentuh = false, _dockSentuhTmr = null;
+  var _jendelaDockExpand = false, _kabinDockExpand = false, _hudBersih = false;
   function _tandaiDockSentuh(aktif) {
     if (_dockSentuhTmr) { clearTimeout(_dockSentuhTmr); _dockSentuhTmr = null; }
     if (aktif) { _dockSedangSentuh = true; return; }
@@ -13663,15 +13666,15 @@
     }
     dock.hidden = false;
     if (jDock) jDock.hidden = false;
-    /* P628: Hitung ruang aman antara #hud/#h-chip (atas) dan #bawah/#travel-panel (bawah) agar TIDAK PERNAH tumpang tindih */
+    /* P663: Posisi aman tepat di bawah #hud/#h-chip — mode kapsul ramping default agar jalan terbuka lebar! */
     var bwEl = $('bawah'), hudEl = $('hud'), chipEl = $('h-chip');
     var vh = window.innerHeight || document.documentElement.clientHeight || 480;
-    var hudB = (hudEl && !hudEl.hidden && hudEl.getBoundingClientRect) ? Math.round(hudEl.getBoundingClientRect().bottom) : 48;
+    var hudB = (hudEl && !hudEl.hidden && hudEl.getBoundingClientRect) ? Math.round(hudEl.getBoundingClientRect().bottom) : 42;
     var chipB = (chipEl && !chipEl.hidden && chipEl.offsetHeight && chipEl.getBoundingClientRect) ? Math.round(chipEl.getBoundingClientRect().bottom) : 0;
-    var topSafe = Math.max(44, Math.max(hudB, chipB) + 3);
+    var topSafe = Math.max(40, Math.max(hudB, chipB) + 4);
     var bwTop = (bwEl && !bwEl.hidden && bwEl.getBoundingClientRect && bwEl.offsetHeight) ? Math.round(bwEl.getBoundingClientRect().top) : vh;
-    var botSafe = Math.max(topSafe + 70, bwTop - 3);
-    var availH = Math.max(70, botSafe - topSafe);
+    var botSafe = Math.max(topSafe + 60, bwTop - 4);
+    var availH = Math.max(60, botSafe - topSafe);
     dock.style.bottom = 'auto';
     dock.style.maxHeight = 'none';
     if (jDock) {
@@ -13681,16 +13684,19 @@
     var kb = TRAVEL.infoKabin(S);
     var valWin = kb.jendela.fl;
     var bahayaK = !!(kb.bahayaDingin || kb.bahayaSesak);
+    var modeCls = kb.modeAc === 'ac' ? ' ac-aktif' : kb.modeAc === 'heater' ? ' heat-aktif' : '';
 
-    /* 1) Bar KIRI: Jendela Mobil dengan Slider naik-turun kaca */
+    /* 1) Bar KIRI: Kapsul Jendela (ketuk untuk buka/tutup slider kaca penuh) */
     if (jDock) {
-      var keyJ = [valWin, bahayaK ? 1 : 0, kb.basah >= 15 ? 1 : 0].join('|');
+      var keyJ = [valWin, _jendelaDockExpand ? 1 : 0, bahayaK ? 1 : 0, kb.basah >= 15 ? 1 : 0].join('|');
       if (paksa || keyJ !== _jendelaDockKunci) {
         _jendelaDockKunci = keyJ;
-        jDock.className = 'kabin-dock jendela-dock' + (bahayaK ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
-        if (!jDock.querySelector('#jd-slider')) {
+        jDock.className = 'kabin-dock jendela-dock' + (_jendelaDockExpand ? ' terbuka' : ' terlipat') + (bahayaK ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
+        if (!_jendelaDockExpand) {
+          jDock.innerHTML = '<button type="button" class="kd-kapsul" data-kd="toggleJendela" title="Atur kaca jendela">🪟 <span id="jd-pct">' + valWin + '%</span> ▾</button>';
+        } else if (!jDock.querySelector('#jd-slider')) {
           jDock.innerHTML =
-            '<div class="kd-sub" style="font-weight:900">🪟 <span id="jd-pct">' + valWin + '%</span></div>' +
+            '<div class="kd-head-tutup"><span>🪟 <span id="jd-pct">' + valWin + '%</span></span><button type="button" class="kd-x" data-kd="toggleJendela" aria-label="Tutup">✕</button></div>' +
             '<div class="kd-slider-wrap">' +
               '<input type="range" id="jd-slider" class="kd-range" min="0" max="100" value="' + valWin + '" aria-label="Buka atau tutup kaca mobil">' +
             '</div>' +
@@ -13704,28 +13710,34 @@
           if (pc) pc.textContent = valWin + '%';
         }
       }
-      var jH = jDock.offsetHeight || 0;
-      jDock.style.top = (jH && availH > jH ? topSafe + Math.floor((availH - jH) / 2) : topSafe) + 'px';
+      jDock.style.top = topSafe + 'px';
     }
 
-    /* 2) Bar KANAN: AC, Heater, Fan (bisa hidup di AC/Heater/Off) & Suhu */
-    var keyD = [kb.modeAc, kb.kipasOn ? 1 : 0, kb.acTarget, kb.orangDiKabin || 1, bahayaK ? 1 : 0, kb.bahayaSesak ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0].join('|');
+    /* 2) Bar KANAN: Kapsul Kabin AC/Heater/Fan (ketuk untuk buka/tutup kontrol penuh) */
+    var keyD = [_kabinDockExpand ? 1 : 0, kb.modeAc, kb.kipasOn ? 1 : 0, kb.acTarget, kb.orangDiKabin || 1, bahayaK ? 1 : 0, kb.bahayaSesak ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0].join('|');
     var pctBbmD = Math.round((kb.faktorBbm || 1) * 100);
     var bbmD = pctBbmD < 100 ? ('⛽−' + (100 - pctBbmD) + '%') : pctBbmD > 100 ? ('⛽+' + (pctBbmD - 100) + '%') : '⛽100%';
     var subTxt = kb.bahayaSesak ? '🫁SESAK' : kb.bahayaDingin ? '🥶DNGN' : (kb.basah >= 10 ? ('💦' + kb.basah + '%') : ('🌬️' + kb.udara + '%'));
+    var ikMode = kb.modeAc === 'ac' ? '❄️' : kb.modeAc === 'heater' ? '🔥' : (kb.kipasOn ? '🌀' : '⏻');
     if (dock.innerHTML && ((_dockSedangSentuh && !paksa) || (keyD === _kabinDockKunci))) {
       var suEl = $('kd-suhu'), udEl = $('kd-udara-txt');
       if (suEl) suEl.textContent = kb.suhu + '°C';
-      if (udEl) udEl.textContent = subTxt + ' · ' + bbmD;
-      var dH0 = dock.offsetHeight || 0;
-      dock.style.top = (dH0 && availH > dH0 ? topSafe + Math.floor((availH - dH0) / 2) : topSafe) + 'px';
+      if (udEl) udEl.textContent = _kabinDockExpand ? (subTxt + ' · ' + bbmD) : subTxt;
+      dock.style.top = topSafe + 'px';
       return;
     }
     _kabinDockKunci = keyD;
-    dock.className = 'kabin-dock' + (bahayaK ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
+    dock.className = 'kabin-dock' + (_kabinDockExpand ? ' terbuka' : ' terlipat') + modeCls + (bahayaK ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
+    if (!_kabinDockExpand) {
+      dock.innerHTML = '<button type="button" class="kd-kapsul" data-kd="toggleKabin" title="Atur AC, Heater & Fan">' +
+        ikMode + ' <span id="kd-suhu">' + kb.suhu + '°C</span> · <span id="kd-udara-txt">' + subTxt + '</span> ▾</button>';
+      dock.style.top = topSafe + 'px';
+      return;
+    }
     var subCls = bahayaK ? ' warn' : (kb.basah >= 10 ? ' wet' : (pctBbmD < 100 ? ' eco' : ''));
     var targetLbl = kb.modeAc === 'ac' ? (kb.targetAc + '°') : kb.modeAc === 'heater' ? (kb.targetHeater + '°') : (kb.kipasOn ? 'FAN' : 'OFF');
-    var htmlD = '<div class="kd-meta">' +
+    var htmlD = '<div class="kd-head-tutup"><span>' + ikMode + ' Kabin</span><button type="button" class="kd-x" data-kd="toggleKabin" aria-label="Tutup">✕</button></div>' +
+      '<div class="kd-meta">' +
       '<div class="kd-suhu" id="kd-suhu">' + kb.suhu + '°C</div>' +
       '<div class="kd-sub' + subCls + '" id="kd-udara-txt">' + subTxt + ' · ' + bbmD + '</div></div>' +
       '<div class="kd-grid-2">' +
@@ -13738,8 +13750,7 @@
       '</div>' +
       '<div class="kd-row"><button type="button" class="kd-mini" data-kd="suhu:-1" title="Turunkan suhu">−</button><span class="kd-tgt">' + targetLbl + '</span><button type="button" class="kd-mini" data-kd="suhu:1" title="Naikkan suhu">+</button><button type="button" class="kd-mini" data-kd="info" title="Detail kabin">ℹ️</button></div>';
     dock.innerHTML = htmlD;
-    var dH = dock.offsetHeight || 0;
-    dock.style.top = (dH && availH > dH ? topSafe + Math.floor((availH - dH) / 2) : topSafe) + 'px';
+    dock.style.top = topSafe + 'px';
   }
   function panelTravel(paksa) {
     var T = S.travel, el = $('travel-panel');
@@ -13802,7 +13813,7 @@
         gr += '<div class="ojek-kartu travel kecil trv-mini" style="margin-top:5px"><b>' + (f.sedangDiganti ? ('🔄 Kemudi: ' + esc(f.supirGantiNama) + ' (Kamu istirahat)') : ('🛞 Kemudi: Kamu · Cadangan: ' + esc(f.supirGantiNama))) + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="gantiSupir">' + (f.sedangDiganti ? '🛞 Ambil Alih' : '🔄 Ganti Supir') + '</button></div></div>';
       }
       _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '', kabin: '' };
-      html = '<div class="ojek-bare"><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
+      html = '<div class="ojek-bare"><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span><button type="button" class="trv-pit-btn" data-trv="henti" title="Pit Stop: Hotel, BBM, Makan, Istirahat">⚡ Aksi</button></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
     }
     el.innerHTML = html; panelKabinDock(false); if (f.mode !== 'kota') trvLive(f);
   }
@@ -18483,6 +18494,7 @@
           return aksiTravel('setModeAc', nxt);
         }
         if (act === 'suhu') return aksiTravel('suhuAc', val);
+        if (act === 'toggleKabin') { _kabinDockExpand = !_kabinDockExpand; _kabinDockKunci = ''; return panelKabinDock(true); }
         if (act === 'toggleWin') { _kabinDockBuka = !_kabinDockBuka; _kabinDockKunci = ''; return panelKabinDock(true); }
         if (act === 'pos') { _kabinDockPos = val || 'fl'; _kabinDockKunci = ''; return panelKabinDock(true); }
         if (act === 'info') return bukaKabinMobil();
@@ -18508,6 +18520,7 @@
         if (!b || !S || !TRAVEL) return;
         e.stopPropagation();
         var kd = b.dataset.kd.split(':');
+        if (kd[0] === 'toggleJendela') { _jendelaDockExpand = !_jendelaDockExpand; _jendelaDockKunci = ''; return panelKabinDock(true); }
         if (kd[0] === 'winPreset') return aksiTravel('jendelaPreset', kd[1]);
       };
       $('jendela-dock').oninput = function (e) {
@@ -18628,6 +18641,20 @@
       var bH = e.target.closest('[data-hb-gaya]');
       if (bH && S && S.hbRun) { S.hbRun._manualGaya = true; ubahGayaHbLive(bH.dataset.hbGaya); toast('Gaya HB diganti — timer penetrasi jeda sebentar.', 1700); }
     };
+    if ($('b-hud-bersih')) $('b-hud-bersih').onclick = function (e) {
+      e.stopPropagation();
+      _hudBersih = !_hudBersih;
+      if ($('app')) $('app').classList.toggle('hud-bersih', _hudBersih);
+      this.textContent = _hudBersih ? '👁️ HUD' : '👁️';
+      this.title = _hudBersih ? 'Tampilkan HUD kembali' : 'Mode Layar Bersih';
+    };
+    if ($('adegan')) $('adegan').addEventListener('pointerdown', function () {
+      if (_jendelaDockExpand || _kabinDockExpand) {
+        _jendelaDockExpand = false; _kabinDockExpand = false;
+        _jendelaDockKunci = ''; _kabinDockKunci = '';
+        panelKabinDock(true);
+      }
+    }, { passive: true });
     if ($('popup-teman')) $('popup-teman').onclick = function () { this.hidden = true; this.classList.remove('muncul'); bukaHP('keluarga'); };
     $('kos-aksi').onclick = function (e) { var b = e.target.closest('[data-diri]'); if (b) { var dd = b.dataset.diri.split(':'); aksiDiri(dd[0], dd.slice(1).join(':')); } };
     if ($('kedai-aksi')) $('kedai-aksi').onclick = function (e) {
