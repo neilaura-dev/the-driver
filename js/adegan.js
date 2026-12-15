@@ -9201,7 +9201,7 @@
       rp.x -= hdArah * dxRoad * 0.85;
       rp.r += dt * 0.026;
       rp.life -= dt * 0.0022;
-      if (rp.life <= 0) { hdRipples.splice(ri, 1); continue; }
+      if (rp.life <= 0 || rp.r <= 0.1) { hdRipples.splice(ri, 1); continue; }
       cx.strokeStyle = bioCur.mud > 0.5
         ? ('rgba(180,140,100,' + (rp.life * 0.65).toFixed(2) + ')')
         : ('rgba(224,242,254,' + (rp.life * 0.68).toFixed(2) + ')');
@@ -9891,71 +9891,44 @@
   }
   var _visualLive = { terowongan: 0, jembatan: 0, strobo: 0 };
   function gambarLaluLintasDarurat25D(jt, roadH, gp, bio, t, kmh, offX) {
-    /* P659 + P660 (Tahap 5 & 6): Event berkala Ambulans/Polisi berstrobo + laporan telemetri audio */
+    /* P661: Kendaraan darurat (Ambulans/Polisi) memakai sprite mobil realistis gambarMobil + strobo merah-biru (bukan kotak vektor kartun!) */
     _visualLive.strobo = 0;
-    if (!bio || (bio.kota < 0.18 && bio.tol < 0.18)) return;
+    if (!bio || (bio.kota < 0.22 && bio.tol < 0.22)) return;
     var tm = t || 0;
-    /* A) Event Ambulans / Polisi Patroli lewat tiap ~26 detik */
-    var cyc = 26000;
+    var cyc = 32000;
     var ph = (tm % cyc) / cyc;
-    if (ph < 0.22) {
+    if (ph < 0.18) {
       _visualLive.strobo = 1;
-      var u = ph / 0.22;
+      var u = ph / 0.18;
       var isPolisi = (Math.floor(tm / cyc) % 2 === 0);
-      var ex = W + 90 - u * (W + 220);
+      var ex = W + 110 - u * (W + 260);
       var ey = jt + 14;
       var stroboMerah = (Math.floor(tm / 140) % 2 === 0);
-      cx.save();
-      /* Bodi kendaraan darurat */
-      cx.fillStyle = isPolisi ? '#1e293b' : '#f8fafc';
-      kotakBulat(ex - 26, ey - 14, 52, 14, 4, isPolisi ? '#1e293b' : '#f8fafc');
-      kotak(ex - 16, ey - 20, 30, 8, isPolisi ? '#f8fafc' : '#e2e8f0');
-      kotak(ex - 24, ey - 8, 48, 2.6, isPolisi ? '#2563eb' : '#ef4444');
-      bulat(ex - 16, ey, 4.5, '#0f172a'); bulat(ex + 16, ey, 4.5, '#0f172a');
-      /* Lampu depan & belakang kendaraan darurat */
-      bulat(ex - 26, ey - 7, 2.2, '#fef08a');
-      bulat(ex + 26, ey - 7, 2.2, '#ef4444');
-      /* Strobo Merah-Biru berkedip + pantulan cahaya ke langit/gedung & aspal basah */
       var colStr = stroboMerah ? '239,68,68' : '59,130,246';
+      cx.save();
+      cx.translate(ex, ey);
+      cx.scale(0.56, 0.56);
+      gambarMobil(0, 0, isPolisi ? 'suv' : 'mpv', isPolisi ? 'fortuner' : 'hiace', true, tm * 0.03, gp, false, {
+        warnaCat: isPolisi ? '#1e293b' : '#f8fafc', adaSupir: true, baju: '#1e293b'
+      });
+      cx.restore();
+      /* Strobo merah-biru di atas atap + pantulan di aspal basah */
+      cx.save();
       cx.globalCompositeOperation = 'lighter';
-      var gStr = cx.createRadialGradient(ex - 2, ey - 21, 1, ex - 2, ey - 21, 46);
-      gStr.addColorStop(0, 'rgba(' + colStr + ',' + (0.68 + gp * 0.25).toFixed(2) + ')');
+      var gStr = cx.createRadialGradient(ex, ey - 24, 1, ex, ey - 24, 38);
+      gStr.addColorStop(0, 'rgba(' + colStr + ',' + (0.62 + gp * 0.28).toFixed(2) + ')');
       gStr.addColorStop(1, 'rgba(' + colStr + ',0)');
       cx.fillStyle = gStr;
-      cx.beginPath(); cx.arc(ex - 2, ey - 21, 46, 0, Math.PI * 2); cx.fill();
-      bulat(ex - 4, ey - 21, 2.6, stroboMerah ? '#ef4444' : '#3b82f6');
-      bulat(ex + 2, ey - 21, 2.2, stroboMerah ? '#3b82f6' : '#ef4444');
+      cx.beginPath(); cx.arc(ex, ey - 24, 38, 0, Math.PI * 2); cx.fill();
+      bulat(ex - 3, ey - 24, 2.2, stroboMerah ? '#ef4444' : '#3b82f6');
+      bulat(ex + 3, ey - 24, 2.0, stroboMerah ? '#3b82f6' : '#ef4444');
       if (bio.wet > 0.12 || gp > 0.25) {
-        var gRefS = cx.createRadialGradient(ex, ey + 14, 2, ex, ey + 14, 34);
-        gRefS.addColorStop(0, 'rgba(' + colStr + ',' + (0.34 + (bio.wet || 0) * 0.24).toFixed(2) + ')');
+        var gRefS = cx.createRadialGradient(ex, ey + 14, 2, ex, ey + 14, 32);
+        gRefS.addColorStop(0, 'rgba(' + colStr + ',' + (0.30 + (bio.wet || 0) * 0.24).toFixed(2) + ')');
         gRefS.addColorStop(1, 'rgba(' + colStr + ',0)');
         cx.fillStyle = gRefS;
-        cx.beginPath(); cx.ellipse(ex, ey + 14, 34, 8, 0, 0, Math.PI * 2); cx.fill();
+        cx.beginPath(); cx.ellipse(ex, ey + 14, 32, 7, 0, 0, Math.PI * 2); cx.fill();
       }
-      cx.restore();
-    }
-    /* B) Mobil NPC menyalip di lajur jauh dengan lampu rem merah & sein amber berkedip */
-    var cycN = 14000;
-    var uN = ((tm + 4200) % cycN) / cycN;
-    if (uN < 0.45 && (kmh || 0) > 10) {
-      var nx = -70 + (uN / 0.45) * (W + 160);
-      var ny = jt + 19;
-      var remNyala = (uN > 0.24 && uN < 0.34);
-      var seinNyala = (uN > 0.14 && uN < 0.24) && (Math.floor(tm / 320) % 2 === 0);
-      cx.save();
-      var colNpc = ['#64748b', '#991b1b', '#1d4ed8', '#334155'][Math.floor((tm + 4200) / cycN) % 4];
-      kotakBulat(nx - 22, ny - 11, 44, 11, 3.5, colNpc);
-      kotak(nx - 12, ny - 16, 22, 6, '#334155');
-      bulat(nx - 13, ny, 3.8, '#0f172a'); bulat(nx + 13, ny, 3.8, '#0f172a');
-      if (remNyala || gp > 0.28) {
-        bulat(nx - 22, ny - 6, remNyala ? 2.6 : 1.8, '#ef4444');
-        if (remNyala) {
-          var gBrk = cx.createRadialGradient(nx - 24, ny - 6, 1, nx - 24, ny - 6, 16);
-          gBrk.addColorStop(0, 'rgba(239,68,68,0.65)'); gBrk.addColorStop(1, 'rgba(239,68,68,0)');
-          cx.fillStyle = gBrk; cx.beginPath(); cx.arc(nx - 24, ny - 6, 16, 0, Math.PI * 2); cx.fill();
-        }
-      }
-      if (seinNyala) bulat(nx + 21, ny - 5, 2.3, '#f59e0b');
       cx.restore();
     }
   }
@@ -9990,61 +9963,42 @@
     cx.restore();
   }
   function gambarKacaKabin25D(s, lvlHujan, su, gp, t, cfg) {
-    /* P659 (Tahap 5): Sapuan wiper tipis saat hujan di mobil + efek embun kaca saat dingin & AC/Heater mati */
+    /* P661: Efek embun halus tepi layar saat dingin/hujan dgn AC/Heater/Fan mati & kaca tertutup (tanpa garis wiper aneh di tampilan samping!) */
     if (!cfg || !cfg.isCar) return;
-    var tm = (t || 0) * 0.001;
-    var kb = (s && s.kabinMobil) || null;
-    var embun = false;
-    if (kb && !kb.ac && !kb.heater && !kb.fan && (kb.kaca == null || kb.kaca >= 85)) {
-      if (lvlHujan >= 1 || (su && su.suhuC != null && su.suhuC <= 15)) embun = true;
-    }
-    cx.save();
-    if (embun) {
-      /* Embun halus di tepi layar yang langsung hilang saat AC/Heater/Fan/Kaca dinyalakan */
-      var gEmb = cx.createRadialGradient(W * 0.5, H * 0.5, W * 0.28, W * 0.5, H * 0.5, W * 0.62);
+    var kb = (s && (s.kabin || s.kabinMobil)) || null;
+    if (!kb) return;
+    var kacaTutup = (kb.kaca == null || kb.kaca >= 85);
+    var pengaturMati = !kb.ac && !kb.heater && !kb.fan;
+    if (pengaturMati && kacaTutup && (lvlHujan >= 1 || (su && su.suhuC != null && su.suhuC <= 14))) {
+      cx.save();
+      var gEmb = cx.createRadialGradient(W * 0.5, H * 0.5, W * 0.30, W * 0.5, H * 0.5, W * 0.64);
       gEmb.addColorStop(0, 'rgba(226,240,252,0)');
-      gEmb.addColorStop(1, 'rgba(226,240,252,0.28)');
+      gEmb.addColorStop(1, 'rgba(226,240,252,0.22)');
       cx.fillStyle = gEmb;
       cx.fillRect(0, 0, W, H);
+      cx.restore();
     }
-    if (lvlHujan >= 1) {
-      /* Sapuan wiper halus di tepi bawah kaca */
-      var freq = lvlHujan >= 2 ? 4.2 : 2.5;
-      var ang = -Math.PI * 0.85 + (0.5 + 0.5 * Math.sin(tm * freq)) * Math.PI * 0.65;
-      var pivX = W * 0.5, pivY = H + 8, rWip = Math.min(115, H * 0.36);
-      cx.strokeStyle = 'rgba(226,232,240,0.24)';
-      cx.lineWidth = 2.2;
-      cx.lineCap = 'round';
-      cx.beginPath();
-      cx.moveTo(pivX, pivY);
-      cx.lineTo(pivX + Math.cos(ang) * rWip, pivY + Math.sin(ang) * rWip);
-      cx.stroke();
-    }
-    cx.restore();
   }
   function gambarTerowonganJembatan25D(offX, jt, roadH, hor, gp, bio, su, kmh) {
-    /* P658 + P660 (Tahap 4 & 6): Jembatan kabel suspensi & Terowongan berlampu + telemetri gema audio */
+    /* P661: Hanya gambar Jembatan Kabel suspensi (HAPUS overlay terowongan hitam yang membuat langit siang berubah gelap tiap 1 jam!) */
     _visualLive.terowongan = 0;
     _visualLive.jembatan = 0;
     if (!bio || Math.abs(offX || 0) < 1) return;
-    var spanSeg = 2600;
+    var spanSeg = 3400;
     var pos = pmod(Math.abs(offX || 0), spanSeg);
-    /* A) Jembatan Kabel (Cable-Stayed Bridge) saat melintasi pesisir/perbukitan (segmen 400..950) */
-    if ((bio.laut > 0.25 || bio.bukit > 0.35) && pos >= 360 && pos <= 980) {
-      var aJ = pos < 430 ? (pos - 360) / 70 : pos > 910 ? (980 - pos) / 70 : 1;
+    if ((bio.laut > 0.25 || bio.bukit > 0.35) && pos >= 480 && pos <= 1040) {
+      var aJ = pos < 560 ? (pos - 480) / 80 : pos > 960 ? (1040 - pos) / 80 : 1;
       aJ = Math.max(0, Math.min(1, aJ));
       _visualLive.jembatan = aJ;
       var malam = gp > 0.38;
       cx.save();
-      cx.globalAlpha = aJ * 0.92;
-      /* Pagar baja jembatan di sisi jauh jalan */
+      cx.globalAlpha = aJ * 0.90;
       cx.fillStyle = malam ? '#334155' : '#94a3b8';
       cx.fillRect(0, jt - 12, W, 3.2);
       cx.fillRect(0, jt - 6, W, 2.2);
       var spPylon = 260, pOff = pmod((offX || 0) * 1.15, spPylon);
       for (var px = -spPylon; px < W + spPylon; px += spPylon) {
         var bx = px - pOff;
-        /* Tiang menara jembatan + kabel suspensi miring */
         cx.fillStyle = malam ? '#475569' : '#cbd5e1';
         cx.fillRect(bx - 5, hor - 98, 10, (jt - hor) + 98);
         cx.strokeStyle = malam ? 'rgba(203,213,225,0.42)' : 'rgba(226,232,240,0.68)';
@@ -10055,48 +10009,8 @@
           cx.moveTo(bx, hor - 92 + cb * 11); cx.lineTo(bx + cb * 26, jt - 10);
         }
         cx.stroke();
-        if (malam) {
-          bulat(bx, hor - 100, 2.2, '#ef4444');
-        }
+        if (malam) bulat(bx, hor - 100, 2.2, '#ef4444');
       }
-      cx.restore();
-    }
-    /* B) Terowongan Pegunungan / Tol Berlampu Oranye Hangat (segmen 1650..2120 saat tol/bukit) */
-    if ((bio.tol > 0.30 || bio.bukit > 0.42) && pos >= 1650 && pos <= 2120) {
-      var aT = pos < 1720 ? (pos - 1650) / 70 : pos > 2050 ? (2120 - pos) / 70 : 1;
-      aT = Math.max(0, Math.min(1, aT));
-      _visualLive.terowongan = aT;
-      cx.save();
-      /* Langit-langit beton gelap terowongan + dinding melengkung di atas horizon */
-      cx.globalAlpha = aT * 0.88;
-      var gTun = cx.createLinearGradient(0, 0, 0, jt);
-      gTun.addColorStop(0, '#0b0f17');
-      gTun.addColorStop(0.65, '#1e2430');
-      gTun.addColorStop(1, '#2b3240');
-      cx.fillStyle = gTun;
-      cx.fillRect(0, 0, W, jt);
-      /* Panel dinding & tiang beton melesat cepat */
-      var pTun = pmod((offX || 0) * 1.45, 96);
-      for (var tx = -96; tx < W + 96; tx += 96) {
-        var xxT = tx - pTun;
-        cx.fillStyle = 'rgba(15,23,42,0.55)';
-        cx.fillRect(xxT, 0, 7, jt);
-        /* Lampu langit-langit terowongan oranye-amber hangat */
-        cx.fillStyle = '#fde68a';
-        cx.fillRect(xxT + 34, 18, 22, 4.2);
-        var gLt = cx.createRadialGradient(xxT + 45, 22, 2, xxT + 45, 22, 54);
-        gLt.addColorStop(0, 'rgba(255,212,128,0.42)');
-        gLt.addColorStop(1, 'rgba(255,212,128,0)');
-        cx.fillStyle = gLt;
-        cx.beginPath(); cx.arc(xxT + 45, 22, 54, 0, Math.PI * 2); cx.fill();
-      }
-      /* Garis reflektor kuning dinding terowongan */
-      cx.fillStyle = 'rgba(250,204,21,0.55)';
-      cx.fillRect(0, jt - 14, W, 2.5);
-      /* Selimut cahaya terowongan lembut pada area jalan */
-      cx.globalAlpha = aT * 0.24;
-      cx.fillStyle = '#0f172a';
-      cx.fillRect(0, jt, W, roadH);
       cx.restore();
     }
   }
@@ -11218,7 +11132,8 @@
   /* pool: mobil menunggu penumpang di depan warkop pangkalan ojek (duduk ngopi, cas HP, makan/minum) */
   function gambarPoolTravel(s, t) {
     var f = s.travel, m = s.menit % 1440, gp = gelap(m), G = geomTravel(s), hor = G.hor;
-    gambarLangit(m, t, s); latarTema(f.tema, hor, 0, gp, m); ikonKota(f.kota, W * 0.68, hor + 2, G.sk, gp);
+    gambarLangit(m, t, s);
+    gambarLatarWilayah(s.tierWilayah || 'kota', m, hor + 2, s, t);
     var jalanTop = G.jalanTop;
     kotak(0, hor, W, Math.max(10, jalanTop - hor - 8), '#4d7c41'); /* rumput tepi warkop */
     kotak(0, jalanTop - 8, W, 14, '#8d877a'); /* bahu jalan depan warkop */
@@ -11228,9 +11143,6 @@
     if (texAspalHD) { for (var gxP = 0; gxP < W; gxP += 160) cx.drawImage(texAspalHD, gxP, jalanTop + 6, 160, Math.min(200, H - jalanTop)); }
     cx.fillStyle = '#e9e4d4'; for (var x1 = 8; x1 < W; x1 += 60) cx.fillRect(x1, jalanTop + 44, 30, 3);
     selimutMalam(gp, 0.34);
-
-    /* Lapis 5 Paralaks 2.5D (Foreground): patok reflektor / rumput tepi bawah yang melintas cepat untuk rasa kedalaman */
-    gambarLapisanDepan25D(jt + roadH, gp, su, HS, bioCur);
 
     /* Warkop pangkalan di bahu jalan kanan-tengah, pemain duduk santai ngopi / cas HP */
     var nowWkT = Date.now(), kWkT = Math.min(1.22, Math.max(0.88, W / 640));
@@ -11287,7 +11199,7 @@
     var siklusTrv = Math.floor(lajuLawanTrv / (W + 280)) % 3;
     var sx = W + 110 - (lajuLawanTrv % (W + 280));
     var lrTrv = lampuMobilLayar(mob, carX, carY + 8 + goyang, skTrv, true);
-    gambarBloomLampuRem(lrTrv.x, lrTrv.y, gp);
+    if (gp > 0.22 || (s.cuacaInfo && s.cuacaInfo.hujan > 0)) gambarBloomLampuRem(lrTrv.x, lrTrv.y, gp);
     cx.save(); cx.translate(carX, carY + 8 + goyang); cx.scale(skTrv, skTrv);
     gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain, kabin: s.kabin, hujanKabin: !!s.hujan, waktuKabin: t });
     cx.restore();
@@ -13311,7 +13223,7 @@
   }
   function gambarInti(s, t) {
     if (!cx) return;
-    var dt = tAkhir ? Math.min(100, t - tAkhir) : 16; tAkhir = t; genderPemain = s.gender || 'cewek';
+    var dt = tAkhir ? Math.max(0, Math.min(100, t - tAkhir)) : 16; tAkhir = t; genderPemain = s.gender || 'cewek';
     _jasHujanAktif = !!(s && s.hujan > 0 && s.punyaJasHujan && s.posisi !== 'kos');
     _namaPemainAktif = (s && s.namaPemain) || 'Driver';
     /* P538: Perbarui palet pencahayaan adegan setiap frame untuk semua kendaraan & bangunan */
