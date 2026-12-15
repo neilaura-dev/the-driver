@@ -6177,6 +6177,30 @@
       kotak(x + w * 0.1, y + h - 10, w * 0.8, 10, gp > 0.4 ? '#3c424a' : '#d6cfc2');
     }
     cx.restore();
+    /* P659 (Tahap 5): Cahaya matahari/senja/bulan masuk alami melalui jendela ke dalam ruangan rumah & hotel */
+    cx.save();
+    if (gp < 0.32) {
+      var senjaJ = !!_cahayaAdegan.senja;
+      var aBeamJ = Math.max(0.05, (0.20 - gp * 0.48));
+      var gSunJ = cx.createLinearGradient(x, y, x + w * 1.1, y + h * 1.85);
+      gSunJ.addColorStop(0, senjaJ ? ('rgba(255,190,118,' + aBeamJ.toFixed(3) + ')') : ('rgba(255,248,220,' + aBeamJ.toFixed(3) + ')'));
+      gSunJ.addColorStop(1, 'rgba(255,248,220,0)');
+      cx.fillStyle = gSunJ;
+      cx.beginPath();
+      cx.moveTo(x, y); cx.lineTo(x + w, y);
+      cx.lineTo(x + w + 54, y + h + 74); cx.lineTo(x + 18, y + h + 74);
+      cx.closePath(); cx.fill();
+    } else if (gp >= 0.40) {
+      var gMoonJ = cx.createLinearGradient(x, y, x + w * 0.8, y + h * 1.5);
+      gMoonJ.addColorStop(0, 'rgba(147,197,253,' + (0.11 * gp).toFixed(3) + ')');
+      gMoonJ.addColorStop(1, 'rgba(147,197,253,0)');
+      cx.fillStyle = gMoonJ;
+      cx.beginPath();
+      cx.moveTo(x, y); cx.lineTo(x + w, y);
+      cx.lineTo(x + w + 36, y + h + 46); cx.lineTo(x + 10, y + h + 46);
+      cx.closePath(); cx.fill();
+    }
+    cx.restore();
   }
   var _geserPrb = 0;
   var _geserRumahX = 0, _rumZm = 1, _rumX = 0, _rumY = 0, _rumMinX = 0, _rumMinY = 0, _rumMaxW = 360, _rumMaxH = 640;
@@ -9203,6 +9227,10 @@
 
     /* P658 (Tahap 4): 4 Musim Hidup (Sakura/Daun Gugur, Salju, Asap Knalpot Dingin, Fatamorgana Gurun) + Speed Feel & Tetesan Hujan Lensa */
     gambarPartikelMusim25D(su, gp, jt, roadH, kmh, t, cfg, bioCur);
+    /* P659 (Tahap 5): Event Lalu Lintas Aktif (Strobo Ambulans/Polisi, NPC Rem/Sein) + Kilap/Kotor Mobil + Wiper & Embun Kaca */
+    gambarLaluLintasDarurat25D(jt, roadH, gp, bioCur, t, kmh, HS);
+    gambarKondisiBodiMobil25D(cfg, s, gp, t, bioCur);
+    gambarKacaKabin25D(s, lvlHujan, su, gp, t, cfg);
     gambarEfekKecepatan25D(kmh, jt, roadH, t, lvlHujan, cfg);
 
     /* Lapis 5 Paralaks 2.5D (Foreground): patok reflektor / rumput tepi bawah yang melintas cepat untuk rasa kedalaman */
@@ -9860,6 +9888,136 @@
     var pxG = pmod(Math.round((W - gwG) * 0.5) - (offX || 0) * 0.038, spanG) - 40;
     gambarSpriteLingkungan(idG, pxG, horY + 4, gwG, ghG, gp, { depth: 'far', noShadow: true, alpha: gp > 0.4 ? 0.72 : 0.90 });
     return true;
+  }
+  function gambarLaluLintasDarurat25D(jt, roadH, gp, bio, t, kmh, offX) {
+    /* P659 (Tahap 5): Event berkala Ambulans/Polisi berstrobo merah-biru (memantul ke aspal & gedung) + mobil NPC menyalip berlampu rem/sein */
+    if (!bio || (bio.kota < 0.18 && bio.tol < 0.18)) return;
+    var tm = t || 0;
+    /* A) Event Ambulans / Polisi Patroli lewat tiap ~26 detik */
+    var cyc = 26000;
+    var ph = (tm % cyc) / cyc;
+    if (ph < 0.22) {
+      var u = ph / 0.22;
+      var isPolisi = (Math.floor(tm / cyc) % 2 === 0);
+      var ex = W + 90 - u * (W + 220);
+      var ey = jt + 14;
+      var stroboMerah = (Math.floor(tm / 140) % 2 === 0);
+      cx.save();
+      /* Bodi kendaraan darurat */
+      cx.fillStyle = isPolisi ? '#1e293b' : '#f8fafc';
+      kotakBulat(ex - 26, ey - 14, 52, 14, 4, isPolisi ? '#1e293b' : '#f8fafc');
+      kotak(ex - 16, ey - 20, 30, 8, isPolisi ? '#f8fafc' : '#e2e8f0');
+      kotak(ex - 24, ey - 8, 48, 2.6, isPolisi ? '#2563eb' : '#ef4444');
+      bulat(ex - 16, ey, 4.5, '#0f172a'); bulat(ex + 16, ey, 4.5, '#0f172a');
+      /* Lampu depan & belakang kendaraan darurat */
+      bulat(ex - 26, ey - 7, 2.2, '#fef08a');
+      bulat(ex + 26, ey - 7, 2.2, '#ef4444');
+      /* Strobo Merah-Biru berkedip + pantulan cahaya ke langit/gedung & aspal basah */
+      var colStr = stroboMerah ? '239,68,68' : '59,130,246';
+      cx.globalCompositeOperation = 'lighter';
+      var gStr = cx.createRadialGradient(ex - 2, ey - 21, 1, ex - 2, ey - 21, 46);
+      gStr.addColorStop(0, 'rgba(' + colStr + ',' + (0.68 + gp * 0.25).toFixed(2) + ')');
+      gStr.addColorStop(1, 'rgba(' + colStr + ',0)');
+      cx.fillStyle = gStr;
+      cx.beginPath(); cx.arc(ex - 2, ey - 21, 46, 0, Math.PI * 2); cx.fill();
+      bulat(ex - 4, ey - 21, 2.6, stroboMerah ? '#ef4444' : '#3b82f6');
+      bulat(ex + 2, ey - 21, 2.2, stroboMerah ? '#3b82f6' : '#ef4444');
+      if (bio.wet > 0.12 || gp > 0.25) {
+        var gRefS = cx.createRadialGradient(ex, ey + 14, 2, ex, ey + 14, 34);
+        gRefS.addColorStop(0, 'rgba(' + colStr + ',' + (0.34 + (bio.wet || 0) * 0.24).toFixed(2) + ')');
+        gRefS.addColorStop(1, 'rgba(' + colStr + ',0)');
+        cx.fillStyle = gRefS;
+        cx.beginPath(); cx.ellipse(ex, ey + 14, 34, 8, 0, 0, Math.PI * 2); cx.fill();
+      }
+      cx.restore();
+    }
+    /* B) Mobil NPC menyalip di lajur jauh dengan lampu rem merah & sein amber berkedip */
+    var cycN = 14000;
+    var uN = ((tm + 4200) % cycN) / cycN;
+    if (uN < 0.45 && (kmh || 0) > 10) {
+      var nx = -70 + (uN / 0.45) * (W + 160);
+      var ny = jt + 19;
+      var remNyala = (uN > 0.24 && uN < 0.34);
+      var seinNyala = (uN > 0.14 && uN < 0.24) && (Math.floor(tm / 320) % 2 === 0);
+      cx.save();
+      var colNpc = ['#64748b', '#991b1b', '#1d4ed8', '#334155'][Math.floor((tm + 4200) / cycN) % 4];
+      kotakBulat(nx - 22, ny - 11, 44, 11, 3.5, colNpc);
+      kotak(nx - 12, ny - 16, 22, 6, '#334155');
+      bulat(nx - 13, ny, 3.8, '#0f172a'); bulat(nx + 13, ny, 3.8, '#0f172a');
+      if (remNyala || gp > 0.28) {
+        bulat(nx - 22, ny - 6, remNyala ? 2.6 : 1.8, '#ef4444');
+        if (remNyala) {
+          var gBrk = cx.createRadialGradient(nx - 24, ny - 6, 1, nx - 24, ny - 6, 16);
+          gBrk.addColorStop(0, 'rgba(239,68,68,0.65)'); gBrk.addColorStop(1, 'rgba(239,68,68,0)');
+          cx.fillStyle = gBrk; cx.beginPath(); cx.arc(nx - 24, ny - 6, 16, 0, Math.PI * 2); cx.fill();
+        }
+      }
+      if (seinNyala) bulat(nx + 21, ny - 5, 2.3, '#f59e0b');
+      cx.restore();
+    }
+  }
+  function gambarKondisiBodiMobil25D(cfg, s, gp, t, bio) {
+    /* P659 (Tahap 5): Kilau pantulan cahaya matahari pada mobil bersih vs kepulan debu/lumpur pada mobil kotor */
+    if (!cfg || !cfg.isCar || cfg.vehX == null || cfg.vehY == null) return;
+    var kotor = (s && s.mobil && s.mobil.kotor) || (s && s.kotorMobil) || 0;
+    var tm = (t || 0) * 0.001;
+    cx.save();
+    if (kotor < 30 && gp < 0.35 && (!bio || bio.mud < 0.25)) {
+      /* Kilau bersih bergerak lembut di atas atap/kap mobil */
+      var gPos = ((tm * 0.35) % 1);
+      if (gPos < 0.35) {
+        var gx = cfg.vehX - 38 + (gPos / 0.35) * 76;
+        var gy = cfg.vehY - 26;
+        cx.globalCompositeOperation = 'lighter';
+        var gGl = cx.createRadialGradient(gx, gy, 0.5, gx, gy, 16);
+        gGl.addColorStop(0, 'rgba(255,255,255,0.42)'); gGl.addColorStop(1, 'rgba(255,255,255,0)');
+        cx.fillStyle = gGl; cx.beginPath(); cx.arc(gx, gy, 16, 0, Math.PI * 2); cx.fill();
+      }
+    } else if ((kotor >= 30 || (bio && bio.mud > 0.35)) && (cfg.kmh || 0) > 15) {
+      /* Kepulan debu/lumpur tipis di belakang ban belakang */
+      var arah = cfg.balik ? -1 : 1;
+      for (var mi = 0; mi < 3; mi++) {
+        var pm = (tm * 2.4 + mi * 0.33) % 1;
+        var mx = cfg.vehX - arah * (42 + pm * 28);
+        var my = cfg.vehY + 4 - pm * 10;
+        cx.fillStyle = 'rgba(120,88,56,' + ((1 - pm) * 0.30).toFixed(3) + ')';
+        cx.beginPath(); cx.arc(mx, my, 4 + pm * 7, 0, Math.PI * 2); cx.fill();
+      }
+    }
+    cx.restore();
+  }
+  function gambarKacaKabin25D(s, lvlHujan, su, gp, t, cfg) {
+    /* P659 (Tahap 5): Sapuan wiper tipis saat hujan di mobil + efek embun kaca saat dingin & AC/Heater mati */
+    if (!cfg || !cfg.isCar) return;
+    var tm = (t || 0) * 0.001;
+    var kb = (s && s.kabinMobil) || null;
+    var embun = false;
+    if (kb && !kb.ac && !kb.heater && !kb.fan && (kb.kaca == null || kb.kaca >= 85)) {
+      if (lvlHujan >= 1 || (su && su.suhuC != null && su.suhuC <= 15)) embun = true;
+    }
+    cx.save();
+    if (embun) {
+      /* Embun halus di tepi layar yang langsung hilang saat AC/Heater/Fan/Kaca dinyalakan */
+      var gEmb = cx.createRadialGradient(W * 0.5, H * 0.5, W * 0.28, W * 0.5, H * 0.5, W * 0.62);
+      gEmb.addColorStop(0, 'rgba(226,240,252,0)');
+      gEmb.addColorStop(1, 'rgba(226,240,252,0.28)');
+      cx.fillStyle = gEmb;
+      cx.fillRect(0, 0, W, H);
+    }
+    if (lvlHujan >= 1) {
+      /* Sapuan wiper halus di tepi bawah kaca */
+      var freq = lvlHujan >= 2 ? 4.2 : 2.5;
+      var ang = -Math.PI * 0.85 + (0.5 + 0.5 * Math.sin(tm * freq)) * Math.PI * 0.65;
+      var pivX = W * 0.5, pivY = H + 8, rWip = Math.min(115, H * 0.36);
+      cx.strokeStyle = 'rgba(226,232,240,0.24)';
+      cx.lineWidth = 2.2;
+      cx.lineCap = 'round';
+      cx.beginPath();
+      cx.moveTo(pivX, pivY);
+      cx.lineTo(pivX + Math.cos(ang) * rWip, pivY + Math.sin(ang) * rWip);
+      cx.stroke();
+    }
+    cx.restore();
   }
   function gambarTerowonganJembatan25D(offX, jt, roadH, hor, gp, bio, su, kmh) {
     /* P658 (Tahap 4): Jembatan kabel suspensi di pesisir/perbukitan & Terowongan berlampu hangat di rute tol/pegunungan */
