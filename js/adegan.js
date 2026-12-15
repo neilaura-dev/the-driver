@@ -9243,6 +9243,10 @@
       cx.beginPath(); cx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.3, 0, 0, Math.PI * 2); cx.stroke();
     }
 
+    /* P664: Papan rambu jalan khas negara + Atmosfer Golden Hour, Kabut Pagi & Salju Halus */
+    gambarRambuJalanRegional(HS, jt, hor, gp, su, s);
+    gambarAtmosferLanjut25D(m, gp, hor, jt, roadH, HS, su, bioCur, t);
+
     /* Papan rambu jalan (Travel) */
     if (cfg.rambuTeks && cfg.rambuX != null) {
       kotak(cfg.rambuX + 54, jt - 18, 4, 24, '#64748b');
@@ -9621,10 +9625,11 @@
     if (putarHD && putarHD.jauhTunggu && sxL0 < 0) putarHD.jauhTunggu = false; /* mobil lajur jauh baru muncul dari tepi kiri, tidak tiba-tiba di tengah */
     if (balik && !(putarHD && (putarHD.fase !== 'selesai' || putarHD.jauhTunggu))) {
       /* lajur jauh: mobil lawan arah melaju ke kanan, digambar LEBIH DULU agar motor pemain (lajur dekat) tetap terlihat jelas */
-      var siklusL0 = Math.floor(lajuL0 / (W + 260)) % 3;
-      var skL0 = skalaMobilPemain();
-      cx.save(); cx.translate(sxL0, jalan + 26); cx.scale(skL0, skL0); /* P541: di lajur jauh (sejajar lalu lintas) */
-      gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklusL0], ['avanza', 'agya', 'rush'][siklusL0], false, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
+      var siklusL0 = Math.floor(lajuL0 / (W + 260));
+      var mvL0 = mobilLaluLintasRegional(s, siklusL0);
+      var skL0 = skalaMobilPemain() * (mvL0.sk || 1);
+      cx.save(); cx.translate(sxL0, jalan + 26); cx.scale(skL0, skL0); /* P541 + P664: lalu lintas sesuai negara */
+      gambarMobil(0, 0, mvL0.bentuk, mvL0.id, false, t * 0.024, gp, false, { warnaCat: mvL0.cat, adaSupir: true, baju: '#334155' });
       cx.restore();
     }
     /* Gambar lajur jauh (pemain melaju ke kanan di jalan+32..42) LEBIH DULU agar tertutup alami oleh mobil lawan arah di lajur depan (jalan+96) */
@@ -9676,11 +9681,12 @@
     }
     if (!sembunyiLawan && (!balik || (putarHD && putarHD.fase === 'putar') || lawanDepanTampil)) {
       var lajuLawan1 = hdScroll * 2.2 + t * 0.30;
-      var siklus1 = Math.floor(lajuLawan1 / (W + 260)) % 3;
+      var siklus1 = Math.floor(lajuLawan1 / (W + 260));
       var sx = W + 110 - (lajuLawan1 % (W + 260));
-      var skL1 = skalaMobilPemain();
-      cx.save(); cx.translate(sx, jalan + 82); cx.scale(skL1, skL1); /* P541: lajur dekat, sama dengan lalu lintas lawan arah (jalan+72, bodi +10) */
-      gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus1], ['avanza', 'agya', 'rush'][siklus1], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
+      var mvL1 = mobilLaluLintasRegional(s, siklus1);
+      var skL1 = skalaMobilPemain() * (mvL1.sk || 1);
+      cx.save(); cx.translate(sx, jalan + 82); cx.scale(skL1, skL1); /* P541 + P664: lalu lintas sesuai negara */
+      gambarMobil(0, 0, mvL1.bentuk, mvL1.id, true, t * 0.024, gp, false, { warnaCat: mvL1.cat, adaSupir: true, baju: '#334155' });
       cx.restore();
     }
     if (anim.lepasPkl && !blk) { /* P431: warkop pangkalan tertinggal di belakang saat berangkat (bergulir keluar sesuai jalan) */
@@ -9944,6 +9950,121 @@
     return true;
   }
   var _visualLive = { terowongan: 0, jembatan: 0, strobo: 0 };
+  var TRAFFIC_REGIONAL = {
+    eropa: [
+      { id: 'bmw330i', bentuk: 'sedan' }, { id: 'mercg63', bentuk: 'suv' }, { id: 'porsche911', bentuk: 'sport' },
+      { id: 'model3', bentuk: 'sedan' }, { id: 'audir8_19', bentuk: 'sport' }, { id: 'civicrs', bentuk: 'sedan' },
+      { id: 'ioniq5', bentuk: 'suv' }, { id: 'bus_pariwisata', bentuk: 'bus', sk: 1.08 }
+    ],
+    gurun: [
+      { id: 'landcruiser', bentuk: 'suv' }, { id: 'phantom19', bentuk: 'sedan' }, { id: 'aventadorsvj', bentuk: 'sport' },
+      { id: 'ferrarif8', bentuk: 'sport' }, { id: 'mercg63', bentuk: 'suv' }, { id: 'lexuslm', bentuk: 'mpv' },
+      { id: 'camry', bentuk: 'sedan' }, { id: 'fortuner28', bentuk: 'suv' }
+    ],
+    asia_timur: [
+      { id: 'alphard', bentuk: 'mpv' }, { id: 'vellfire', bentuk: 'mpv' }, { id: 'gr86', bentuk: 'sport' },
+      { id: 'mazda3', bentuk: 'hatch' }, { id: 'ioniq5', bentuk: 'suv' }, { id: 'hiace', bentuk: 'mpv' },
+      { id: 'bydseal', bentuk: 'sedan' }, { id: 'civicrs', bentuk: 'sedan' }
+    ],
+    afrika: [
+      { id: 'hiluxdc', bentuk: 'pikap' }, { id: 'fortuner', bentuk: 'suv' }, { id: 'landcruiser', bentuk: 'suv' },
+      { id: 'ranger_xl', bentuk: 'pikap' }, { id: 'bmw330i', bentuk: 'sedan' }, { id: 'hiace', bentuk: 'mpv' },
+      { id: 'avanza', bentuk: 'mpv' }
+    ],
+    asean: [
+      { id: 'avanza', bentuk: 'mpv' }, { id: 'innova', bentuk: 'mpv' }, { id: 'brio', bentuk: 'hatch' },
+      { id: 'fortuner', bentuk: 'suv' }, { id: 'pajerosport', bentuk: 'suv' }, { id: 'xpander', bentuk: 'mpv' },
+      { id: 'hrv', bentuk: 'suv' }, { id: 'granmax', bentuk: 'pikap' }, { id: 'bus_damri', bentuk: 'bus', sk: 1.08 },
+      { id: 'hino_idf', bentuk: 'truk', sk: 1.06 }
+    ]
+  };
+  var TRAFFIC_CAT = ['#f8fafc', '#1e293b', '#94a3b8', '#b91c1c', '#1d4ed8', '#334155', '#0f766e', '#d97706', '#e2e8f0'];
+  function mobilLaluLintasRegional(s, siklus) {
+    var su = infoSuasanaDunia(s);
+    var ik = (su && su.iklim) || 'asean';
+    var daftar = TRAFFIC_REGIONAL[ik] || TRAFFIC_REGIONAL.asean;
+    var idx = ((Math.floor(siklus || 0) % daftar.length) + daftar.length) % daftar.length;
+    var item = daftar[idx];
+    var noTint = (item.bentuk === 'bus' || item.bentuk === 'truk');
+    var cat = noTint ? null : TRAFFIC_CAT[(idx * 3 + (su ? su.seedKota : 0)) % TRAFFIC_CAT.length];
+    return { id: item.id, bentuk: item.bentuk, sk: item.sk || 1, cat: cat };
+  }
+  function gambarRambuJalanRegional(offX, jt, hor, gp, su, s) {
+    /* P664: Papan penunjuk jalan khas tiap negara (Autobahn biru Eropa, Tol hijau Jepang/Indo, E11 Dubai, N1 Afrika) */
+    if (!su || Math.abs(offX || 0) < 2) return;
+    var spanR = 1150;
+    var posR = spanR - pmod(Math.abs(offX || 0) * 1.45, spanR);
+    if (posR < -130 || posR > W + 120) return;
+    var ik = su.iklim || 'asean';
+    var malam = gp > 0.38;
+    var nmKota = String((s && s.travel && (s.travel.judulB || s.travel.ke)) || (s && s.kota) || 'KOTA').replace(/\(.*?\)/g, '').trim().slice(0, 14).toUpperCase();
+    var kode = ik === 'eropa' ? 'A9' : ik === 'gurun' ? 'E11' : ik === 'asia_timur' ? 'E1' : ik === 'afrika' ? 'N1' : 'TOL';
+    var bgCol = ik === 'eropa' ? '#1d4ed8' : ik === 'gurun' ? '#0f766e' : ik === 'asia_timur' ? '#047857' : ik === 'afrika' ? '#15803d' : '#065f46';
+    var badgeCol = ik === 'eropa' ? '#2563eb' : ik === 'afrika' ? '#eab308' : '#0284c7';
+    var sxR = posR, syR = jt - 56, swR = 112, shR = 24;
+    cx.save();
+    /* Tiang besi ganda */
+    cx.fillStyle = malam ? '#334155' : '#94a3b8';
+    cx.fillRect(sxR + 14, syR + shR, 3, jt - (syR + shR));
+    cx.fillRect(sxR + swR - 17, syR + shR, 3, jt - (syR + shR));
+    /* Papan reflektif */
+    kotakBulat(sxR, syR, swR, shR, 4, bgCol);
+    cx.strokeStyle = 'rgba(255,255,255,0.88)'; cx.lineWidth = 1.4;
+    cx.strokeRect(sxR + 2, syR + 2, swR - 4, shR - 4);
+    /* Shield kode rute di kiri */
+    kotakBulat(sxR + 5, syR + 5, 24, 14, 3, badgeCol);
+    cx.font = '900 8px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillStyle = ik === 'afrika' ? '#0f172a' : '#ffffff';
+    cx.fillText(kode, sxR + 17, syR + 12.2);
+    /* Nama tujuan + panah */
+    cx.font = '800 8.5px system-ui, sans-serif'; cx.textAlign = 'left'; cx.fillStyle = '#ffffff';
+    cx.fillText(nmKota + ' ↗', sxR + 33, syR + 12.2);
+    cx.restore();
+  }
+  function gambarAtmosferLanjut25D(m, gp, hor, jt, roadH, offX, su, bio, t) {
+    /* P664: Golden Hour / Senja refleksi aspal + Kabut Pagi Pegunungan + Salju Musim Dingin Realistis */
+    var jam = ((m || 600) % 1440) / 60;
+    var tm = (t || 0) * 0.001;
+    cx.save();
+    /* 1. Golden Hour (Pagi 05:45-07:45 & Sore 16:30-18:25): kilau emas lembut di cakrawala & aspal */
+    var ghPagi = (jam >= 5.75 && jam <= 7.75) ? (1 - Math.abs(jam - 6.75) / 1.0) : 0;
+    var ghSore = (jam >= 16.5 && jam <= 18.4) ? (1 - Math.abs(jam - 17.45) / 0.95) : 0;
+    var gh = Math.max(ghPagi, ghSore);
+    if (gh > 0.05) {
+      var gHrz = cx.createLinearGradient(0, hor - 62, 0, hor + 12);
+      gHrz.addColorStop(0, 'rgba(251,146,60,0)');
+      gHrz.addColorStop(0.65, 'rgba(251,146,60,' + (0.20 * gh).toFixed(3) + ')');
+      gHrz.addColorStop(1, 'rgba(253,186,116,' + (0.14 * gh).toFixed(3) + ')');
+      cx.fillStyle = gHrz; cx.fillRect(0, hor - 62, W, 74);
+      var gAsp = cx.createLinearGradient(0, jt, 0, jt + 46);
+      gAsp.addColorStop(0, 'rgba(253,186,116,' + (0.16 * gh).toFixed(3) + ')');
+      gAsp.addColorStop(1, 'rgba(251,146,60,0)');
+      cx.fillStyle = gAsp; cx.fillRect(0, jt, W, 46);
+    }
+    /* 2. Kabut Pagi Pegunungan (05:20-09:00 di perbukitan atau cuaca sejuk <=20°C) */
+    if (jam >= 5.3 && jam <= 9.0 && ((bio && bio.bukit > 0.25) || (su && su.suhuC != null && su.suhuC <= 20))) {
+      var mistF = jam < 7.2 ? 1 : Math.max(0, (9.0 - jam) / 1.8);
+      for (var mi = 0; mi < 3; mi++) {
+        var mx = pmod(mi * 210 - (offX || 0) * (0.18 + mi * 0.06) + tm * 8, W + 240) - 120;
+        var my = hor - 6 + mi * 7;
+        var gMs = cx.createRadialGradient(mx, my, 8, mx, my, 120);
+        gMs.addColorStop(0, 'rgba(241,245,249,' + (0.22 * mistF).toFixed(3) + ')');
+        gMs.addColorStop(1, 'rgba(241,245,249,0)');
+        cx.fillStyle = gMs;
+        cx.beginPath(); cx.ellipse(mx, my, 120, 18, 0, 0, Math.PI * 2); cx.fill();
+      }
+    }
+    /* 3. Salju Halus Musim Dingin (suhu <= 2°C di kawasan 4 musim) */
+    if (su && su.iklim !== 'asean' && su.iklim !== 'gurun' && (su.saljuLapis || (su.musimKode === 'dingin' && su.suhuC != null && su.suhuC <= 2))) {
+      for (var sf = 0; sf < 26; sf++) {
+        var fx = pmod(sf * 59 + Math.sin(tm * 1.4 + sf) * 14 - tm * (18 + (sf % 3) * 8), W + 20) - 10;
+        var fy = pmod(sf * 37 + tm * (26 + (sf % 4) * 9), jt + roadH);
+        cx.fillStyle = 'rgba(248,250,252,' + (gp > 0.4 ? '0.62' : '0.80') + ')';
+        cx.beginPath(); cx.arc(fx, fy, 1.2 + (sf % 3) * 0.65, 0, Math.PI * 2); cx.fill();
+      }
+    }
+    cx.restore();
+  }
   function gambarLaluLintasDarurat25D(jt, roadH, gp, bio, t, kmh, offX) {
     /* P661: Kendaraan darurat (Ambulans/Polisi) memakai sprite mobil realistis gambarMobil + strobo merah-biru (bukan kotak vektor kartun!) */
     _visualLive.strobo = 0;
@@ -11266,7 +11387,8 @@
     var gp = st.gp, goyang = st.goyang + (st.swerveY || 0), mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
     var skTrv = skalaMobilPemain(mob);
     var lajuLawanTrv = hdScroll * 2.2 + t * 0.30;
-    var siklusTrv = Math.floor(lajuLawanTrv / (W + 280)) % 3;
+    var siklusTrv = Math.floor(lajuLawanTrv / (W + 280));
+    var mvTrv = mobilLaluLintasRegional(s, siklusTrv);
     var sx = W + 110 - (lajuLawanTrv % (W + 280));
     var lrTrv = lampuMobilLayar(mob, carX, carY + 8 + goyang, skTrv, true);
     if (gp > 0.22 || (s.cuacaInfo && s.cuacaInfo.hujan > 0)) gambarBloomLampuRem(lrTrv.x, lrTrv.y, gp);
@@ -11274,9 +11396,10 @@
     gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain, kabin: s.kabin, hujanKabin: !!s.hujan, waktuKabin: t });
     cx.restore();
     var lpC = lampuMobilLayar(mob, carX, carY + 8 + goyang, skTrv, false); pencahayaanLuar(m, t, jt, lpC.x, lpC.y, !!s.biled);
-    /* P546: lawan arah di lajur bawah (lebih dekat ke kamera) digambar SETELAH mobil kita, jadi menutupi secara benar sesuai kedalaman */
-    cx.save(); cx.translate(sx, jt + 80); cx.scale(skTrv, skTrv);
-    gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklusTrv], ['avanza', 'agya', 'rush'][siklusTrv], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
+    /* P546 + P664: lawan arah sesuai negara di lajur bawah (lebih dekat ke kamera) */
+    var skLawanTrv = skTrv * (mvTrv.sk || 1);
+    cx.save(); cx.translate(sx, jt + 80); cx.scale(skLawanTrv, skLawanTrv);
+    gambarMobil(0, 0, mvTrv.bentuk, mvTrv.id, true, t * 0.024, gp, false, { warnaCat: mvTrv.cat, adaSupir: true, baju: '#334155' });
     cx.restore();
     gambarCipratanHD(dt || 16);
     if ((f.kmh || 0) > 58) {
@@ -11428,11 +11551,12 @@
     /* Lajur depan (lawan arah ke kiri di jalan+96): digambar SETELAH lajur jauh & solid */
     if (!kaki) {
       var lajuLawan2 = hdScroll * 2.2 + t * 0.30;
-      var siklus2 = Math.floor(lajuLawan2 / (W + 260)) % 3;
+      var siklus2 = Math.floor(lajuLawan2 / (W + 260));
+      var mvL2 = mobilLaluLintasRegional(s, siklus2);
       var sx = W + 110 - (lajuLawan2 % (W + 260));
-      var skL2 = skalaMobilPemain();
+      var skL2 = skalaMobilPemain() * (mvL2.sk || 1);
       cx.save(); cx.translate(sx, jalan + 96); cx.scale(skL2, skL2);
-      gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus2], ['avanza', 'agya', 'rush'][siklus2], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
+      gambarMobil(0, 0, mvL2.bentuk, mvL2.id, true, t * 0.024, gp, false, { warnaCat: mvL2.cat, adaSupir: true, baju: '#334155' });
       cx.restore();
     }
     gambarCipratanHD(dt || 16);

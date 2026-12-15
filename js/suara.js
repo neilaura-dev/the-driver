@@ -1301,12 +1301,47 @@
     g.addEventListener(ev, aktifkanSaatSentuh, { passive: true });
   });
 
+  var _lastKacaSfx = 0;
+  function klikKabin(nyala) {
+    if (!setelan.efek || !sudahInteraksi) return;
+    var c = pastikanCtx(); if (!c || !masterEfek) return;
+    var t0 = c.currentTime;
+    var osc = c.createOscillator(), gn = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(nyala === false ? 540 : 880, t0);
+    osc.frequency.exponentialRampToValueAtTime(nyala === false ? 260 : 480, t0 + 0.032);
+    gn.gain.setValueAtTime(0.08, t0);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.038);
+    osc.connect(gn); gn.connect(masterEfek);
+    osc.start(t0); osc.stop(t0 + 0.045);
+  }
+  function desirKaca() {
+    if (!setelan.efek || !sudahInteraksi) return;
+    var now = Date.now();
+    if (now - _lastKacaSfx < 110) return;
+    _lastKacaSfx = now;
+    var c = pastikanCtx(); if (!c || !masterEfek) return;
+    var t0 = c.currentTime;
+    var osc = c.createOscillator(), flt = c.createBiquadFilter(), gn = c.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(145, t0);
+    osc.frequency.linearRampToValueAtTime(168, t0 + 0.09);
+    flt.type = 'bandpass'; flt.frequency.value = 420; flt.Q.value = 2.2;
+    gn.gain.setValueAtTime(0.0001, t0);
+    gn.gain.linearRampToValueAtTime(0.036, t0 + 0.02);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.105);
+    osc.connect(flt); flt.connect(gn); gn.connect(masterEfek);
+    osc.start(t0); osc.stop(t0 + 0.115);
+  }
+
   g.KK_SUARA = {
     suasana: suasana,
     bunyi: bunyi,
     mesinUpdate: mesinUpdate,
     lingkunganUpdate: lingkunganUpdate,
     bunyiLubang: bunyiLubang,
+    klikKabin: klikKabin,
+    desirKaca: desirKaca,
     _sfx: SFX, _render: renderUji, _renderMesin: renderMesinUji,
     aturMusik: aturMusik,
     aturEfek: aturEfek,

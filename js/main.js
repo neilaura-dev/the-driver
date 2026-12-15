@@ -75,8 +75,25 @@
     var hk = $('h-kec'); if (hk && window.MutationObserver) new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { aturKapsulHud(true); }, 30); }).observe(hk, { childList: true, characterData: true, subtree: true });
   })();
 
+  /* P664: Sistem Tema UI Menyeluruh (Gelap Modern / Otomatis Siang-Malam / Terang) */
+  var _temaUiPref = (function () { try { return localStorage.getItem('kk_tema_ui') || 'gelap'; } catch (e) { return 'gelap'; } })();
+  function terapkanTemaUI() {
+    var ap = $('app'); if (!ap) return;
+    var mode = _temaUiPref || 'gelap';
+    var gelapOn = mode === 'gelap';
+    if (mode === 'auto') {
+      var mn = (S && typeof S.menit === 'number') ? (S.menit % 1440) : 720;
+      gelapOn = (mn >= 1080 || mn < 360);
+    }
+    ap.classList.toggle('tema-gelap', gelapOn);
+    ap.classList.toggle('tema-terang', !gelapOn);
+  }
+  function labelTemaUI() {
+    return _temaUiPref === 'terang' ? '☀️ Terang' : _temaUiPref === 'auto' ? '🌗 Otomatis' : '🌙 Gelap Modern';
+  }
   /* ---------- layar ---------- */
   function tampil(nama) {
+    terapkanTemaUI();
     layar = nama;
     $('layar-awal').hidden = nama !== 'awal';
     if ($('layar-karakter')) $('layar-karakter').hidden = nama !== 'karakter';
@@ -940,6 +957,7 @@
     var lblTz = (window.KK_LN && window.KK_LN.labelZonaWaktu) ? ' ' + window.KK_LN.labelZonaWaktu(S, lokHud && lokHud.lon) : '';
     var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + tzNowHud + ':' + lblTz + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + (dinasTruk() ? 'T' + Math.round(S.distrib.truk.bbm) : '') + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + (kunLnHud ? (kunLnHud.negaraId + ':' + kunLnHud.sampaiHari) : '') + ':' + (pamitHud ? pamitHud.pamitSyuting.id : '') + ':' + (tawPhHud ? tawPhHud.tawaranPh.phId : '') + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '') + ':' + infoUangHud.neg + ':' + Math.round((infoUangHud.saldo || 0) * 100) + ':' + Math.round((S.bank && S.bank.saldo) || 0) + ':' + Math.round(UANG.dompet(S) || 0);
     if (!paksa && kunciHUD === hudTerakhir) return; hudTerakhir = kunciHUD;
+    if (_temaUiPref === 'auto') terapkanTemaUI();
     setTeks($('h-jam'), String(jam(S.menit) + lblTz));
     var kabHud = kunLnHud ? null : ((lokHud && lokHud.kabId) || kotaAktifSekarang() || S.kota);
     var negHud = kunLnHud ? (kunLnHud.negaraId || 'id') : ((window.KK_LN && window.KK_LN.negaraKab && kabHud) ? window.KK_LN.negaraKab(kabHud) : (infoUangHud.neg || 'id'));
@@ -1870,6 +1888,7 @@
       '<button type="button" class="chip-tombol pilih" style="padding:7px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
       '<h3 class="subjudul">Tampilan & Suara</h3>' +
       '<div class="atur-grid">' +
+      '<div class="atur-baris"><div><b>🎨 Tema Seluruh UI</b><span>Gelap Modern (Dark Glass), Otomatis Siang/Malam, atau Terang</span></div><div><button type="button" class="chip-tombol pilih" data-tema-ui="toggle">' + labelTemaUI() + '</button></div></div>' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa</b><span>Otomatis: 60fps, turun sendiri bila HP berat/baterai tipis</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60 fps Tetap' : S.fpsMode === '30' ? 'Hemat 30 fps' : 'Otomatis') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>🎵 Lagu Tema</b><span>Suasana pagi-malam</span></div><div><button type="button" class="chip-tombol' + (mOn ? ' pilih' : '') + '" data-suara="musik">' + (mOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>🔊 Efek Suara</b><span>Mesin, notif & tombol</span></div><div><button type="button" class="chip-tombol' + (eOn ? ' pilih' : '') + '" data-suara="efek">' + (eOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
@@ -13621,9 +13640,19 @@
     var kmhStr = f.mode === 'kapal' ? '⛴️' : String(Math.round(f.kmh));
     if (kh && kmhStr !== _trvCache.kmh) { _trvCache.kmh = kmhStr; kh.textContent = kmhStr; }
     var kIkon = f.kondisi === 'tanah' ? '🪵' : f.kondisi === 'rusak' ? '⚠️' : f.kondisi === 'tol' ? '🛣️' : '🛣️';
+    var gpsTag = '';
+    if (f.mode !== 'kapal') {
+      var cwGps = (DUNIA && DUNIA.infoCuacaSekarang) ? DUNIA.infoCuacaSekarang(S) : null;
+      var mdGps = (f.lokSekarang && f.lokSekarang.medan) || '';
+      if (cwGps && cwGps.hujan >= 2) gpsTag = ' · ⛈️ Hujan Deras';
+      else if (cwGps && cwGps.hujan >= 1) gpsTag = ' · 🌧️ Hujan';
+      else if (mdGps === 'perbukitan') gpsTag = ' · ⛰️ Perbukitan';
+      else if (mdGps === 'pesisir' || mdGps === 'pulau') gpsTag = ' · 🌊 Pesisir';
+      else if (f.kondisi === 'tol') gpsTag = ' · ⚡ Tol Lancar';
+    }
     var infoStr = (f.mode === 'kapal'
       ? ('Sisa penyeberangan ±' + jamTeks(Math.max(0, T.trip.sisaKapal) / 60))
-      : (kIkon + ' ' + (f.namaKondisi || 'Aspal') + ' · Sisa ' + Math.round(f.sisaKm).toLocaleString('id-ID') + ' km · ±' + jamTeks(est))) +
+      : (kIkon + ' ' + (f.namaKondisi || 'Aspal') + ' · Sisa ' + Math.round(f.sisaKm).toLocaleString('id-ID') + ' km · ±' + jamTeks(est) + gpsTag)) +
       ' · ' + (m && m.bbm === 'listrik' ? '⚡ ' : '⛽ ') + Math.round((m ? m.isi : 0) * 100) + '%' + (v.ket && f.mode !== 'kapal' ? ' · ' + v.ket : '');
     if (ki && infoStr !== _trvCache.info) { _trvCache.info = infoStr; ki.textContent = infoStr; }
     var kbEl = $('kd-suhu');
@@ -18484,17 +18513,19 @@
         if (act === 'setMode') {
           var kbM = TRAVEL.infoKabin(S);
           var nxtM = (val === 'off') ? 'off' : (kbM.modeAc === val ? 'off' : val);
+          if (SUARA && SUARA.klikKabin) SUARA.klikKabin(nxtM !== 'off');
           return aksiTravel('setModeAc', nxtM);
         }
-        if (act === 'toggleFan') return aksiTravel('setModeAc', 'fan');
-        if (act === 'winPreset') return aksiTravel('jendelaPreset', val);
+        if (act === 'toggleFan') { if (SUARA && SUARA.klikKabin) SUARA.klikKabin(true); return aksiTravel('setModeAc', 'fan'); }
+        if (act === 'winPreset') { if (SUARA && SUARA.desirKaca) SUARA.desirKaca(); return aksiTravel('jendelaPreset', val); }
         if (act === 'modeCycle') {
           var kb = TRAVEL.infoKabin(S);
           var nxt = kb.modeAc === 'ac' ? 'heater' : kb.modeAc === 'heater' ? 'off' : 'ac';
+          if (SUARA && SUARA.klikKabin) SUARA.klikKabin(nxt !== 'off');
           return aksiTravel('setModeAc', nxt);
         }
-        if (act === 'suhu') return aksiTravel('suhuAc', val);
-        if (act === 'toggleKabin') { _kabinDockExpand = !_kabinDockExpand; _kabinDockKunci = ''; return panelKabinDock(true); }
+        if (act === 'suhu') { if (SUARA && SUARA.klikKabin) SUARA.klikKabin(true); return aksiTravel('suhuAc', val); }
+        if (act === 'toggleKabin') { if (SUARA && SUARA.klikKabin) SUARA.klikKabin(!_kabinDockExpand); _kabinDockExpand = !_kabinDockExpand; _kabinDockKunci = ''; return panelKabinDock(true); }
         if (act === 'toggleWin') { _kabinDockBuka = !_kabinDockBuka; _kabinDockKunci = ''; return panelKabinDock(true); }
         if (act === 'pos') { _kabinDockPos = val || 'fl'; _kabinDockKunci = ''; return panelKabinDock(true); }
         if (act === 'info') return bukaKabinMobil();
@@ -18520,13 +18551,14 @@
         if (!b || !S || !TRAVEL) return;
         e.stopPropagation();
         var kd = b.dataset.kd.split(':');
-        if (kd[0] === 'toggleJendela') { _jendelaDockExpand = !_jendelaDockExpand; _jendelaDockKunci = ''; return panelKabinDock(true); }
-        if (kd[0] === 'winPreset') return aksiTravel('jendelaPreset', kd[1]);
+        if (kd[0] === 'toggleJendela') { if (SUARA && SUARA.klikKabin) SUARA.klikKabin(!_jendelaDockExpand); _jendelaDockExpand = !_jendelaDockExpand; _jendelaDockKunci = ''; return panelKabinDock(true); }
+        if (kd[0] === 'winPreset') { if (SUARA && SUARA.desirKaca) SUARA.desirKaca(); return aksiTravel('jendelaPreset', kd[1]); }
       };
       $('jendela-dock').oninput = function (e) {
         if (!e.target || e.target.id !== 'jd-slider' || !S || !TRAVEL || !TRAVEL.aturJendela) return;
         e.stopPropagation();
         _tandaiDockSentuh(true);
+        if (SUARA && SUARA.desirKaca) SUARA.desirKaca();
         var nv = Math.max(0, Math.min(100, Math.round(+e.target.value || 0)));
         TRAVEL.aturJendela(S, 'semua', nv);
         var pc = $('jd-pct'); if (pc) pc.textContent = nv + '%';
@@ -19055,6 +19087,13 @@
           : S.orientasi === 'portrait' ? 'Vertikal (Portrait)' : 'Otomatis ikut putaran HP';
         toast('📐 Orientasi layar: ' + lblOr + '.', 3000);
         var go = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = go; return;
+      }
+      if ((b = e.target.closest('[data-tema-ui]'))) {
+        _temaUiPref = _temaUiPref === 'gelap' ? 'auto' : _temaUiPref === 'auto' ? 'terang' : 'gelap';
+        try { localStorage.setItem('kk_tema_ui', _temaUiPref); } catch (er) {}
+        terapkanTemaUI();
+        toast('🎨 Tema UI: ' + labelTemaUI(), 2000);
+        var gt = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = gt; return;
       }
       if ((b = e.target.closest('[data-fps]'))) {
         S.fpsMode = (S.fpsMode === '30') ? '60' : (S.fpsMode === '60') ? 'auto' : '30'; simpan(); fpsHematSampai = 0; emaFrame = 16.7;
