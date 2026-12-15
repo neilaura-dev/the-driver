@@ -386,7 +386,8 @@
       neg = mPref ? mPref[1] : (raw === 'singapura' || raw === 'sg' ? 'sg' : raw.indexOf('kuala_lumpur') >= 0 ? 'my' : 'id');
     }
     var iklim = 'asean';
-    if (/^(ae|sa|qa|kw|bh|om|iq|ye|jo)$/.test(neg)) iklim = 'gurun';
+    if (/^(ae|sa|qa|kw|bh|om|iq|ye|jo|eg|ma|dz|tn|ly|sd|mr|dj|so)$/.test(neg)) iklim = 'gurun';
+    else if (/^(za|na|bw|sz|ls|ng|gh|sn|ci|ke|tz|ug|et|rw|bi|cm|ao|mz|zm|zw|mw|cd|cg|mg|mu|sc|km|er|ss|ml|ne|bf|gm|gw|gn|sl|lr|tg|bj|cv|ga|gq|td|cf|st)$/.test(neg)) iklim = 'afrika';
     else if (/^(de|fr|it|nl|be|lu|es|pt|gb|uk|ie|ch|at|li|pl|cz|sk|hu|ro|bg|gr|hr|si|rs|ba|me|mk|al|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|tr|cy|mt|va|sm|mc|ad)$/.test(neg)) iklim = 'eropa';
     else if (/^(jp|kr|kp|cn|tw|hk|mo|mn)$/.test(neg)) iklim = 'asia_timur';
     else if (/^(in|pk|bd|lk|np|bt|mv)$/.test(neg)) iklim = 'india';
@@ -7608,7 +7609,9 @@
     if (neg === 'jp') return { id: 'jepang', label: 'Jepang', padat: 2.0, maxPejalan: 10, metro: true, neg: neg, iklim: 'asia_timur', seed: sd };
     if (neg === 'kr') return { id: 'korea', label: 'Korea Selatan', padat: 1.95, maxPejalan: 10, metro: true, neg: neg, iklim: 'asia_timur', seed: sd };
     if (/^(cn|tw|hk|mo)$/.test(neg)) return { id: 'tiongkok', label: 'Asia Timur', padat: 2.05, maxPejalan: 10, metro: true, neg: neg, iklim: 'asia_timur', seed: sd };
-    if (su.iklim === 'gurun') return { id: 'timur_tengah', label: 'Timur Tengah', padat: 1.6, maxPejalan: 7, metro: true, neg: neg, iklim: 'gurun', seed: sd };
+    if (su.iklim === 'gurun') return { id: 'timur_tengah', label: 'Timur Tengah / Afrika Utara', padat: 1.6, maxPejalan: 7, metro: true, neg: neg, iklim: 'gurun', seed: sd };
+    if (neg === 'za') return { id: 'afrika_capetown', label: 'Afrika Selatan', padat: 1.6, maxPejalan: 8, metro: true, neg: neg, iklim: 'afrika', seed: sd };
+    if (su.iklim === 'afrika') return { id: 'afrika_umum', label: 'Afrika', padat: 1.45, maxPejalan: 8, metro: false, neg: neg, iklim: 'afrika', seed: sd };
     if (su.iklim === 'india') return { id: 'india', label: 'Asia Selatan', padat: 1.9, maxPejalan: 10, metro: true, neg: neg, iklim: 'india', seed: sd };
     if (/^(th|kh|la|mm)$/.test(neg)) return { id: 'thailand', label: 'Indochina', padat: 1.65, maxPejalan: 9, metro: true, neg: neg, iklim: 'asean', seed: sd };
     if (neg === 'vn' || neg === 'ph') return { id: 'vietnam', label: 'ASEAN', padat: 1.75, maxPejalan: 9, metro: true, neg: neg, iklim: 'asean', seed: sd };
@@ -7976,90 +7979,86 @@
     var semi = !!(su && su.musimKode === 'semi');
     cx.save();
     if (iklim === 'eropa') {
-      /* Pegunungan Alpen / perbukitan hijau atau bersalju + rumah Fachwerk/chalet + gereja desa */
-      bukitLatar(dasar - 28, 86, salju ? (malam ? '#64748b' : '#e2e8f0') : gugur ? (malam ? '#4b3621' : '#9a6b32') : (malam ? '#1f3b2c' : '#5f8f5c'), 24, 96, 1 + (sd % 3));
-      kotak(0, dasar - 28, W + 80, 32, salju ? (malam ? '#94a3b8' : '#f1f5f9') : gugur ? (malam ? '#3f2e1e' : '#a16207') : (malam ? '#1e3a24' : '#65a30d'));
-      var spanD = Math.ceil((W + 180) / 115) * 115, nD = Math.round(spanD / 115);
+      /* Pegunungan Alpen realistis + Chalet Bavaria / rumah desa Eropa */
+      gambarPanoramaGunungRegional(dasar - 14, gp, su, off);
+      kotak(0, dasar - 24, W + 80, 28, salju ? (malam ? '#94a3b8' : '#f1f5f9') : gugur ? (malam ? '#3f2e1e' : '#a16207') : (malam ? '#1e3a24' : '#65a30d'));
+      var spanD = Math.ceil((W + 180) / 118) * 118, nD = Math.round(spanD / 118);
       for (var dE = 0; dE < nD; dE++) {
-        var rxE = pmod(dE * 115 - off * 0.48, spanD) - 70;
+        var rxE = pmod(dE * 118 - off * 0.48, spanD) - 70;
         var tipeE = (dE + sd) % 4;
-        if (tipeE === 3) {
-          /* Gereja desa menara runcing */
-          kotak(rxE + 10, dasar - 54, 34, 54, malam ? '#475569' : '#e7e5e4');
-          kotak(rxE + 20, dasar - 84, 14, 30, malam ? '#334155' : '#d6d3d1');
-          poli([rxE + 17, dasar - 84, rxE + 27, dasar - 114, rxE + 37, dasar - 84], salju ? '#f8fafc' : '#475569');
-        } else {
-          /* Rumah Fachwerk / Chalet kayu atap curam */
+        if (!gambarSpriteLingkungan('desa_eropa', rxE, dasar, 76, 62 + (tipeE % 2) * 10, gp, { fitAspect: true, flipX: tipeE % 2 === 1 })) {
           var rhE = 40 + (tipeE % 2) * 8;
-          kotak(rxE, dasar - rhE, 58, rhE, malam ? '#57534e' : (tipeE === 0 ? '#f5f5f4' : '#e7d5b8'));
-          cx.strokeStyle = '#5c3a21'; cx.lineWidth = 1.6;
-          cx.strokeRect(rxE + 2, dasar - rhE + 2, 54, rhE - 4);
-          cx.beginPath(); cx.moveTo(rxE + 2, dasar - rhE * 0.5); cx.lineTo(rxE + 56, dasar - rhE * 0.5); cx.moveTo(rxE + 29, dasar - rhE + 2); cx.lineTo(rxE + 29, dasar - 2); cx.stroke();
-          poli([rxE - 6, dasar - rhE, rxE + 29, dasar - rhE - 28, rxE + 64, dasar - rhE], salju ? '#f8fafc' : (tipeE === 1 ? '#7c2d12' : '#475569'));
-          kotak(rxE + 10, dasar - rhE + 10, 12, 12, malam ? '#fde68a' : '#38516b');
-          kotak(rxE + 36, dasar - rhE + 10, 12, 12, malam ? '#fde68a' : '#38516b');
+          kotak(rxE, dasar - rhE, 58, rhE, malam ? '#57534e' : '#f5f5f4');
+          poli([rxE - 6, dasar - rhE, rxE + 29, dasar - rhE - 28, rxE + 64, dasar - rhE], salju ? '#f8fafc' : '#7c2d12');
         }
-        pohonKota(rxE + 82, dasar, 0.78, gp, su);
+        pohonKota(rxE + 82, dasar, 0.85, gp, su);
       }
     } else if (iklim === 'asia_timur') {
-      /* Desa Jepang/Korea: sawah rapi, rumah Minka/Hanok atap genteng lengkung, gerbang Torii di bukit */
-      bukitLatar(dasar - 28, 78, salju ? (malam ? '#64748b' : '#dbeafe') : gugur ? (malam ? '#5c2d16' : '#c25926') : (malam ? '#1b3828' : '#4d7c57'), 20, 92, 2 + (sd % 3));
-      kotak(0, dasar - 26, W + 80, 30, salju ? (malam ? '#94a3b8' : '#f1f5f9') : gugur ? (malam ? '#4d3b18' : '#ca8a04') : (malam ? '#244225' : '#84cc16'));
-      /* Gerbang Torii merah di bukit */
+      /* Desa Jepang/Korea: Gunung Fuji + rumah + pohon sakura realistis */
+      gambarPanoramaGunungRegional(dasar - 14, gp, su, off);
+      kotak(0, dasar - 22, W + 80, 26, salju ? (malam ? '#94a3b8' : '#f1f5f9') : gugur ? (malam ? '#4d3b18' : '#ca8a04') : (malam ? '#244225' : '#84cc16'));
       var txTr = pmod(180 - off * 0.25, W + 120) - 40;
       kotak(txTr - 10, dasar - 56, 3, 28, '#dc2626'); kotak(txTr + 10, dasar - 56, 3, 28, '#dc2626');
       kotak(txTr - 16, dasar - 58, 35, 3.5, '#b91c1c'); kotak(txTr - 12, dasar - 50, 27, 2.5, '#dc2626');
-      var spanJ = Math.ceil((W + 180) / 110) * 110, nJ = Math.round(spanJ / 110);
+      var spanJ = Math.ceil((W + 180) / 116) * 116, nJ = Math.round(spanJ / 116);
       for (var dJ = 0; dJ < nJ; dJ++) {
-        var rxJ = pmod(dJ * 110 - off * 0.48, spanJ) - 70;
-        kotak(rxJ, dasar - 38, 60, 38, malam ? '#44403c' : '#f5f0e6');
-        /* Atap genteng lengkung gelap */
-        poli([rxJ - 10, dasar - 38, rxJ + 8, dasar - 58, rxJ + 52, dasar - 58, rxJ + 70, dasar - 38], salju ? '#e2e8f0' : '#334155');
-        kotak(rxJ + 12, dasar - 26, 16, 18, malam ? '#fef08a' : '#d6d3d1');
-        kotak(rxJ + 36, dasar - 26, 14, 18, malam ? '#fde68a' : '#78716c');
-        pohonKota(rxJ + 82, dasar, 0.76, gp, su);
+        var rxJ = pmod(dJ * 116 - off * 0.48, spanJ) - 70;
+        if (!gambarSpriteLingkungan('rumah_warga', rxJ, dasar, 82, 46, gp, { fitAspect: true, flipX: dJ % 2 === 1 })) {
+          kotak(rxJ, dasar - 38, 60, 38, malam ? '#44403c' : '#f5f0e6');
+          poli([rxJ - 10, dasar - 38, rxJ + 8, dasar - 58, rxJ + 52, dasar - 58, rxJ + 70, dasar - 38], salju ? '#e2e8f0' : '#334155');
+        }
+        pohonKota(rxJ + 86, dasar, 0.86, gp, su);
       }
     } else if (iklim === 'gurun') {
-      /* Desa Oasis Timur Tengah: bukit pasir emas + rumah batu pasir berkubah + pohon kurma */
+      /* Desa Oasis Timur Tengah / Afrika Utara: bukit pasir emas + arsitektur kubah & kurma realistis */
       bukitLatar(dasar - 24, 68, malam ? '#5c462c' : '#d9a760', 22, 110, 1 + (sd % 3));
       kotak(0, dasar - 24, W + 80, 28, malam ? '#4a3822' : '#e5c185');
       var spanG = Math.ceil((W + 180) / 118) * 118, nG = Math.round(spanG / 118);
       for (var dG = 0; dG < nG; dG++) {
         var rxG = pmod(dG * 118 - off * 0.48, spanG) - 70;
-        kotak(rxG, dasar - 40, 56, 40, malam ? '#6b553b' : '#ead4aa');
-        kubah(rxG + 28, dasar - 40, 16, malam ? '#856a49' : '#f5e6c8');
-        kotakBulat(rxG + 22, dasar - 22, 12, 22, 6, malam ? '#292017' : '#5c4028');
-        pohonKota(rxG + 82, dasar, 0.85, gp, su);
+        if (!gambarSpriteLingkungan('gedung_timteng', rxG, dasar, 62, 74, gp, { fitAspect: true, flipX: dG % 2 === 1 })) {
+          kotak(rxG, dasar - 40, 56, 40, malam ? '#6b553b' : '#ead4aa');
+          kubah(rxG + 28, dasar - 40, 16, malam ? '#856a49' : '#f5e6c8');
+        }
+        pohonKota(rxG + 82, dasar, 0.9, gp, su);
+      }
+    } else if (iklim === 'afrika') {
+      /* Desa & Sabana Afrika: Table Mountain / bukit sabana + rumah pesisir/warisan + pohon akasia */
+      gambarPanoramaGunungRegional(dasar - 14, gp, su, off);
+      kotak(0, dasar - 24, W + 80, 28, malam ? '#3d351e' : '#b89f4e');
+      var spanAf = Math.ceil((W + 180) / 122) * 122, nAf = Math.round(spanAf / 122);
+      for (var dAf = 0; dAf < nAf; dAf++) {
+        var rxAf = pmod(dAf * 122 - off * 0.48, spanAf) - 70;
+        gambarSpriteLingkungan(dAf % 2 === 0 ? 'gedung_afrika' : 'rumah_warga', rxAf, dasar, 74, 62, gp, { fitAspect: true, flipX: dAf % 2 === 1 });
+        pohonKota(rxAf + 88, dasar, 0.92, gp, su);
       }
     } else if (iklim === 'india') {
-      /* Desa India/Asia Selatan: ladang mustard kuning & hijau + rumah bata warna hangat */
+      /* Desa India/Asia Selatan */
       bukitLatar(dasar - 26, 62, malam ? '#3b4a2b' : '#7a9e52', 16, 95, 2);
       kotak(0, dasar - 26, W + 80, 28, malam ? '#4d461c' : '#eab308');
-      var spanI = Math.ceil((W + 180) / 106) * 106, nI = Math.round(spanI / 106);
-      var wrInd = ['#f59e0b', '#fb7185', '#38bdf8', '#facc15', '#d97706'];
+      var spanI = Math.ceil((W + 180) / 112) * 112, nI = Math.round(spanI / 112);
       for (var dI = 0; dI < nI; dI++) {
-        var rxI = pmod(dI * 106 - off * 0.48, spanI) - 64;
-        var colI = wrInd[(dI + sd) % wrInd.length];
-        kotak(rxI, dasar - 42, 54, 42, malam ? geserHex(colI, -48) : colI);
-        kotak(rxI - 3, dasar - 46, 60, 5, malam ? '#475569' : '#f5efe6');
-        kotak(rxI + 18, dasar - 24, 16, 24, '#3b2416');
-        pohonKota(rxI + 78, dasar, 0.8, gp, su);
+        var rxI = pmod(dI * 112 - off * 0.48, spanI) - 64;
+        if (!gambarSpriteLingkungan(dI % 2 === 0 ? 'gedung_timteng' : 'rumah_warga', rxI, dasar, 70, 58, gp, { fitAspect: true })) {
+          kotak(rxI, dasar - 42, 54, 42, '#d97706');
+        }
+        pohonKota(rxI + 80, dasar, 0.84, gp, su);
       }
     } else {
-      /* Desa Indonesia / ASEAN: perbukitan hijau, sawah terasering, rumah kampung genteng merah & kelapa */
+      /* Desa Indonesia / ASEAN: sawah hijau + rumah tropis + pohon tropis realistis */
       bukitLatar(dasar - 28, 72, malam ? '#2b4735' : '#6ea870', 18, 95, 2 + (sd % 3));
       kotak(0, dasar - 28, W + 80, 30, malam ? '#2a4a2a' : (su && su.musimKode === 'kemarau' ? '#9ccc65' : '#7cb342'));
       cx.fillStyle = malam ? 'rgba(180,220,140,.08)' : 'rgba(255,245,157,.28)';
       for (var sw = 0; sw < W + 80; sw += 22) cx.fillRect(sw, dasar - 26, 2, 26);
-      var spanA = Math.ceil((W + 160) / 100) * 100, nA = Math.round(spanA / 100);
+      var spanA = Math.ceil((W + 180) / 116) * 116, nA = Math.round(spanA / 116);
       for (var dA = 0; dA < nA; dA++) {
-        var rxA = pmod(dA * 100 - off * 0.48, spanA) - 62;
-        var rhA = 40 + ((dA + sd) % 2) * 8;
-        kotak(rxA, dasar - rhA, 56, rhA, malam ? '#4a3a2a' : ((dA + sd) % 2 ? '#c49a6c' : '#d7ccc8'));
-        poli([rxA - 7, dasar - rhA, rxA + 28, dasar - rhA - 22, rxA + 63, dasar - rhA], (dA + sd) % 2 ? '#9a3412' : '#475569');
-        kotak(rxA + 10, dasar - 24, 14, 14, malam ? '#fde68a' : '#334155');
-        kotak(rxA + 34, dasar - 24, 12, 24, '#5c3a21');
-        if (dA % 2 === 0) pohonSawit(rxA + 76, dasar, 0.88);
+        var rxA = pmod(dA * 116 - off * 0.48, spanA) - 62;
+        if (!gambarSpriteLingkungan('rumah_warga', rxA, dasar, 82, 46, gp, { fitAspect: true, flipX: dA % 2 === 1 })) {
+          var rhA = 40 + ((dA + sd) % 2) * 8;
+          kotak(rxA, dasar - rhA, 56, rhA, malam ? '#4a3a2a' : '#d7ccc8');
+          poli([rxA - 7, dasar - rhA, rxA + 28, dasar - rhA - 22, rxA + 63, dasar - rhA], '#9a3412');
+        }
+        pohonKota(rxA + 86, dasar, 0.88, gp, su);
       }
     }
     cx.restore();
@@ -8070,9 +8069,20 @@
     var iklim = (su && su.iklim) || 'eropa';
     var salju = !!(su && su.saljuLapis);
     var rw = 76, rh = 104 + (tipe % 3) * 26;
-    var idReg = (tipe === 0 || tipe === 3) ? 'gedung_kota' : 'rumah_warga';
-    var bhReg = (tipe === 0 || tipe === 3) ? Math.max(115, rh) : 92;
-    if (gambarSpriteLingkungan(idReg, x, y, 78, bhReg, gp)) return;
+    var poolReg = iklim === 'eropa' ? ['gedung_eropa', 'desa_eropa', 'gedung_eropa', 'gedung_kota', 'gedung_eropa', 'desa_eropa']
+      : iklim === 'asia_timur' ? ['gedung_asia_timur', 'gedung_kota', 'gedung_asia_timur', 'gedung_asia_timur', 'gedung_kota', 'rumah_warga']
+      : iklim === 'gurun' ? ['gedung_timteng', 'gedung_kota', 'gedung_timteng', 'gedung_timteng', 'gedung_kota', 'gedung_timteng']
+      : iklim === 'afrika' ? ['gedung_afrika', 'gedung_kota', 'gedung_afrika', 'rumah_warga', 'gedung_afrika', 'gedung_kota']
+      : ['gedung_timteng', 'ruko_indo', 'gedung_kota', 'rumah_warga', 'gedung_timteng', 'ruko_indo'];
+    var idReg = poolReg[tipe % poolReg.length];
+    var bhReg = idReg === 'gedung_kota' ? (126 + (tipe % 2) * 28)
+      : idReg === 'gedung_asia_timur' ? (116 + (tipe % 2) * 22)
+      : idReg === 'gedung_eropa' ? (96 + (tipe % 2) * 16)
+      : idReg === 'gedung_timteng' ? (102 + (tipe % 2) * 18)
+      : idReg === 'gedung_afrika' ? (82 + (tipe % 2) * 12)
+      : idReg === 'desa_eropa' ? (76 + (tipe % 2) * 10)
+      : 68;
+    if (gambarSpriteLingkungan(idReg, x, y, 78, bhReg, gp, { fitAspect: true, flipX: (idx % 2 === 1) })) return;
     cx.save();
     if (iklim === 'eropa') {
       /* Townhouse / Bäckerei / Café Eropa klasik dengan atap mansard & jendela simetris */
@@ -8149,32 +8159,35 @@
       return;
     }
     if (tier === 'kabupaten') {
-      /* kota kabupaten: rumah/ruko realistis + pohon peneduh */
+      /* kota kabupaten: panorama gunung regional + rumah/ruko realistis + pohon regional */
+      gambarPanoramaGunungRegional(dasar + 2, gp, su, 0);
       bukitLatar(dasar - 12, 42, gp > 0.4 ? '#2d3f4d' : '#8aa8a0', 0, 120, 4);
-      for (var kb = 0; kb < 5; kb++) {
-        var kx = 6 + kb * 78, kh = 58 + (kb % 2) * 28;
-        if (!gambarSpriteLingkungan('rumah_warga', kx, dasar, 68, kh + 14, gp)) {
-          var cK = ['#e0d5c1', '#d6dfe6', '#e6d8cc', '#d4e2d4', '#dfd7cb'][kb];
-          var grK = cx.createLinearGradient(kx, dasar - kh, kx, dasar);
-          grK.addColorStop(0, cK); grK.addColorStop(1, geserHex(cK, -24));
-          cx.fillStyle = grK; cx.fillRect(kx, dasar - kh, 62, kh);
+      var idKb = su.iklim === 'eropa' ? 'desa_eropa'
+        : su.iklim === 'afrika' ? 'gedung_afrika'
+        : su.iklim === 'gurun' ? 'gedung_timteng'
+        : su.iklim === 'asia_timur' ? 'gedung_asia_timur'
+        : 'ruko_indo';
+      var nKb = Math.ceil((W + 80) / 80);
+      for (var kb = 0; kb < nKb; kb++) {
+        var kx = 6 + kb * 80, kh = 68 + (kb % 2) * 18;
+        var spKb = (kb % 2 === 1 && su.iklim === 'asean') ? 'rumah_warga' : idKb;
+        if (!gambarSpriteLingkungan(spKb, kx, dasar, 76, spKb === 'rumah_warga' ? 54 : kh, gp, { fitAspect: true, flipX: kb % 2 === 1 })) {
+          var cK = ['#e0d5c1', '#d6dfe6', '#e6d8cc', '#d4e2d4', '#dfd7cb'][kb % 5];
+          cx.fillStyle = cK; cx.fillRect(kx, dasar - kh, 62, kh);
           poli([kx - 4, dasar - kh, kx + 31, dasar - kh - 15, kx + 66, dasar - kh], '#8d4e3a');
         }
-        if (kb % 2 === 0) pohonBulat(kx + 68, dasar, 0.95, '#3b8244');
+        if (kb % 2 === 0) pohonKota(kx + 72, dasar, 0.85, gp, su);
       }
       return;
     }
-    /* Kota besar: gedung pencakar langit realistis di latar belakang */
-    for (var gd = 0; gd < 5; gd++) {
-      var gx = 10 + gd * 82, gh = 110 + (gd % 3) * 32;
-      gambarSpriteLingkungan('gedung_kota', gx, dasar, 74, gh, gp);
-    }
+    /* Kota besar: gunung ikonik + skyline khas + bangunan regional realistis penuh */
+    gambarPanoramaGunungRegional(dasar + 2, gp, su, 0);
     gambarSkylineKotaKhas(profilKotaVisual(s), m, dasar, t, 0);
+    var nReg = Math.ceil((W + 80) / 76);
     if (su.iklim !== 'asean') {
-      var nReg = Math.ceil((W + 80) / 76);
       for (var ir = 0; ir < nReg; ir++) gambarBangunanRegional(ir * 76, dasar, ir, dasar, gp, 0, 1, su);
     } else {
-      gambarRuko(m, dasar);
+      for (var ia = 0; ia < nReg; ia++) gambarRukoHD(ia * 76, dasar, ia + (su.seedKota % 7), dasar, gp, 0, 1);
     }
   }
   /* stand tenda penjual takjil Ramadan di pinggir jalan (muncul sore 14.00–19.30 saat bulan puasa) */
@@ -8275,7 +8288,14 @@
     var salju = !!(su && su.saljuLapis);
     cx.save(); cx.translate(x, d); cx.scale(k, k);
     cx.fillStyle = 'rgba(0,0,0,0.25)'; cx.beginPath(); cx.ellipse(0, 1, 14, 3, 0, 0, Math.PI * 2); cx.fill();
-    if (iklim !== 'gurun' && !salju && gambarSpriteLingkungan(iklim === 'dingin' ? 'hutan_pinus' : 'pohon_tropis', -22, 2, 44, 58, gp)) {
+    var idPk = iklim === 'gurun' ? 'pohon_kurma'
+      : iklim === 'afrika' ? 'pohon_sabana'
+      : (iklim === 'asia_timur' && musim !== 'dingin') ? 'pohon_sakura'
+      : (iklim === 'eropa' || musim === 'dingin' || salju) ? 'hutan_pinus'
+      : 'pohon_tropis';
+    var pwPk = idPk === 'pohon_sabana' ? 62 : idPk === 'hutan_pinus' ? 56 : idPk === 'pohon_kurma' ? 40 : 48;
+    var phPk = idPk === 'pohon_kurma' ? 68 : idPk === 'pohon_sabana' ? 42 : 56;
+    if (gambarSpriteLingkungan(idPk, -pwPk * 0.5, 2, pwPk, phPk, gp, { fitAspect: true })) {
       cx.restore();
       return;
     }
@@ -8452,9 +8472,10 @@
     var tipe = idx % 7;
     var neon = ['#ef4444', '#0284c7', '#f59e0b', '#0f766e', '#ea580c', '#1d4ed8', '#be185d'][tipe];
     var rw = 76, rh = 112;
-    var idB = (tipe === 0 || tipe === 3 || tipe === 5) ? 'gedung_kota' : 'rumah_warga';
-    var bhB = (tipe === 0 || tipe === 3 || tipe === 5) ? 128 : 88;
-    if (gambarSpriteLingkungan(idB, x, y, 78, bhB, gp)) return;
+    var poolId = ['ruko_indo', 'gedung_kota', 'ruko_indo', 'rumah_warga', 'ruko_indo', 'gedung_kota', 'rumah_warga'];
+    var idB = poolId[tipe % poolId.length];
+    var bhB = idB === 'gedung_kota' ? 140 : idB === 'ruko_indo' ? 106 : 64;
+    if (gambarSpriteLingkungan(idB, x, y, 78, bhB, gp, { fitAspect: true, flipX: (tipe % 2 === 1) })) return;
 
     /* Helper unit outdoor AC & pot tanaman trotoar khas Jakarta Selatan */
     function acOutdoor(ax, ay) {
@@ -8841,8 +8862,9 @@
     /* P526: cahaya matahari hangat di siang hari (kuning lembut), makin hilang saat gelap */
     var hangat = Math.max(0, 1 - gp * 2.5) * (1 - lvlHujan * 0.12) * (su.musimKode === 'dingin' ? 0.35 : 1);
     if (hangat > 0.01) { cx.fillStyle = su.iklim === 'gurun' ? ('rgba(255,220,145,' + (0.08 * hangat).toFixed(3) + ')') : ('rgba(255,236,190,' + (0.055 * hangat).toFixed(3) + ')'); cx.fillRect(0, 0, W, H); }
-    /* 5. Pemandangan Kota Khas Tiap Negara / Desa Regional + Pepohonan Adaptif Musim */
+    /* 5. Panorama Gunung Ikonik Dunia + Pemandangan Kota Khas Tiap Negara / Desa Regional + Pepohonan Adaptif Musim */
     var diDesaJalan = !!(su.isDesa || (bioCur.kota < 0.35 && bioCur.tol < 0.25 && bioCur.laut < 0.45));
+    if (!diDesaJalan) gambarPanoramaGunungRegional(hor + 4, gp, su, HS);
     if (diDesaJalan) {
       gambarDesaRegional(hor + 2, gp, HS, su);
     } else if (bioCur.kota > 0.02) {
@@ -9585,57 +9607,91 @@
     kotak(x - 2 * s, d - 36 * s, 4 * s, 36 * s, '#6b4a2e'); cx.strokeStyle = '#2f7a3a'; cx.lineWidth = 3 * s; cx.lineCap = 'round';
     for (var k = -3; k <= 3; k++) { cx.beginPath(); cx.moveTo(x, d - 36 * s); cx.quadraticCurveTo(x + k * 7 * s, d - 52 * s + Math.abs(k) * 3 * s, x + k * 12 * s, d - 36 * s + Math.abs(k) * 6 * s); cx.stroke(); }
   }
-  var _sprLingCache = {}, _sprLingImg = {};
+  /* P655 (Tahap 1): 16 Sprite Realistis PNG Transparan Khas Kawasan Dunia + Invalidate Cache Otomatis */
+  var _sprLingImg = {};
   var SPRITE_LING_SRC = {
-    gedung_kota: 'img/lingkungan/gedung_kota.jpg?v=1',
-    rumah_warga: 'img/lingkungan/rumah_warga.jpg?v=1',
-    pohon_tropis: 'img/lingkungan/pohon_tropis.jpg?v=1',
-    hutan_pinus: 'img/lingkungan/hutan_pinus.jpg?v=1'
+    gedung_kota:       'img/lingkungan/gedung_kota.png?v=2',
+    ruko_indo:         'img/lingkungan/ruko_indo.png?v=2',
+    rumah_warga:       'img/lingkungan/rumah_warga.png?v=2',
+    gedung_eropa:      'img/lingkungan/gedung_eropa.png?v=2',
+    desa_eropa:        'img/lingkungan/desa_eropa.png?v=2',
+    gedung_asia_timur: 'img/lingkungan/gedung_asia_timur.png?v=2',
+    gedung_timteng:    'img/lingkungan/gedung_timteng.png?v=2',
+    gedung_afrika:     'img/lingkungan/gedung_afrika.png?v=2',
+    pohon_tropis:      'img/lingkungan/pohon_tropis.png?v=2',
+    hutan_pinus:       'img/lingkungan/hutan_pinus.png?v=2',
+    pohon_sakura:      'img/lingkungan/pohon_sakura.png?v=2',
+    pohon_kurma:       'img/lingkungan/pohon_kurma.png?v=2',
+    pohon_sabana:      'img/lingkungan/pohon_sabana.png?v=2',
+    gunung_fuji:       'img/lingkungan/gunung_fuji.png?v=2',
+    gunung_alpen:      'img/lingkungan/gunung_alpen.png?v=2',
+    gunung_table:      'img/lingkungan/gunung_table.png?v=2'
   };
   function ambilSpriteLingkungan(id) {
-    if (_sprLingCache[id]) return _sprLingCache[id];
     var src = SPRITE_LING_SRC[id];
     if (!src || typeof Image === 'undefined') return null;
     if (!_sprLingImg[id]) {
       var im = new Image();
+      im.onload = function () {
+        /* Invalidasi cache ubin ruko/bangunan segera begitu PNG siap agar tidak terkunci ke fallback vektor! */
+        _cacheRukoHD = {};
+      };
       im.src = src;
       _sprLingImg[id] = im;
     }
     var img = _sprLingImg[id];
-    if (!img.complete || img.naturalWidth <= 0) return null;
-    try {
-      var sw = Math.min(260, img.naturalWidth);
-      var sh = Math.max(24, Math.round(sw * (img.naturalHeight / Math.max(1, img.naturalWidth))));
-      var cv = document.createElement('canvas');
-      cv.width = sw; cv.height = sh;
-      var g = cv.getContext('2d');
-      g.drawImage(img, 0, 0, sw, sh);
-      var dt = g.getImageData(0, 0, sw, sh);
-      var p = dt.data;
-      for (var i = 0; i < p.length; i += 4) {
-        if (p[i] > 235 && p[i + 1] > 235 && p[i + 2] > 235) p[i + 3] = 0;
-      }
-      g.putImageData(dt, 0, 0);
-      _sprLingCache[id] = cv;
-      return cv;
-    } catch (e) { return img; }
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
   }
-  function gambarSpriteLingkungan(id, x, yBawah, w, h, gp) {
+  function gambarSpriteLingkungan(id, x, yBawah, w, h, gp, opts) {
     var spr = ambilSpriteLingkungan(id);
     if (!spr) return false;
+    opts = opts || {};
+    var dw = w, dh = h, dx = x;
+    if (opts.fitAspect && spr.naturalWidth > 0 && spr.naturalHeight > 0) {
+      var asp = spr.naturalWidth / spr.naturalHeight;
+      dh = h;
+      dw = dh * asp;
+      if (dw > w * 1.38) { dw = w * 1.38; dh = dw / asp; }
+      dx = x + (w - dw) * 0.5;
+    }
     cx.save();
-    if (gp && gp > 0.2) {
-      var br = Math.max(0.38, 1 - gp * 0.58);
+    if (opts.alpha != null) cx.globalAlpha *= opts.alpha;
+    if (gp && gp > 0.18) {
+      var br = Math.max(0.36, 1 - gp * 0.58);
       try { cx.filter = 'brightness(' + br.toFixed(2) + ')'; } catch (e) {}
     }
-    cx.drawImage(spr, x, yBawah - h, w, h);
+    cx.imageSmoothingEnabled = true;
+    try { cx.imageSmoothingQuality = 'high'; } catch (e) {}
+    if (opts.flipX) {
+      cx.translate(dx + dw * 0.5, 0);
+      cx.scale(-1, 1);
+      cx.drawImage(spr, -dw * 0.5, yBawah - dh, dw, dh);
+    } else {
+      cx.drawImage(spr, dx, yBawah - dh, dw, dh);
+    }
     cx.restore();
+    return true;
+  }
+  function gambarPanoramaGunungRegional(horY, gp, su, offX) {
+    var iklim = (su && su.iklim) || 'asean';
+    var idG = iklim === 'eropa' ? 'gunung_alpen'
+      : iklim === 'asia_timur' ? 'gunung_fuji'
+      : iklim === 'afrika' ? 'gunung_table'
+      : null;
+    if (!idG) return false;
+    var sprG = ambilSpriteLingkungan(idG);
+    if (!sprG) return false;
+    var spanG = Math.max(W + 120, 560);
+    var ghG = idG === 'gunung_alpen' ? 118 : idG === 'gunung_fuji' ? 104 : 84;
+    var gwG = ghG * (sprG.naturalWidth / Math.max(1, sprG.naturalHeight));
+    var pxG = pmod(Math.round((W - gwG) * 0.5) - (offX || 0) * 0.04, spanG) - 40;
+    gambarSpriteLingkungan(idG, pxG, horY + 4, gwG, ghG, gp, { alpha: gp > 0.4 ? 0.65 : 0.88 });
     return true;
   }
   function pohonBulat(x, d, s, w) {
     var idP = (s >= 1.25 || (w && /1b43|2d5|1e3a|0f3/.test(w))) ? 'hutan_pinus' : 'pohon_tropis';
-    var pw = 36 * s, ph = 46 * s;
-    if (gambarSpriteLingkungan(idP, x - pw * 0.5, d + 2, pw, ph, 0)) return;
+    var pw = 38 * s, ph = 46 * s;
+    if (gambarSpriteLingkungan(idP, x - pw * 0.5, d + 2, pw, ph, 0, { fitAspect: true })) return;
     kotak(x - 2 * s, d - 18 * s, 4 * s, 18 * s, '#6b4a2e'); bulat(x, d - 26 * s, 13 * s, w || '#3f8a46'); bulat(x - 7 * s, d - 20 * s, 9 * s, w || '#4c9a52');
   }
   function gedung(x, d, w, h, warna, lampu) {
