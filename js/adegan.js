@@ -9805,7 +9805,7 @@
       g.fillRect(0, sh * 0.78, sw, sh * 0.22);
     }
     g.globalCompositeOperation = 'source-over';
-    if (_sprLingTintedKeys.length >= 72) {
+    if (_sprLingTintedKeys.length >= 64) {
       var oldK = _sprLingTintedKeys.shift();
       delete _sprLingTinted[oldK];
     }
@@ -9889,14 +9889,17 @@
     gambarSpriteLingkungan(idG, pxG, horY + 4, gwG, ghG, gp, { depth: 'far', noShadow: true, alpha: gp > 0.4 ? 0.72 : 0.90 });
     return true;
   }
+  var _visualLive = { terowongan: 0, jembatan: 0, strobo: 0 };
   function gambarLaluLintasDarurat25D(jt, roadH, gp, bio, t, kmh, offX) {
-    /* P659 (Tahap 5): Event berkala Ambulans/Polisi berstrobo merah-biru (memantul ke aspal & gedung) + mobil NPC menyalip berlampu rem/sein */
+    /* P659 + P660 (Tahap 5 & 6): Event berkala Ambulans/Polisi berstrobo + laporan telemetri audio */
+    _visualLive.strobo = 0;
     if (!bio || (bio.kota < 0.18 && bio.tol < 0.18)) return;
     var tm = t || 0;
     /* A) Event Ambulans / Polisi Patroli lewat tiap ~26 detik */
     var cyc = 26000;
     var ph = (tm % cyc) / cyc;
     if (ph < 0.22) {
+      _visualLive.strobo = 1;
       var u = ph / 0.22;
       var isPolisi = (Math.floor(tm / cyc) % 2 === 0);
       var ex = W + 90 - u * (W + 220);
@@ -9962,7 +9965,7 @@
     var kotor = (s && s.mobil && s.mobil.kotor) || (s && s.kotorMobil) || 0;
     var tm = (t || 0) * 0.001;
     cx.save();
-    if (kotor < 30 && gp < 0.35 && (!bio || bio.mud < 0.25)) {
+    if (kotor < 3 && gp < 0.35 && (!bio || bio.mud < 0.25)) {
       /* Kilau bersih bergerak lembut di atas atap/kap mobil */
       var gPos = ((tm * 0.35) % 1);
       if (gPos < 0.35) {
@@ -9973,7 +9976,7 @@
         gGl.addColorStop(0, 'rgba(255,255,255,0.42)'); gGl.addColorStop(1, 'rgba(255,255,255,0)');
         cx.fillStyle = gGl; cx.beginPath(); cx.arc(gx, gy, 16, 0, Math.PI * 2); cx.fill();
       }
-    } else if ((kotor >= 30 || (bio && bio.mud > 0.35)) && (cfg.kmh || 0) > 15) {
+    } else if ((kotor >= 3.5 || (bio && bio.mud > 0.35)) && (cfg.kmh || 0) > 15) {
       /* Kepulan debu/lumpur tipis di belakang ban belakang */
       var arah = cfg.balik ? -1 : 1;
       for (var mi = 0; mi < 3; mi++) {
@@ -10020,7 +10023,9 @@
     cx.restore();
   }
   function gambarTerowonganJembatan25D(offX, jt, roadH, hor, gp, bio, su, kmh) {
-    /* P658 (Tahap 4): Jembatan kabel suspensi di pesisir/perbukitan & Terowongan berlampu hangat di rute tol/pegunungan */
+    /* P658 + P660 (Tahap 4 & 6): Jembatan kabel suspensi & Terowongan berlampu + telemetri gema audio */
+    _visualLive.terowongan = 0;
+    _visualLive.jembatan = 0;
     if (!bio || Math.abs(offX || 0) < 1) return;
     var spanSeg = 2600;
     var pos = pmod(Math.abs(offX || 0), spanSeg);
@@ -10028,6 +10033,7 @@
     if ((bio.laut > 0.25 || bio.bukit > 0.35) && pos >= 360 && pos <= 980) {
       var aJ = pos < 430 ? (pos - 360) / 70 : pos > 910 ? (980 - pos) / 70 : 1;
       aJ = Math.max(0, Math.min(1, aJ));
+      _visualLive.jembatan = aJ;
       var malam = gp > 0.38;
       cx.save();
       cx.globalAlpha = aJ * 0.92;
@@ -10059,6 +10065,7 @@
     if ((bio.tol > 0.30 || bio.bukit > 0.42) && pos >= 1650 && pos <= 2120) {
       var aT = pos < 1720 ? (pos - 1650) / 70 : pos > 2050 ? (2120 - pos) / 70 : 1;
       aT = Math.max(0, Math.min(1, aT));
+      _visualLive.terowongan = aT;
       cx.save();
       /* Langit-langit beton gelap terowongan + dinding melengkung di atas horizon */
       cx.globalAlpha = aT * 0.88;
@@ -13641,5 +13648,5 @@
 
   function racikSaja() { anim.pantulBarista = 1; }
   g.KK_ADEGAN_HB_CTX = { geserHex: geserHex, gambarKepalaPotret: gambarKepalaPotret };
-  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, infoSuasanaDunia: infoSuasanaDunia, profilKotaVisual: profilKotaVisual, gambarKarakterPreview: gambarKarakterPreview, renderPotretDataUrl: renderPotretDataUrl, clearPotretCache: clearPotretCache, tampilanDariNama: tampilanDariNama, gambarKepalaMini: gambarKepalaMini, skalaPiksel: function () { return cv ? skalaKanvas().f : 1; } };
+  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, infoSuasanaDunia: infoSuasanaDunia, profilKotaVisual: profilKotaVisual, statusVisual: function () { return _visualLive; }, gambarKarakterPreview: gambarKarakterPreview, renderPotretDataUrl: renderPotretDataUrl, clearPotretCache: clearPotretCache, tampilanDariNama: tampilanDariNama, gambarKepalaMini: gambarKepalaMini, skalaPiksel: function () { return cv ? skalaKanvas().f : 1; } };
 })(window);

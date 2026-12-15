@@ -735,7 +735,23 @@
     var tipe = st.tipe || 'motor4t';
     var kmh = Math.max(0, Number(st.kmh) || 0);
     var kondisi = st.kondisi || 'mulus';
+    var terowongan = Math.max(0, Math.min(1, Number(st.terowongan) || 0));
+    var kacaTerbuka = st.kacaTerbuka == null ? 1 : Math.max(0, Math.min(1, Number(st.kacaTerbuka)));
+    var kabinM = (tipe === 'mobil' || tipe === 'truk' || tipe === 'pikap') ? (0.68 + 0.32 * kacaTerbuka) : 1.0;
     var standby = kmh <= 2;
+    /* P660 (Tahap 6): Gema terowongan dinamis terhubung ke sendRvb bila tersedia */
+    if (sendRvb && e.gEng && !e.gTunRvb) {
+      try {
+        e.gTunRvb = ctx.createGain();
+        e.gTunRvb.gain.value = 0.0001;
+        e.gEng.connect(e.gTunRvb);
+        e.gExh.connect(e.gTunRvb);
+        e.gTunRvb.connect(sendRvb);
+      } catch (errRvb) {}
+    }
+    if (e.gTunRvb) {
+      e.gTunRvb.gain.setTargetAtTime(standby ? 0.0001 : (0.0001 + terowongan * 0.55), tNow, 0.16);
+    }
     var pf = MESIN_LOOP[tipe === 'pikap' ? 'truk' : tipe] || MESIN_LOOP.motor4t;
     if (pf.ev) {
       e.gEng.gain.setTargetAtTime(0.0001, tNow, 0.1); e.gExh.gain.setTargetAtTime(0.0001, tNow, 0.1);
@@ -750,19 +766,19 @@
       var fLet = rpm / 60 * pf.lpr, uR = (rpm - pf.idle) / (pf.max - pf.idle);
       e.os.frequency.setTargetAtTime(fLet, tNow, 0.09);
       for (var j = 0; j < 3; j++) { e.bps[j].frequency.setTargetAtTime(pf.r[j] * (1 + (pf.rN[j] - 1) * uR), tNow, 0.12); e.bps[j].Q.value = pf.q[j]; e.gbs[j].gain.setTargetAtTime(pf.g[j], tNow, 0.1); }
-      e.lp.frequency.setTargetAtTime(pf.lp[0] + (pf.lp[1] - pf.lp[0]) * uR, tNow, 0.1);
-      var vol = standby ? pf.vol[0] : pf.vol[0] + (pf.vol[1] - pf.vol[0]) * Math.min(1, 0.35 + uR * 0.8);
+      e.lp.frequency.setTargetAtTime((pf.lp[0] + (pf.lp[1] - pf.lp[0]) * uR) * kabinM * (1 - terowongan * 0.22), tNow, 0.1);
+      var vol = (standby ? pf.vol[0] : pf.vol[0] + (pf.vol[1] - pf.vol[0]) * Math.min(1, 0.35 + uR * 0.8)) * (1 + terowongan * 0.28);
       e.gEng.gain.setTargetAtTime(vol, tNow, 0.1);
-      e.exhFlt.frequency.setTargetAtTime(500 + uR * 900, tNow, 0.12);
-      e.gExh.gain.setTargetAtTime(pf.exh * (standby ? 0.6 : 1 + uR), tNow, 0.12);
+      e.exhFlt.frequency.setTargetAtTime((500 + uR * 900) * (1 - terowongan * 0.28), tNow, 0.12);
+      e.gExh.gain.setTargetAtTime(pf.exh * (standby ? 0.6 : 1 + uR) * (1 + terowongan * 0.65), tNow, 0.12);
       e.wh.frequency.setTargetAtTime(220 + uR * 900, tNow, 0.12); e.gWh.gain.setTargetAtTime(standby ? 0.0001 : pf.wh * (0.5 + uR), tNow, 0.12);
     }
 
-    /* Gesekan ban di aspal / tanah / basah atau belahan air haluan kapal */
+    /* Gesekan ban di aspal / tanah / basah atau belahan air haluan kapal + gema terowongan & peredam kabin */
     var isTanah = kondisi === 'tanah';
     var isRusak = kondisi === 'rusak' || kondisi === 'bergelombang';
-    var tireVol = standby ? 0.0001 : tipe === 'kapal' ? Math.min(0.14, 0.04 + (kmh / 60) * 0.09) : Math.min(0.12, (kmh / 100) * (isTanah ? 0.13 : isRusak ? 0.095 : 0.07) + (st.hujan > 0 ? 0.035 : 0));
-    var tireFreq = tipe === 'kapal' ? (680 + kmh * 8) : isTanah ? (520 + kmh * 6) : (st.hujan > 0 ? 850 + kmh * 9 : 260 + kmh * 4.5);
+    var tireVol = standby ? 0.0001 : (tipe === 'kapal' ? Math.min(0.14, 0.04 + (kmh / 60) * 0.09) : Math.min(0.14, ((kmh / 100) * (isTanah ? 0.13 : isRusak ? 0.095 : 0.07) + (st.hujan > 0 ? 0.035 : 0)) * kabinM * (1 + terowongan * 0.55)));
+    var tireFreq = tipe === 'kapal' ? (680 + kmh * 8) : isTanah ? (520 + kmh * 6) : ((st.hujan > 0 ? 850 + kmh * 9 : 260 + kmh * 4.5) * kabinM * (1 - terowongan * 0.25));
     e.tireFlt.frequency.setTargetAtTime(tireFreq, tNow, 0.12);
     e.gTire.gain.setTargetAtTime(tireVol, tNow, 0.12);
 
@@ -853,28 +869,53 @@
     st = st || {};
     var hj = Math.max(0, Number(st.hujan) || 0);
     var diRumah = !!st.diRumah;
+    var diMobil = !!st.diMobil;
+    var kacaTerbuka = st.kacaTerbuka == null ? 1 : Math.max(0, Math.min(1, Number(st.kacaTerbuka)));
+    var terowonganA = Math.max(0, Math.min(1, Number(st.terowongan) || 0));
+    var stroboA = Math.max(0, Math.min(1, Number(st.strobo) || 0));
+    /* P660 (Tahap 6): Kaca mobil tertutup meredam hujan/angin/lalu lintas; dibuka makin kencang & jernih; terowongan meredam hujan */
+    var kabinF = diMobil ? (0.42 + 0.58 * kacaTerbuka) : 1.0;
     var angin = Math.max(0, Math.min(1, Number(st.angin) || 0));
     var lalu = Math.max(0, Math.min(1, Number(st.laluLintas) || 0));
     var ramai = Math.max(0, Math.min(1, Number(st.keramaian) || 0));
     var laut = Math.max(0, Math.min(1, Number(st.laut) || 0));
 
-    var rainVol = hj <= 0 ? 0.0001 : (hj >= 2 ? 0.155 : 0.088) * (diRumah ? 0.42 : 1.0);
-    a.rHiF.frequency.setTargetAtTime(diRumah ? 1250 : (hj >= 2 ? 2900 : 2200), tNow, 0.25);
-    a.rLoF.frequency.setTargetAtTime(diRumah ? 360 : (hj >= 2 ? 780 : 520), tNow, 0.25);
-    a.gRain.gain.setTargetAtTime(rainVol, tNow, 0.28);
+    var rainVol = hj <= 0 ? 0.0001 : (hj >= 2 ? 0.16 : 0.092) * (diRumah ? 0.42 : kabinF) * Math.max(0.18, 1 - terowonganA * 0.78);
+    a.rHiF.frequency.setTargetAtTime(diRumah ? 1250 : ((hj >= 2 ? 2900 : 2200) * (0.52 + 0.48 * kabinF)), tNow, 0.25);
+    a.rLoF.frequency.setTargetAtTime(diRumah ? 360 : ((hj >= 2 ? 780 : 520) * (0.62 + 0.38 * kabinF)), tNow, 0.25);
+    a.gRain.gain.setTargetAtTime(rainVol, tNow, 0.24);
 
-    var windVol = angin <= 0.05 ? 0.0001 : (0.028 + angin * 0.115) * (diRumah ? 0.35 : 1.0);
-    a.wFlt.frequency.setTargetAtTime(310 + angin * 340, tNow, 0.3);
+    var windVol = angin <= 0.05 ? 0.0001 : (0.028 + angin * 0.12) * (diRumah ? 0.35 : kabinF);
+    a.wFlt.frequency.setTargetAtTime((310 + angin * 340) * (0.65 + 0.35 * kabinF), tNow, 0.3);
     a.gWind.gain.setTargetAtTime(windVol, tNow, 0.25);
 
-    var trafVol = lalu <= 0.05 ? 0.0001 : (0.032 + lalu * 0.065) * (diRumah ? 0.20 : 1.0);
+    var trafVol = lalu <= 0.05 ? 0.0001 : (0.032 + lalu * 0.068) * (diRumah ? 0.20 : kabinF) * (1 + terowonganA * 0.45);
     a.gTraf.gain.setTargetAtTime(trafVol, tNow, 0.3);
 
-    var crowdVol = ramai <= 0.05 ? 0.0001 : (0.025 + ramai * 0.075) * (diRumah ? 0.15 : 1.0);
+    var crowdVol = ramai <= 0.05 ? 0.0001 : (0.025 + ramai * 0.075) * (diRumah ? 0.15 : kabinF);
     a.gCrowd.gain.setTargetAtTime(crowdVol, tNow, 0.3);
 
-    var seaVol = laut <= 0.05 ? 0.0001 : (0.04 + laut * 0.12) * (diRumah ? 0.3 : 1.0);
+    var seaVol = laut <= 0.05 ? 0.0001 : (0.04 + laut * 0.12) * (diRumah ? 0.3 : kabinF);
     a.gSea.gain.setTargetAtTime(seaVol, tNow, 0.35);
+
+    /* Efek sirene jauh halus saat kendaraan strobo (ambulans/polisi) melintas */
+    if (!diRumah && stroboA > 0.25 && (!a._lastSirenMs || nowMs - a._lastSirenMs > 22000)) {
+      a._lastSirenMs = nowMs;
+      try {
+        var osS = ctx.createOscillator(), gS = ctx.createGain();
+        osS.type = 'sine';
+        osS.frequency.setValueAtTime(760, tNow);
+        osS.frequency.linearRampToValueAtTime(590, tNow + 0.45);
+        osS.frequency.linearRampToValueAtTime(720, tNow + 0.9);
+        osS.frequency.linearRampToValueAtTime(520, tNow + 1.4);
+        var volS = 0.028 * kabinF;
+        gS.gain.setValueAtTime(0.0001, tNow);
+        gS.gain.linearRampToValueAtTime(volS, tNow + 0.35);
+        gS.gain.exponentialRampToValueAtTime(0.0001, tNow + 1.5);
+        osS.connect(gS); gS.connect(masterEfek);
+        osS.start(tNow); osS.stop(tNow + 1.55);
+      } catch (errS) {}
+    }
 
     /* Kendaraan melintas (Doppler whoosh), klakson jalan, & riuh obrolan singkat keramaian */
     var nowMs = Date.now();

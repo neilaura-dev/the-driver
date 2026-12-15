@@ -18192,8 +18192,13 @@
             }
           }
         }
+        var visLiveA = (ADEGAN && ADEGAN.statusVisual) ? ADEGAN.statusVisual() : null;
+        var diMobilA = !!(kendAktif && (tipeK === 'mobil' || tipeK === 'truk' || tipeK === 'pikap' || tipeK === 'bus'));
+        var kacaBukaA = diMobilA ? Math.max(0, Math.min(1, 1 - (((S.kabinMobil && S.kabinMobil.kaca != null) ? S.kabinMobil.kaca : 100) / 100))) : 1;
+        var terowA = (kendAktif && visLiveA) ? (visLiveA.terowongan || 0) : 0;
+        var stroboA = (kendAktif && visLiveA) ? (visLiveA.strobo || 0) : 0;
         if (SUARA.mesinUpdate) {
-          SUARA.mesinUpdate({ aktif: kendAktif && !jedaAu, tipe: tipeK === 'bus' ? 'truk' : tipeK, kmh: kmhA, kondisi: kndA, hujan: lvlHjA });
+          SUARA.mesinUpdate({ aktif: kendAktif && !jedaAu, tipe: tipeK === 'bus' ? 'truk' : tipeK, kmh: kmhA, kondisi: kndA, hujan: lvlHjA, terowongan: terowA, kacaTerbuka: kacaBukaA });
         }
         if (SUARA.lingkunganUpdate) {
           var jamM = (S.menit || 600) % 1440;
@@ -18204,7 +18209,7 @@
           var laluA = diLautA ? 0 : diRumahA ? (tierA === 'kota' ? 0.25 : 0.08) : (tierA === 'kota' ? 0.85 : tierA === 'kecamatan' ? 0.55 : 0.25) * jamRamai;
           var ramaiA = diLautA ? 0.25 : diRumahA ? 0.05 : ((S.fase === 'buka' && !S.tutupSementara ? 0.65 : 0.30) + (kpBrdF ? 0.45 : 0)) * jamRamai;
           var anginA = (lvlHjA >= 2 ? 0.85 : lvlHjA === 1 ? 0.42 : (cwA && cwA.mendung > 0.5 ? 0.28 : 0.05)) + (kendAktif && kmhA > 50 ? Math.min(0.65, (kmhA - 45) / 80) : 0) + (diLautA ? 0.35 : 0);
-          SUARA.lingkunganUpdate({ hujan: jedaAu ? 0 : lvlHjA, diRumah: diRumahA, angin: jedaAu ? 0 : Math.min(1, anginA), laluLintas: jedaAu ? 0 : laluA, keramaian: jedaAu ? 0 : Math.min(1, ramaiA), laut: jedaAu ? 0 : lautA });
+          SUARA.lingkunganUpdate({ hujan: jedaAu ? 0 : lvlHjA, diRumah: diRumahA, diMobil: diMobilA, kacaTerbuka: kacaBukaA, terowongan: terowA, strobo: stroboA, angin: jedaAu ? 0 : Math.min(1, anginA), laluLintas: jedaAu ? 0 : laluA, keramaian: jedaAu ? 0 : Math.min(1, ramaiA), laut: jedaAu ? 0 : lautA });
         }
       }
       if (!lembar && !document.hidden) {
