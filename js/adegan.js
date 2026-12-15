@@ -8727,8 +8727,9 @@
     var HS = hdArah * hdScroll;
     hdWheel += dt * Math.max(0, kmh) * 0.00052;
 
-    /* 2. Langit Dinamis + Volumetric Sunbeams (GTA V HD) */
+    /* 2. Langit Dinamis + Lapis 1 Awan Paralaks 2.5D + Volumetric Sunbeams */
     gambarLangit(m, t, s);
+    gambarAwanParalaks25D(hor, gp, su, HS, mendung);
     var lSk = langit(m);
     if (gp < 0.45 && lvlHujan < 2) {
       cx.save();
@@ -8862,7 +8863,7 @@
     /* P526: cahaya matahari hangat di siang hari (kuning lembut), makin hilang saat gelap */
     var hangat = Math.max(0, 1 - gp * 2.5) * (1 - lvlHujan * 0.12) * (su.musimKode === 'dingin' ? 0.35 : 1);
     if (hangat > 0.01) { cx.fillStyle = su.iklim === 'gurun' ? ('rgba(255,220,145,' + (0.08 * hangat).toFixed(3) + ')') : ('rgba(255,236,190,' + (0.055 * hangat).toFixed(3) + ')'); cx.fillRect(0, 0, W, H); }
-    /* 5. Panorama Gunung Ikonik Dunia + Pemandangan Kota Khas Tiap Negara / Desa Regional + Pepohonan Adaptif Musim */
+    /* 5. Panorama Gunung Ikonik Dunia (Lapis 2) + Skyline Menengah (Lapis 3) + Kabut Pemisah Kedalaman + Bangunan Pinggir Jalan (Lapis 4) */
     var diDesaJalan = !!(su.isDesa || (bioCur.kota < 0.35 && bioCur.tol < 0.25 && bioCur.laut < 0.45));
     if (!diDesaJalan) gambarPanoramaGunungRegional(hor + 4, gp, su, HS);
     if (diDesaJalan) {
@@ -8870,23 +8871,34 @@
     } else if (bioCur.kota > 0.02) {
       var profHD = profilKotaVisual(s);
       if (profHD && profHD.id !== 'kota_umum' && profHD.id !== 'desa' && profHD.id !== 'kabupaten') {
-        cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota * 0.95);
+        cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota * 0.92);
         gambarSkylineKotaKhas(profHD, m, hor + 2, t, HS);
         cx.restore();
       } else {
         gambarSkylineJauh(hor + 2, gp, bioCur.kota);
       }
+      /* Kabut pemisah kedalaman 2.5D antara Lapis 3 (skyline jauh) dan Lapis 4 (bangunan pinggir jalan) */
+      var sepG = cx.createLinearGradient(0, hor - 58, 0, hor + 4);
+      sepG.addColorStop(0, 'rgba(' + fgRgb + ',0)');
+      sepG.addColorStop(1, 'rgba(' + fgRgb + ',' + (gp > 0.4 ? '0.40' : '0.34') + ')');
+      cx.fillStyle = sepG; cx.fillRect(0, hor - 58, W, 62);
+
       cx.save(); cx.globalAlpha = bioCur.kota;
       var spanRk = Math.ceil((W + 160) / 76) * 76;
       var nRuko = Math.round(spanRk / 76);
       for (var rk = 0; rk < nRuko; rk++) {
-        var rx = pmod(rk * 76 - HS * 0.45, spanRk) - 76;
+        var rx = pmod(rk * 76 - HS * 0.48, spanRk) - 76;
         if (su.iklim !== 'asean') {
           gambarBangunanRegional(rx, hor + 2, rk, jt, gp, bioCur.wet, bioCur.kota, su);
         } else {
           gambarRukoHD(rx, hor + 2, rk + (su.seedKota % 7), jt, gp, bioCur.wet, bioCur.kota);
         }
       }
+      /* Bayangan kontak trotoar & alas bangunan agar menyatu dengan tanah (bukan tempelan) */
+      var aoGr = cx.createLinearGradient(0, hor - 2, 0, hor + 9);
+      aoGr.addColorStop(0, 'rgba(15,23,42,' + (gp > 0.4 ? '0.42' : '0.26') + ')');
+      aoGr.addColorStop(1, 'rgba(15,23,42,0)');
+      cx.fillStyle = aoGr; cx.fillRect(0, hor - 2, W, 11);
       if (s.ramadan && (su.iklim === 'asean' || su.iklim === 'gurun')) { cx.save(); cx.translate(-pmod(HS * 0.5, W + 44), 0); gambarStandTakjil(hor + 10, m, t); cx.restore(); }
       cx.restore();
     }
@@ -9125,6 +9137,9 @@
     }
 
     selimutMalam(gp, 0.34);
+
+    /* Lapis 5 Paralaks 2.5D (Foreground): patok reflektor / rumput tepi bawah yang melintas cepat untuk rasa kedalaman */
+    gambarLapisanDepan25D(jt + roadH, gp, su, HS, bioCur);
 
     /* Pantulan kendaraan & lampu pada aspal basah */
     if (bioCur.wet > 0.15 && cfg.vehX != null && cfg.vehY != null) {
@@ -9607,8 +9622,9 @@
     kotak(x - 2 * s, d - 36 * s, 4 * s, 36 * s, '#6b4a2e'); cx.strokeStyle = '#2f7a3a'; cx.lineWidth = 3 * s; cx.lineCap = 'round';
     for (var k = -3; k <= 3; k++) { cx.beginPath(); cx.moveTo(x, d - 36 * s); cx.quadraticCurveTo(x + k * 7 * s, d - 52 * s + Math.abs(k) * 3 * s, x + k * 12 * s, d - 36 * s + Math.abs(k) * 6 * s); cx.stroke(); }
   }
-  /* P655 (Tahap 1): 16 Sprite Realistis PNG Transparan Khas Kawasan Dunia + Invalidate Cache Otomatis */
-  var _sprLingImg = {};
+  /* P655 + P656 (Tahap 1 & 2 2.5D): 16 Sprite PNG Transparan + Atmospheric Tinting, Jendela Malam, Ground Shadow & Paralaks 5 Lapis */
+  var _sprLingImg = {}, _sprLingTinted = {}, _sprLingTintedKeys = [];
+  var SPRITE_LING_GEDUNG = { gedung_kota: 1, ruko_indo: 1, rumah_warga: 1, gedung_eropa: 1, desa_eropa: 1, gedung_asia_timur: 1, gedung_timteng: 1, gedung_afrika: 1 };
   var SPRITE_LING_SRC = {
     gedung_kota:       'img/lingkungan/gedung_kota.png?v=2',
     ruko_indo:         'img/lingkungan/ruko_indo.png?v=2',
@@ -9633,8 +9649,9 @@
     if (!_sprLingImg[id]) {
       var im = new Image();
       im.onload = function () {
-        /* Invalidasi cache ubin ruko/bangunan segera begitu PNG siap agar tidak terkunci ke fallback vektor! */
         _cacheRukoHD = {};
+        _sprLingTinted = {};
+        _sprLingTintedKeys.length = 0;
       };
       im.src = src;
       _sprLingImg[id] = im;
@@ -9642,13 +9659,87 @@
     var img = _sprLingImg[id];
     return (img && img.complete && img.naturalWidth > 0) ? img : null;
   }
+  function ambilSpriteLingkunganTinted(id, im, mode, depth) {
+    if (!im || typeof document === 'undefined' || !document.createElement) return im;
+    var key = id + '|' + mode + '|' + depth;
+    if (_sprLingTinted[key]) return _sprLingTinted[key];
+    var sw = Math.max(48, Math.min(depth === 'far' ? 420 : 260, im.naturalWidth));
+    var sh = Math.max(24, Math.round(sw * (im.naturalHeight / Math.max(1, im.naturalWidth))));
+    var cv = document.createElement('canvas');
+    cv.width = sw; cv.height = sh;
+    var g = cv.getContext('2d');
+    if (!g) return im;
+    g.imageSmoothingEnabled = true;
+    try { g.imageSmoothingQuality = 'high'; } catch (e) {}
+    try {
+      if (mode === 'malam') g.filter = depth === 'far' ? 'brightness(0.42) saturate(0.65)' : 'brightness(0.48) contrast(0.95) saturate(0.75)';
+      else if (mode === 'senja') g.filter = depth === 'far' ? 'brightness(0.86) saturate(0.95)' : 'brightness(0.92) saturate(1.06)';
+      else if (mode === 'mendung') g.filter = 'brightness(0.88) saturate(0.78) contrast(0.94)';
+      else g.filter = depth === 'far' ? 'brightness(0.98) saturate(0.78) contrast(0.90)' : 'brightness(0.98) saturate(0.94)';
+    } catch (e) {}
+    g.drawImage(im, 0, 0, sw, sh);
+    try { g.filter = 'none'; } catch (e) {}
+
+    /* Lapisan penyatu atmosferik (source-atop) sesuai waktu & kedalaman 2.5D */
+    g.globalCompositeOperation = 'source-atop';
+    var gr = g.createLinearGradient(0, 0, 0, sh);
+    if (mode === 'malam') {
+      gr.addColorStop(0, depth === 'far' ? 'rgba(16,28,58,0.62)' : 'rgba(18,32,64,0.44)');
+      gr.addColorStop(1, depth === 'far' ? 'rgba(10,18,38,0.72)' : 'rgba(10,18,36,0.52)');
+    } else if (mode === 'senja') {
+      gr.addColorStop(0, depth === 'far' ? 'rgba(255,172,110,0.36)' : 'rgba(255,184,118,0.22)');
+      gr.addColorStop(1, depth === 'far' ? 'rgba(128,118,162,0.42)' : 'rgba(92,98,142,0.20)');
+    } else if (mode === 'mendung') {
+      gr.addColorStop(0, depth === 'far' ? 'rgba(176,192,210,0.44)' : 'rgba(162,178,196,0.22)');
+      gr.addColorStop(1, depth === 'far' ? 'rgba(148,164,184,0.52)' : 'rgba(126,142,162,0.24)');
+    } else {
+      /* Siang: puncak hangat matahari + kabut cakrawala lembut di dasar (lebih kuat untuk objek jauh) */
+      gr.addColorStop(0, depth === 'far' ? 'rgba(216,234,252,0.34)' : 'rgba(255,244,218,0.09)');
+      gr.addColorStop(1, depth === 'far' ? 'rgba(202,224,248,0.54)' : 'rgba(178,204,228,0.16)');
+    }
+    g.fillStyle = gr;
+    g.fillRect(0, 0, sw, sh);
+
+    /* Cahaya jendela hangat menyala saat malam pada bangunan kota & rumah */
+    if (mode === 'malam' && SPRITE_LING_GEDUNG[id]) {
+      var stepX = Math.max(10, Math.round(sw / 7));
+      var stepY = Math.max(12, Math.round(sh / 10));
+      var hSeed = hashTeksKota(id);
+      for (var wy = Math.round(sh * 0.16); wy < sh * 0.84; wy += stepY) {
+        for (var wx = Math.round(sw * 0.14); wx < sw * 0.86; wx += stepX) {
+          var vRnd = acak(hSeed + wx * 13 + wy * 7);
+          if (vRnd > 0.56) {
+            g.fillStyle = vRnd > 0.82 ? 'rgba(255,236,158,0.68)' : 'rgba(254,215,120,0.48)';
+            g.fillRect(wx, wy, Math.max(3, Math.round(stepX * 0.42)), Math.max(4, Math.round(stepY * 0.46)));
+          }
+        }
+      }
+      /* Pendar hangat etalase lantai dasar di malam hari */
+      var gShop = g.createLinearGradient(0, sh * 0.78, 0, sh);
+      gShop.addColorStop(0, 'rgba(255,214,122,0)');
+      gShop.addColorStop(1, 'rgba(255,214,122,0.24)');
+      g.fillStyle = gShop;
+      g.fillRect(0, sh * 0.78, sw, sh * 0.22);
+    }
+    g.globalCompositeOperation = 'source-over';
+    if (_sprLingTintedKeys.length >= 72) {
+      var oldK = _sprLingTintedKeys.shift();
+      delete _sprLingTinted[oldK];
+    }
+    _sprLingTinted[key] = cv;
+    _sprLingTintedKeys.push(key);
+    return cv;
+  }
   function gambarSpriteLingkungan(id, x, yBawah, w, h, gp, opts) {
-    var spr = ambilSpriteLingkungan(id);
-    if (!spr) return false;
+    var sprRaw = ambilSpriteLingkungan(id);
+    if (!sprRaw) return false;
     opts = opts || {};
+    var modeL = (gp && gp > 0.38) ? 'malam' : _cahayaAdegan.senja ? 'senja' : _cahayaAdegan.mendung ? 'mendung' : 'siang';
+    var depthL = opts.depth || 'near';
+    var spr = ambilSpriteLingkunganTinted(id, sprRaw, modeL, depthL);
     var dw = w, dh = h, dx = x;
-    if (opts.fitAspect && spr.naturalWidth > 0 && spr.naturalHeight > 0) {
-      var asp = spr.naturalWidth / spr.naturalHeight;
+    if (opts.fitAspect && sprRaw.naturalWidth > 0 && sprRaw.naturalHeight > 0) {
+      var asp = sprRaw.naturalWidth / sprRaw.naturalHeight;
       dh = h;
       dw = dh * asp;
       if (dw > w * 1.38) { dw = w * 1.38; dh = dw / asp; }
@@ -9656,9 +9747,16 @@
     }
     cx.save();
     if (opts.alpha != null) cx.globalAlpha *= opts.alpha;
-    if (gp && gp > 0.18) {
-      var br = Math.max(0.36, 1 - gp * 0.58);
-      try { cx.filter = 'brightness(' + br.toFixed(2) + ')'; } catch (e) {}
+    /* Bayangan kontak tanah (Ambient Occlusion) agar bangunan & pohon tertanam nyata di tanah */
+    if (!opts.noShadow && depthL === 'near') {
+      var shCx = dx + dw * 0.5, shRx = Math.max(12, dw * 0.46), shRy = Math.max(2.2, Math.min(5.5, dw * 0.06));
+      var gSh = cx.createRadialGradient(shCx, yBawah, 1, shCx, yBawah, shRx);
+      gSh.addColorStop(0, 'rgba(10,16,28,' + (modeL === 'malam' ? '0.46' : '0.32') + ')');
+      gSh.addColorStop(1, 'rgba(10,16,28,0)');
+      cx.save();
+      cx.translate(shCx, yBawah); cx.scale(1, shRy / shRx); cx.translate(-shCx, -yBawah);
+      cx.fillStyle = gSh; cx.beginPath(); cx.arc(shCx, yBawah, shRx, 0, Math.PI * 2); cx.fill();
+      cx.restore();
     }
     cx.imageSmoothingEnabled = true;
     try { cx.imageSmoothingQuality = 'high'; } catch (e) {}
@@ -9672,6 +9770,26 @@
     cx.restore();
     return true;
   }
+  function gambarAwanParalaks25D(horY, gp, su, offX, mendung) {
+    var spanC = Math.max(W + 240, 680);
+    var nC = 5;
+    var malam = gp > 0.45;
+    var senja = !!_cahayaAdegan.senja;
+    cx.save();
+    for (var ci = 0; ci < nC; ci++) {
+      var cxP = pmod(ci * (spanC / nC) + 30 - (offX || 0) * (0.014 + (ci % 2) * 0.008), spanC) - 100;
+      var cyP = 26 + (ci % 3) * 22;
+      var cwP = 54 + (ci % 3) * 22;
+      cx.globalAlpha = malam ? 0.14 : Math.min(0.46, 0.24 + (mendung || 0) * 0.22);
+      cx.fillStyle = malam ? '#334155' : senja ? '#fed7aa' : (mendung > 0.45 ? '#cbd5e1' : '#ffffff');
+      cx.beginPath();
+      cx.ellipse(cxP, cyP, cwP * 0.5, 11, 0, 0, Math.PI * 2);
+      cx.ellipse(cxP - cwP * 0.28, cyP + 3, cwP * 0.34, 8.5, 0, 0, Math.PI * 2);
+      cx.ellipse(cxP + cwP * 0.26, cyP + 2.5, cwP * 0.36, 9, 0, 0, Math.PI * 2);
+      cx.fill();
+    }
+    cx.restore();
+  }
   function gambarPanoramaGunungRegional(horY, gp, su, offX) {
     var iklim = (su && su.iklim) || 'asean';
     var idG = iklim === 'eropa' ? 'gunung_alpen'
@@ -9681,12 +9799,50 @@
     if (!idG) return false;
     var sprG = ambilSpriteLingkungan(idG);
     if (!sprG) return false;
-    var spanG = Math.max(W + 120, 560);
-    var ghG = idG === 'gunung_alpen' ? 118 : idG === 'gunung_fuji' ? 104 : 84;
+    var spanG = Math.max(W + 140, 580);
+    var ghG = idG === 'gunung_alpen' ? 124 : idG === 'gunung_fuji' ? 108 : 88;
     var gwG = ghG * (sprG.naturalWidth / Math.max(1, sprG.naturalHeight));
-    var pxG = pmod(Math.round((W - gwG) * 0.5) - (offX || 0) * 0.04, spanG) - 40;
-    gambarSpriteLingkungan(idG, pxG, horY + 4, gwG, ghG, gp, { alpha: gp > 0.4 ? 0.65 : 0.88 });
+    var pxG = pmod(Math.round((W - gwG) * 0.5) - (offX || 0) * 0.038, spanG) - 40;
+    gambarSpriteLingkungan(idG, pxG, horY + 4, gwG, ghG, gp, { depth: 'far', noShadow: true, alpha: gp > 0.4 ? 0.72 : 0.90 });
     return true;
+  }
+  function gambarLapisanDepan25D(yBawah, gp, su, offX, bio) {
+    /* Lapis 5 Foreground 2.5D: patok reflektor tepi jalan / siluet rumput bawah melintas cepat (HS * 2.15) tanpa menghalangi mobil */
+    if (!bio) return;
+    var malam = gp > 0.36;
+    var spanF = Math.max(W + 220, 620);
+    var isTolKota = (bio.tol > 0.25 || bio.kota > 0.45);
+    var jarakF = isTolKota ? 165 : 135;
+    var nF = Math.ceil(spanF / jarakF) + 1;
+    var offF = pmod((offX || 0) * 2.15, spanF);
+    cx.save();
+    for (var fi = 0; fi < nF; fi++) {
+      var fx = pmod(fi * jarakF - offF, spanF) - 60;
+      if (isTolKota) {
+        /* Patok reflektor tepi jalan / guardrail depan halus */
+        cx.globalAlpha = malam ? 0.56 : 0.34;
+        cx.fillStyle = malam ? '#1e293b' : '#334155';
+        cx.fillRect(fx, yBawah - 17, 4.5, 17);
+        cx.fillStyle = malam ? '#fde047' : '#f97316';
+        cx.fillRect(fx + 0.5, yBawah - 14, 3.5, 4);
+        if (malam) {
+          var gRef = cx.createRadialGradient(fx + 2.2, yBawah - 12, 0.5, fx + 2.2, yBawah - 12, 10);
+          gRef.addColorStop(0, 'rgba(253,224,71,0.45)'); gRef.addColorStop(1, 'rgba(253,224,71,0)');
+          cx.fillStyle = gRef; cx.beginPath(); cx.arc(fx + 2.2, yBawah - 12, 10, 0, Math.PI * 2); cx.fill();
+        }
+      } else {
+        /* Siluet rumput & patok kayu pedesaan di tepi bawah layar */
+        cx.globalAlpha = malam ? 0.40 : 0.30;
+        var colRum = (su && su.saljuLapis) ? '#cbd5e1' : (su && su.iklim === 'gurun') ? '#a16207' : '#14532d';
+        cx.fillStyle = colRum;
+        cx.beginPath();
+        cx.moveTo(fx, yBawah); cx.lineTo(fx + 5, yBawah - 13); cx.lineTo(fx + 10, yBawah);
+        cx.moveTo(fx + 7, yBawah); cx.lineTo(fx + 13, yBawah - 16); cx.lineTo(fx + 18, yBawah);
+        cx.moveTo(fx + 15, yBawah); cx.lineTo(fx + 20, yBawah - 11); cx.lineTo(fx + 25, yBawah);
+        cx.fill();
+      }
+    }
+    cx.restore();
   }
   function pohonBulat(x, d, s, w) {
     var idP = (s >= 1.25 || (w && /1b43|2d5|1e3a|0f3/.test(w))) ? 'hutan_pinus' : 'pohon_tropis';
@@ -10571,6 +10727,9 @@
     if (texAspalHD) { for (var gxP = 0; gxP < W; gxP += 160) cx.drawImage(texAspalHD, gxP, jalanTop + 6, 160, Math.min(200, H - jalanTop)); }
     cx.fillStyle = '#e9e4d4'; for (var x1 = 8; x1 < W; x1 += 60) cx.fillRect(x1, jalanTop + 44, 30, 3);
     selimutMalam(gp, 0.34);
+
+    /* Lapis 5 Paralaks 2.5D (Foreground): patok reflektor / rumput tepi bawah yang melintas cepat untuk rasa kedalaman */
+    gambarLapisanDepan25D(jt + roadH, gp, su, HS, bioCur);
 
     /* Warkop pangkalan di bahu jalan kanan-tengah, pemain duduk santai ngopi / cas HP */
     var nowWkT = Date.now(), kWkT = Math.min(1.22, Math.max(0.88, W / 640));
