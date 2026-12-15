@@ -760,291 +760,436 @@
   min-height: 27px !important;
 }
 
-/* 2. Modernisasi Portal Utama (#layar-awal) — Frosted Dark Glass Elegan */
-#app#app.tema-gelap #layar-awal .portal-kiri,
-#app#app.tema-gelap #layar-awal .portal-kanan {
-  background: rgba(15, 23, 42, 0.74) !important;
+/* 2. Modernisasi Portal Utama (#layar-awal) — Frosted Dark Glass Elegan (Triple-ID agar menang mutlak!) */
+#app#app#app.tema-gelap #layar-awal .portal-kiri,
+#app#app#app.tema-gelap #layar-awal .portal-kanan {
+  background: rgba(15, 23, 42, 0.78) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 24px 60px -20px rgba(2, 6, 23, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 24px 60px -20px rgba(2, 6, 23, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
   border-radius: 26px !important;
 }
-#app#app.tema-gelap #layar-awal .judul-game,
-#app#app.tema-gelap #layar-awal .portal-teks {
+#app#app#app.tema-gelap #layar-awal .judul-game,
+#app#app#app.tema-gelap #layar-awal .portal-teks {
   color: #f8fafc !important;
   -webkit-text-fill-color: #f8fafc !important;
   text-shadow: 0 2px 18px rgba(56, 189, 248, 0.35) !important;
 }
-#app#app.tema-gelap #layar-awal .judul-game small,
-#app#app.tema-gelap #layar-awal .versi-game,
-#app#app.tema-gelap #layar-awal #info-simpan {
+#app#app#app.tema-gelap #layar-awal .judul-game small,
+#app#app#app.tema-gelap #layar-awal .versi-game,
+#app#app#app.tema-gelap #layar-awal #info-simpan {
   color: #cbd5e1 !important;
   -webkit-text-fill-color: #cbd5e1 !important;
 }
-#app#app.tema-gelap #layar-awal .portal-badge {
+#app#app#app.tema-gelap #layar-awal .portal-badge {
   background: rgba(56, 189, 248, 0.18) !important;
   color: #7dd3fc !important;
   border: 1px solid rgba(56, 189, 248, 0.32) !important;
 }
-#app#app.tema-gelap #layar-awal .tombol-lain {
+#app#app#app.tema-gelap #layar-awal .tombol-lain {
   background: rgba(255, 255, 255, 0.12) !important;
   color: #f8fafc !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
-/* 3. Tema Gelap Modern Menyeluruh untuk Semua Lembar, Popup, Menu HP & Layar Setup */
-#app#app.tema-gelap {
+/* 3. P665: TEMA GELAP 100% MENYELURUH (Triple-ID #app#app#app — NOL area putih tersisa, 100% teks kontras tinggi!) */
+#app#app#app.tema-gelap {
   --tinta: #f8fafc;
-  --tinta-pudar: #94a3b8;
+  --tinta-pudar: #cbd5e1;
   --tk: #f8fafc;
-  --panel: rgba(15, 23, 42, 0.94);
+  --panel: #0f172a;
+  --panel-garis: rgba(148, 163, 184, 0.22);
   --one-aksen: #38bdf8;
+  --kontainer-tua: #5eead4;
+  --merah-libur: #fda4af;
   color-scheme: dark;
 }
-#app#app.tema-gelap .lembar {
-  background: rgba(2, 6, 23, 0.68) !important;
+#app#app#app.tema-gelap .lembar {
+  background: rgba(2, 6, 23, 0.72) !important;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
-#app#app.tema-gelap .lembar-isi,
-#app#app.tema-gelap .kartu-form,
-#app#app.tema-gelap .racik,
-#app#app.tema-gelap .popup-pilihan {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.97) 0%, rgba(11, 18, 34, 0.98) 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.20) !important;
-  box-shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+#app#app#app.tema-gelap .lembar-isi,
+#app#app#app.tema-gelap .kartu-form,
+#app#app#app.tema-gelap .racik,
+#app#app#app.tema-gelap .popup-pilihan {
+  background: linear-gradient(180deg, #0f172a 0%, #0b1222 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
   color: #f1f5f9 !important;
   border-radius: 24px !important;
 }
-#app#app.tema-gelap .pegangan {
-  background: rgba(148, 163, 184, 0.35) !important;
+#app#app#app.tema-gelap .pegangan {
+  background: rgba(148, 163, 184, 0.38) !important;
 }
-#app#app.tema-gelap .lembar-isi > .kepala-lembar:first-child,
-#app#app.tema-gelap .lembar-isi > .pegangan + .kepala-lembar {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.82)) !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
+#app#app#app.tema-gelap .lembar-isi > .kepala-lembar:first-child,
+#app#app#app.tema-gelap .lembar-isi > .pegangan + .kepala-lembar,
+#app#app#app.tema-gelap .karakter-preview.sticky-prev {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.90)) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
 }
-#app#app.tema-gelap .kepala-lembar h2,
-#app#app.tema-gelap .lembar-isi h2,
-#app#app.tema-gelap .lembar-isi h3,
-#app#app.tema-gelap .lembar-isi h4,
-#app#app.tema-gelap .popup-pilihan .pp-kepala b {
+#app#app#app.tema-gelap .kepala-lembar h2,
+#app#app#app.tema-gelap .lembar-isi h2,
+#app#app#app.tema-gelap .lembar-isi h3,
+#app#app#app.tema-gelap .lembar-isi h4,
+#app#app#app.tema-gelap .popup-pilihan .pp-kepala b,
+#app#app#app.tema-gelap .karakter-preview b {
   color: #f8fafc !important;
   -webkit-text-fill-color: #f8fafc !important;
 }
-#app#app.tema-gelap .kepala-lembar p,
-#app#app.tema-gelap .kepala-lembar small,
-#app#app.tema-gelap .lembar-isi small,
-#app#app.tema-gelap .catatan,
-#app#app.tema-gelap .lembar-isi .catatan,
-#app#app.tema-gelap .racik-pesan,
-#app#app.tema-gelap .popup-pilihan .pp-catatan,
-#app#app.tema-gelap .form-lbl {
-  color: #94a3b8 !important;
+#app#app#app.tema-gelap .kepala-lembar p,
+#app#app#app.tema-gelap .kepala-lembar small,
+#app#app#app.tema-gelap .lembar-isi small,
+#app#app#app.tema-gelap .lembar-isi p:not(.racik-pesan),
+#app#app#app.tema-gelap .catatan,
+#app#app#app.tema-gelap .lembar-isi .catatan,
+#app#app#app.tema-gelap .popup-pilihan .pp-catatan,
+#app#app#app.tema-gelap .form-lbl,
+#app#app#app.tema-gelap .karakter-preview small {
+  color: #cbd5e1 !important;
 }
-#app#app.tema-gelap .subjudul,
-#app#app.tema-gelap .lembar-isi .subjudul {
+#app#app#app.tema-gelap .racik-pesan.siap {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #a7f3d0 !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+}
+#app#app#app.tema-gelap .racik-pesan.salah {
+  background: rgba(220, 38, 38, 0.22) !important;
+  color: #fecaca !important;
+  border: 1px solid rgba(248, 113, 113, 0.42) !important;
+}
+#app#app#app.tema-gelap .subjudul,
+#app#app#app.tema-gelap .lembar-isi .subjudul {
   color: #38bdf8 !important;
   letter-spacing: 0.25px !important;
 }
-#app#app.tema-gelap .lembar-isi .tutup-x:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .lembar-isi .panah:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .kepala-lembar button:not(.pilih):not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .popup-pilihan .pp-tutup {
-  background: rgba(255, 255, 255, 0.12) !important;
+#app#app#app.tema-gelap .lembar-isi .tutup-x,
+#app#app#app.tema-gelap .lembar-isi .panah,
+#app#app#app.tema-gelap .kepala-lembar button:not(.pilih),
+#app#app#app.tema-gelap .popup-pilihan .pp-tutup {
+  background: rgba(255, 255, 255, 0.14) !important;
   color: #f8fafc !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
 }
 
-/* Kartu & Daftar di dalam Menu / HP / Pengaturan (Dark Glass Elevated Cards) */
-#app#app.tema-gelap .kartu-item:not([style*="background"]),
-#app#app.tema-gelap .kartu:not([style*="background"]),
-#app#app.tema-gelap .stat-box:not([style*="background"]),
-#app#app.tema-gelap .feed-item:not([style*="background"]),
-#app#app.tema-gelap .kartu-lipat:not([style*="background"]),
-#app#app.tema-gelap .kartu-pesanan:not([style*="background"]),
-#app#app.tema-gelap .daftar li:not([style*="background"]),
-#app#app.tema-gelap .atur-baris:not([style*="background"]),
-#app#app.tema-gelap .langkah:not([style*="background"]),
-#app#app.tema-gelap .bayar-baris:not([style*="background"]),
-#app#app.tema-gelap .ewallet-card:not([style*="background"]),
-#app#app.tema-gelap .subapk-grup:not([style*="background"]),
-#app#app.tema-gelap .kartu-subapk:not([style*="background"]),
-#app#app.tema-gelap .subapk-btn:not([style*="background"]),
-#app#app.tema-gelap .kota:not([style*="background"]),
-#app#app.tema-gelap .hunian-kartu:not([style*="background"]),
-#app#app.tema-gelap .meet-kartu:not([style*="background"]),
-#app#app.tema-gelap .michat-kartu:not([style*="background"]),
-#app#app.tema-gelap .dating-kartu:not([style*="background"]),
-#app#app.tema-gelap .save-slot-kartu:not([style*="background"]),
-#app#app.tema-gelap .timeline-item:not([style*="background"]),
-#app#app.tema-gelap .pager-bar:not([style*="background"]),
-#app#app.tema-gelap .popup-pilihan .pp-opsi:not(.pilih) {
-  background: rgba(30, 41, 59, 0.86) !important;
-  border: 1px solid rgba(148, 163, 184, 0.16) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.55) !important;
+/* SEMUA Kartu, Baris, Panel, Toko HP, Kalender & Daftar — 100% Gelap Elegan (tidak ada yang putih!) */
+#app#app#app.tema-gelap .kartu-item,
+#app#app#app.tema-gelap .kartu,
+#app#app#app.tema-gelap .stat-box,
+#app#app#app.tema-gelap .feed-item,
+#app#app#app.tema-gelap .kartu-lipat,
+#app#app#app.tema-gelap .kartu-pesanan,
+#app#app#app.tema-gelap .daftar li,
+#app#app#app.tema-gelap .atur-baris,
+#app#app#app.tema-gelap .langkah,
+#app#app#app.tema-gelap .bayar-baris,
+#app#app#app.tema-gelap .baris-tombol,
+#app#app#app.tema-gelap .ewallet-card,
+#app#app#app.tema-gelap .subapk-grup,
+#app#app#app.tema-gelap .kartu-subapk,
+#app#app#app.tema-gelap .subapk-btn,
+#app#app#app.tema-gelap .subapk-card,
+#app#app#app.tema-gelap .kota,
+#app#app#app.tema-gelap .hunian-kartu,
+#app#app#app.tema-gelap .meet-kartu,
+#app#app#app.tema-gelap .michat-kartu,
+#app#app#app.tema-gelap .dating-kartu,
+#app#app#app.tema-gelap .save-slot-kartu,
+#app#app#app.tema-gelap .timeline-item,
+#app#app#app.tema-gelap .pager-bar,
+#app#app#app.tema-gelap .kec-wrap > button,
+#app#app#app.tema-gelap .popup-pilihan .pp-opsi:not(.pilih),
+#app#app#app.tema-gelap .grid-kal .tg:not(.kosong):not(.pilih),
+#app#app#app.tema-gelap .po-toko,
+#app#app#app.tema-gelap .po-toko.android,
+#app#app#app.tema-gelap .po-and-cari,
+#app#app#app.tema-gelap .po-kartu,
+#app#app#app.tema-gelap .po-item,
+#app#app#app.tema-gelap .bahan-grid button,
+#app#app#app.tema-gelap table,
+#app#app#app.tema-gelap td,
+#app#app#app.tema-gelap th {
+  background: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
   color: #f1f5f9 !important;
 }
-#app#app.tema-gelap .kartu-item.aktif-on:not([style*="background"]),
-#app#app.tema-gelap .hunian-kartu.pilih:not([style*="background"]),
-#app#app.tema-gelap .kartu-item.pilih:not([style*="background"]),
-#app#app.tema-gelap .save-slot-kartu.pilih:not([style*="background"]),
-#app#app.tema-gelap .popup-pilihan .pp-opsi.pilih {
-  background: rgba(14, 116, 144, 0.28) !important;
+#app#app#app.tema-gelap .po-toko,
+#app#app#app.tema-gelap .po-toko.android {
+  background: #0f172a !important;
+}
+#app#app#app.tema-gelap .kartu-item,
+#app#app#app.tema-gelap .kartu,
+#app#app#app.tema-gelap .stat-box,
+#app#app#app.tema-gelap .baris-tombol,
+#app#app#app.tema-gelap .atur-baris,
+#app#app#app.tema-gelap .save-slot-kartu,
+#app#app#app.tema-gelap .subapk-btn,
+#app#app#app.tema-gelap .kota,
+#app#app#app.tema-gelap .hunian-kartu {
+  border-radius: 16px !important;
+  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.65) !important;
+}
+#app#app#app.tema-gelap .kartu-item.aktif-on,
+#app#app#app.tema-gelap .hunian-kartu.pilih,
+#app#app#app.tema-gelap .kartu-item.pilih,
+#app#app#app.tema-gelap .save-slot-kartu.pilih,
+#app#app#app.tema-gelap .popup-pilihan .pp-opsi.pilih {
+  background: rgba(14, 116, 144, 0.34) !important;
   border: 1.5px solid #38bdf8 !important;
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 8px 20px -10px rgba(56, 189, 248, 0.45) !important;
   color: #f0f9ff !important;
 }
-#app#app.tema-gelap .lembar-isi .kartu-item b:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .lembar-isi .kartu b:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .lembar-isi .stat-box b:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .lembar-isi .feed-item b:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .kartu-item b:not([style*="color"]),
-#app#app.tema-gelap .kartu b:not([style*="color"]),
-#app#app.tema-gelap .stat-box b:not([style*="color"]),
-#app#app.tema-gelap .feed-item b:not([style*="color"]),
-#app#app.tema-gelap .atur-baris b:not([style*="color"]),
-#app#app.tema-gelap .daftar li b:not([style*="color"]),
-#app#app.tema-gelap .kartu-lipat summary,
-#app#app.tema-gelap .kota b,
-#app#app.tema-gelap .hunian-kartu b,
-#app#app.tema-gelap .subapk-btn b {
+#app#app#app.tema-gelap .kartu-item b,
+#app#app#app.tema-gelap .kartu b,
+#app#app#app.tema-gelap .stat-box b,
+#app#app#app.tema-gelap .feed-item b,
+#app#app#app.tema-gelap .atur-baris b,
+#app#app#app.tema-gelap .daftar li b,
+#app#app#app.tema-gelap .baris-tombol b,
+#app#app#app.tema-gelap .kartu-lipat summary,
+#app#app#app.tema-gelap .kota b,
+#app#app#app.tema-gelap .hunian-kartu b,
+#app#app#app.tema-gelap .subapk-btn b,
+#app#app#app.tema-gelap .po-toko b,
+#app#app#app.tema-gelap .lembar-isi strong,
+#app#app#app.tema-gelap .lembar-isi b {
   color: #f8fafc !important;
 }
-#app#app.tema-gelap .lembar-isi .kartu-item small:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .lembar-isi .kartu small:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .lembar-isi .stat-box small:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .lembar-isi .feed-item small:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .kartu-item small:not([style*="color"]),
-#app#app.tema-gelap .kartu small:not([style*="color"]),
-#app#app.tema-gelap .stat-box small:not([style*="color"]),
-#app#app.tema-gelap .feed-item small:not([style*="color"]),
-#app#app.tema-gelap .atur-baris span:not([style*="color"]),
-#app#app.tema-gelap .daftar li small:not([style*="color"]),
-#app#app.tema-gelap .kota .ciri,
-#app#app.tema-gelap .hunian-kartu small,
-#app#app.tema-gelap .subapk-btn small {
-  color: #94a3b8 !important;
+#app#app#app.tema-gelap .kartu-item small,
+#app#app#app.tema-gelap .kartu small,
+#app#app#app.tema-gelap .stat-box small,
+#app#app#app.tema-gelap .feed-item small,
+#app#app#app.tema-gelap .atur-baris span,
+#app#app#app.tema-gelap .daftar li small,
+#app#app#app.tema-gelap .baris-tombol small,
+#app#app#app.tema-gelap .kota .ciri,
+#app#app#app.tema-gelap .hunian-kartu small,
+#app#app#app.tema-gelap .subapk-btn small,
+#app#app#app.tema-gelap .po-toko small {
+  color: #cbd5e1 !important;
 }
-#app#app.tema-gelap .lembar-isi .ki-harga:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .lembar-isi .harga:not([style^="color"]):not([style*=";color"]):not([style*="; color"]),
-#app#app.tema-gelap .ki-harga:not([style*="color"]),
-#app#app.tema-gelap .harga:not([style*="color"]) {
-  color: #fb923c !important;
+#app#app#app.tema-gelap .daftar li > span,
+#app#app#app.tema-gelap .daftar li.ok,
+#app#app#app.tema-gelap .daftar.syarat li.ok {
+  color: #f1f5f9 !important;
 }
-#app#app.tema-gelap .ki-tag:not([style*="background"]) {
-  background: rgba(56, 189, 248, 0.16) !important;
-  color: #7dd3fc !important;
+#app#app#app.tema-gelap .daftar.syarat li.ok { color: #6ee7b7 !important; }
+#app#app#app.tema-gelap .daftar.syarat li.belum { color: #cbd5e1 !important; }
+#app#app#app.tema-gelap .daftar li.masuk > span:last-child,
+#app#app#app.tema-gelap .daftar li.masuk b { color: #6ee7b7 !important; }
+#app#app#app.tema-gelap .daftar li.keluar > span:last-child,
+#app#app#app.tema-gelap .daftar li.rugi > span:last-child { color: #fda4af !important; }
+#app#app#app.tema-gelap .ki-harga,
+#app#app#app.tema-gelap .harga {
+  color: #fbbf24 !important;
 }
-#app#app.tema-gelap .ki-tag.milik:not([style*="background"]) {
-  background: rgba(16, 185, 129, 0.20) !important;
-  color: #6ee7b7 !important;
+#app#app#app.tema-gelap .ki-tag:not([style*="background"]) {
+  background: rgba(56, 189, 248, 0.22) !important;
+  color: #bae6fd !important;
 }
-#app#app.tema-gelap .ki-tag.promo:not([style*="background"]) {
-  background: rgba(244, 114, 182, 0.20) !important;
-  color: #f9a8d4 !important;
+#app#app#app.tema-gelap .ki-tag.milik:not([style*="background"]) {
+  background: rgba(16, 185, 129, 0.24) !important;
+  color: #a7f3d0 !important;
 }
-#app#app.tema-gelap .daftar li.total,
-#app#app.tema-gelap .daftar.angka li.total {
-  background: rgba(245, 158, 11, 0.18) !important;
-  border-color: rgba(251, 191, 36, 0.35) !important;
+#app#app#app.tema-gelap .ki-tag.promo:not([style*="background"]) {
+  background: rgba(244, 114, 182, 0.24) !important;
+  color: #fbcfe8 !important;
 }
-#app#app.tema-gelap .isbat {
-  background: rgba(245, 158, 11, 0.14) !important;
+#app#app#app.tema-gelap .daftar li.total,
+#app#app#app.tema-gelap .daftar.angka li.total {
+  background: rgba(245, 158, 11, 0.20) !important;
+  border-color: rgba(251, 191, 36, 0.42) !important;
+}
+#app#app#app.tema-gelap .isbat {
+  background: rgba(245, 158, 11, 0.16) !important;
   color: #fef3c7 !important;
-  border-color: rgba(251, 191, 36, 0.32) !important;
+  border-color: rgba(251, 191, 36, 0.36) !important;
   border-left-color: #f59e0b !important;
 }
-#app#app.tema-gelap .isbat.peringatan {
-  background: rgba(220, 38, 38, 0.18) !important;
+#app#app#app.tema-gelap .isbat.peringatan {
+  background: rgba(220, 38, 38, 0.22) !important;
   color: #fecaca !important;
-  border-color: rgba(248, 113, 113, 0.38) !important;
+  border-color: rgba(248, 113, 113, 0.42) !important;
   border-left-color: #ef4444 !important;
+}
+#app#app#app.tema-gelap .grid-kal .tg.libur {
+  background: rgba(220, 38, 38, 0.24) !important;
+  color: #fecaca !important;
+}
+#app#app#app.tema-gelap .grid-kal .tg.cuti {
+  background: rgba(245, 158, 11, 0.24) !important;
+  color: #fde68a !important;
+}
+#app#app#app.tema-gelap .grid-kal .tg.ini {
+  box-shadow: inset 0 0 0 2px #38bdf8 !important;
 }
 
 /* Tombol, Tab, Input & Grid Aplikasi HP di Tema Gelap */
-#app#app.tema-gelap .chip-tombol:not(.pilih):not(.aktif-on):not(.bahaya-kecil):not([style*="background"]),
-#app#app.tema-gelap .lembar-isi .chip-tombol:not(.pilih):not(.aktif-on):not(.bahaya-kecil):not([style*="background"]),
-#app#app.tema-gelap .tombol-lain:not([style*="background"]) {
-  background: rgba(255, 255, 255, 0.10) !important;
-  color: #f1f5f9 !important;
-  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+#app#app#app.tema-gelap .chip-tombol:not(.pilih):not(.aktif-on):not(.bahaya-kecil):not([style*="background"]),
+#app#app#app.tema-gelap .lembar-isi .chip-tombol:not(.pilih):not(.aktif-on):not(.bahaya-kecil):not([style*="background"]),
+#app#app#app.tema-gelap .tombol-lain:not([style*="background"]),
+#app#app#app.tema-gelap .po-chip:not(.on),
+#app#app#app.tema-gelap .po-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.26) !important;
 }
-#app#app.tema-gelap .chip-tombol.bahaya-kecil:not([style*="background"]) {
-  background: rgba(220, 38, 38, 0.24) !important;
+#app#app#app.tema-gelap .chip-tombol.bahaya-kecil:not([style*="background"]) {
+  background: rgba(220, 38, 38, 0.26) !important;
   color: #fecaca !important;
-  border: 1px solid rgba(248, 113, 113, 0.40) !important;
+  border: 1px solid rgba(248, 113, 113, 0.44) !important;
 }
-#app#app.tema-gelap .seg-tab,
-#app#app.tema-gelap .cat-strip {
-  background: rgba(15, 23, 42, 0.78) !important;
-  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+#app#app#app.tema-gelap .seg-tab,
+#app#app#app.tema-gelap .cat-strip,
+#app#app#app.tema-gelap .opsi-chip {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.20) !important;
 }
-#app#app.tema-gelap .seg-tab > button:not(.pilih):not(.aktif):not([style*="background"]),
-#app#app.tema-gelap .cat-strip > button:not(.pilih):not([style*="background"]) {
+#app#app#app.tema-gelap .seg-tab > button:not(.pilih):not(.aktif),
+#app#app#app.tema-gelap .cat-strip > button:not(.pilih) {
+  background: transparent !important;
   color: #cbd5e1 !important;
 }
-#app#app.tema-gelap .seg-tab > button.pilih:not([style*="background"]),
-#app#app.tema-gelap .seg-tab > button.aktif:not([style*="background"]),
-#app#app.tema-gelap .cat-strip > button.pilih:not([style*="background"]),
-#app#app.tema-gelap .chip-tombol.pilih:not([style*="background"]),
-#app#app.tema-gelap .lembar-isi .chip-tombol.pilih:not([style*="background"]),
-#app#app.tema-gelap .aksi:not([style*="background"]) {
+#app#app#app.tema-gelap .seg-tab > button.pilih,
+#app#app#app.tema-gelap .seg-tab > button.aktif,
+#app#app#app.tema-gelap .cat-strip > button.pilih,
+#app#app#app.tema-gelap .chip-tombol.pilih:not([style*="background"]),
+#app#app#app.tema-gelap .lembar-isi .chip-tombol.pilih:not([style*="background"]),
+#app#app#app.tema-gelap .chip-tombol.aktif-on:not([style*="background"]),
+#app#app#app.tema-gelap .po-chip.on,
+#app#app#app.tema-gelap .aksi:not([style*="background"]) {
   background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
   color: #ffffff !important;
   border: 0 !important;
   box-shadow: 0 6px 16px -6px rgba(14, 165, 233, 0.65) !important;
 }
-#app#app.tema-gelap .input-teks,
-#app#app.tema-gelap .lembar-isi input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-#app#app.tema-gelap .lembar-isi select,
-#app#app.tema-gelap .lembar-isi textarea {
-  background: rgba(15, 23, 42, 0.90) !important;
-  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+#app#app#app.tema-gelap .input-teks,
+#app#app#app.tema-gelap .lembar-isi input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+#app#app#app.tema-gelap .lembar-isi select,
+#app#app#app.tema-gelap .lembar-isi textarea {
+  background: #0f172a !important;
+  border: 1px solid rgba(148, 163, 184, 0.34) !important;
   color: #f8fafc !important;
 }
-#app#app.tema-gelap .input-teks:focus,
-#app#app.tema-gelap .lembar-isi input:focus,
-#app#app.tema-gelap .lembar-isi select:focus,
-#app#app.tema-gelap .lembar-isi textarea:focus {
+#app#app#app.tema-gelap .input-teks::placeholder,
+#app#app#app.tema-gelap .lembar-isi input::placeholder,
+#app#app#app.tema-gelap .lembar-isi textarea::placeholder {
+  color: #94a3b8 !important;
+}
+#app#app#app.tema-gelap .input-teks:focus,
+#app#app#app.tema-gelap .lembar-isi input:focus,
+#app#app#app.tema-gelap .lembar-isi select:focus,
+#app#app#app.tema-gelap .lembar-isi textarea:focus {
   border-color: #38bdf8 !important;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24) !important;
 }
-#app#app.tema-gelap .hp-app b,
-#app#app.tema-gelap .hp-app span {
-  color: #f1f5f9 !important;
+#app#app#app.tema-gelap .hp-app b,
+#app#app#app.tema-gelap .hp-app span {
+  color: #f8fafc !important;
 }
-#app#app.tema-gelap .hp-app i {
+#app#app#app.tema-gelap .hp-app i {
   box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.32) !important;
 }
-#app#app.tema-gelap .saldo-besar:not([style*="background"]) {
+#app#app#app.tema-gelap .saldo-besar:not([style*="background"]) {
   background: linear-gradient(135deg, #0284c7, #0f766e) !important;
   box-shadow: 0 12px 28px -10px rgba(14, 165, 233, 0.55) !important;
 }
-#app#app.tema-gelap .meteran {
-  background: rgba(255, 255, 255, 0.14) !important;
+#app#app#app.tema-gelap .saldo-besar b,
+#app#app#app.tema-gelap .saldo-besar small { color: #ffffff !important; }
+#app#app#app.tema-gelap .meteran {
+  background: rgba(255, 255, 255, 0.16) !important;
 }
-#app#app.tema-gelap .lembar-isi [style*="background:#fff"],
-#app#app.tema-gelap .lembar-isi [style*="background: #fff"],
-#app#app.tema-gelap .lembar-isi [style*="background:#ffffff"],
-#app#app.tema-gelap .lembar-isi [style*="background:#f8fafc"],
-#app#app.tema-gelap .lembar-isi [style*="background:#f1f5f9"] {
-  background: rgba(30, 41, 59, 0.88) !important;
-  color: #f1f5f9 !important;
-  border-color: rgba(148, 163, 184, 0.20) !important;
+
+/* Sapu bersih SEMUA latar inline putih/pastel di dalam lembar (kecuali swatch warna!) */
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fff"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background: #fff"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#ffffff"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#f8fafc"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#f1f5f9"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#f2f2f7"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#f0fdf4"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#eff6ff"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#ecfeff"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fdf2f8"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fef2f2"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fff7ed"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fffbeb"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fef3c7"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fff1f2"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.7"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.8"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.9"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fdf2f8"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fef2f2"]:not(.swatch),
+#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fffbeb"]:not(.swatch) {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
 }
-#app#app.tema-gelap .lembar-isi [style*="color:#0f172a"],
-#app#app.tema-gelap .lembar-isi [style*="color:#111827"],
-#app#app.tema-gelap .lembar-isi [style*="color:#1e293b"],
-#app#app.tema-gelap .lembar-isi [style*="color:#334155"] {
-  color: #f1f5f9 !important;
+
+/* Terangkan SEMUA warna teks inline gelap agar kontras 100% terbaca di latar gelap! */
+#app#app#app.tema-gelap .lembar-isi [style*="color:#000"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#111"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#0f172a"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#111827"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#1e293b"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#334155"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#3f3f46"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#1d2b33"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#16323a"] {
+  color: #f8fafc !important;
 }
-#app#app.tema-gelap .lembar-isi [style*="color:#475569"],
-#app#app.tema-gelap .lembar-isi [style*="color:#64748b"] {
+#app#app#app.tema-gelap .lembar-isi [style*="color:#475569"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#5b6676"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#64748b"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#52636d"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#5a7079"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#4b646d"] {
   color: #cbd5e1 !important;
 }
-#app#app.tema-gelap .bahaya {
-  background: rgba(220, 38, 38, 0.24) !important;
+#app#app#app.tema-gelap .lembar-isi [style*="color:#1e3a8a"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#1d4ed8"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#0c4a6e"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#0369a1"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#0284c7"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#1f6fe5"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#2563eb"] {
+  color: #7dd3fc !important;
+}
+#app#app#app.tema-gelap .lembar-isi [style*="color:#0f766e"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#0e7490"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#155e57"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#15803d"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#166534"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#16a34a"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#047857"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#0b6b62"] {
+  color: #6ee7b7 !important;
+}
+#app#app#app.tema-gelap .lembar-isi [style*="color:#7f1d1d"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#991b1b"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#b91c1c"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#dc2626"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#9f1239"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#be185d"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#b42318"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#c2362d"] {
+  color: #fda4af !important;
+}
+#app#app#app.tema-gelap .lembar-isi [style*="color:#78350f"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#92400e"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#b45309"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#c2410c"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#9a3412"] {
+  color: #fcd34d !important;
+}
+#app#app#app.tema-gelap .lembar-isi [style*="color:#581c87"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#6b21a8"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#7e22ce"],
+#app#app#app.tema-gelap .lembar-isi [style*="color:#6d28d9"] {
+  color: #d8b4fe !important;
+}
+#app#app#app.tema-gelap .bahaya {
+  background: rgba(220, 38, 38, 0.26) !important;
   color: #fecaca !important;
   border: 1px solid rgba(248, 113, 113, 0.45) !important;
 }

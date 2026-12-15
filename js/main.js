@@ -2452,7 +2452,7 @@
         baris('Denda keterlambatan', '1% tagihan (maks ' + rupiah(K.dendaMaks) + ')') +
         baris('Iuran tahunan', 'Gratis tahun pertama, lalu ' + rupiah(K.iuranTahunan) + '/thn') + '</ul>' +
         '<div style="margin-top:12px"><button type="button" class="aksi" data-aksi="ajukanKk:1">Ajukan kartu kredit</button></div>' +
-        '<p class="catatan">Kartu kredit bisa dipakai belanja di Tokopedia, dealer motor & mobil (langsung lunas tanpa leasing), dan Toko Game. Limit maksimal Rp1 Miliar. Tagihan dicetak tiap tanggal 1 dan jatuh tempo tanggal 18.</p>';
+        '<p class="catatan">Kartu kredit bisa dipakai belanja di Tokopedia, dealer motor & mobil (langsung lunas tanpa leasing), dan Toko Game. Limit maksimal Rp10 Miliar. Tagihan dicetak tiap tanggal 1 dan jatuh tempo tanggal 18.</p>';
       return html;
     }
     var sisa = UANG.sisaLimitKk(S), totalTagih = (kk.tagihan || 0) + (kk.denda || 0), terpakai = totalTagih + (kk.pakai || 0);
@@ -2512,7 +2512,7 @@
         return baris(esc(m.ket) + '<small>' + namaTanggal(m.n) + '</small>', (m.jml < 0 ? '−' : '+') + rupiah(Math.abs(m.jml)), m.jml < 0 ? 'keluar' : 'masuk');
       }).join('') + '</ul>';
     }
-    return html + '<p class="catatan">PayLater bisa dipilih pada Konfirmasi Pembayaran (tenor 1, 3, 6, atau 12 bulan) di Toko HP, Toko Online, Mall, hingga Toko Game.</p>';
+    return html + '<p class="catatan">PayLater bisa dipilih pada Konfirmasi Pembayaran (tenor 1, 3, 6, atau 12 bulan) di Toko HP, Toko Online, Mall, hingga Toko Game. Limit maksimal Rp1 Miliar.</p>';
   }
   function potongKatalog(list, keyHal, perHal) {
     var q = ''; app.tokoCari = '';
@@ -7650,6 +7650,7 @@
     if (kTab === 'anggota') {
       var kelTertinggal = kel.filter(function (kl) {
         if (!kl || kl.phLuar) return false;
+        if (DIRI.apakahPasanganSedangIkut && DIRI.apakahPasanganSedangIkut(S, kl)) return false;
         var kKl = DIRI.kotaKeluarga ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || S.kota);
         return kKl !== S.kota;
       });
@@ -7667,11 +7668,15 @@
           var hbSkK = kl.hbSkill || (isPas ? 55 : 20);
           var teksHamil = kl.hamil && kl.hamil.terdeteksi ? ' · 🤰 Hamil ' + Math.max(1, Math.floor((S.hari - kl.hamil.mulai) / 7)) + ' mgg' : '';
           var teksSakit = kl.sakit ? ' · 🤒 ' + kl.sakit.nama : '';
+          var sedangIkutKl = !!(isPas && DIRI.apakahPasanganSedangIkut && DIRI.apakahPasanganSedangIkut(S, kl));
+          var sedangBersamaKl = !!(isPas && DIRI.apakahPasanganBersamaPemain && DIRI.apakahPasanganBersamaPemain(S, kl));
           var bisaKontak = isPas || isIpar || usia >= 10;
-          var tombolKontak = bisaKontak
-            ? '<button type="button" class="chip-tombol pilih" data-aksi="kirimPesanKel:' + kl.id + '|wa">💬 WA</button>' +
-              '<button type="button" class="chip-tombol" data-aksi="kirimPesanKel:' + kl.id + '|telepon">📞 Telp</button>'
-            : '';
+          var tombolKontak = sedangBersamaKl
+            ? '<span class="ki-tag" style="padding:3px 8px;border-radius:99px;font-weight:800">' + (sedangIkutKl ? '🚗 Bersamamu' : '🏠 Bersamamu') + '</span>'
+            : (bisaKontak
+                ? '<button type="button" class="chip-tombol pilih" data-aksi="kirimPesanKel:' + kl.id + '|wa">💬 WA</button>' +
+                  '<button type="button" class="chip-tombol" data-aksi="kirimPesanKel:' + kl.id + '|telepon">📞 Telp</button>'
+                : '');
           var prKl = Math.round(kl.perasaan == null ? (isPas ? 75 : isIpar ? 50 : 75) : kl.perasaan);
           var gelarDisp = (isPas && kl.gelar) ? ' (' + kl.gelar + ')' : '';
           var kKerjaNama = kl.kerja && typeof kl.kerja === 'object' ? kl.kerja.nama : kl.kerja;
@@ -7679,12 +7684,12 @@
           var kKuliahNama = kl.kuliah && typeof kl.kuliah === 'object' ? (kl.kuliah.nama || '') : (kl.kuliah || '');
           var kSekolahNama = kl.sekolah && typeof kl.sekolah === 'object' ? (kl.sekolah.nama || '') : (kl.sekolah || '');
           var subRingkas = isPas
-            ? ((kKerjaNama ? 'Kerja: ' + kKerjaNama + (kKerjaGaji ? ' (' + formatUangOrang(kKerjaGaji, kl, true) + ')' : '') : 'Di rumah') + (kKuliahNama ? ' · Kuliah ' + kKuliahNama : ''))
+            ? (sedangIkutKl ? '🚗 Ikut bersamamu sekarang' : ((kKerjaNama ? 'Kerja: ' + kKerjaNama + (kKerjaGaji ? ' (' + formatUangOrang(kKerjaGaji, kl, true) + ')' : '') : 'Di rumah') + (kKuliahNama ? ' · Kuliah ' + kKuliahNama : '')))
             : (isIpar ? ('Ipar · ' + (kl.aktivitas === 'kerja' ? 'Bekerja' : 'Di rumah')) : (kSekolahNama ? 'Sekolah: ' + kSekolahNama : (kKuliahNama ? 'Kuliah: ' + kKuliahNama : usia + ' thn')));
           var isiLipat = '<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px"><input id="in-nama-' + esc(kl.id) + '" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.nama) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanNamaKel:' + kl.id + '">Nama</button></div>' +
             '<div style="display:flex;gap:5px;align-items:center;margin-bottom:6px"><input id="in-ttl-' + esc(kl.id) + '" class="input-teks" type="date" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.tglLahir) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanTtlKel:' + kl.id + '">TTL</button></div>';
           var kKlSaatIni = DIRI.kotaKeluarga ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || S.kota);
-          if (!kl.phLuar && kKlSaatIni !== S.kota) {
+          if (!kl.phLuar && !sedangIkutKl && kKlSaatIni !== S.kota) {
             var nmKlAsal = (RUTE && RUTE.nama) ? RUTE.nama(kKlSaatIni) : kKlSaatIni;
             isiLipat += '<div class="chip-baris" style="margin-bottom:6px"><span class="ki-tag">📍 Di ' + esc(nmKlAsal) + '</span><button type="button" class="chip-tombol pilih" data-aksi="susulKeluarga:' + esc(kl.id) + '">✈️ Pindahkan ke Sini</button></div>';
           }
@@ -10533,7 +10538,7 @@
       var jip = String(nilai || '').split('|'), rji = DIRI.jalanBarengIstri(S, jip[0], jip[1]);
       if (rji && rji.ok) {
         tutupLembar();
-        var pasJalanObj = { nama: rji.pasangan.nama, gender: rji.pasangan.gender, tampilan: rji.pasangan.tampilan, kend: rji.kendaraan || 'motor' };
+        var pasJalanObj = { id: rji.pasangan.id, nama: rji.pasangan.nama, gender: rji.pasangan.gender, tampilan: rji.pasangan.tampilan, kend: rji.kendaraan || 'motor' };
         S.sedangJalanPasangan = pasJalanObj;
         S.transit = {
           ke: 'jalanIstri', kend: rji.kendaraan || 'motor', total: Math.max(25, Math.round((rji.tujuan.menit || 60) * 0.45)), sisa: Math.max(25, Math.round((rji.tujuan.menit || 60) * 0.45)), km: 9, mult: 3,
@@ -11414,7 +11419,7 @@
     var pasanganIkut = null;
     if (Array.isArray(bawaIds) && bawaIds.length > 0) {
       var klIk = (S.keluarga || []).filter(function (k) { return k && bawaIds.indexOf(k.id) >= 0; })[0];
-      if (klIk) pasanganIkut = { nama: klIk.nama, gender: klIk.gender, tampilan: klIk.tampilan };
+      if (klIk) pasanganIkut = { id: klIk.id, nama: klIk.nama, gender: klIk.gender, tampilan: klIk.tampilan };
     }
     var multLayarP = menitP > 240 ? Math.min(120, Math.max(3, Math.ceil(menitP / 35))) : 3;
     if (S.ojek) { S.ojek.online = false; S.ojek.tawaran = null; S.ojek.diWarkop = null; S.ojek.pangkalan = null; }

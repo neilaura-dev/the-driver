@@ -1563,7 +1563,11 @@
     pasanganList(S).forEach(function (p) {
       if (p.keluar && jamNo >= p.keluar.sampai) { var ber = p.keluar.anak || []; anakList(S).forEach(function (a) { if (ber.indexOf(a.id) >= 0) a.keluar = null; }); p.keluar = null; }
       if (p.tamu && jamNo >= p.tamu.sampai) p.tamu = null;
-      if (p.keluar || p.tamu || p.sakit || p.lokasi === 'kedai') return;
+      /* P665: Jika istri sedang ikut di mobil/travel/transit/hotel atau bersama pemain, DILARANG pergi kerja/nongkrong/selingkuh sendiri! */
+      var ikutJalan = !!(g.KK_DIRI && g.KK_DIRI.apakahPasanganSedangIkut && g.KK_DIRI.apakahPasanganSedangIkut(S, p));
+      var bersamaSkrg = !!(g.KK_DIRI && g.KK_DIRI.apakahPasanganBersamaPemain && g.KK_DIRI.apakahPasanganBersamaPemain(S, p));
+      if (ikutJalan) { p.keluar = null; p.tamu = null; return; }
+      if (bersamaSkrg || p.keluar || p.tamu || p.sakit || p.lokasi === 'kedai') return;
       var bahagia = hubunganKl(p), tolak = p.tolak || 0;
       /* bekerja kalau diizinkan */
       if (p.kerja && dow >= 1 && dow <= 5 && h === 8) { p.keluar = { alasan: 'kerja', sampai: jamNo + 8, anak: [] }; return; }
