@@ -370,6 +370,8 @@
     return Math.max(0, (S.bank && S.bank.saldo) || 0);
   }
   function bayarRawat(S, jml, ket, opsi) {
+    jml = Math.round(jml || 0);
+    if (jml <= 0) return 0;
     var LN = g.KK_LN;
     if (LN && LN.negaraAktif && LN.negaraAktif(S) !== 'id') {
       return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet', opsi) === true ? jml : 0;
@@ -377,10 +379,28 @@
     if (S._metodeBayar) {
       return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar, opsi) === true ? jml : 0;
     }
-    if (g.KK_TRAVEL && g.KK_TRAVEL.bayarKasTravel) return g.KK_TRAVEL.bayarKasTravel(S, jml, ket, S.hari, false);
-    var p = Math.min(Math.max(0, S.bank.saldo), jml);
-    if (p > 0) { S.bank.saldo -= p; M().catatBank(S, ket, -p); }
-    return p;
+    /* P672: Atomic full-payment check (Kas Travel -> Bank -> Dompet) agar tidak pernah memotong parsial jika dana kurang */
+    var kasAda = (g.KK_TRAVEL && g.KK_TRAVEL.danaKas) ? g.KK_TRAVEL.danaKas(S) : 0;
+    var bankAda = Math.max(0, (S.bank && S.bank.saldo) || 0);
+    var dompetAda = Math.max(0, (S.uang && S.uang.dompet) || 0);
+    var pakaiDompet = !!(opsi && opsi.fallbackDompet);
+    if (kasAda + bankAda + (pakaiDompet ? dompetAda : 0) < jml) return 0;
+    var sisa = jml;
+    if (kasAda > 0 && g.KK_TRAVEL && g.KK_TRAVEL.bayarKasTravel) {
+      sisa -= g.KK_TRAVEL.bayarKasTravel(S, sisa, ket, S.hari, false);
+    }
+    if (sisa > 0 && bankAda > 0) {
+      var dariBank = Math.min(bankAda, sisa);
+      S.bank.saldo -= dariBank;
+      M().catatBank(S, ket, -dariBank);
+      sisa -= dariBank;
+    }
+    if (sisa > 0 && pakaiDompet && dompetAda > 0) {
+      var dariDomp = Math.min(dompetAda, sisa);
+      S.uang.dompet -= dariDomp;
+      sisa -= dariDomp;
+    }
+    return sisa <= 0 ? jml : 0;
   }
   function isiBensin(S, jenis, liter, pratinjau) {
     var m = S.mobil; if (!m) return 'Belum punya mobil.';
@@ -580,7 +600,7 @@
     var ban = siapkanBan(m);
     var p = (pos && ban[pos]) ? pos : (['fl', 'fr', 'rl', 'rr'].filter(function (k) { return ban[k].bocor; })[0] || 'fl');
     var biaya = 55000;
-    if (!bayarRawat(S, biaya, 'Tambal ban tubeless (' + p.toUpperCase() + ') ' + m.nama)) {
+    if (!bayarRawat(S, biaya, 'Tambal ban tubeless (' + p.toUpperCase() + ') ' + m.nama, { fallbackDompet: true })) {
       return 'Saldo tidak cukup untuk tambal ban (' + rp(biaya) + ').';
     }
     ban[p].bocor = false;

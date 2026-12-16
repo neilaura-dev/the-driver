@@ -1503,8 +1503,15 @@
       var telatS = Math.max(0, (m.km || 0) - (m.kmServis || 0) - (rm.servisKm || 25000));
       var kenL = (m.kenBbm && m.kenBbm.liter) || 0;
       var banInf = (g.KK_MOBIL && g.KK_MOBIL.siapkanBan) ? (function () {
-        var b = g.KK_MOBIL.siapkanBan(m), minS = 100, boc = false;
-        ['fl', 'fr', 'rl', 'rr'].forEach(function (p) { if (b[p] && b[p].bocor) boc = true; });
+        var b = g.KK_MOBIL.siapkanBan(m), minS = 100, boc = false, kmM = m.km || 0;
+        var umurMap = { gt_radial: 42000, dunlop: 50000, bridgestone: 60000, yokohama: 65000, continental: 72000, michelin: 85000, pirelli: 78000 };
+        ['fl', 'fr', 'rl', 'rr'].forEach(function (p) {
+          if (!b[p]) return;
+          if (b[p].bocor) boc = true;
+          var um = umurMap[b[p].brand] || 42000;
+          var sisaP = Math.max(0, Math.min(100, Math.round((1 - Math.max(0, kmM - (b[p].km || 0)) / um) * 100)));
+          if (sisaP < minS) minS = sisaP;
+        });
         return { bocor: boc, minSisa: minS };
       })() : { bocor: false, minSisa: 100 };
       return {
@@ -1927,7 +1934,7 @@
     }
     if (diHotelTrv) ket = '🏨 Menginap di hotel (mobil parkir)';
     else if (berhentiLelah) ket = '😴 Wajib menepi berhenti (mengantuk/kelelahan)';
-    else if (berhentiEvent) ket = '🚔 Berhenti di pemeriksaan ' + (T.trip.eventAktif.petugas || 'petugas');
+    else if (berhentiEvent) ket = (T.trip.eventAktif.jenis === 'ban_bocor') ? '🛞 Menepi darurat (ban bocor)' : ('🚔 Berhenti di pemeriksaan ' + (T.trip.eventAktif.petugas || 'petugas'));
     return { kmh: (diHotelTrv || berhentiEvent || (T.trip && (T.trip.mogokBbm || berhentiLelah))) ? 0 : Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
   }
   function setGigi(S) {
@@ -2088,7 +2095,7 @@
     } else if (ev.jenis === 'razia') {
       var nmPol = ev.petugas || namaPolisiLokal(S);
       var punyaSimA = !!(S.surat && S.surat.simA);
-      var telatPajak = !!(S.mobil && g.KK_MOBIL && g.KK_MOBIL.tagihanPajak && g.KK_MOBIL.tagihanPajak(S.mobil, S.hari) > 0);
+      var telatPajak = !!(S.mobil && g.KK_MOBIL && g.KK_MOBIL.tagihanPajak && g.KK_MOBIL.tagihanPajak(S) > 0);
       var telatServis = (g.KK_MOBIL && g.KK_MOBIL.telatServis) ? g.KK_MOBIL.telatServis(S) : 0;
       var pelanggaran = [];
       if (!punyaSimA) pelanggaran.push('belum punya SIM A');
@@ -2213,11 +2220,12 @@
     var resKabin = langkahKabin(S, dMenit, v.kmh);
     if (resKabin && resKabin.kabar && resKabin.kabar.length) kabar = kabar.concat(resKabin.kabar);
     if (resKabin && resKabin.fatal) return kabar;
-    /* P668: Sampling kenyamanan kabin & pemicu event jalanan dinamis */
+    /* P668 + P672: Sampling kenyamanan kabin (pakai kbSamp.suhu yg benar!) & pemicu event jalanan dinamis */
     var kbSamp = infoKabin(S);
     if (kbSamp) {
-      var skorKb = (!kbSamp.pengap && !kbSamp.bahayaDingin && kbSamp.suhuKabin >= 18 && kbSamp.suhuKabin <= 27) ? 1
-        : (!kbSamp.pengap && kbSamp.suhuKabin >= 15 && kbSamp.suhuKabin <= 30) ? 0.6 : 0.15;
+      var suhuKb = typeof kbSamp.suhu === 'number' ? kbSamp.suhu : 23;
+      var skorKb = (!kbSamp.pengap && !kbSamp.bahayaDingin && suhuKb >= 18 && suhuKb <= 27) ? 1
+        : (!kbSamp.pengap && suhuKb >= 15 && suhuKb <= 30) ? 0.6 : 0.15;
       tr.kabinNyamanSkor = (tr.kabinNyamanSkor || 0) + skorKb;
       tr.kabinSample = (tr.kabinSample || 0) + 1;
     }

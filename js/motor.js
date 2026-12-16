@@ -130,8 +130,8 @@
     var hs = g.KK_SEJARAH ? g.KK_SEJARAH.bbm(S.hari, jenis, wilayah(S)) : null;
     if (hs) return hs; /* harga nyata sesuai tanggal game (P180) */
     if (jenis === 'solar') return N.solar;
-    var h = N.bbm[wilayah(S)][jenis];
-    return jenis === 'pertalite' ? h : Math.round(h * (S.bbmFaktor[jenis] || 1) / 50) * 50;
+    var h = (N.bbm[wilayah(S)] && N.bbm[wilayah(S)][jenis]) || 10000;
+    return jenis === 'pertalite' ? h : Math.round(h * ((S && S.bbmFaktor && S.bbmFaktor[jenis]) || 1) / 50) * 50;
   }
   function punya(S) { return !!S.motor; }
   function disewakan(S, idx) {

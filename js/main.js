@@ -14027,7 +14027,9 @@
     if (!T.trip && !T._kelilingKota) { var kPt = kotaAktifSekarang(); if (kPt && T.di !== kPt) T.di = kPt; }
     var casTrvOn = !!(S.hp && S.hp.cas), pbCasTrvOn = !!(S.hp && S.hp.pbCas);
     var f = TRAVEL.fase(S), kbF = f.kabin || (TRAVEL.infoKabin ? TRAVEL.infoKabin(S) : null);
-    var key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, f.kursi, f.pendampingJml || 0, f.wajibHenti ? 1 : 0, f.sedangDiganti ? 1 : 0, f.supirGantiNama || '', f.eventAktif ? f.eventAktif.id : '', f.surge ? f.surge.pct : 0, Math.round((f.rating || 4.5) * 100), kbF ? (kbF.acOn ? 1 : 0) : 1, kbF ? (kbF.bahayaDingin ? 1 : 0) : 0, kbF ? kbF.tertutupJml : 4, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
+    var plKey = T.pool ? [T.pool.jadwal || 'bebas', T.pool.minPnp || 0, T.pool.tarifCustom || 0, T.pool.level || 0].join(',') : '';
+    var sepKey = (TRAVEL.bisaTerimaSepaket && f.mode === 'kota') ? (TRAVEL.bisaTerimaSepaket(S).ok ? 1 : 0) : 0;
+    var key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, f.kursi, f.pendampingJml || 0, f.wajibHenti ? 1 : 0, f.sedangDiganti ? 1 : 0, f.supirGantiNama || '', f.eventAktif ? f.eventAktif.id : '', f.surge ? f.surge.pct : 0, Math.round((f.rating || 4.5) * 100), kbF ? (kbF.acOn ? 1 : 0) : 1, kbF ? (kbF.bahayaDingin ? 1 : 0) : 0, kbF ? kbF.tertutupJml : 4, T.gigi, T.mult, plKey, sepKey, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
     if (!paksa && key === travelKunci) return trvLive(f);
     travelKunci = key; var html, tMini = '<button type="button" class="chip-tombol" data-trv="mini">' + (travelMini ? 'Panel ▴' : 'Ciutkan ▾') + '</button>';
     if (f.mode === 'kota') {
@@ -14038,7 +14040,7 @@
       var surgeTagK = (f.surge && f.surge.aktif) ? ' <span class="trv-surge-pill">' + (f.surge.ikon || '🔥') + ' +' + f.surge.pct + '%</span>' : '';
       var ratTagK = ' <span class="trv-rat-pill">★' + (f.rating || 4.5).toFixed(2) + '</span>';
       if (travelMini) {
-        html = '<div class="ojek-kartu travel kecil trv-mini"><b>' + (isAsingTrv ? '☕ ' : '☕ ') + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (paKota.jumlah ? ' · +' + paKota.jumlah + ' ikut' : '') + (rc ? ' → ' + esc(rc.nama) : '') + surgeTagK + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 ' + (paKota.jumlah ? paKota.jumlah : 'Ikut') + '</button><button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin</button><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
+        html = '<div class="ojek-kartu travel kecil trv-mini"><b>☕ ' + esc(RUTE.nama(T.di).replace(/^Kab\. |^Kota /, '')) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (paKota.jumlah ? ' · +' + paKota.jumlah : '') + (rc ? ' → ' + esc(rc.nama) : '') + surgeTagK + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 ' + (paKota.jumlah ? paKota.jumlah : 'Ikut') + '</button><button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin</button><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 12)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>🙋 Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Rehat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
       } else {
         paKota.daftar.forEach(function (pd) {
           var ikP = pd.tipe === 'pasangan' ? '💑' : (pd.tipe === 'supir_npc' || pd.tipe === 'supir_kel') ? '🛞' : '👤';
@@ -14048,21 +14050,35 @@
         for (var i = T.antri.length; i < f.kursi; i++) chips += '<span class="chip-pnp kosong">○</span>';
         var cekSep = TRAVEL.bisaTerimaSepaket ? TRAVEL.bisaTerimaSepaket(S) : { ok: false };
         var jdwK = f.jadwal || { nama: 'Fleksibel', minPnp: 1 };
-        html = '<div class="ojek-kartu travel kecil"><b class="trv-pool-hdr"><span class="trv-pool-nm">☕ ' + esc(RUTE.nama(T.di).replace(/^Kab\. |^Kota /, '')) + '</span>' + ratTagK + surgeTagK + '</b><small>' +
-          (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + formatUangAktifPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + formatUangAktifPendek(rc.tol) : '') + ' · ' + formatUangAktifPendek(rc.tarif) + '/kursi' + (jdwK.id && jdwK.id !== 'bebas' ? ' · 🕒 ' + esc(jdwK.nama) : '') : (isAsingTrv ? 'Istirahat di kedai kopi lokal — pilih tujuan, atur jadwal/tarif pool &amp; cas HP sambil tunggu penumpang.' : 'Duduk di warkop pangkalan — pilih tujuan, atur jadwal/tarif pool &amp; cas HP sambil tunggu penumpang.')) + '</small>' +
-          '<div class="pnp-baris">' + chips + '</div>' +
-          '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') +
-          '<button type="button" class="chip-tombol" data-trv="poolAturMenu">⚙️ Pool</button>' +
-          (cekSep.ok ? '<button type="button" class="chip-tombol pilih" data-trv="sepaket">👨‍👩‍👧‍👦 +4 Sepaket</button>' : '') +
-          '<button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 Pendamping' + (paKota.jumlah ? ' (' + paKota.jumlah + ')' : '') + '</button>' +
-          '<button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin &amp; AC</button>' +
-          '<button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ Menu ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Menu Kedai' : '☕ Menu Warkop')) + '</button>' +
-          '<button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' +
-          tombolHiburanRingkas() +
-          (T.antri.length < f.kursi ? '<button type="button" class="chip-tombol" data-trv="jemput">Jemput</button>' : '') +
-          '<button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button></div>' +
-          '<div class="ojek-tombol trv-bawah"><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ' pnp' + (paKota.jumlah ? ' +' + paKota.jumlah : '') + ')' : (paKota.jumlah ? 'Berangkat (' + paKota.jumlah + ' ikut)' : 'Berangkat')) + '</button>' +
-          (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">🏠 Parkir &amp; Hunian</button>') + tMini + '</div></div>';
+        var subRuteTeks = rc
+          ? ('→ ' + esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.laut ? ' · ⛴️' + formatUangAktifPendek(rc.laut) : '') + (rc.tol ? ' · Tol ' + formatUangAktifPendek(rc.tol) : '') + ' · ' + formatUangAktifPendek(rc.tarif) + '/kursi' + (jdwK.id && jdwK.id !== 'bebas' ? ' · 🕒 ' + esc(jdwK.nama) : ''))
+          : (isAsingTrv ? 'Pilih tujuan & atur jadwal/tarif pool sambil tunggu penumpang.' : 'Pilih tujuan & atur jadwal/tarif pool sambil tunggu penumpang.');
+        html = '<div class="ojek-kartu travel kecil trv-pool-card">' +
+          '<div class="trv-pool-kiri">' +
+            '<div class="trv-pool-top">' +
+              '<b class="trv-pool-hdr"><span class="trv-pool-nm">☕ ' + esc(RUTE.nama(T.di).replace(/^Kab\. |^Kota /, '')) + '</span>' + ratTagK + surgeTagK + '</b>' +
+              '<small class="trv-pool-sub">' + subRuteTeks + '</small>' +
+            '</div>' +
+            '<div class="pnp-baris">' + chips + '</div>' +
+            '<div class="ojek-tombol trv-pool-aksi">' +
+              '<button type="button" class="chip-tombol pilih" data-trv="pilih">🎯 Tujuan</button>' +
+              (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') +
+              '<button type="button" class="chip-tombol" data-trv="poolAturMenu">⚙️ Pool</button>' +
+              (cekSep.ok ? '<button type="button" class="chip-tombol pilih" data-trv="sepaket">👨‍👩‍👧‍👦 +4</button>' : '') +
+              '<button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 Ikut' + (paKota.jumlah ? ' (' + paKota.jumlah + ')' : '') + '</button>' +
+              '<button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin</button>' +
+              '<button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 11)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button>' +
+              '<button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Stop Cas' : '🔌 Cas') + '</button>' +
+              tombolHiburanRingkas() +
+              (T.antri.length < f.kursi ? '<button type="button" class="chip-tombol" data-trv="jemput">🙋 Jemput</button>' : '') +
+              '<button type="button" class="chip-tombol" data-trv="henti">🏨 Rehat</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ojek-tombol trv-bawah">' +
+            '<button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ' pnp' + (paKota.jumlah ? ' +' + paKota.jumlah : '') + ')' : (paKota.jumlah ? 'Berangkat (' + paKota.jumlah + ' ikut)' : 'Berangkat')) + '</button>' +
+            (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">🏠 Parkir</button>') +
+            tMini +
+          '</div></div>';
       }
     } else if (f.mode === 'kapal') {
       var adaPbKpl = Object.keys((S.hp && S.hp.pbMilik) || {}).length > 0;
@@ -15092,6 +15108,10 @@
     else if (nama === 'jemput') { r = TRAVEL.jemput(S); if (r && r.ok) { lompatWaktu(r.menit); toast(r.teks, 2400); } else toast(r, 2200); }
     else if (nama === 'berangkat') {
       var jmlPendBrk = (TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S).jumlah : 0);
+      var minPnpBrk = (S.travel && S.travel.pool && S.travel.pool.minPnp) || 0;
+      if (minPnpBrk > 0 && S.travel.antri.length < minPnpBrk && !jmlPendBrk) {
+        return toast('📋 Aturan Pool Travel: minimal ' + minPnpBrk + ' penumpang baru diizinkan berangkat (sekarang ' + S.travel.antri.length + ' pnp). Tunggu/Jemput penumpang atau ubah aturan di ⚙️ Pool.', 3400);
+      }
       if (!S.travel.antri.length && !jmlPendBrk && !kosongKonfirm) { kosongKonfirm = true; return toast('Belum ada penumpang. Tekan Berangkat lagi kalau mau jalan kosong, atau tunggu kursi terisi.', 3200); }
       kosongKonfirm = false;
       if (S.diri) S.diri.diHotelHari = null; /* P551 */
@@ -19919,7 +19939,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=112').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=113').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }
