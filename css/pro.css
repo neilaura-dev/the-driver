@@ -1775,3 +1775,130 @@
 #app#app#app .bayar-grid-2 .bayar-opsi.bayar-bank { border-left: 3.5px solid #38bdf8 !important; }
 #app#app#app .bayar-grid-2 .bayar-opsi.bayar-kk { border-left: 3.5px solid #818cf8 !important; }
 #app#app#app .bayar-grid-2 .bayar-opsi.bayar-pl { border-left: 3.5px solid #c084fc !important; }
+
+/* P667: Fix Bar Tujuan Travel (#travel-panel) — Nol Teks Bertimpa di Layar HP Landscape */
+@media (orientation: landscape) {
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil:not(.trv-kapal):not(.trv-mini) {
+    display: grid !important;
+    grid-template-columns: minmax(150px, 1.15fr) minmax(0, 1.85fr) minmax(140px, 0.95fr) !important;
+    column-gap: 10px !important;
+    row-gap: 4px !important;
+    align-items: center !important;
+    padding: 6px 10px !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil:not(.trv-kapal):not(.trv-mini) > b {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil:not(.trv-kapal):not(.trv-mini) > small {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    line-height: 1.25 !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .pnp-baris {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .pnp-baris::-webkit-scrollbar,
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol::-webkit-scrollbar {
+    display: none !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol:not(.trv-bawah) {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding-bottom: 1px !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol:not(.trv-bawah) .chip-tombol {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: max-content !important;
+    padding: 4px 10px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah {
+    grid-column: 3 !important;
+    grid-row: 1 / span 2 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .aksi {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .chip-tombol {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 4px 6px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini {
+    display: grid !important;
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 1.8fr) !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini > b {
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini .ojek-tombol {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+  }
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini .ojek-tombol .chip-tombol,
+  #app#app#app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini .ojek-tombol .aksi {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: max-content !important;
+    white-space: nowrap !important;
+  }
+  #app#app#app.mode-landscape #bawah .trip-hud .trip-hud-kiri {
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+    overflow: hidden !important;
+  }
+  #app#app#app.mode-landscape #bawah .trip-hud .trip-hud-kanan {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+}
