@@ -10176,6 +10176,34 @@
     else if (nama === 'spMobil') { var psm = nilai.split('|'), rsm = TRAVEL.aturSupir(S, psm[0], { mobilIdx: +psm[1] }); hasilAksi(rsm && rsm.ok ? true : rsm, rsm && rsm.teks); }
     else if (nama === 'spRute') { var psrt = nilai.split('|'), rsrt = TRAVEL.aturSupir(S, psrt[0], { ruteId: psrt[1] }); hasilAksi(rsrt && rsrt.ok ? true : rsrt, rsrt && rsrt.teks); }
     else if (nama === 'tarikQrisSupir') { var rtq = TRAVEL.tarikQrisSupir(S, nilai); hasilAksi(rtq && rtq.ok ? true : rtq, rtq && rtq.teks); }
+    else if (nama === 'upgradePool' && TRAVEL.infoPool && TRAVEL.upgradePool) {
+      var ipU = TRAVEL.infoPool(S);
+      if (!ipU.next) return hasilAksi('Pool Travel sudah level maksimal!');
+      return mintaKonfirmBayar('🏢 Upgrade Pool → ' + ipU.next.nama, ipU.next.harga, function (metode) {
+        S._metodeBayar = metode;
+        var rUp = TRAVEL.upgradePool(S);
+        S._metodeBayar = null;
+        hasilAksi(rUp && rUp.ok ? true : rUp, rUp && rUp.teks);
+        bukaHP('travel');
+      }, { tanpaKredit: true });
+    }
+    else if (nama === 'ubahNamaPO' && TRAVEL.ubahNamaPO) {
+      var nmPoIn = ($('in-nama-po') && $('in-nama-po').value) || '';
+      var rPo = TRAVEL.ubahNamaPO(S, nmPoIn);
+      hasilAksi(rPo && rPo.ok ? true : rPo, rPo && rPo.teks);
+    }
+    else if (nama === 'rawatMassal' && TRAVEL.estimasiRawatMassal && TRAVEL.rawatMassalArmada) {
+      var estRm = TRAVEL.estimasiRawatMassal(S, nilai);
+      if (!estRm || !estRm.jumlah) return hasilAksi('Semua unit armada sudah prima untuk kategori ini.');
+      var lblRm = { cuci: '🚿 Cuci Steam Massal', servis: '🛠️ Servis Berkala Massal', bbm: '⛽ Isi Penuh BBM Massal', pajak: '📄 Bayar Pajak Massal' }[nilai] || 'Perawatan Massal';
+      return mintaKonfirmBayar(lblRm + ' (' + estRm.jumlah + ' unit)', estRm.totalBiaya, function (metode) {
+        S._metodeBayar = metode;
+        var rRm = TRAVEL.rawatMassalArmada(S, nilai);
+        S._metodeBayar = null;
+        hasilAksi(rRm && rRm.ok ? true : rRm, rRm && rRm.teks);
+        bukaHP('travel');
+      }, { tanpaKredit: true });
+    }
     else if (nama === 'temanTab') { app.temanTab = nilai; app.temanDetailId = null; app.pesan = ''; }
     else if (nama === 'bukaTeman') { app.temanDetailId = nilai; app.pesan = ''; }
     else if (nama === 'bukaKontakKel') { app.pesan = ''; return bukaHP('keluarga'); }
@@ -15153,8 +15181,55 @@
     }
     var asal = T.aktif ? (T.di || S.kota) : kTrvL, kota = RUTE.nama(asal);
     var tab = app.travelTab || 'sendiri', flt = app.trvFilter || 'semua';
-    var html = kepalaApp('Travel Antarkota', T.aktif ? 'Sedang di ' + kota : 'Pool ' + kota) +
-      segTab('travelTab', [['sendiri', '🚐 Travel'], ['rute', '🗺️ Tarif & Rute'], ['supir', '👨‍✈️ Supir (' + (T.supir ? T.supir.length : 0) + ')']], tab) + pesanApp();
+    var poolHdr = TRAVEL.infoPool ? TRAVEL.infoPool(S) : { level: 0, nama: 'Pangkalan Warkop', namaPO: 'Travel Antarkota', maksSupir: 10 };
+    var html = kepalaApp(poolHdr.namaPO || 'Travel Antarkota', (T.aktif ? 'Sedang di ' + kota : 'Pool ' + kota) + ' · Lv ' + poolHdr.level + ' ' + poolHdr.nama) +
+      segTab('travelTab', [['sendiri', '🚐 Travel'], ['armada', '🏢 Pool & Armada'], ['rute', '🗺️ Tarif & Rute'], ['supir', '👨‍✈️ Supir (' + (T.supir ? T.supir.length : 0) + ')']], tab) + pesanApp();
+    if (tab === 'armada' && TRAVEL.ringkasanArmada) {
+      var ra = TRAVEL.ringkasanArmada(S), pl = ra.pool;
+      var rw = ra.rawat;
+      var mkBtnRawat = function (kode, ikon, judul, info) {
+        var ada = info && info.jumlah > 0;
+        return '<div class="kartu-item" style="padding:7px 9px"><div><span class="ki-tag ' + (ada ? 'bahaya' : 'milik') + '">' + (ada ? (info.jumlah + ' unit') : 'Semua Prima ✓') + '</span><b style="font-size:12px">' + ikon + ' ' + judul + '</b><small>' + (ada ? (rupiahPendek(info.totalBiaya) + (info.diskonPct ? ' · hemat ' + info.diskonPct + '%' : '')) : 'Tidak ada yang perlu dirawat') + '</small></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol' + (ada ? ' pilih' : '') + '" data-aksi="rawatMassal:' + kode + '"' + (ada ? '' : ' disabled') + '>' + (ada ? 'Rawat' : 'OK') + '</button></div></div>';
+      };
+      return html +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#0f766e,#1d4ed8)"><small>Lv ' + pl.level + ' · ' + esc(pl.nama) + (pl.diskonRawat ? ' · Diskon Rawat −' + Math.round(pl.diskonRawat * 100) + '%' : '') + '</small><b>🏢 ' + esc(pl.namaPO) + '</b><small style="display:block;margin-top:3px;opacity:.9">' + esc(pl.ket) + '</small></div>' +
+        '<div class="stat-grid-2">' +
+          '<div class="stat-box"><small>Armada · Supir</small><b>' + ra.totalUnit + ' unit · ' + ra.totalSupir + '/' + pl.maksSupir + ' supir</b></div>' +
+          '<div class="stat-box"><small>Bonus Demand Pool</small><b>+' + Math.round((pl.bonusDemand || 0) * 100) + '% · +' + Math.round((pl.bonusOmzetSupir || 0) * 100) + '% Supir</b></div>' +
+          '<div class="stat-box"><small>Total Profit Bersih</small><b>' + rupiahPendek(ra.totalBersih) + '</b></div>' +
+          '<div class="stat-box"><small>QRIS Supir Siap Cair</small><b>' + rupiahPendek(ra.totalQris) + '</b></div>' +
+        '</div>' +
+        '<div class="kartu-item" style="margin:6px 0"><div><span class="ki-tag ' + (pl.next ? 'promo' : 'milik') + '">' + (pl.next ? ('Upgrade Lv ' + pl.next.level) : 'Level Maksimal ★') + '</span><b>' + (pl.next ? ('⬆️ ' + esc(pl.next.nama) + ' (' + rupiahPendek(pl.next.harga) + ')') : '🏆 Terminal PO Travel Flagship Aktif') + '</b><small>' + (pl.next ? esc(pl.next.ket) : 'Semua fasilitas Pool & VVIP Lounge sudah terbuka penuh.') + '</small></div>' +
+          '<div class="ki-aksi">' + (pl.next ? '<button type="button" class="chip-tombol pilih" data-aksi="upgradePool:1">Upgrade</button>' : '<span class="ki-tag milik">MAX</span>') + '</div></div>' +
+        '<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><input id="in-nama-po" class="input-teks" type="text" maxlength="32" value="' + esc(pl.namaPO) + '" placeholder="Nama PO Travel kamu..." style="flex:1;margin:0"><button type="button" class="chip-tombol pilih" data-aksi="ubahNamaPO:1">✏️ Simpan Nama PO</button>' + (ra.totalQris > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="tarikQrisSupir:semua">💸 Cairkan QRIS</button>' : '') + '</div>' +
+        '<h3 class="subjudul">🔧 Perawatan Massal Armada (1-Tap)</h3>' +
+        '<div class="grid-2" style="gap:6px;margin-bottom:8px">' +
+          mkBtnRawat('cuci', '🚿', 'Cuci Semua', rw.cuci) +
+          mkBtnRawat('servis', '🛠️', 'Servis Semua', rw.servis) +
+          mkBtnRawat('bbm', '⛽', 'Isi Penuh BBM', rw.bbm) +
+          mkBtnRawat('pajak', '📄', 'Pajak Semua', rw.pajak) +
+        '</div>' +
+        '<h3 class="subjudul">📊 Profit &amp; Kondisi Per Unit Armada (' + ra.unitList.length + ' Mobil)</h3>' +
+        (ra.unitList.length
+          ? '<div class="grid-2" style="gap:6px;margin-bottom:8px">' + ra.unitList.map(function (u) {
+              return '<div class="kartu-item" style="padding:7px 9px"><div class="ki-top"><span class="ki-tag ' + (u.utama ? 'milik' : '') + '">' + (u.utama ? '★ Utama' : esc(u.supirNama.split(' ')[0])) + '</span><span class="ki-tag">' + u.kursi + ' pnp</span></div>' +
+                '<b style="font-size:12px">' + esc(u.nama) + '</b>' +
+                '<small>📍 ' + esc(u.kota) + ' · ' + u.km.toLocaleString('id-ID') + ' km · ' + (u.ev ? '⚡' : '⛽') + u.bbmPct + '%' + (!u.ev && u.kenLiter > 0 ? ' (+' + u.kenLiter + 'L ken)' : '') + '</small>' +
+                '<small>' + (u.banBocor ? '⚠️ Ban Bocor · ' : '') + (u.telatServis > 0 ? '⚠️ Telat Servis · ' : '✅ Mesin OK · ') + '🧽 ' + u.kotor + '/10</small>' +
+                '<div style="font-size:12px;font-weight:800;color:#10b981;margin-top:2px">Profit: ' + rupiahPendek(u.totalHasil) + ' (' + u.totalTrip + ' trip)</div></div>';
+            }).join('') + '</div>'
+          : '<p class="catatan">Belum ada mobil penumpang. Beli di Dealer Mobil atau Agen Bekas untuk mulai membangun armada PO Travel.</p>') +
+        '<h3 class="subjudul">👨‍✈️ Peringkat Profit Per Supir (' + ra.supirList.length + ' Supir)</h3>' +
+        (ra.supirList.length
+          ? '<div class="grid-2" style="gap:6px">' + ra.supirList.map(function (sp) {
+              return '<div class="kartu-item" style="padding:7px 9px"><div class="ki-top"><span class="ki-tag ' + (sp.aktif ? 'milik' : '') + '">' + (sp.aktif ? 'Aktif' : 'Libur') + '</span><span class="ki-tag">★' + sp.rating + ' · Puas ' + sp.puas + '%</span></div>' +
+                '<b style="font-size:12px">👨‍✈️ ' + esc(sp.nama) + '</b>' +
+                '<small>' + esc(sp.mobilNama.split(' ').slice(0, 2).join(' ')) + ' · Rute: ' + esc(sp.ruteNama) + '</small>' +
+                '<div style="font-size:12px;font-weight:800;color:#38bdf8;margin-top:2px">Bersih: ' + rupiahPendek(sp.totalBersih) + ' (' + sp.totalTrip + ' trip) · QRIS ' + rupiahPendek(sp.qrisSaldo) + '</div></div>';
+            }).join('') + '</div>'
+          : '<p class="catatan">Belum ada supir direkrut. Buka tab <b>👨‍✈️ Supir</b> untuk merekrut karyawan supir armada.</p>');
+    }
     if (tab === 'supir') {
       var listMblP = TRAVEL.daftarMobilPenumpang ? TRAVEL.daftarMobilPenumpang(S) : [];
       if (!listMblP.length) {
@@ -15165,7 +15240,8 @@
       var perB = app.spPerBaru || 'bulan', defGp = perB === 'jalan' ? 150000 : perB === 'minggu' ? 900000 : 3500000;
       var daftarRuteSp = TRAVEL.ruteUntukSupir ? TRAVEL.ruteUntukSupir(S) : [];
       var totQrisSp = TRAVEL.totalQrisSupir ? TRAVEL.totalQrisSupir(S) : 0;
-      html += '<div class="stat-grid-2"><div class="stat-box"><small>Supir Aktif · Kas</small><b>' + (T.supir ? T.supir.length : 0) + '/' + (TRAVEL.MAKS_SUPIR || 10) + ' · ' + rupiahPendek(T.kas || 0) + '</b></div>' +
+      var maksSpLyr = (TRAVEL.infoPool ? TRAVEL.infoPool(S).maksSupir : null) || TRAVEL.MAKS_SUPIR || 10;
+      html += '<div class="stat-grid-2"><div class="stat-box"><small>Supir Aktif · Kas</small><b>' + (T.supir ? T.supir.length : 0) + '/' + maksSpLyr + ' · ' + rupiahPendek(T.kas || 0) + '</b></div>' +
         '<div class="stat-box"><small>QRIS Supir · Mobil Utama</small><b>' + rupiahPendek(totQrisSp) + ' · ' + esc(m ? m.nama.split(' ')[0] : '-') + '</b></div></div>' +
         '<div class="cat-strip"><button type="button" class="pilih" data-app="qriskaryawan">📲 QRIS Supir</button><button type="button" data-app="kastravel">💼 Kas Travel</button></div>';
       if (T.supir && T.supir.length) {
@@ -19843,7 +19919,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=110').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=111').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }
