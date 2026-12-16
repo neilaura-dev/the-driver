@@ -795,13 +795,15 @@
     }
     var cBbm = cuacaLuarKabin(S);
     var suhuLuar = (cBbm && typeof cBbm.suhuLuar === 'number') ? cBbm.suhuLuar : 28;
+    var lvAcU = (S && S.mobil && S.mobil.upg && S.mobil.upg.ac) || 0;
+    var fHematAc = Math.max(0.35, 1 - lvAcU * 0.12);
     if (k.modeAc === 'heater') {
-      /* P627: Heater 22-33°C — makin tinggi target & selisih suhu luar, beban blower/PTC heater makin besar */
-      var bebanHeat = Math.max(0, k.targetHeater - 22) * 0.011 + Math.max(0, k.targetHeater - suhuLuar) * 0.002;
+      /* P627 + P674: Heater 22-33°C — upgrade AC & Insulasi meringankan beban kompresor/heater */
+      var bebanHeat = (Math.max(0, k.targetHeater - 22) * 0.011 + Math.max(0, k.targetHeater - suhuLuar) * 0.002) * fHematAc;
       return Math.round((0.96 + bebanHeat + bebanFan + bukaRata * 0.05) * 1000) / 1000;
     }
-    /* P627: AC dingin 16-25°C — makin dingin target & makin panas suhu luar, beban kompresor makin tinggi */
-    var bebanAc = Math.max(0, 25 - k.targetAc) * 0.013 + Math.max(0, suhuLuar - k.targetAc) * 0.003;
+    /* P627 + P674: AC dingin 16-25°C — upgrade AC & Insulasi meringankan beban kompresor */
+    var bebanAc = (Math.max(0, 25 - k.targetAc) * 0.013 + Math.max(0, suhuLuar - k.targetAc) * 0.003) * fHematAc;
     return Math.round((1.00 + bebanAc + bebanFan + bukaRata * 0.08) * 1000) / 1000;
   }
   function infoKabin(S) {
@@ -1235,14 +1237,16 @@
         ket = isHujan ? 'Tol lurus (hujan — jaga jarak)' : 'Tol lurus (hingga 88% vmax)';
       }
     } else if (kId === 'bergelombang') {
-      v = (50 + 10 * wave) * (isHujan ? 0.88 : 1);
-      maxJ = isHujan ? 54 : 60;
+      var lvSu1 = (m && m.upg && m.upg.suspensi) || 0;
+      v = (50 + 10 * wave) * (isHujan ? 0.88 : 1) * (1 + lvSu1 * 0.06);
+      maxJ = Math.round((isHujan ? 54 : 60) * (1 + lvSu1 * 0.06));
       n = 3;
       if (tk.tikungan) { v *= tk.faktor; maxJ = Math.min(maxJ, Math.round(v + 4)); n = 2; }
     } else if (kId === 'rusak') {
-      v = (35 + 10 * wave) * (isHujan ? 0.86 : 1);
-      maxJ = isHujan ? 38 : 45;
-      if (isSuvT) { v *= 1.08; maxJ = Math.min(45, Math.round(maxJ * 1.1)); }
+      var lvSu2 = (m && m.upg && m.upg.suspensi) || 0;
+      v = (35 + 10 * wave) * (isHujan ? 0.86 : 1) * (1 + lvSu2 * 0.08);
+      maxJ = Math.round((isHujan ? 38 : 45) * (1 + lvSu2 * 0.08));
+      if (isSuvT) { v *= 1.08; maxJ = Math.min(68, Math.round(maxJ * 1.1)); }
       if (m) {
         var spB = (m.suspensi == null ? 100 : m.suspensi) > 0 ? 100 : 0;
         var bonusB = 0.92 + 0.08 * spB / 100;
@@ -1250,8 +1254,9 @@
       }
       n = 2;
     } else if (kId === 'tanah') {
-      v = (22 + 8 * wave) * (isHujan ? 0.72 : 1);
-      maxJ = isHujan ? 22 : 30;
+      var lvSu3 = (m && m.upg && m.upg.suspensi) || 0;
+      v = (22 + 8 * wave) * (isHujan ? 0.72 : 1) * (1 + lvSu3 * 0.08);
+      maxJ = Math.round((isHujan ? 22 : 30) * (1 + lvSu3 * 0.08));
       if (isSuvT) { v *= 1.18; maxJ = Math.round(maxJ * 1.2); }
       n = 1;
     } else {
@@ -2215,6 +2220,12 @@
     }
     m.isi = Math.max(0, m.isi - liter / tangkiL); tr.bensinTerpakai = (tr.bensinTerpakai || 0) + liter; m.km += km;
     if (g.KK_TANKI && g.KK_TANKI.ausServisBbm) g.KK_TANKI.ausServisBbm(m, km);
+    /* P674: Catat kotor & aus perjalanan Travel sesuai kondisi ruas jalan nyata (aspal/tol/hujan/rusak/tanah) */
+    if (km > 0 && g.KK_REAL && g.KK_REAL.catatAusPerjalanan) {
+      var kMdTr = (r && r.kondisi) || (r && r.tol > 0 ? 'tol' : 'mulus');
+      var ausTr = kMdTr === 'tanah' ? 2.5 : kMdTr === 'rusak' ? 1.9 : kMdTr === 'bergelombang' ? 1.35 : 0.85;
+      g.KK_REAL.catatAusPerjalanan(S, 'mobil', km, { kode: kMdTr, aus: ausTr });
+    }
     tr.kmRuas += km; tr.kmSelesai += km; tr.menitGerak += dMenit; tr.gigiMenit[v.gigi] += dMenit;
     /* P601: Simulasi kabin mobil (AC, suhu kabin, sirkulasi udara, 4 jendela & risiko hipotermia musim dingin) */
     var resKabin = langkahKabin(S, dMenit, v.kmh);
@@ -2234,10 +2245,12 @@
     var jamFrac = dMenit / 60, r2 = Math.random();
     var isTolRuas = !!(r && (r.kondisi === 'tol' || (r.tol || 0) > 0));
     var ngebutBatas = isTolRuas ? (v.gigi === 5 && v.kmh > Math.max(155, Math.round((v.vmax || 170) * 0.81))) : (v.gigi === 5 && v.kmh > 135);
-    if (ngebutBatas && r2 < 0.008 * jamFrac) {
+    var lvRemIns = (m && m.upg && m.upg.rem) || 0;
+    var fRisikoIns = Math.max(0.3, 1 - lvRemIns * 0.14);
+    if (ngebutBatas && r2 < 0.008 * jamFrac * fRisikoIns) {
       var denda = bayar(S, 500000, 'Tilang kecepatan'); tambahKejadian(T, 'Kena tilang karena ngebut. Denda ' + rp(denda) + '.', denda, 15, 0.4);
       kabar.push('Kena tilang ngebut, denda ' + rp(denda) + '.');
-    } else if (ngebutBatas && r2 < 0.011 * jamFrac) {
+    } else if (ngebutBatas && r2 < 0.011 * jamFrac * fRisikoIns) {
       var rusak = bayar(S, window.KK_HARGA ? window.KK_HARGA(S, 2000000) : 2000000, 'Perbaikan senggolan jalan'); tambahKejadian(T, 'Senggolan saat ngebut. Perbaikan ' + rp(rusak) + '.', rusak, 40, 1.5);
       kabar.push('Mobil menyenggol pembatas saat ngebut. Perbaikan ' + rp(rusak) + '.');
     } else if (!tr.eventAktif && r2 < (0.002 * (kdR.risikoBan || 1) * (infBanL ? infBanL.risikoBocor : 1) + (g.KK_MOBIL.telatServis(S) / 2500) * 0.01) * jamFrac) {
@@ -2440,8 +2453,11 @@
     var kotorMbl = (S.mobil && typeof S.mobil.kotor === 'number') ? S.mobil.kotor : 0;
     var bonusBersih = kotorMbl <= 2.5 ? 0.1 : (kotorMbl >= 6.5 ? -0.35 : 0);
     var infBanS = (g.KK_MOBIL && g.KK_MOBIL.infoBan) ? g.KK_MOBIL.infoBan(S) : null;
-    var bonusEv = Math.min(0.45, (tr.ratingBonusEvent || 0) + (infBanS ? infBanS.nyaman : 0));
+    var upgTrip = (S.mobil && S.mobil.upg) || {};
+    var bonusUpgNyaman = (upgTrip.interior || 0) * 0.07 + (upgTrip.ac || 0) * 0.05;
+    var bonusEv = Math.min(0.75, (tr.ratingBonusEvent || 0) + (infBanS ? infBanS.nyaman : 0) + bonusUpgNyaman);
     tip += Math.round(tr.tipBonusEvent || 0);
+    var tipMultInt = 1 + (upgTrip.interior || 0) * 0.04;
     var ratingAwal = T.rating || 4.5;
     T.antri.forEach(function (p) {
       var n = 5 - tr.penalti - (tr.penaltiTipe[p.tipe] || 0) + bonusKabin + bonusBersih + bonusEv, bayarKursi = tr.tarifKursi, ket = '';
@@ -2450,13 +2466,13 @@
         else { bayarKursi = Math.round(bayarKursi * 1.2 / 1000) * 1000; ket = 'minta cepat, puas (+20%)'; }
       } else if (p.tipe === 'santai') {
         if (pangsa5 > 0.45) { n -= Math.min(2, pangsa5 * 3); ket = 'minta santai, kurang nyaman karena ngebut'; }
-        else { ket = 'minta santai, nyaman'; if (n >= 4.5) { var tp = Math.round(bayarKursi * 0.05 / 1000) * 1000; tip += tp; } }
+        else { ket = 'minta santai, nyaman'; if (n >= 4.5) { var tp = Math.round(bayarKursi * 0.05 * tipMultInt / 1000) * 1000; tip += tp; } }
       } else {
         if (telat > 1.8) { n -= 1; ket = 'merasa kelamaan'; }
         if (pangsa5 > 0.85) n -= 0.3;
       }
-      if (ratingAwal >= 4.7 && n >= 4.5) {
-        tip += Math.round(bayarKursi * 0.12 / 1000) * 1000;
+      if ((ratingAwal >= 4.7 || (upgTrip.interior || 0) >= 2) && n >= 4.5) {
+        tip += Math.round(bayarKursi * (0.12 * tipMultInt) / 1000) * 1000;
       }
       n = Math.max(1, Math.min(5, n)); sumNilai += n; total += bayarKursi; rinci.push({ nama: p.nama, tipe: p.tipe, nilai: Math.round(n * 10) / 10, bayar: bayarKursi, ket: ket, turun: p.turun || '' });
     });

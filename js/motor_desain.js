@@ -1571,7 +1571,7 @@
     return 'siang';
   }
   function ambilSpriteMotorLangkah(sp, id, w, putar, opt, rotStep, hanyaCache) {
-    var lvKotor = Math.max(0, Math.min(10, Math.floor((opt.kotor || 0) / 10)));
+    var lvKotor = Math.max(0, Math.min(10, Math.ceil(opt.kotor || 0)));
     var qS = Math.min(1.5, Math.max(1, (window.KK_ADEGAN && window.KK_ADEGAN.skalaPiksel ? window.KK_ADEGAN.skalaPiksel() : 1)));
     qS = Math.round(qS * 2) / 2;
     var mcM = modeCahayaMotor(opt);
@@ -1591,28 +1591,30 @@
     lukisCanvas(gS, ops);
     if (lvKotor > 0) lukisLumpurMotorCanvas(gS, sp, ops._mudClips, ang, { jalan: false, kotor: opt.kotor, jenisKotor: opt.jenisKotor });
     gS.restore();
-    /* P538: Integrasi pencahayaan siang/senja/mendung/malam pada siluet motor (source-atop di offscreen) agar serasi dengan mobil & latar */
-    if (mcM !== 'siang' || true) {
-      gS.save();
-      gS.globalCompositeOperation = 'source-atop';
-      var grM = gS.createLinearGradient(0, 0, 0, cvS.height);
-      if (mcM === 'malam') {
-        grM.addColorStop(0, 'rgba(28,44,78,0.34)');
-        grM.addColorStop(1, 'rgba(10,18,38,0.48)');
-      } else if (mcM === 'senja') {
-        grM.addColorStop(0, 'rgba(255,192,132,0.18)');
-        grM.addColorStop(1, 'rgba(102,114,154,0.16)');
-      } else if (mcM === 'mendung') {
-        grM.addColorStop(0, 'rgba(168,184,202,0.18)');
-        grM.addColorStop(1, 'rgba(130,146,166,0.20)');
-      } else {
-        grM.addColorStop(0, 'rgba(255,246,222,0.08)');
-        grM.addColorStop(1, 'rgba(182,202,224,0.10)');
-      }
-      gS.fillStyle = grM;
-      gS.fillRect(0, 0, cvS.width, cvS.height);
-      gS.restore();
+    /* P538 + P674: Integrasi light-wrap langit & AO aspal bawah (source-atop di offscreen) agar motor 100% menyatu dengan latar */
+    gS.save();
+    gS.globalCompositeOperation = 'source-atop';
+    var grM = gS.createLinearGradient(0, 0, 0, cvS.height);
+    if (mcM === 'malam') {
+      grM.addColorStop(0, 'rgba(38,58,104,0.34)');
+      grM.addColorStop(0.55, 'rgba(14,24,48,0.44)');
+      grM.addColorStop(1, 'rgba(4,8,18,0.64)');
+    } else if (mcM === 'senja') {
+      grM.addColorStop(0, 'rgba(255,180,104,0.26)');
+      grM.addColorStop(0.55, 'rgba(110,118,158,0.14)');
+      grM.addColorStop(1, 'rgba(14,18,32,0.40)');
+    } else if (mcM === 'mendung') {
+      grM.addColorStop(0, 'rgba(176,192,210,0.22)');
+      grM.addColorStop(0.65, 'rgba(116,132,150,0.16)');
+      grM.addColorStop(1, 'rgba(14,18,26,0.38)');
+    } else {
+      grM.addColorStop(0, 'rgba(255,248,228,0.14)');
+      grM.addColorStop(0.65, 'rgba(30,40,56,0.06)');
+      grM.addColorStop(1, 'rgba(10,14,22,0.36)');
     }
+    gS.fillStyle = grM;
+    gS.fillRect(0, 0, cvS.width, cvS.height);
+    gS.restore();
     if (_motorSpriteKeys.length >= 42) {
       var oldK = _motorSpriteKeys.shift();
       delete _motorSpriteCache[oldK];
@@ -1631,17 +1633,17 @@
     var bob = opt.jalan ? Math.sin(putar * 1.8) * 0.6 : 0;
     var gpM = opt.gp != null ? +opt.gp : 0;
 
-    /* P538: Bayangan kontak lembut berlapis di aspal (seragam dengan mobil) */
+    /* P538 + P674: Bayangan kontak berlapis (penumbra + AO bawah + kontak ban) agar motor menapak alami */
     cx.save();
-    cx.translate(0, 1.4);
+    cx.translate(0, 0.8);
     cx.scale(1, 0.16);
-    var grSm = cx.createRadialGradient(0, 0, 5, 0, 0, 38);
-    var aSm = Math.max(0.16, 0.34 - gpM * 0.10);
-    grSm.addColorStop(0, 'rgba(6,10,18,' + (aSm * 1.15).toFixed(3) + ')');
-    grSm.addColorStop(0.62, 'rgba(10,15,26,' + (aSm * 0.58).toFixed(3) + ')');
+    var grSm = cx.createRadialGradient(0, 0, 4, 0, 0, 42);
+    var aSm = Math.max(0.20, 0.42 - gpM * 0.12);
+    grSm.addColorStop(0, 'rgba(3,6,14,' + Math.min(0.75, aSm * 1.50).toFixed(3) + ')');
+    grSm.addColorStop(0.58, 'rgba(6,10,20,' + (aSm * 0.78).toFixed(3) + ')');
     grSm.addColorStop(1, 'rgba(10,15,26,0)');
     cx.fillStyle = grSm;
-    cx.beginPath(); cx.arc(0, 0, 38, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.arc(0, 0, 42, 0, Math.PI * 2); cx.fill();
     cx.restore();
 
     cx.save();
@@ -1655,9 +1657,18 @@
       cx.beginPath(); cx.arc(sp.exhaust[0] - 4 - pf * 18, sp.exhaust[1] - pf * 4, 2.5 + pf * 3.5, 0, Math.PI * 2); cx.fill();
     }
 
-    cx.fillStyle = 'rgba(2,6,23,' + (0.42 - gpM * 0.12).toFixed(2) + ')';
-    [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 0.78, 1.8, 0, 0, Math.PI * 2); cx.fill(); });
     var spr = ambilSpriteMotor(sp, id, w, putar, opt);
+    /* Pantulan samar motor di aspal basah saat hujan */
+    if (opt.basah && spr) {
+      cx.save();
+      cx.translate(0, (sp.wy + sp.wr) * 2);
+      cx.scale(1, -0.26);
+      cx.globalAlpha = gpM > 0.4 ? 0.14 : 0.18;
+      cx.drawImage(spr, -10, -10, 240 / 1.4, 150 / 1.4);
+      cx.restore();
+    }
+    cx.fillStyle = 'rgba(0,2,8,' + (0.76 - gpM * 0.18).toFixed(2) + ')';
+    [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 0.85, 2.0, 0, 0, Math.PI * 2); cx.fill(); });
     if (spr) {
       cx.drawImage(spr, -10, -10, 240 / 1.4, 150 / 1.4);
     } else {

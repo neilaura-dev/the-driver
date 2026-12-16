@@ -1189,7 +1189,7 @@
       }
       var skMtrL = skalaMotor(idMtrL);
       cx.save(); cx.translate(mt.x, y + 12); cx.scale(d * skMtrL, skMtrL);
-      var gyL = g.KK_MOTOR_DESAIN.gambarCanvas(cx, idMtrL, mt.roda || 0, null, { jalan: true, gp: gelap(m), senja: _cahayaAdegan.senja, mendung: _cahayaAdegan.mendung });
+      var gyL = g.KK_MOTOR_DESAIN.gambarCanvas(cx, idMtrL, mt.roda || 0, null, { jalan: true, gp: gelap(m), senja: _cahayaAdegan.senja, mendung: _cahayaAdegan.mendung, basah: _cahayaAdegan.basah });
       setStang(idMtrL);
       orangMotor(xDudukMotor(idMtrL), mt.jaket || '#1f9a3f', mt.helm || '#1e293b', true, false, gyL === 'sport', null, 'cowok', gyL);
       _poseId = null;
@@ -6995,7 +6995,7 @@
     var putar = o.jalan ? t / 55 : 0;
     if (g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.gambarCanvas) {
       cx.save(); cx.translate(x, y); if (o.kiri) cx.scale(-1, 1);
-      var gayaM = g.KK_MOTOR_DESAIN.gambarCanvas(cx, bid, putar, o.warnaCat || null, { jalan: !!o.jalan, kotor: o.kotor || 0, jenisKotor: o.jenisKotor || '', gp: _cahayaAdegan.gp, senja: _cahayaAdegan.senja, mendung: _cahayaAdegan.mendung });
+      var gayaM = g.KK_MOTOR_DESAIN.gambarCanvas(cx, bid, putar, o.warnaCat || null, { jalan: !!o.jalan, kotor: o.kotor || 0, jenisKotor: o.jenisKotor || '', gp: _cahayaAdegan.gp, senja: _cahayaAdegan.senja, mendung: _cahayaAdegan.mendung, basah: _cahayaAdegan.basah });
       if (o.muatan === 'paket') { kotak(-30, -44, 20, 16, '#c8a06a'); kotak(-30, -38, 20, 2, '#a5844f'); }
       if (o.muatan === 'makanan') { kotakBulat(-34, -50, 24, 24, 3, '#1f9a3f'); kotak(-32, -42, 20, 3, '#f3f1ea'); }
       if (o.bawaDus) {

@@ -673,40 +673,58 @@
     }
     var faktorLubang = (mdObj && mdObj.aus) ? mdObj.aus : 1.0;
     var adaShockModif = !!(k.modif && k.modif.shock);
-    /* P267: Akumulasi kotor realistis:
-       - Debu jalanan sangat tipis & butuh ~semingguan baru terasa berdebu
-       - Jalan tanah/rusak mengotori ban & kolong bawah dulu; butuh ~sebulanan (lv >= 8) baru lumpur naik ke bodi atas */
+    var upgK = (k && k.upg) || {};
+    var fPelindung = Math.max(0.25, 1 - (upgK.pelindung || 0) * 0.14); /* Nano Ceramic Coating tahan kotor */
+    var fSuspUpg = Math.max(0.25, 1 - (upgK.suspensi || 0) * 0.14);
+    var fRemUpg = Math.max(0.25, 1 - (upgK.rem || 0) * 0.14);
+    var fAwetUpg = Math.max(0.35, 1 - (upgK.mesin_awet || 0) * 0.12);
+    /* P674: Logika kotor realistis sesuai medan & jarak perjalanan panjang:
+       - Aspal kering / tol / kota: menumpuk debu jalanan wajar di trip panjang, MENTOK di maks 4.8/10 (tidak pernah jadi lumpur pekat!)
+       - Aspal hujan: cipratan air & noda jalanan lebih cepat kotor, mentok di 7.2/10 (hujan/basah, bukan lumpur tanah)
+       - Jalan rusak / bergelombang: kerikil & cipratan sedang-tinggi, mentok 8.5/10
+       - Jalan tanah / lumpur: cepat kotor berat hingga 10/10 Full Lumpur! */
     var kodeMd = (mdObj && mdObj.kode) || (typeof medan === 'string' ? medan : 'kota');
     var hujanSkrg = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S)) || S.cuaca === 'hujan';
-    var kotorPerKm = { tanah: 0.055, rusak: 0.022, bergelombang: 0.008, perbukitan: 0.003, pesisir: 0.003, mulus: 0.002, kota: 0.002, tol: 0.001 }[kodeMd] || 0.002;
+    var kotorPerKm = { tanah: 0.085, rusak: 0.036, bergelombang: 0.018, perbukitan: 0.0085, pesisir: 0.0085, mulus: 0.0065, kota: 0.0065, tol: 0.0045 }[kodeMd] || 0.0065;
+    var batasMedan = 4.8; /* aspal kering mentok berdebu 4.8/10 */
     var bonusInstan = 0;
     if (kodeMd === 'tanah') {
-      kotorPerKm *= hujanSkrg ? 1.45 : 1.0;
-      bonusInstan = hujanSkrg ? 0.35 : 0.18;
+      kotorPerKm *= hujanSkrg ? 1.85 : 1.0;
+      bonusInstan = hujanSkrg ? 0.25 : 0.10;
+      batasMedan = 10.0;
     } else if (kodeMd === 'rusak') {
-      kotorPerKm *= hujanSkrg ? 1.4 : 1.0;
-      bonusInstan = hujanSkrg ? 0.16 : 0.06;
+      kotorPerKm *= hujanSkrg ? 1.65 : 1.0;
+      bonusInstan = hujanSkrg ? 0.12 : 0.04;
+      batasMedan = hujanSkrg ? 9.2 : 7.0;
+    } else if (kodeMd === 'bergelombang') {
+      kotorPerKm *= hujanSkrg ? 1.50 : 1.0;
+      batasMedan = hujanSkrg ? 8.0 : 5.8;
     } else if (hujanSkrg) {
-      kotorPerKm = mode === 'motor' ? 0.028 : 0.018;
-      bonusInstan = mode === 'motor' ? 0.14 : 0.07;
+      kotorPerKm = mode === 'motor' ? 0.032 : 0.022;
+      bonusInstan = mode === 'motor' ? 0.06 : 0.03;
+      batasMedan = 7.2;
     }
-    var tambahKtr = km * kotorPerKm + bonusInstan;
-    if (tambahKtr > 0) {
-      k.kotor = Math.min(10, Math.round(((k.kotor || 0) + tambahKtr) * 100) / 100);
-      if (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || k.kotor >= 7.5) k.jenisKotor = 'lumpur';
+    var tambahKtr = (km * kotorPerKm + bonusInstan) * fPelindung;
+    var curKtr = k.kotor || 0;
+    if (tambahKtr > 0 && curKtr < batasMedan) {
+      var baruKtr = Math.min(batasMedan, Math.min(10, Math.round((curKtr + tambahKtr) * 100) / 100));
+      k.kotor = baruKtr;
+      if (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg)) k.jenisKotor = 'lumpur';
       else if (hujanSkrg) k.jenisKotor = k.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan';
       else if (!k.jenisKotor) k.jenisKotor = 'debu';
       /* Ikut kotori truk distributor bila sedang dinas truk di jalan kotor/hujan */
       if (mode !== 'truk' && S.distrib && S.distrib.truk && S.transit && S.transit.ke === 'distrib') {
         var tk = S.distrib.truk;
-        tk.kotor = Math.min(10, Math.round(((tk.kotor || 0) + tambahKtr * 1.1) * 100) / 100);
-        tk.jenisKotor = (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || tk.kotor >= 7.5) ? 'lumpur' : (hujanSkrg ? 'hujan' : (tk.jenisKotor || 'debu'));
+        if ((tk.kotor || 0) < batasMedan) {
+          tk.kotor = Math.min(batasMedan, Math.min(10, Math.round(((tk.kotor || 0) + tambahKtr * 1.1) * 100) / 100));
+          tk.jenisKotor = (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg)) ? 'lumpur' : (hujanSkrg ? (tk.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan') : (tk.jenisKotor || 'debu'));
+        }
       }
     }
-    k.suspensi = Math.max(0, Math.round(((k.suspensi == null ? 100 : k.suspensi) - km * 0.0045 * faktorLubang * (adaShockModif ? 0.45 : 1)) * 10) / 10);
-    k.aki = Math.max(0, Math.round(((k.aki == null ? 100 : k.aki) - km * 0.002) * 10) / 10);
-    k.rem = Math.max(0, Math.round(((k.rem == null ? 100 : k.rem) - km * 0.004 * Math.min(1.5, faktorLubang)) * 10) / 10);
-    k.lampu = Math.max(0, Math.round(((k.lampu == null ? 100 : k.lampu) - km * 0.0015) * 10) / 10);
+    k.suspensi = Math.max(0, Math.round(((k.suspensi == null ? 100 : k.suspensi) - km * 0.0045 * faktorLubang * (adaShockModif ? 0.45 : 1) * fSuspUpg) * 10) / 10);
+    k.aki = Math.max(0, Math.round(((k.aki == null ? 100 : k.aki) - km * 0.002 * fAwetUpg) * 10) / 10);
+    k.rem = Math.max(0, Math.round(((k.rem == null ? 100 : k.rem) - km * 0.004 * Math.min(1.5, faktorLubang) * fRemUpg) * 10) / 10);
+    k.lampu = Math.max(0, Math.round(((k.lampu == null ? 100 : k.lampu) - km * 0.0015 * fAwetUpg) * 10) / 10);
     /* P152: suspensi di bawah 40% menguras stamina tiap perjalanan; rem & lampu lemah menurunkan rating ojol */
     if (k.suspensi < 40) S.diri.stamina = batasS(S, S.diri.stamina - Math.round((40 - k.suspensi) * 0.1 * 10) / 10);
     if (S.ojek && k.lampu < 30 && ((S.menit % 1440) >= 1140 || (S.menit % 1440) < 360)) S.ojek.rating = Math.max(1, Math.round(((S.ojek.rating || 4.85) - 0.02) * 100) / 100);

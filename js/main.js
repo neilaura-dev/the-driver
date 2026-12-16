@@ -3711,7 +3711,7 @@
       }), String(S.mobilAktif || 0));
     }
     var cDisewakan = MOBIL.disewakan && MOBIL.disewakan(S);
-    var pj = MOBIL.tagihanPajak(S), svm = N.rawatMobil.servisKm - (c.km - c.kmServis), banKmC = N.rawatMobil.banKm || 90000, sisaBanC = banKmC - (c.km - (c.kmBan || 0)), cEv = c.bbm === 'listrik';
+    var pj = MOBIL.tagihanPajak(S), intSrvM = (MOBIL.intervalServis ? MOBIL.intervalServis(c) : N.rawatMobil.servisKm), svm = intSrvM - (c.km - c.kmServis), banKmC = N.rawatMobil.banKm || 90000, sisaBanC = banKmC - (c.km - (c.kmBan || 0)), cEv = c.bbm === 'listrik';
     var lamaC = Math.max(0, S.hari - (c.dibeli == null ? S.hari : c.dibeli));
     var prevMblGarasi = (ADEGAN && ADEGAN.svgMobil) ? ('<div style="background:linear-gradient(180deg,rgba(15,23,42,.08),rgba(15,23,42,.18));border-radius:12px;padding:6px 10px;margin-bottom:8px">' + ADEGAN.svgMobil(c.id, c.bentuk, c.warnaCat) + '</div>') : '';
     html += prevMblGarasi + '<div class="saldo-besar"><small>' + esc(c.nama) + ' · ' + (cEv ? 'Listrik EV' : N.bbm.nama[c.bbm]) + (cDisewakan ? ' · 🔑 DISEWAKAN' : '') + '</small><b>' + (c.isi * c.tangki).toFixed(cEv ? 1 : 0) + ' / ' + c.tangki + (cEv ? ' kWh' : ' L') + '</b>' + persenBar(c.isi * 100) + '</div>' +
@@ -3721,7 +3721,7 @@
       '<div class="stat-box"><small>Total Penghasilan</small><b>' + rupiahPendek(c.totalHasil || 0) + '</b></div>' +
       '<div class="stat-box"><small>Top Speed · Kursi</small><b>' + (RUTE.vmaxKendaraan ? RUTE.vmaxKendaraan(S, 'mobil') : 170) + ' km/j · ' + (MOBIL.pikap(S) ? 'Pikap' : TRAVEL.kursi(S, c) + ' pnp') + '</b></div>' +
       '<div class="stat-box"><small>Nilai Jual · Pajak</small><b>' + (c.kredit ? 'Kredit' : rupiahPendek(MOTOR.nilaiJual(S, c))) + ' · ' + (pj ? 'Jatuh tempo!' : (c.pajakTempo - S.hari) + ' hr') + '</b></div></div>' +
-      barRawat('Servis', svm, N.rawatMobil.servisKm) + barRawat('4 Ban' + (c.merekBan ? ' (' + c.merekBan.split(' ')[0] + ')' : ''), sisaBanC, c.awetBan || banKmC) +
+      barRawat('Servis', svm, intSrvM) + barRawat('4 Ban' + (c.merekBan ? ' (' + c.merekBan.split(' ')[0] + ')' : ''), sisaBanC, c.awetBan || banKmC) +
       (c.mogokAir ? '<div class="isbat peringatan" style="margin:6px 0">🌊 MOBIL MOGOK KENA BANJIR (Water Hammer)! Kuras mesin & ganti oli agar bisa dipakai lagi.<div class="chip-baris" style="margin-top:5px"><button type="button" class="chip-tombol pilih" data-aksi="kurasAir:mobil">🔧 Kuras Mesin Banjir (Rp1,45jt)</button></div></div>' : '') +
       (c.kredit ? '<p class="catatan">💳 Cicilan ' + rupiah(c.kredit.angsuran) + '/bln (tgl ' + c.kredit.tempo + ', sisa ' + c.kredit.sisa + ' bln' + (c.kredit.tunggakan ? ', nunggak ' + rupiah(c.kredit.tunggakan) : '') + ').</p>' : '') +
       '<div class="grid-2" style="margin-top:8px">' +
@@ -3739,11 +3739,20 @@
       (HIDUP ? '<details class="kartu-lipat"><summary>🛞 Ganti 4 Ban Brand Asli (GT Radial, Achilles, Dunlop, Bridgestone, Michelin)</summary><div class="grid-2">' + HIDUP.BAN_MOBIL.map(function (b) {
         return '<div class="kartu-item"><div><span class="ki-tag">' + esc(b.merek) + ' · ' + (b.awet / 1000) + 'rb km</span><b>' + esc(b.nama) + '</b><small>' + esc(b.ket) + '</small><div class="ki-harga">' + rupiah(b.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="gantiBanMerek:mobil|' + b.id + '">Pasang</button></div></div>';
       }).join('') + '</div></details>' : '') +
-      '<details class="kartu-lipat"><summary>🔧 Upgrade Mesin, Tangki & Efisiensi (' + esc(c.nama) + ')</summary><ul class="daftar belanja">' +
-      ['mesin', 'tangki', 'efisiensi'].map(function (uj) {
+      '<details class="kartu-lipat"><summary>🔧 Upgrade Mobil Lengkap — 10 Kategori · Maks Lv 5 (' + esc(c.nama) + ')</summary><ul class="daftar belanja">' +
+      (MOBIL.UPGRADE_URUTAN || Object.keys(MOBIL.UPGRADE_INFO)).map(function (uj) {
         var uInfo = MOBIL.UPGRADE_INFO[uj], uLvl = (c.upg && c.upg[uj]) || 0, maksU = MOBIL.UPGRADE_MAKS || 5, biayaU = MOBIL.biayaUpgrade(c, uj);
-        var statSkrg = uj === 'mesin' ? ((RUTE.vmaxKendaraan ? RUTE.vmaxKendaraan(S, 'mobil') : 170) + ' km/j') : uj === 'tangki' ? (c.tangki + (cEv ? ' kWh' : ' L')) : (c.kml + (cEv ? ' km/kWh' : ' km/L'));
-        return '<li><span><b>' + esc(uInfo.nama) + ' (Lv ' + uLvl + '/' + maksU + ')</b><small>' + statSkrg + '</small>' + (uLvl < maksU ? '<small class="harga">' + rupiah(biayaU) + '</small>' : '<small class="harga">MAX ✓</small>') + '</span>' +
+        var statSkrg = uj === 'mesin' ? ('Top speed ' + (RUTE.vmaxKendaraan ? RUTE.vmaxKendaraan(S, 'mobil') : 170) + ' km/j')
+          : uj === 'tangki' ? ('Kapasitas ' + c.tangki + (cEv ? ' kWh' : ' L'))
+          : uj === 'efisiensi' ? ('Konsumsi ' + c.kml + (cEv ? ' km/kWh' : ' km/L'))
+          : uj === 'suspensi' ? ('Jalan rusak +' + (uLvl * 8) + '% · Aus −' + (uLvl * 14) + '%')
+          : uj === 'rem' ? ('Aus rem −' + (uLvl * 14) + '% · Risiko insiden −' + (uLvl * 14) + '%')
+          : uj === 'ac' ? ('Beban BBM AC −' + (uLvl * 12) + '% · Nyaman +' + (uLvl * 0.05).toFixed(2))
+          : uj === 'interior' ? ('Rating +' + (uLvl * 0.07).toFixed(2) + ' · Bonus Tip +' + (uLvl * 4) + '%')
+          : uj === 'pelindung' ? ('Tahan kotor −' + (uLvl * 14) + '% laju debu/lumpur')
+          : uj === 'bagasi' ? ('Bagasi ' + (MOBIL.kenMaksMobil ? MOBIL.kenMaksMobil(c) : 12) + ' ken (' + ((MOBIL.kenMaksMobil ? MOBIL.kenMaksMobil(c) : 12) * 20) + ' L)')
+          : ('Interval servis ' + Math.round((MOBIL.intervalServis ? MOBIL.intervalServis(c) : 25000) / 1000) + 'rb km · Aki/Lampu −' + (uLvl * 12) + '%');
+        return '<li><span><b>' + (uInfo.ikon || '🔧') + ' ' + esc(uInfo.nama) + ' (Lv ' + uLvl + '/' + maksU + ')</b><small>' + esc(statSkrg) + ' · ' + esc(uInfo.ket) + '</small>' + (uLvl < maksU ? '<small class="harga">' + rupiah(biayaU) + '</small>' : '<small class="harga">MAX Lv ' + maksU + ' ✓</small>') + '</span>' +
           '<span>' + (uLvl < maksU ? '<button type="button" class="chip-tombol pilih" data-aksi="upgradeMobil:' + uj + '">Lv ' + (uLvl + 1) + '</button>' : '<small><b>MAX</b></small>') + '</span></li>';
       }).join('') + '</ul></details>' +
       (EKO ? '<details class="kartu-lipat"><summary>🔩 Modifikasi Shockbreaker, BILED & Custom Warna' + (c.warnaNama ? ' (' + esc(c.warnaNama) + ')' : '') + '</summary><div class="grid-2">' +
@@ -3762,7 +3771,7 @@
         '<details class="kartu-lipat"><summary>⚡ Order Instan Singkat</summary><div class="grid-2">' + (N.bisnisMobil.angkutan || []).map(function (ag) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ag.km + ' km · ' + ag.jam + 'j</span></div><b>' + esc(ag.nama) + '</b><div class="ki-harga">' + rupiahPendek(ag.bayar) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="angkutan:' + ag.id + '">Ambil</button></div></div>';
         }).join('') + '</div></details>' + (!FOKUS_GOJEK_GRAB_JAWA && FITUR_TAMPIL('ekspedisi') ? htmlEkspedisi() : '') :
-        '<div class="catatan" style="margin:6px 0 4px">🚗 Kelas: <b>' + esc((RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(c).label : 'Reguler')) + '</b> (Tarif ×' + (RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(c).pengali : 1) + ') · Shock ' + Math.round(c.suspensi == null ? 100 : c.suspensi) + '%' + (c.modif && (c.modif.shock || c.modif.shockbreaker || c.modif.suspensi) ? ' 🛞Upgrade' : '') + ' · ' + ((c.kotor || 0) >= 65 ? '⚠️ Kotor' : '✨ Bersih') + '</div>' +
+        '<div class="catatan" style="margin:6px 0 4px">🚗 Kelas: <b>' + esc((RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(c).label : 'Reguler')) + '</b> (Tarif ×' + (RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(c).pengali : 1) + ') · Shock ' + Math.round(c.suspensi == null ? 100 : c.suspensi) + '%' + (c.modif && (c.modif.shock || c.modif.shockbreaker || c.modif.suspensi) ? ' 🛞Upgrade' : '') + ' · ' + ((c.kotor || 0) >= 5 ? ('⚠️ ' + esc(REAL && REAL.labelKotor ? REAL.labelKotor(c.kotor) : 'Kotor')) : (c.kotor >= 2 ? ('🌫️ ' + esc(REAL && REAL.labelKotor ? REAL.labelKotor(c.kotor) : 'Berdebu')) : '✨ Bersih')) + '</div>' +
         '<div class="chip-baris" style="margin-top:4px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button><button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button></div>');
     if (!FOKUS_GOJEK_GRAB_JAWA && FITUR_TAMPIL('ekspedisi') && !MOBIL.pikap(S) && window.KK_EKSPEDISI && window.KK_EKSPEDISI.pikapList(S).length) html += '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>' + htmlSupirEks();
     return html;
@@ -19939,7 +19948,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=114').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=115').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }

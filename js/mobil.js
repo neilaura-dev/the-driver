@@ -16,16 +16,28 @@
     if (S.mobilAktif == null || S.mobilAktif < 0 || S.mobilAktif >= S.armadaMobil.length) S.mobilAktif = 0;
     S.mobil = S.armadaMobil[S.mobilAktif];
   }
-  var UPGRADE_MAKS = 3;
+  var UPGRADE_MAKS = 5;
+  var UPGRADE_URUTAN = ['mesin', 'tangki', 'efisiensi', 'suspensi', 'rem', 'ac', 'interior', 'pelindung', 'bagasi', 'mesin_awet'];
   var UPGRADE_INFO = {
-    mesin: { nama: 'Mesin & Performa', ket: '+12 km/j top speed & tarikan lebih halus tiap level', persenHarga: 0.025, naikHarga: 0.018, minHarga: 3500000 },
-    tangki: { nama: 'Tangki BBM / Baterai EV', ket: '+15% kapasitas tangki/baterai tiap level', persenHarga: 0.018, naikHarga: 0.013, minHarga: 2500000 },
-    efisiensi: { nama: 'Efisiensi / Tune-Up Eco', ket: '+12% lebih irit km/liter (atau km/kWh) tiap level', persenHarga: 0.020, naikHarga: 0.015, minHarga: 2800000 }
+    mesin:      { ikon: '⚡', nama: 'Mesin & Remap ECU',         ket: '+12 km/j top speed & akselerasi lebih responsif tiap level',                  persenHarga: 0.025, naikHarga: 0.018, minHarga: 3500000 },
+    tangki:     { ikon: '⛽', nama: 'Tangki BBM / Baterai EV',    ket: '+15% kapasitas tangki/baterai tiap level',                                    persenHarga: 0.018, naikHarga: 0.013, minHarga: 2500000 },
+    efisiensi:  { ikon: '🌿', nama: 'Efisiensi / Tune-Up Eco',   ket: '+12% lebih irit km/liter (atau km/kWh) tiap level',                           persenHarga: 0.020, naikHarga: 0.015, minHarga: 2800000 },
+    suspensi:   { ikon: '🛞', nama: 'Suspensi & Kaki-Kaki Pro',  ket: '+8% kecepatan aman di jalan rusak/tanah & −14% aus suspensi tiap level',      persenHarga: 0.019, naikHarga: 0.014, minHarga: 2600000 },
+    rem:        { ikon: '🛑', nama: 'Rem Big Brake Kit',         ket: '−14% aus kampas rem, +4% stabil hujan/tikungan & −14% risiko insiden/level',  persenHarga: 0.017, naikHarga: 0.012, minHarga: 2200000 },
+    ac:         { ikon: '❄️', nama: 'AC & Insulasi Kabin',       ket: '−12% beban BBM AC/Heater & +0.05 kenyamanan suhu kabin tiap level',           persenHarga: 0.015, naikHarga: 0.011, minHarga: 2000000 },
+    interior:   { ikon: '🛋️', nama: 'Interior & Peredam Kabin',  ket: '+0.07 rating kenyamanan penumpang & +4% bonus tip Travel/GoCar tiap level',   persenHarga: 0.022, naikHarga: 0.016, minHarga: 3000000 },
+    pelindung:  { ikon: '✨', nama: 'Nano Ceramic Coating',      ket: '−14% laju kotor debu/hujan/lumpur & kilap cat tahan lama tiap level',         persenHarga: 0.014, naikHarga: 0.010, minHarga: 1800000 },
+    bagasi:     { ikon: '🧳', nama: 'Roof Box & Bagasi Ekstra',  ket: '+2 slot ken BBM bagasi (+40 L) tiap level (maks 22 ken / 440 L)',             persenHarga: 0.016, naikHarga: 0.012, minHarga: 2100000 },
+    mesin_awet: { ikon: '🔩', nama: 'Pendingin & Ketahanan',     ket: '+20% interval servis berkala & −12% aus aki/lampu tiap level',                persenHarga: 0.018, naikHarga: 0.013, minHarga: 2400000 }
   };
   function normMobil(c) {
     if (!c || !c.id) return;
     var ref = model(c.id);
-    if (!c.upg) c.upg = { mesin: 0, tangki: 0, efisiensi: 0 };
+    if (!c.upg || typeof c.upg !== 'object') c.upg = {};
+    UPGRADE_URUTAN.forEach(function (uk) {
+      if (typeof c.upg[uk] !== 'number' || isNaN(c.upg[uk])) c.upg[uk] = 0;
+      c.upg[uk] = Math.max(0, Math.min(UPGRADE_MAKS, Math.round(c.upg[uk])));
+    });
     if (ref && ref.bbm === 'listrik' && c.bbm !== 'listrik') {
       c.bbm = 'listrik'; c.ngelitik = false;
     }
@@ -449,7 +461,11 @@
     if (!bayarRawat(S, t, 'Pajak tahunan ' + m.nama + ' (PKB + SWDKLLJ)', { tanpaIndeks: true })) return 'Saldo tidak cukup untuk bayar pajak ' + m.nama + '.';
     m.pajakTempo += 365; m.dendaPajak = 0; return true;
   }
-  function telatServis(S) { var m = S.mobil; return m ? Math.max(0, m.km - m.kmServis - R.servisKm) : 0; }
+  function intervalServis(m) {
+    var lvAw = (m && m.upg && m.upg.mesin_awet) || 0;
+    return Math.round((R.servisKm || 25000) * (1 + lvAw * 0.20));
+  }
+  function telatServis(S) { var m = S.mobil; return m ? Math.max(0, m.km - m.kmServis - intervalServis(m)) : 0; }
   function telatBan(S) { var m = S.mobil; return m ? Math.max(0, m.km - (m.kmBan || 0) - (R.banKm || 90000)) : 0; }
   function hargaBan(m) {
     if (!m) return 4200000;
@@ -460,13 +476,18 @@
     return gantiBanTerpilih(S, ['fl', 'fr', 'rl', 'rr'], 'bridgestone', false);
   }
 
-  /* ---------- P669: Stok Ken / Jerigen BBM Bagasi (1 ken = 20 L, maks 12 ken = 240 L) ---------- */
+  /* ---------- P669 + P674: Stok Ken / Jerigen BBM Bagasi (1 ken = 20 L, dasar 12 ken +2 ken/lv Roof Box & Bagasi Ekstra) ---------- */
   var KEN_LITER = 20, KEN_MAKS = 12;
+  function kenMaksMobil(m) {
+    var lvBg = (m && m.upg && m.upg.bagasi) || 0;
+    return KEN_MAKS + lvBg * 2;
+  }
   function siapkanKen(m) {
     if (!m) return null;
     if (!m.kenBbm || typeof m.kenBbm !== 'object') m.kenBbm = { liter: 0, jenis: m.bbm || 'pertalite' };
     if (typeof m.kenBbm.liter !== 'number' || isNaN(m.kenBbm.liter)) m.kenBbm.liter = 0;
-    m.kenBbm.liter = Math.max(0, Math.min(KEN_LITER * KEN_MAKS, Math.round(m.kenBbm.liter * 10) / 10));
+    var maksK = kenMaksMobil(m);
+    m.kenBbm.liter = Math.max(0, Math.min(KEN_LITER * maksK, Math.round(m.kenBbm.liter * 10) / 10));
     if (!m.kenBbm.jenis) m.kenBbm.jenis = m.bbm || 'pertalite';
     return m.kenBbm;
   }
@@ -477,13 +498,14 @@
     var k = siapkanKen(m);
     var jenis = m.bbm || k.jenis || 'pertalite';
     var inf = M().hargaBbmAsing ? M().hargaBbmAsing(S, jenis) : { asing: false, mata: 'IDR', hargaLokal: M().hargaBbm(S, jenis), hargaRp: M().hargaBbm(S, jenis), labelJenis: N.bbm.nama[jenis] || jenis };
-    var maksL = KEN_LITER * KEN_MAKS;
+    var maksK = kenMaksMobil(m);
+    var maksL = KEN_LITER * maksK;
     var sisaRuangL = Math.max(0, Math.round((maksL - k.liter) * 10) / 10);
     var ruangKen = Math.floor(sisaRuangL / KEN_LITER);
     var harga1Ken = inf.asing ? Math.round(KEN_LITER * inf.hargaRp) : Math.round(KEN_LITER * inf.hargaRp / 100) * 100;
     return {
       ev: ev, liter: k.liter, maksLiter: maksL, kenTerisi: Math.round((k.liter / KEN_LITER) * 10) / 10,
-      kenPenuh: Math.floor(k.liter / KEN_LITER), kenMaks: KEN_MAKS, ruangKen: ruangKen, sisaRuangL: sisaRuangL,
+      kenPenuh: Math.floor(k.liter / KEN_LITER), kenMaks: maksK, ruangKen: ruangKen, sisaRuangL: sisaRuangL,
       jenis: k.jenis || jenis, namaJenis: inf.labelJenis || N.bbm.nama[jenis] || jenis,
       harga1Ken: harga1Ken, asing: !!inf.asing, mata: inf.mata || 'IDR', hargaLokal1Ken: inf.asing ? Math.round(KEN_LITER * inf.hargaLokal * 100) / 100 : harga1Ken
     };
@@ -493,9 +515,10 @@
     if (m.bbm === 'listrik') return 'Mobil listrik tidak memakai jerigen BBM.';
     var k = siapkanKen(m);
     var jenis = jenisOpt || m.bbm || 'pertalite';
-    var maksL = KEN_LITER * KEN_MAKS;
+    var maksK = kenMaksMobil(m);
+    var maksL = KEN_LITER * maksK;
     var ruangL = Math.max(0, Math.round((maksL - k.liter) * 10) / 10);
-    if (ruangL < 1) return 'Bagasi ken BBM sudah penuh (12/12 ken · 240 L).';
+    if (ruangL < 1) return 'Bagasi ken BBM sudah penuh (' + maksK + '/' + maksK + ' ken · ' + maksL + ' L).';
     var literBeli = jmlKen === 'penuh' ? ruangL : Math.min(ruangL, Math.max(1, +jmlKen || 1) * KEN_LITER);
     var inf = M().hargaBbmAsing ? M().hargaBbmAsing(S, jenis) : { asing: false, mata: 'IDR', hargaLokal: M().hargaBbm(S, jenis), hargaRp: M().hargaBbm(S, jenis), labelJenis: N.bbm.nama[jenis] || jenis };
     var biaya = inf.asing ? Math.round(literBeli * inf.hargaRp) : Math.round(literBeli * inf.hargaRp / 100) * 100;
@@ -733,7 +756,7 @@
   }
 
   g.KK_MOBIL = { siapkan: siapkan, pilihAktif: pilihAktif, jumlah: jumlah, punya: punya, disewakan: disewakan, siapPakai: siapPakai, pikap: pikap, kapasitasPenumpang: kapasitasPenumpang, daftarCar: daftarCar, ambilOrderCar: ambilOrderCar, ruteTravel: ruteTravel, jalanTravel: jalanTravel, jalanAngkutan: jalanAngkutan, model: model, beliTunai: beliTunai, beliKredit: beliKredit, beliBekas: beliBekas, bekasBaru: bekasBaru, hitungKredit: hitungKredit, jual: jual, bayarCicilan: bayarCicilan, lunasi: lunasi,
-    UPGRADE_MAKS: UPGRADE_MAKS, UPGRADE_INFO: UPGRADE_INFO, biayaUpgrade: biayaUpgrade, upgrade: upgrade,
+    UPGRADE_MAKS: UPGRADE_MAKS, UPGRADE_URUTAN: UPGRADE_URUTAN, UPGRADE_INFO: UPGRADE_INFO, biayaUpgrade: biayaUpgrade, upgrade: upgrade, intervalServis: intervalServis, kenMaksMobil: kenMaksMobil,
     isiBensin: isiBensin, servis: servis, tagihanPajak: tagihanPajak, bayarPajak: bayarPajak, telatServis: telatServis, telatBan: telatBan, hargaBan: hargaBan, gantiBan: gantiBan,
     KEN_LITER: KEN_LITER, KEN_MAKS: KEN_MAKS, siapkanKen: siapkanKen, infoKen: infoKen, beliKen: beliKen, tuangKen: tuangKen,
     POSISI_BAN: POSISI_BAN, BRAND_BAN: BRAND_BAN, hargaSatuBan: hargaSatuBan, siapkanBan: siapkanBan, infoBan: infoBan, tambalBan: tambalBan, gantiBanTerpilih: gantiBanTerpilih,
