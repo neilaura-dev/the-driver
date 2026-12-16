@@ -1005,7 +1005,20 @@
       var lok = window.KK_LN.dariRupiah(S, rpVal, infoUangHud);
       return fmtHudUangLokal(lok, infoUangHud);
     }
-    if ($('h-dompet')) setTeks($('h-dompet'), String(infoUangHud.asing ? fmtHudUangLokal(infoUangHud.saldo || 0, infoUangHud) : rupiahPendek(UANG.dompet(S))));
+    if ($('h-dompet')) {
+      var hudDomNeg = S.hudDompetNeg || null;
+      if (hudDomNeg === 'id') {
+        setTeks($('h-dompet'), String(rupiahPendek(UANG.dompet(S))));
+        if ($('h-dompet-nama')) setTeks($('h-dompet-nama'), 'Dompet');
+      } else if (hudDomNeg && window.KK_LN && window.KK_LN.infoMataUang) {
+        var imDomH = window.KK_LN.infoMataUang(S, hudDomNeg);
+        setTeks($('h-dompet'), String(fmtHudUangLokal(imDomH.saldo || 0, imDomH)));
+        if ($('h-dompet-nama')) setTeks($('h-dompet-nama'), 'Dompet ' + imDomH.mata);
+      } else {
+        setTeks($('h-dompet'), String(infoUangHud.asing ? fmtHudUangLokal(infoUangHud.saldo || 0, infoUangHud) : rupiahPendek(UANG.dompet(S))));
+        if ($('h-dompet-nama')) setTeks($('h-dompet-nama'), infoUangHud.asing ? ('Dompet ' + infoUangHud.mata) : 'Dompet');
+      }
+    }
     var oprHud = (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : null;
     var tampilOjolHud = oprHud != null || !!(S.ojek && S.ojek.online && (S.ojek.mode === 'motor' || S.ojek.mode === 'mobil'));
     if ($('h-ojol-nama')) setTeks($('h-ojol-nama'), String(oprHud != null ? 'Operasional' : 'Ojol'));
@@ -1015,13 +1028,38 @@
     }
     setTeks($('h-merchant'), String(fmtHudRpAtauAsing(UANG.merchantTotal(S))));
     if (UANG && UANG.sinkronRekeningIndo) UANG.sinkronRekeningIndo(S);
-    var bankLnHud = (infoUangHud && infoUangHud.asing && window.KK_LN && window.KK_LN.bankLnAktif) ? window.KK_LN.bankLnAktif(S, infoUangHud.neg) : null;
-    if (bankLnHud && bankLnHud.buka) {
-      setTeks($('h-bank'), String(fmtHudUangLokal(bankLnHud.saldo || 0, infoUangHud)));
-      setTeks($('h-bank-nama'), String(bankLnHud.singkat || bankLnHud.nama));
-    } else {
-      setTeks($('h-bank'), String(rupiahPendek(S.bank.saldo)));
-      setTeks($('h-bank-nama'), String(UANG.bankIni(S).nama));
+    /* P669: HUD Bank kanan atas mendukung pilihan bank kustom (Bank Indonesia maupun Bank Dunia manapun) */
+    var hudBkPin = S.hudBank && S.hudBank.id ? S.hudBank : null;
+    var bankDitampil = false;
+    if (hudBkPin) {
+      if (hudBkPin.neg === 'id') {
+        var listBIdH = UANG.daftarBankIndo ? UANG.daftarBankIndo(S) : [];
+        var bkIdH = listBIdH.filter(function (x) { return x.id === hudBkPin.id; })[0];
+        if (bkIdH) {
+          setTeks($('h-bank'), String(rupiahPendek(bkIdH.saldo || 0)));
+          setTeks($('h-bank-nama'), String(bkIdH.nama));
+          bankDitampil = true;
+        }
+      } else if (window.KK_LN && window.KK_LN.daftarRekeningBankNegara) {
+        var imBkH = window.KK_LN.infoMataUang(S, hudBkPin.neg);
+        var listBLnH = window.KK_LN.daftarRekeningBankNegara(S, hudBkPin.neg);
+        var bkLnH = listBLnH.filter(function (x) { return x.id === hudBkPin.id; })[0];
+        if (bkLnH) {
+          setTeks($('h-bank'), String(fmtHudUangLokal(bkLnH.saldo || 0, imBkH)));
+          setTeks($('h-bank-nama'), String(bkLnH.singkat || bkLnH.nama));
+          bankDitampil = true;
+        }
+      }
+    }
+    if (!bankDitampil) {
+      var bankLnHud = (infoUangHud && infoUangHud.asing && window.KK_LN && window.KK_LN.bankLnAktif) ? window.KK_LN.bankLnAktif(S, infoUangHud.neg) : null;
+      if (bankLnHud && bankLnHud.buka) {
+        setTeks($('h-bank'), String(fmtHudUangLokal(bankLnHud.saldo || 0, infoUangHud)));
+        setTeks($('h-bank-nama'), String(bankLnHud.singkat || bankLnHud.nama));
+      } else {
+        setTeks($('h-bank'), String(rupiahPendek(S.bank.saldo)));
+        setTeks($('h-bank-nama'), String(UANG.bankIni(S).nama));
+      }
     }
     setTeks($('h-merchant-nama'), String(Object.keys(S.merchants).length > 1 ? 'QRIS' : qrisIni().nama));
     setTeks($('h-antre'), String(JUAL.antre().length));
@@ -2231,8 +2269,9 @@
       '</div>' +
       '<h3 class="subjudul">🏛️ Daftar 5 Bank Asli (Simpan Saldo di Banyak Bank)</h3>' +
       '<div class="grid-2" style="gap:6px;margin-bottom:8px">' + dafRek.map(function (bn) {
-        return '<div class="kartu-item" style="padding:7px 9px"><div><span class="ki-tag' + (bn.aktif ? ' milik' : '') + '">' + (bn.aktif ? 'Aktif ✓' : esc(imNeg.mata)) + '</span><b style="font-size:12px">' + esc(bn.nama) + '</b><small>Saldo: <b>' + esc(formatUangLokal(bn.saldo || 0, imNeg)) + '</b></small></div>' +
-          '<div class="ki-aksi"><button type="button" class="chip-tombol' + (bn.aktif ? ' pilih' : '') + '" data-aksi="pilihBankLnPop:' + esc(negSel + '|' + bn.id) + '">' + (bn.aktif ? 'Aktif' : 'Pilih / Buka') + '</button></div></div>';
+        var isPinHud = !!(S.hudBank && S.hudBank.neg === negSel && S.hudBank.id === bn.id);
+        return '<div class="kartu-item" style="padding:7px 9px"><div><span class="ki-tag' + (bn.aktif ? ' milik' : '') + '">' + (bn.aktif ? 'Aktif ✓' : esc(imNeg.mata)) + '</span>' + (isPinHud ? '<span class="ki-tag promo">📌 HUD</span>' : '') + '<b style="font-size:12px">' + esc(bn.nama) + '</b><small>Saldo: <b>' + esc(formatUangLokal(bn.saldo || 0, imNeg)) + '</b></small></div>' +
+          '<div class="ki-aksi" style="display:flex;gap:4px;flex-wrap:wrap"><button type="button" class="chip-tombol' + (bn.aktif ? ' pilih' : '') + '" data-aksi="pilihBankLnPop:' + esc(negSel + '|' + bn.id) + '">' + (bn.aktif ? 'Aktif' : 'Pilih') + '</button><button type="button" class="chip-tombol' + (isPinHud ? ' pilih' : '') + '" data-aksi="pinHudBank:' + esc(negSel + '|' + bn.id) + '">' + (isPinHud ? '📌 HUD ✓' : '📌 HUD') + '</button></div></div>';
       }).join('') + '</div>' +
       '<h3 class="subjudul">💱 Transfer &amp; Convert dari Bank Indonesia → ' + esc(bLn.singkat) + '</h3>' +
       '<div class="cat-strip" style="margin-bottom:6px">' + bankIndoList.map(function (bk) {
@@ -2284,7 +2323,7 @@
         : '<div class="saldo-besar"><small>🇮🇩 ' + esc(b.nama) + ' (Total RI: ' + rupiahPendek(totIndoB) + ')</small><b>' + rupiah(S.bank.saldo) + '</b></div>' +
           '<div class="saldo-besar" style="background:#5e35b1"><small>Tabungan Khusus ' + esc(b.nama) + ' (IDR)</small><b>' + rupiah(S.bank.tabunganGaji || 0) + '</b></div>') +
       '</div>' +
-      segTab('bankTab', [['tunai', '💵 Tunai'], ['dunia', '🌍 Bank & Valas'], ['tabungan', '🏦 Tabungan'], ['kredit', '💳 KK & KUR'], ['mutasi', '📜 Mutasi'], ['redeem', '🎁 Redeem']], tabB) + pesanApp();
+      segTab('bankTab', [['tunai', '💵 Tunai'], ['transfer', '🔁 Transfer'], ['dunia', '🌍 Valas & Dompet'], ['tabungan', '🏦 Tabungan'], ['kredit', '💳 KK & KUR'], ['mutasi', '📜 Mutasi'], ['redeem', '🎁 Redeem']], tabB) + pesanApp();
     var buatPilihBankBar = function () {
       var negOpsi = [];
       if (imAktB && imAktB.asing) negOpsi.push(imAktB.neg);
@@ -2306,15 +2345,77 @@
       var listUnit = negOper === 'id'
         ? (UANG.daftarBankIndo ? UANG.daftarBankIndo(S) : [{ id: b.id, nama: b.nama, saldo: S.bank.saldo }])
         : (LN && LN.daftarRekeningBankNegara ? LN.daftarRekeningBankNegara(S, negOper) : []);
+      var isHudPinNow = !!(S.hudBank && S.hudBank.neg === negOper && S.hudBank.id === bankUnitOper);
       var barBank = '<small style="display:block;margin-top:6px;font-weight:800;color:var(--tinta-pudar)">🏦 Pilih Bank Tujuan / Sumber:</small><div class="chip-baris" style="margin-top:4px">' +
         listUnit.map(function (bu) {
           var selB = bu.id === bankUnitOper;
           var salTks = negOper === 'id' ? rupiahPendek(bu.saldo || 0) : formatUangLokal(bu.saldo || 0, imOper);
           return '<button type="button" class="chip-tombol' + (selB ? ' pilih' : '') + '" data-aksi="bankOperUnit:' + esc(negOper) + '|' + esc(bu.id) + '">' + esc(bu.singkat || bu.nama) + ' (' + esc(salTks) + ')</button>';
-        }).join('') + '</div></div></div>';
+        }).join('') + '</div>' +
+        '<div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol' + (isHudPinNow ? ' pilih' : '') + '" data-aksi="pinHudBank:' + esc(negOper + '|' + (bankUnitOper || '')) + '">' + (isHudPinNow ? '📌 Ditampilkan di HUD Kanan Atas ✓' : '📌 Tampilkan Bank Ini di HUD Kanan Atas') + '</button>' +
+        (S.hudBank ? '<button type="button" class="chip-tombol" data-aksi="pinHudBank:auto">🔄 Auto HUD</button>' : '') + '</div></div></div>';
       return barNeg + barBank;
     };
-    if (tabB === 'tunai') {
+    if (tabB === 'transfer' && LN && LN.biayaTransferGlobal) {
+      /* P669: Transfer Antar Bank Seluruh Dunia (termasuk dari Dompet Multi-Valas) dengan Biaya Admin Asli */
+      var srcListG = [];
+      (UANG.daftarBankIndo ? UANG.daftarBankIndo(S) : [{ id: b.id, nama: b.nama, saldo: S.bank.saldo }]).forEach(function (bk) {
+        srcListG.push({ key: 'bank|id|' + bk.id, tipe: 'bank', neg: 'id', id: bk.id, label: '🇮🇩 ' + bk.nama + ' (' + rupiahPendek(bk.saldo || 0) + ')', saldo: bk.saldo || 0, mata: 'IDR' });
+      });
+      if (S.ln && S.ln.bankLn) {
+        Object.keys(S.ln.bankLn).forEach(function (nk) {
+          if (nk === 'id') return;
+          var imNk = LN.infoMataUang(S, nk);
+          (LN.daftarRekeningBankNegara ? LN.daftarRekeningBankNegara(S, nk) : []).forEach(function (rk) {
+            if ((rk.saldo || 0) > 0 || rk.aktif) {
+              srcListG.push({ key: 'bank|' + nk + '|' + rk.id, tipe: 'bank', neg: nk, id: rk.id, label: labelNegaraPeta(nk).split(' ')[0] + ' ' + rk.singkat + ' (' + formatUangLokal(rk.saldo || 0, imNk) + ')', saldo: rk.saldo || 0, mata: imNk.mata });
+            }
+          });
+        });
+      }
+      (LN.daftarDompetMultiValas ? LN.daftarDompetMultiValas(S) : []).forEach(function (dm) {
+        if ((dm.saldo || 0) > 0 || dm.neg === 'id') {
+          srcListG.push({ key: 'dompet|' + dm.neg + '|dompet', tipe: 'dompet', neg: dm.neg, id: 'dompet', label: '👛 Dompet ' + dm.mata + ' (' + (dm.neg === 'id' ? rupiahPendek(dm.saldo) : formatUangLokal(dm.saldo, dm)) + ')', saldo: dm.saldo || 0, mata: dm.mata });
+        }
+      });
+      var srcKeyG = (app.trfGSrc && srcListG.some(function (x) { return x.key === app.trfGSrc; })) ? app.trfGSrc : (srcListG[0] && srcListG[0].key) || ('bank|id|' + b.id);
+      app.trfGSrc = srcKeyG;
+      var srcObjG = srcListG.filter(function (x) { return x.key === srcKeyG; })[0] || srcListG[0];
+      var semuaNegTrf = ['id'].concat(Object.keys(LN.NEGARA || {}).filter(function (k) { return k !== 'id'; }));
+      var dstNegG = (app.trfGDstNeg && semuaNegTrf.indexOf(app.trfGDstNeg) >= 0) ? app.trfGDstNeg : 'id';
+      app.trfGDstNeg = dstNegG;
+      var dstBanksG = dstNegG === 'id'
+        ? (UANG.daftarBankIndo ? UANG.daftarBankIndo(S) : N.bank)
+        : (LN.daftarBankNegara ? LN.daftarBankNegara(dstNegG) : []);
+      var dstBankIdG = (app.trfGDstBank && dstBanksG.some(function (x) { return x.id === app.trfGDstBank; })) ? app.trfGDstBank : (dstBanksG[0] ? dstBanksG[0].id : '');
+      app.trfGDstBank = dstBankIdG;
+      var contohNomG = srcObjG.neg === 'id' ? 1000000 : (srcObjG.mata === 'JPY' || srcObjG.mata === 'KRW' ? 10000 : 100);
+      var estPrevG = LN.biayaTransferGlobal(S, srcObjG.neg, srcObjG.id, dstNegG, dstBankIdG, contohNomG);
+      var feeInfoTeks = estPrevG.jaringan + ' · Admin ' + (estPrevG.feeRp > 0 ? rupiah(estPrevG.feeRp) : 'Gratis') + (estPrevG.spreadRp > 0 ? ' + FX 1,25%' : '');
+      var preNomTrf = srcObjG.neg === 'id' ? [100000, 500000, 1000000, 5000000, 10000000] : nominalPresetLokal(estPrevG.imSrc).filter(function (x) { return x !== 'semua'; });
+      html += '<div class="kartu-item" style="margin-bottom:8px;padding:9px 11px"><div style="width:100%">' +
+        '<span class="ki-tag promo">Seluruh Bank Dunia · Tanpa Harus di Negara Tsb</span>' +
+        '<b>🔁 Transfer Antar Bank Global &amp; Dompet Multi-Valas</b>' +
+        '<small style="display:block;margin:4px 0 3px;font-weight:800">1. Sumber Dana (Bank atau Dompet Mata Uang):</small>' +
+        '<select id="in-trfg-src" class="input-teks" data-aksi-change="trfGSetSrc" style="margin-bottom:6px">' +
+        srcListG.map(function (x) { return '<option value="' + esc(x.key) + '"' + (x.key === srcKeyG ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select>' +
+        '<small style="display:block;margin:4px 0 3px;font-weight:800">2. Negara Tujuan Transfer (' + semuaNegTrf.length + ' Negara):</small>' +
+        '<select id="in-trfg-dstneg" class="input-teks" data-aksi-change="trfGSetDstNeg" style="margin-bottom:6px">' +
+        semuaNegTrf.map(function (nk) {
+          var imT = nk === 'id' ? { mata: 'IDR' } : LN.infoMataUang(S, nk);
+          return '<option value="' + esc(nk) + '"' + (nk === dstNegG ? ' selected' : '') + '>' + esc(labelNegaraPeta(nk)) + ' (' + esc(imT.mata) + ')</option>';
+        }).join('') + '</select>' +
+        '<small style="display:block;margin:4px 0 3px;font-weight:800">3. Bank Tujuan:</small>' +
+        '<div class="chip-baris" style="margin-bottom:8px">' + dstBanksG.map(function (bk) {
+          return '<button type="button" class="chip-tombol' + (bk.id === dstBankIdG ? ' pilih' : '') + '" data-aksi="trfGSetDstBank:' + esc(bk.id) + '">' + esc(bk.singkat || bk.nama) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="isbat" style="margin-bottom:8px">🏦 Jaringan: <b>' + esc(feeInfoTeks) + '</b><br>💱 Contoh kirim ' + esc(srcObjG.neg === 'id' ? rupiah(contohNomG) : formatUangLokal(contohNomG, estPrevG.imSrc)) + ' → Diterima: <b>' + esc(dstNegG === 'id' ? rupiah(estPrevG.terimaDst) : formatUangLokal(estPrevG.terimaDst, estPrevG.imDst)) + '</b></div>' +
+        '<div class="chip-baris" style="margin-bottom:6px">' + preNomTrf.map(function (nm) {
+          return '<button type="button" class="chip-tombol" data-aksi="trfGKirim:' + nm + '">' + esc(srcObjG.neg === 'id' ? rupiahPendek(nm) : formatUangLokal(nm, estPrevG.imSrc)) + '</button>';
+        }).join('') + '</div>' +
+        '<div style="display:flex;gap:6px;align-items:center"><input id="in-trfg-nom" class="input-teks" type="number" min="1" step="any" placeholder="Nominal ' + esc(srcObjG.mata) + ' custom..." style="flex:1;margin:0"><button type="button" class="aksi" style="width:auto;padding:8px 14px" data-aksi="trfGKirim:custom">💸 Kirim</button></div>' +
+        '</div></div>';
+    } else if (tabB === 'tunai') {
       html += buatPilihBankBar();
       if (imAktB && imAktB.asing) {
         /* P602: Di luar negeri, setor & tarik tunai WAJIB dalam mata uang negara setempat (tidak membawa Rupiah tunai).
@@ -2383,6 +2484,22 @@
       html += '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag milik">Multi-Bank Indonesia</span><b>🇮🇩 Rekening Bank Indonesia (' + rekAktifIndo.length + '/' + dafBankIndo.length + ' terpakai)</b><small>Total IDR semua bank: <b>' + rupiah(totIndoB) + '</b> (saldo Rupiah aman terpisah di Indonesia).</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bankIndoPop:1">🏦 Pilih / Transfer (Pop Up)</button></div></div>' +
         '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag promo">Penukaran Valas &amp; Bank Dunia</span><b>🌍 ' + esc(labelNegaraPeta(negSel)) + ' · ' + esc(bLn.buka ? bLn.nama : '5 Bank Tersedia') + '</b><small>Kurs 1 ' + esc(imNeg.mata) + ' = Rp' + Math.round(imNeg.kurs || 1).toLocaleString('id-ID') + ' · Saldo Bank: <b>' + esc(formatUangLokal(bLn.saldo || 0, imNeg)) + '</b> · Dompet: ' + esc(formatUangLokal(imNeg.saldo || 0, imNeg)) + '</small></div>' +
         '<div class="ki-aksi" style="display:flex;flex-direction:column;gap:4px"><button type="button" class="chip-tombol pilih" data-aksi="valasPopNegBank:' + esc(negSel) + '">🏦 Kelola &amp; Tukar (Pop Up)</button><button type="button" class="chip-tombol" data-aksi="valasPopBenua:1">🌐 Pilih Negara Lain</button></div></div>' +
+        /* P669: Dompet Multi-Mata Uang — pilih mata uang HUD, tukar tunai, & transfer kapanpun */
+        (LN && LN.daftarDompetMultiValas ? (function () {
+          var dmv = LN.daftarDompetMultiValas(S);
+          return '<h3 class="subjudul">👛 Dompet Multi-Mata Uang (Tukar &amp; Pin HUD Kapan Saja)</h3>' +
+            '<div class="chip-baris" style="margin-bottom:6px"><button type="button" class="chip-tombol' + (!S.hudDompetNeg ? ' pilih' : '') + '" data-aksi="pinHudDompet:auto">🔄 Dompet HUD: Auto Lokasi</button></div>' +
+            '<div class="grid-2" style="gap:6px;margin-bottom:8px">' + dmv.map(function (dm) {
+              var pinD = S.hudDompetNeg === dm.neg;
+              return '<div class="kartu-item" style="padding:7px 9px"><div><div class="ki-top"><span class="ki-tag' + (dm.saldo > 0 ? ' milik' : '') + '">' + esc(dm.mata) + '</span>' + (pinD ? '<span class="ki-tag promo">📌 HUD</span>' : '') + '</div>' +
+                '<b style="font-size:12px">' + esc(dm.neg === 'id' ? rupiah(dm.saldo) : formatUangLokal(dm.saldo, dm)) + '</b><small>' + esc(dm.namaNegara) + (dm.neg !== 'id' ? ' · 1=' + rupiahPendek(dm.kurs) : '') + '</small></div>' +
+                '<div class="ki-aksi" style="display:flex;gap:4px;flex-wrap:wrap">' +
+                '<button type="button" class="chip-tombol' + (pinD ? ' pilih' : '') + '" data-aksi="pinHudDompet:' + esc(dm.neg) + '">' + (pinD ? '📌 HUD ✓' : '📌 HUD') + '</button>' +
+                (dm.neg !== 'id' ? '<button type="button" class="chip-tombol" data-aksi="dompetTukarValas:id|' + esc(dm.neg) + '|500000">+Rp500rb</button>' : '') +
+                (dm.neg !== 'id' && dm.saldo > 0 ? '<button type="button" class="chip-tombol" data-aksi="dompetTukarValas:' + esc(dm.neg) + '|id|' + dm.saldo + '">→ IDR</button>' : '') +
+                '</div></div>';
+            }).join('') + '</div>';
+        })() : '') +
         (negPunyaRek.length ? '<h3 class="subjudul">🌐 Rekening Luar Negeri yang Kamu Miliki</h3><div class="grid-2">' + negPunyaRek.map(function (nk) {
           var imK = LN.infoMataUang(S, nk);
           var dRk = LN.daftarRekeningBankNegara ? LN.daftarRekeningBankNegara(S, nk) : [];
@@ -9684,6 +9801,46 @@
     }
     else if (nama === 'markup') { var pm = nilai.split('-'); ANTAR.aturMarkup(S, pm[0], +pm[1]); simpan(); app.pesan = ''; }
     else if (nama === 'bayarSales') hasilAksi(STOK.bayarSales(S, +nilai), 'Tagihan sales lunas.');
+    else if (nama === 'pinHudBank') {
+      if (nilai === 'auto' || !nilai) {
+        S.hudBank = null;
+        hasilAksi(true, '📌 Bank di HUD kanan atas dikembalikan ke mode Auto (mengikuti negara lokasi).');
+      } else {
+        var phb = String(nilai).split('|');
+        S.hudBank = { neg: phb[0] || 'id', id: phb[1] || (S.bank && S.bank.id) || 'bca' };
+        hasilAksi(true, '📌 Bank berhasil dipasang di HUD bar kanan atas!');
+      }
+      perbaruiHUD(true);
+      if (lembar === 'valasBankPop' && app.bankNegPilih) { bukaPopupBankNegara(app.bankNegPilih); return; }
+    }
+    else if (nama === 'pinHudDompet') {
+      if (nilai === 'auto' || !nilai) {
+        S.hudDompetNeg = null;
+        hasilAksi(true, '📌 Dompet di HUD dikembalikan ke Auto (mengikuti negara lokasi).');
+      } else {
+        S.hudDompetNeg = nilai;
+        hasilAksi(true, '📌 Mata uang Dompet di HUD kanan atas berhasil diganti!');
+      }
+      perbaruiHUD(true);
+    }
+    else if (nama === 'dompetTukarValas' && window.KK_LN && window.KK_LN.tukarDompetMultiValas) {
+      var pdv = String(nilai || '').split('|');
+      var rDv = window.KK_LN.tukarDompetMultiValas(S, pdv[0], pdv[1], +pdv[2] || 0);
+      hasilAksi(rDv && rDv.ok ? true : rDv, rDv && rDv.ok ? ('💱 Tukar Dompet ' + (pdv[0] === 'id' ? rupiah(rDv.nomSrc) : formatUangLokal(rDv.nomSrc, rDv.imSrc)) + ' → ' + (pdv[1] === 'id' ? rupiah(rDv.terimaDst) : formatUangLokal(rDv.terimaDst, rDv.imDst)) + ' berhasil!') : '');
+      perbaruiHUD(true);
+    }
+    else if (nama === 'trfGSetDstBank') { app.trfGDstBank = nilai; app.pesan = ''; }
+    else if (nama === 'trfGKirim' && window.KK_LN && window.KK_LN.transferGlobalBank) {
+      var spG = String(app.trfGSrc || ('bank|id|' + (S.bank && S.bank.id))).split('|');
+      var tipeG = spG[0], sNegG = spG[1], sIdG = spG[2];
+      var dNegG = app.trfGDstNeg || 'id', dIdG = app.trfGDstBank || '';
+      var nomG = nilai === 'custom' ? parseFloat(($('in-trfg-nom') && $('in-trfg-nom').value) || '0') : parseFloat(nilai || '0');
+      var rTg = tipeG === 'dompet'
+        ? window.KK_LN.setorDompetGlobal(S, sNegG, dNegG, dIdG, nomG)
+        : window.KK_LN.transferGlobalBank(S, sNegG, sIdG, dNegG, dIdG, nomG);
+      hasilAksi(rTg && rTg.ok ? true : rTg, rTg && rTg.ok ? ('💸 Transfer ' + rTg.est.jaringan + ' ke ' + rTg.nmDst + ' (+' + (dNegG === 'id' ? rupiah(rTg.est.terimaDst) : formatUangLokal(rTg.est.terimaDst, rTg.est.imDst)) + ', admin ' + rupiah(rTg.est.totalBiayaRp) + ') berhasil!') : '');
+      perbaruiHUD(true);
+    }
     else if (nama === 'bankOperNeg') {
       app.bankOperNeg = nilai || 'id';
       app.bankOperUnit = null;
@@ -13859,12 +14016,16 @@
           var ikP = pd.tipe === 'pasangan' ? '💑' : (pd.tipe === 'supir_npc' || pd.tipe === 'supir_kel') ? '🛞' : '👤';
           chips += '<span class="chip-pnp" style="background:rgba(139,92,246,.22);border-color:rgba(196,181,253,.45);color:#ede9fe">' + ikP + ' ' + esc(pd.nama.split(' ')[0]) + '</span>';
         });
-        T.antri.forEach(function (p) { chips += '<span class="chip-pnp ' + p.tipe + '">' + ikonTipe(p.tipe) + ' ' + esc(p.nama.split(' ')[0]) + '</span>'; });
+        T.antri.forEach(function (p) { chips += '<span class="chip-pnp ' + p.tipe + '">' + (p.sepaket ? '👨‍👩‍👧‍👦' : ikonTipe(p.tipe)) + ' ' + esc(p.nama.split(' ')[0]) + '</span>'; });
         for (var i = T.antri.length; i < f.kursi; i++) chips += '<span class="chip-pnp kosong">○</span>';
+        var cekSep = TRAVEL.bisaTerimaSepaket ? TRAVEL.bisaTerimaSepaket(S) : { ok: false };
+        var jdwK = f.jadwal || { nama: 'Fleksibel', minPnp: 1 };
         html = '<div class="ojek-kartu travel kecil"><b class="trv-pool-hdr"><span class="trv-pool-nm">☕ ' + esc(RUTE.nama(T.di).replace(/^Kab\. |^Kota /, '')) + '</span>' + ratTagK + surgeTagK + '</b><small>' +
-          (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + formatUangAktifPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + formatUangAktifPendek(rc.tol) : '') + ' · ' + formatUangAktifPendek(rc.tarif) + '/kursi' : (isAsingTrv ? 'Istirahat di kedai kopi lokal — pilih tujuan, pesan makanan lokal &amp; cas HP sambil tunggu penumpang.' : 'Duduk di warkop mangkal ojek — pilih tujuan, bisa ngopi, makan &amp; cas HP sambil tunggu penumpang.')) + '</small>' +
+          (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + formatUangAktifPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + formatUangAktifPendek(rc.tol) : '') + ' · ' + formatUangAktifPendek(rc.tarif) + '/kursi' + (jdwK.id && jdwK.id !== 'bebas' ? ' · 🕒 ' + esc(jdwK.nama) : '') : (isAsingTrv ? 'Istirahat di kedai kopi lokal — pilih tujuan, atur jadwal/tarif pool &amp; cas HP sambil tunggu penumpang.' : 'Duduk di warkop pangkalan — pilih tujuan, atur jadwal/tarif pool &amp; cas HP sambil tunggu penumpang.')) + '</small>' +
           '<div class="pnp-baris">' + chips + '</div>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') +
+          '<button type="button" class="chip-tombol" data-trv="poolAturMenu">⚙️ Pool</button>' +
+          (cekSep.ok ? '<button type="button" class="chip-tombol pilih" data-trv="sepaket">👨‍👩‍👧‍👦 +4 Sepaket</button>' : '') +
           '<button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 Pendamping' + (paKota.jumlah ? ' (' + paKota.jumlah + ')' : '') + '</button>' +
           '<button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin &amp; AC</button>' +
           '<button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ Menu ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Menu Kedai' : '☕ Menu Warkop')) + '</button>' +
@@ -14317,30 +14478,87 @@
           '<div class="ki-aksi"><button type="button" class="aksi" data-trv="pakaiJalur:' + idx + '">Lewat Jalur Ini</button></div></div>';
       }).join(''));
   }
-  /* P559: Kendaraan mogok kehabisan BBM — beli eceran ala warung Madura (tanpa derek otomatis) */
+  /* P559 + P669: Kendaraan mogok kehabisan BBM — bisa tuang dari ken bagasi (12×20L) atau beli eceran */
   function bukaMogokBbm(pesan) {
     var inf = TRAVEL.infoEceran(S); if (!inf) return;
+    var kenM = (MOBIL && MOBIL.infoKen) ? MOBIL.infoKen(S) : null;
+    var kartuKen = (kenM && !kenM.ev && kenM.liter >= 1)
+      ? '<div class="kartu-item" style="margin-bottom:8px;border-color:rgba(16,185,129,.55)"><div><span class="ki-tag milik">Gratis · Bagasi Mobil</span><b>🛢️ Tuang dari Ken Bagasi (' + kenM.liter.toLocaleString('id-ID') + ' L · ' + kenM.kenTerisi + '/12 ken)</b><small style="display:block;opacity:.85">Langsung isi tangki dari stok jerigen bagasi belakang (4 menit).</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="kenTuang:penuh">⛽ Tuang ke Tangki</button></div></div>'
+      : '';
     var opsiL = inf.ev ? [1, 3, 5, 10] : [1, 2, 5, 10], satuan = inf.ev ? 'kWh' : 'L';
     var btn = opsiL.filter(function (l) { return l <= Math.max(1, Math.floor(inf.kosong)); }).map(function (l) {
       return '<button type="button" class="chip-tombol pilih" data-trv="eceran:' + l + '">' + l + ' ' + satuan + ' · ' + rupiahPendek(Math.round(l * inf.harga / 100) * 100) + '</button>';
     }).join('');
     bukaLembar('travelMogok', kepala(inf.ev ? '🔋 Baterai Habis' : '⛽ Bensin Habis', 'Kendaraan berhenti di pinggir jalan · Pukul ' + jam(S.menit)) +
       (pesan ? '<p class="racik-pesan salah">' + esc(pesan) + '</p>' : '') +
+      kartuKen +
       '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag">' + (inf.ev ? 'Warung terdekat' : 'Warung Madura terdekat') + '</span><b>' + (inf.ev ? '🔌 Numpang cas colokan' : '🛢️ Bensin eceran (botol)') + '</b>' +
       '<small style="display:block;opacity:.8">' + rupiahPendek(inf.harga) + ' per ' + satuan + ' · lebih mahal dari SPBU, tapi langsung ada. Beli secukupnya sampai ketemu SPBU.</small></div>' +
       '<div class="ki-aksi">' + btn + '</div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Darurat</span><b>🚛 Panggil derek</b><small style="display:block;opacity:.8">Maks Rp750rb, telat sekitar 1,5 jam.</small></div><div class="ki-aksi"><button type="button" class="chip-tombol" data-trv="derek">Panggil Derek</button></div></div>');
+  }
+  /* P669: Bengkel Jalanan & Manajemen Ban Per Posisi (FL/FR/RL/RR) + 7 Brand Ban Asli */
+  function bukaBengkelTravel(pesan, salah) {
+    var m = S.mobil; if (!m || !MOBIL || !MOBIL.infoBan) return toast('Tidak ada mobil aktif.', 2000);
+    var infB = MOBIL.infoBan(S);
+    if (!Array.isArray(app._banPilihPos)) {
+      app._banPilihPos = infB.adaBocor ? [infB.adaBocor.id] : ['fl'];
+    }
+    if (!app._banBrand) app._banBrand = 'bridgestone';
+    var selPos = app._banPilihPos, selBrand = app._banBrand;
+    var prevG = MOBIL.gantiBanTerpilih(S, selPos, selBrand, true);
+    var telatSrv = MOBIL.telatServis ? MOBIL.telatServis(S) : 0;
+    var hrgSrv = (N && N.rawatMobil && N.rawatMobil.servis) || 650000;
+    var kotorM = Math.round((m.kotor || 0) * 10) / 10;
+    var posHtml = (MOBIL.POSISI_BAN || []).map(function (pb) {
+      var d = infB.detail[pb.id], on = selPos.indexOf(pb.id) >= 0;
+      return '<button type="button" class="kartu-item' + (on ? ' pilih' : '') + '" data-trv="banTogglePos:' + pb.id + '" style="text-align:left;cursor:pointer;padding:7px 9px;border-width:2px;border-color:' + (d.bocor ? '#ef4444' : on ? '#38bdf8' : 'rgba(148,163,184,.25)') + '">' +
+        '<div class="ki-top"><span class="ki-tag ' + (d.bocor ? 'bahaya' : d.sisaPct >= 50 ? 'milik' : '') + '">' + (d.bocor ? '⚠️ BOCOR' : ('Sisa ' + d.sisaPct + '%')) + '</span>' + (on ? '<span class="ki-tag pilih">✓ Pilih</span>' : '') + '</div>' +
+        '<b style="font-size:12px">' + esc(pb.nama) + '</b>' +
+        '<small style="font-size:10.5px">' + esc(d.brandNama.split(' ').slice(0, 2).join(' ')) + (d.tambal ? (' · ' + d.tambal + '× tambal') : '') + '</small></button>';
+    }).join('');
+    var brandHtml = (MOBIL.BRAND_BAN || []).map(function (br) {
+      var perB = MOBIL.hargaSatuBan(m, br.id), onB = br.id === selBrand;
+      return '<button type="button" class="kartu-item' + (onB ? ' pilih' : '') + '" data-trv="banPilihBrand:' + br.id + '" style="text-align:left;cursor:pointer;padding:7px 9px;border-width:2px;border-color:' + (onB ? '#38bdf8' : 'rgba(148,163,184,.22)') + '">' +
+        '<div class="ki-top"><span class="ki-tag">' + Math.round(br.umurKm / 1000) + 'rb km</span><span class="ki-tag milik">' + formatUangAktifPendek(perB) + '/ban</span></div>' +
+        '<b style="font-size:12px">' + esc(br.nama) + '</b><small style="font-size:10.5px">' + esc(br.ket) + '</small></button>';
+    }).join('');
+    bukaLembar('travelBengkel', kepala('🔧 Bengkel & Ban Mobil', m.nama + ' · Odometer ' + Math.round(m.km || 0).toLocaleString('id-ID') + ' km', '', '<button type="button" class="chip-tombol" data-trv="henti">‹ Kembali</button>') +
+      (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
+      (infB.adaBocor ? '<div class="kartu-item" style="margin-bottom:8px;border-color:rgba(239,68,68,.6)"><div><span class="ki-tag bahaya">Darurat</span><b>🛞 Ban ' + esc(infB.adaBocor.nama) + ' Bocor!</b><small>Bisa ditambal cepat (' + formatUangAktif(55000) + ', 15m) atau ganti ban baru di bawah.</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="banTambal:' + infB.adaBocor.id + '">🔧 Tambal Ban</button></div></div>' : '') +
+      '<div class="grid-2" style="margin-bottom:8px">' +
+        '<div class="kartu-item"><div><span class="ki-tag' + (telatSrv > 0 ? ' bahaya' : ' milik') + '">' + (telatSrv > 0 ? ('Telat ' + Math.round(telatSrv) + ' km') : 'Mesin Prima') + '</span><b>🛠️ Servis Berkala &amp; Oli</b><small>' + formatUangAktif(hrgSrv) + ' · 35 menit</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="bengkelServis">Servis</button></div></div>' +
+        '<div class="kartu-item"><div><span class="ki-tag">' + (kotorM >= 6 ? '⚠️ Kotor' : '✨ ' + kotorM + '/10') + '</span><b>🚿 Cuci Steam Kilat</b><small>' + formatUangAktif(45000) + ' · 20m (+Rating)</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="bengkelCuci">Cuci</button></div></div>' +
+      '</div>' +
+      '<h3 class="subjudul">1️⃣ Pilih Posisi Ban yang Mau Diganti (' + selPos.length + ' dipilih)</h3>' +
+      '<div class="grid-2" style="gap:6px;margin-bottom:8px">' + posHtml + '</div>' +
+      '<h3 class="subjudul">2️⃣ Pilih Brand Ban Asli (Harga per 1 Ban)</h3>' +
+      '<div class="grid-2" style="gap:6px;margin-bottom:10px">' + brandHtml + '</div>' +
+      '<button type="button" class="aksi" data-trv="banGanti"' + (!selPos.length ? ' disabled' : '') + '>🛞 Ganti ' + selPos.length + ' Ban (' + (prevG && prevG.ok ? esc(prevG.brand.nama.split(' ')[0]) + ' · ' + formatUangAktif(prevG.biaya) : '—') + ')</button>');
   }
   function bukaHentiTravel(pesan) {
     if (S.travel && S.travel.trip && S.travel.trip.mogokBbm && TRAVEL.infoEceran && TRAVEL.infoEceran(S)) return bukaMogokBbm(pesan);
     var T = S.travel, m = S.mobil, I = RUTE.istirahat, di = S.diri, jalan = T.status === 'jalan' || T.status === 'kapal', evT = !!(m && m.bbm === 'listrik');
     var spbuT = (MOTOR && MOTOR.infoSpbuNegara) ? MOTOR.infoSpbuNegara(S) : { asing: false, spbu: 'SPBU Pertamina', ev: 'SPKLU PLN', mata: 'IDR', label: N.bbm.nama };
     var nmBbmT = m ? ((spbuT.label && spbuT.label[m.bbm]) || N.bbm.nama[m.bbm] || m.bbm) : '';
-    bukaLembar('travelHenti', kepala(jalan ? 'Rest Area & BBM' : 'Istirahat & Hotel Travel', 'Pukul ' + jam(S.menit)) + (pesan ? '<p class="racik-pesan salah">' + esc(pesan) + '</p>' : '') +
+    var kenH = (MOBIL && MOBIL.infoKen) ? MOBIL.infoKen(S) : null;
+    var banH = (MOBIL && MOBIL.infoBan) ? MOBIL.infoBan(S) : null;
+    var kartuKenH = (kenH && !kenH.ev)
+      ? '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag ' + (kenH.liter >= 20 ? 'milik' : '') + '">Bagasi · ' + kenH.kenTerisi + '/12 Ken</span><b>🛢️ Stok Ken BBM (' + kenH.liter.toLocaleString('id-ID') + ' / ' + kenH.maksLiter + ' L)</b><small>1 ken = 20 L (' + formatUangAktifPendek(kenH.harga1Ken) + '/ken). Tuang ke tangki kapanpun tanpa antre SPBU!</small></div>' +
+        '<div class="ki-aksi" style="display:flex;gap:4px;flex-wrap:wrap">' +
+        (kenH.liter >= 1 ? '<button type="button" class="chip-tombol pilih" data-trv="kenTuang:penuh">⛽ Tuang</button>' : '') +
+        (kenH.sisaRuangL >= 20 ? '<button type="button" class="chip-tombol" data-trv="kenBeli:1">+1 Ken (20L)</button>' : '') +
+        (kenH.sisaRuangL >= 20 ? '<button type="button" class="chip-tombol" data-trv="kenBeli:penuh">Penuh 12 Ken</button>' : '') +
+        '</div></div>'
+      : '';
+    var kartuBengkelH = '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag ' + (banH && banH.adaBocor ? 'bahaya' : '') + '">' + (banH && banH.adaBocor ? '⚠️ Ban Bocor' : ('Ban min ' + (banH ? banH.minSisa : 100) + '%')) + '</span><b>🔧 Bengkel Jalanan, Servis &amp; Ganti Ban</b><small>Servis berkala, tambal ban, cuci mobil, atau ganti ban satuan (Michelin, Pirelli, Bridgestone, dll).</small></div>' +
+      '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="bengkelMenu">Buka Bengkel</button></div></div>';
+    bukaLembar('travelHenti', kepala(jalan ? 'Rest Area, BBM & Bengkel' : 'Istirahat, BBM & Bengkel', 'Pukul ' + jam(S.menit)) + (pesan ? '<p class="racik-pesan salah">' + esc(pesan) + '</p>' : '') +
       '<div class="stat-grid-2"><div class="stat-box"><small>Makan · Minum</small><b>' + Math.round(di.kenyang) + '% · ' + Math.round(di.minum) + '%</b></div>' +
       '<div class="stat-box"><small>Stamina · ' + (evT ? 'EV' : 'BBM') + '</small><b>' + Math.round(di.stamina) + '% · ' + Math.round((m ? m.isi : 0) * 100) + '%</b></div></div>' +
       '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag">' + (spbuT.asing ? esc(spbuT.spbu + ' · ' + spbuT.mata) : 'Kas Travel') + '</span><b>' + (evT ? ('⚡ Cas ' + esc(spbuT.ev)) : ('⛽ Isi BBM ' + esc(nmBbmT))) + '</b></div>' +
       '<div class="ki-aksi"><button type="button" class="chip-tombol" data-trv="bbm:10">+10 ' + (evT ? 'kWh' : 'L') + '</button><button type="button" class="chip-tombol pilih" data-trv="bbm:penuh">Isi Penuh</button></div></div>' +
+      kartuKenH + kartuBengkelH +
       '<div class="grid-2">' + Object.keys(I).filter(function (k) { return k !== 'penginapan'; }).map(function (k) {
         var x = I[k], ket = (x.biaya ? formatUangAktif(x.biaya) : 'Gratis') + ' · ' + (x.menit >= 60 ? (x.menit / 60) + ' jam' : x.menit + 'm');
         return '<div class="kartu-item"><div><span class="ki-tag">' + ket + '</span><b>' + esc(x.nama) + '</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="isti:' + k + '">Pilih</button></div></div>';
@@ -14625,18 +14843,35 @@
       return;
     }
     if (nama === 'kapalTidur') {
-      var rTk = TRAVEL.tidurDiKapal ? TRAVEL.tidurDiKapal(S, nilai || 'dek') : 'Fitur tidur kapal belum siap.';
-      if (!rTk || !rTk.ok) { toast(String(rTk || 'Gagal tidur di kapal.'), 2600); return; }
-      tutupLembar(); gelapSebentar();
-      var jamTk = Math.floor(S.menit) % 1440;
-      if (jamTk + rTk.menit >= 1440) besok((jamTk + rTk.menit) - 1440);
-      else S.menit = jamTk + rTk.menit;
-      S.diri.hariTidurTerakhir = S.hari;
-      S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit;
-      travelKunci = '';
-      simpan(); perbaruiHUD(true); perbaruiAksi(); panelTravel(true); panelKabinDock(true);
-      var extraKb = (rTk.kabar && rTk.kabar.length) ? (' · ' + rTk.kabar[rTk.kabar.length - 1]) : '';
-      toast(rTk.teks + extraKb, 4200);
+      var jalankanTidurKapal = function (metodeK) {
+        if (metodeK) S._metodeBayar = metodeK;
+        var rTk = TRAVEL.tidurDiKapal ? TRAVEL.tidurDiKapal(S, nilai || 'dek') : 'Fitur tidur kapal belum siap.';
+        if (metodeK) delete S._metodeBayar;
+        if (!rTk || !rTk.ok) { toast(String(rTk || 'Gagal tidur di kapal.'), 2600); return; }
+        tutupLembar();
+        var jamTk = Math.floor(S.menit) % 1440;
+        if (jamTk + rTk.menit >= 1440) {
+          besok((jamTk + rTk.menit) - 1440, true); /* P669: diam=true agar tidak nyangkut modal/layar hitam dobel di kapal */
+        } else {
+          S.menit = jamTk + rTk.menit;
+        }
+        S.diri.hariTidurTerakhir = S.hari;
+        S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit;
+        travelKunci = '';
+        _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '', kabin: '' };
+        simpan(); perbaruiHUD(true); perbaruiAksi(); panelTravel(true); panelKabinDock(true);
+        var extraKb = (rTk.kabar && rTk.kabar.length) ? (' · ' + rTk.kabar[rTk.kabar.length - 1]) : '';
+        toast(rTk.teks + extraKb, 4200);
+        if (S.travel && S.travel.laporan) bukaLaporanTravel();
+      };
+      if (nilai === 'kamar') {
+        var pasKplB = DIRI.pasanganIkutTravel ? DIRI.pasanganIkutTravel(S) : null;
+        var hrgKplB = pasKplB ? 250000 : 150000;
+        return mintaKonfirmBayar('🛏️ Sewa Kamar Kabin Kapal' + (pasKplB ? ' bersama ' + pasKplB.nama : ''), hrgKplB, function (metode) {
+          jalankanTidurKapal(metode);
+        }, { tanpaKredit: true });
+      }
+      jalankanTidurKapal(null);
       return;
     }
     if (nama === 'casPb') {
@@ -14674,16 +14909,158 @@
           travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
         }, { tanpaKredit: true });
       }
+      if (evA && evA.jenis === 'ban_bocor' && nilai === 'tambal') {
+        return mintaKonfirmBayar('🔧 Tambal Ban Tubeless di Jalan', 55000, function (metode) {
+          S._metodeBayar = metode;
+          var rTbEv = TRAVEL.jawabEventJalan ? TRAVEL.jawabEventJalan(S, 'tambal') : null;
+          S._metodeBayar = null;
+          if (rTbEv && rTbEv.ok) {
+            if (rTbEv.menit > 0) lompatWaktu(rTbEv.menit);
+            toast(rTbEv.teks, 3400);
+          } else if (typeof rTbEv === 'string') toast(rTbEv, 2600);
+          travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+        }, { tanpaKredit: true });
+      }
       var rEv = TRAVEL.jawabEventJalan ? TRAVEL.jawabEventJalan(S, nilai) : null;
       if (rEv && rEv.ok) {
+        if (rEv.bukaBengkel) {
+          app._banPilihPos = rEv.posBan ? [rEv.posBan] : ['fl'];
+          return bukaBengkelTravel();
+        }
         if (rEv.menit > 0) lompatWaktu(rEv.menit);
         toast(rEv.teks, 3400);
       } else if (typeof rEv === 'string') toast(rEv, 2600);
       travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
       return;
     }
+    if (nama === 'kenTuang') {
+      var rKt = (MOBIL && MOBIL.tuangKen) ? MOBIL.tuangKen(S, nilai || 'penuh') : 'Fitur ken BBM belum siap.';
+      if (rKt && rKt.ok) {
+        tutupLembar(); lompatWaktu(rKt.menit || 4); toast(rKt.teks, 3200);
+        travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      } else toast(typeof rKt === 'string' ? rKt : 'Gagal menuang ken BBM.', 2600);
+      return;
+    }
+    if (nama === 'kenBeli') {
+      var pvK = (MOBIL && MOBIL.beliKen) ? MOBIL.beliKen(S, nilai, null, true) : null;
+      if (!pvK || !pvK.ok) return bukaHentiTravel(typeof pvK === 'string' ? pvK : 'Stok bagasi penuh.');
+      return mintaKonfirmBayar('🛢️ Beli Stok Ken Bagasi ' + pvK.liter + ' L (' + pvK.labelJenis + ')', pvK.biaya, function (metode) {
+        S._metodeBayar = metode;
+        var rKb = MOBIL.beliKen(S, nilai, null, false);
+        S._metodeBayar = null;
+        if (rKb && rKb.ok) { toast(rKb.teks, 3200); simpan(); perbaruiHUD(true); bukaHentiTravel(); }
+        else bukaHentiTravel(typeof rKb === 'string' ? rKb : 'Gagal beli ken BBM.');
+      }, pvK.asing ? { tanpaKredit: true, mataLokal: pvK.mataLokal, nominalLokal: pvK.nominalLokal } : { tanpaKredit: true });
+    }
+    if (nama === 'bengkelMenu') return bukaBengkelTravel();
+    if (nama === 'banTogglePos') {
+      if (!Array.isArray(app._banPilihPos)) app._banPilihPos = [];
+      var idxBp = app._banPilihPos.indexOf(nilai);
+      if (idxBp >= 0) app._banPilihPos.splice(idxBp, 1); else app._banPilihPos.push(nilai);
+      return bukaBengkelTravel();
+    }
+    if (nama === 'banPilihBrand') { app._banBrand = nilai; return bukaBengkelTravel(); }
+    if (nama === 'banTambal') {
+      return mintaKonfirmBayar('🔧 Tambal Ban Tubeless (' + String(nilai || 'fl').toUpperCase() + ')', 55000, function (metode) {
+        S._metodeBayar = metode;
+        var rBt2 = MOBIL.tambalBan(S, nilai);
+        S._metodeBayar = null;
+        if (rBt2 && rBt2.ok) {
+          if (S.travel && S.travel.trip && S.travel.trip.eventAktif && S.travel.trip.eventAktif.jenis === 'ban_bocor') {
+            S.travel.trip.kejadian.push(rBt2.teks);
+            S.travel.trip.eventAktif = null;
+          }
+          lompatWaktu(rBt2.menit || 15); simpan(); travelKunci = ''; panelTravel(true); perbaruiHUD(true);
+          bukaBengkelTravel(rBt2.teks, false);
+        } else bukaBengkelTravel(typeof rBt2 === 'string' ? rBt2 : 'Gagal tambal ban.', true);
+      }, { tanpaKredit: true });
+    }
+    if (nama === 'banGanti') {
+      var posG = app._banPilihPos || [];
+      var pvGb = MOBIL.gantiBanTerpilih(S, posG, app._banBrand || 'bridgestone', true);
+      if (!pvGb || !pvGb.ok) return bukaBengkelTravel(typeof pvGb === 'string' ? pvGb : 'Pilih ban dulu.', true);
+      return mintaKonfirmBayar('🛞 Ganti ' + pvGb.jumlah + ' Ban ' + pvGb.brand.nama + ' (' + posG.join(', ').toUpperCase() + ')', pvGb.biaya, function (metode) {
+        S._metodeBayar = metode;
+        var rGb = MOBIL.gantiBanTerpilih(S, posG, app._banBrand || 'bridgestone', false);
+        S._metodeBayar = null;
+        if (rGb && rGb.ok) {
+          if (S.travel && S.travel.trip && S.travel.trip.eventAktif && S.travel.trip.eventAktif.jenis === 'ban_bocor') {
+            var banNow = MOBIL.infoBan(S);
+            if (!banNow || !banNow.adaBocor) {
+              S.travel.trip.kejadian.push(rGb.teks);
+              S.travel.trip.eventAktif = null;
+            }
+          }
+          lompatWaktu(rGb.menit || 20); simpan(); travelKunci = ''; panelTravel(true); perbaruiHUD(true);
+          bukaBengkelTravel(rGb.teks, false);
+        } else bukaBengkelTravel(typeof rGb === 'string' ? rGb : 'Gagal ganti ban.', true);
+      }, { tanpaKredit: true });
+    }
+    if (nama === 'bengkelServis') {
+      var hrgS2 = (N && N.rawatMobil && N.rawatMobil.servis) || 650000;
+      return mintaKonfirmBayar('🛠️ Servis Berkala & Ganti Oli Mobil', hrgS2, function (metode) {
+        S._metodeBayar = metode;
+        var rSv2 = MOBIL.servis(S);
+        S._metodeBayar = null;
+        if (rSv2 === true) {
+          if (S.travel && S.travel.trip) S.travel.trip.menitHenti += 35;
+          lompatWaktu(35); simpan(); perbaruiHUD(true);
+          bukaBengkelTravel('🛠️ Servis berkala & ganti oli selesai! Mesin kembali prima.', false);
+        } else bukaBengkelTravel(typeof rSv2 === 'string' ? rSv2 : 'Gagal servis mobil.', true);
+      }, { tanpaKredit: true });
+    }
+    if (nama === 'bengkelCuci') {
+      return mintaKonfirmBayar('🚿 Cuci Steam Kilat Mobil', 45000, function (metode) {
+        var rCc = UANG.bayarPilihan(S, 45000, 'Cuci steam kilat mobil', metode || 'dompet');
+        if (rCc === true && S.mobil) {
+          S.mobil.kotor = 0; S.mobil.jenisKotor = '';
+          if (S.travel && S.travel.trip) S.travel.trip.menitHenti += 20;
+          lompatWaktu(20); simpan(); perbaruiHUD(true);
+          bukaBengkelTravel('✨ Mobil sudah dicuci bersih mengkilap (0/10 kotor)! Penumpang bakal makin puas.', false);
+        } else bukaBengkelTravel('Saldo tidak cukup untuk cuci mobil.', true);
+      }, { tanpaKredit: true });
+    }
+    if (nama === 'poolAturMenu') {
+      var jdwP = TRAVEL.infoJadwalPool ? TRAVEL.infoJadwalPool(S) : { id: 'bebas', nama: 'Fleksibel', minPnp: 1, tarifCustom: 0, mult: 1 };
+      var kD = TRAVEL.kursiDasar ? TRAVEL.kursiDasar(S) : 7;
+      var mEks = TRAVEL.maksEkstraSepaket ? TRAVEL.maksEkstraSepaket(S) : 2;
+      var rcP = S.travel.tujuan ? TRAVEL.rencana(S, S.travel.tujuan) : null;
+      bukaLembar('travelPoolAtur', kepala('⚙️ Pengaturan Pool Travel', 'Atur Jadwal Keberangkatan, Tarif Kursi & Minimal Penumpang') +
+        '<div class="isbat" style="margin-bottom:8px">🚐 Kapasitas mobil aktif: <b>' + kD + ' kursi PNP</b> (1 baris = 3 org). Dengan rombongan sepaket berempat (risiko sesak tanggung sendiri), bisa muat hingga <b>' + (kD + mEks) + ' penumpang</b>!</div>' +
+        '<h3 class="subjudul">🕒 Jadwal Keberangkatan Pool</h3><div class="chip-baris" style="margin-bottom:8px">' +
+        (TRAVEL.JADWAL_POOL || []).map(function (j) {
+          return '<button type="button" class="chip-tombol' + (jdwP.id === j.id ? ' pilih' : '') + '" data-trv="poolJadwal:' + j.id + '">' + esc(j.nama) + '</button>';
+        }).join('') + '</div>' +
+        '<h3 class="subjudul">👥 Minimal Penumpang Diizinkan Berangkat (Sekarang: ' + (jdwP.minPnp === 0 ? 'Bebas' : (jdwP.minPnp + ' org')) + ')</h3><div class="chip-baris" style="margin-bottom:8px">' +
+        [0, 1, 2, 3, 4, 5, 6, 7].filter(function (n) { return n <= kD; }).map(function (n) {
+          return '<button type="button" class="chip-tombol' + (jdwP.minPnp === n ? ' pilih' : '') + '" data-trv="poolMinPnp:' + n + '">' + (n === 0 ? 'Bebas (0)' : (n + ' pnp')) + '</button>';
+        }).join('') + '</div>' +
+        '<h3 class="subjudul">💰 Atur Tarif Per Kursi' + (rcP ? (' (Saat ini: ' + formatUangAktif(rcP.tarif) + ')') : '') + '</h3><div class="chip-baris" style="margin-bottom:6px">' +
+        [[0.85, 'Promo −15%'], [1.0, 'Standar 100%'], [1.15, 'Nyaman +15%'], [1.30, 'Eksekutif +30%']].map(function (t) {
+          var onT = !jdwP.tarifCustom && Math.abs((jdwP.mult || 1) - t[0]) < 0.01;
+          return '<button type="button" class="chip-tombol' + (onT ? ' pilih' : '') + '" data-trv="tarif:' + t[0] + '">' + t[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="in-pool-tarif" class="input-teks" type="number" min="0" step="10000" value="' + (jdwP.tarifCustom || '') + '" placeholder="Atau ketik tarif custom Rp (0 = ikut standar)..." style="flex:1;margin:0"><button type="button" class="chip-tombol pilih" data-trv="poolTarifCustom">💾 Simpan Tarif</button></div>' +
+        '<button type="button" class="aksi" data-tutup>Selesai</button>');
+      return;
+    }
+    if (nama === 'poolJadwal') { TRAVEL.aturPool(S, { jadwal: nilai }); simpan(); travelKunci = ''; panelTravel(true); return aksiTravel('poolAturMenu'); }
+    if (nama === 'poolMinPnp') { TRAVEL.aturPool(S, { minPnp: +nilai }); simpan(); travelKunci = ''; panelTravel(true); return aksiTravel('poolAturMenu'); }
+    if (nama === 'poolTarifCustom') {
+      var tcVal = parseInt(($('in-pool-tarif') && $('in-pool-tarif').value) || '0', 10) || 0;
+      TRAVEL.aturPool(S, { tarifCustom: tcVal }); simpan(); travelKunci = ''; panelTravel(true);
+      toast(tcVal > 0 ? ('💰 Tarif custom disetel ke ' + rupiah(tcVal) + '/kursi.') : '💰 Tarif dikembalikan ke standar rute.', 2600);
+      return aksiTravel('poolAturMenu');
+    }
+    if (nama === 'sepaket') {
+      var rSpk = TRAVEL.terimaRombonganSepaket ? TRAVEL.terimaRombonganSepaket(S) : 'Fitur rombongan belum siap.';
+      if (rSpk && rSpk.ok) { lompatWaktu(rSpk.menit || 10); toast(rSpk.teks, 3600); }
+      else toast(typeof rSpk === 'string' ? rSpk : 'Tidak bisa menerima rombongan sepaket sekarang.', 2800);
+      travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      return;
+    }
     if (nama === 'tujuan') { return bukaPilihJalurTravel(nilai, null); }
-    else if (nama === 'tarif') TRAVEL.ubahTarif(S, +nilai);
+    else if (nama === 'tarif') { TRAVEL.ubahTarif(S, +nilai); if (lembar === 'travelPoolAtur') { simpan(); travelKunci = ''; panelTravel(true); return aksiTravel('poolAturMenu'); } }
     else if (nama === 'jemput') { r = TRAVEL.jemput(S); if (r && r.ok) { lompatWaktu(r.menit); toast(r.teks, 2400); } else toast(r, 2200); }
     else if (nama === 'berangkat') {
       var jmlPendBrk = (TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S).jumlah : 0);
@@ -14878,12 +15255,15 @@
           return '<div class="trv-ulasan-item"><div class="trv-ul-top"><b>' + esc(u.nama) + ' <small>(' + esc(u.rute || '') + ')</small></b><span>★ ' + (u.bintang || 5).toFixed(1) + '</span></div><p>“' + esc(u.teks) + '”</p></div>';
         }).join('') + '</div>'
       : '';
-    return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#3e2c82,#6a4fd8)"><small>Armada Aktif · ' + (m ? esc(klsTrv) : 'Belum ada mobil') + (surgeLyr.aktif ? ' · <span class="trv-surge-pill">' + (surgeLyr.ikon || '🔥') + ' Tarif Ramai +' + surgeLyr.pct + '% (' + esc(surgeLyr.label) + ')</span>' : '') + '</small><b>' + (m ? esc(m.nama) : 'Beli mobil penumpang dulu') + '</b></div>' +
+      var jdwLyr = TRAVEL.infoJadwalPool ? TRAVEL.infoJadwalPool(S) : { nama: 'Fleksibel', minPnp: 1, tarifCustom: 0, mult: 1 };
+      var kenLyr = (MOBIL && MOBIL.infoKen) ? MOBIL.infoKen(S) : null;
+      return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#3e2c82,#6a4fd8)"><small>Armada Aktif · ' + (m ? esc(klsTrv) : 'Belum ada mobil') + (surgeLyr.aktif ? ' · <span class="trv-surge-pill">' + (surgeLyr.ikon || '🔥') + ' Tarif Ramai +' + surgeLyr.pct + '% (' + esc(surgeLyr.label) + ')</span>' : '') + '</small><b>' + (m ? esc(m.nama) : 'Beli mobil penumpang dulu') + '</b></div>' +
       '<div class="stat-grid-2">' +
-      '<div class="stat-box"><small>Kursi PNP · Rating</small><b>' + (m ? (paLyr.jumlah ? TRAVEL.kursi(S) + '/' + kursiDasarLyr : TRAVEL.kursi(S)) + ' pnp' : '—') + ' · ★' + T.rating.toLocaleString('id-ID') + '</b></div>' +
+      '<div class="stat-box"><small>Kursi PNP · Rating</small><b>' + (m ? (paLyr.jumlah ? TRAVEL.kursi(S) + '/' + kursiDasarLyr : TRAVEL.kursi(S)) + ' (+' + (TRAVEL.maksEkstraSepaket ? TRAVEL.maksEkstraSepaket(S) : 2) + ' pkt)' : '—') + ' · ★' + T.rating.toLocaleString('id-ID') + '</b></div>' +
       '<div class="stat-box"><small>Saldo Kas Travel</small><b>' + rupiahPendek(T.kas || 0) + '</b></div>' +
       '<div class="stat-box"><small>Hari Ini</small><b>' + T.hariIni.trip + ' trip · ' + rupiahPendek(T.hariIni.bersih) + '</b></div>' +
       '<div class="stat-box"><small>Total Travel</small><b>' + T.total.trip + ' trip · ' + rupiahPendek(T.total.bersih) + '</b></div></div>' +
+      '<div class="kartu-item" style="margin:6px 0"><div><span class="ki-tag milik">Pool Travel</span><b>⚙️ Jadwal, Tarif &amp; Minimal Penumpang</b><small>Jadwal: <b>' + esc(jdwLyr.nama) + '</b> · Min berangkat: <b>' + (jdwLyr.minPnp === 0 ? 'Bebas' : jdwLyr.minPnp + ' pnp') + '</b> · Tarif: <b>' + (jdwLyr.tarifCustom > 0 ? rupiahPendek(jdwLyr.tarifCustom) : Math.round((jdwLyr.mult || 1) * 100) + '%') + '</b>' + (kenLyr && !kenLyr.ev ? (' · 🛢️ Bagasi ' + kenLyr.liter + '/240L') : '') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="poolAturMenu">Atur Pool</button></div></div>' +
       (pasTrvAda ? '<div class="kartu-item" style="margin:6px 0"><div><b>💑 Bawa ' + esc(pasTrvAda.nama) + ' di Perjalanan Travel</b><small>' + (T.bawaIstri ? 'Pasangan ikut duduk di kabin depan (−1 slot PNP, +4% bahagia tiap tiba).' : 'Aktifkan untuk mengajak pasangan ikut jalan (−1 slot PNP).') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (T.bawaIstri ? ' pilih' : '') + '" data-aksi="toggleTravelIstri:1">' + (T.bawaIstri ? 'Ikut ✓' : 'Ajak') + '</button></div></div>' : '') +
       '<div class="kartu-item" style="margin:6px 0"><div><span class="ki-tag' + (paLyr.jumlah ? ' milik' : '') + '">' + (paLyr.jumlah ? (paLyr.jumlah + ' ikut · sisa ' + TRAVEL.kursi(S) + ' PNP') : 'Opsional') + '</span><b>👥 Keluarga &amp; Supir Pengganti</b><small>' + esc(ringkasPend) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="pendampingMenu">Atur</button></div></div>' +
       ulasanHtml +
@@ -17238,6 +17618,15 @@
           return '<button type="button" class="chip-tombol" style="justify-content:space-between;padding:8px 10px" data-hud="isiRp:' + jenis + '-' + nomB + '"><b>' + esc(lblNom) + '</b><small style="opacity:.8">~' + ltEst.toFixed(1).replace('.', ',') + ' ' + sat + '</small></button>';
         }).join('') + '</div>' +
         '<div class="chip-baris" style="margin-top:6px;align-items:center"><input id="in-liter" class="input-teks" type="text" inputmode="decimal" value="' + esc(app._literKetik || '') + '" oninput="window.__literKetik=this.value" placeholder="' + (ev ? 'Atau ketik jumlah kWh...' : 'Atau ketik jumlah liter...') + '" style="margin:0;flex:1"><button type="button" class="chip-tombol pilih" data-hud="isiLiter:' + jenis + '">' + (ev ? 'Cas' : 'Isi') + '</button></div>') +
+      ((mobil && !ev && MOBIL && MOBIL.infoKen) ? (function () {
+        var knP = MOBIL.infoKen(S);
+        return '<div class="kartu-item" style="margin-top:8px"><div><span class="ki-tag ' + (knP.liter >= 20 ? 'milik' : '') + '">Bagasi Mobil · ' + knP.kenTerisi + '/12 Ken</span><b>🛢️ Stok Ken Bagasi (' + knP.liter.toLocaleString('id-ID') + '/240 L)</b><small>1 ken = 20 L (' + esc(spbuInf.asing ? formatUangLokal(knP.hargaLokal1Ken, spbuInf.infoMata) : rupiahPendek(knP.harga1Ken)) + '/ken). Bawa stok cadangan untuk isi di tengah perjalanan!</small></div><div class="ki-aksi" style="display:flex;gap:4px;flex-wrap:wrap">' +
+          (knP.liter >= 1 && kosong >= 1 ? '<button type="button" class="chip-tombol pilih" data-hud="kenTuangSpbu:penuh">⛽ Tuang</button>' : '') +
+          (knP.sisaRuangL >= 20 ? '<button type="button" class="chip-tombol" data-hud="kenBeliSpbu:1">+1 Ken</button>' : '') +
+          (knP.sisaRuangL >= 60 ? '<button type="button" class="chip-tombol" data-hud="kenBeliSpbu:3">+3 Ken</button>' : '') +
+          (knP.sisaRuangL >= 20 ? '<button type="button" class="chip-tombol pilih" data-hud="kenBeliSpbu:penuh">Penuh 12</button>' : '') +
+          '</div></div>';
+      })() : '') +
       '<p class="catatan" style="margin-top:6px">' + (ev ? ('Tarif listrik ' + esc(spbuInf.ev) + ' ' + esc(hargaSatuanTeks) + '. Mobil listrik tanpa bensin dan bebas ngelitik.') : (esc(haNow.labelJenis) + ' ' + esc(hargaSatuanTeks) + '. Tanda ✓ = anjuran pabrik; RON/Cetane di atas anjuran menghemat BBM (10%–20%), di bawah anjuran membuat mesin ngelitik.')) + '</p>');
   }
   /* P100: tanki BBM di rumah (lihat js/tanki.js) */
@@ -17320,6 +17709,23 @@
     if (nama === 'bukaPb') { app.tokoMenu = 'pb'; app.pesan = ''; return bukaHP('toko'); }
     if (nama === 'pilihHb') return bukaPilihPartnerHb();
     if (nama === 'hbCepat') { var phc = nilai.split('|'); return mulaiHb(phc[0] === '1', phc.slice(1).join('|')); }
+    if (nama === 'kenTuangSpbu' && MOBIL && MOBIL.tuangKen) {
+      var rKts = MOBIL.tuangKen(S, nilai || 'penuh');
+      if (rKts && rKts.ok) { simpan(); perbaruiHUD(true); return popupBensin(rKts.teks, false); }
+      return popupBensin(typeof rKts === 'string' ? rKts : 'Gagal tuang ken.', true);
+    }
+    if (nama === 'kenBeliSpbu' && MOBIL && MOBIL.beliKen) {
+      var jKenSp = app.bbmPilih || (S.mobil && S.mobil.bbm) || 'pertalite';
+      var pvKs = MOBIL.beliKen(S, nilai, jKenSp, true);
+      if (!pvKs || !pvKs.ok) return popupBensin(typeof pvKs === 'string' ? pvKs : 'Bagasi penuh.', true);
+      return mintaKonfirmBayar('🛢️ Beli Stok Ken Bagasi ' + pvKs.liter + ' L (' + pvKs.labelJenis + ')', pvKs.biaya, function (metode) {
+        S._metodeBayar = metode;
+        var rKbs = MOBIL.beliKen(S, nilai, jKenSp, false);
+        S._metodeBayar = null;
+        if (rKbs && rKbs.ok) { simpan(); perbaruiHUD(true); popupBensin(rKbs.teks, false); }
+        else popupBensin(typeof rKbs === 'string' ? rKbs : 'Gagal beli ken.', true);
+      }, pvKs.asing ? { tanpaKredit: true, mataLokal: pvKs.mataLokal, nominalLokal: pvKs.nominalLokal } : { tanpaKredit: true });
+    }
     if (nama === 'bbm') { app.bbmPilih = nilai; return popupBensin(); }
     if (nama === 'daftarMyPertamina' && REAL) { var rmp = REAL.daftarBarcodeMyPertamina(S); simpan(); perbaruiHUD(true); return popupBensin(rmp && rmp.ok ? rmp.teks : rmp, !(rmp && rmp.ok)); }
     if (nama === 'beliJerigen' && REAL) { var rbj = REAL.beliBbmEceran(S, +nilai); if (rbj && rbj.ok) { lompatWaktu(rbj.menit || 40); simpan(); perbaruiHUD(true); return popupBensin(rbj.teks, false); } return popupBensin(rbj, true); }
@@ -17398,12 +17804,13 @@
       if (S.transit || (S.ojek && (S.ojek.trip || S.ojek.balik)) || (S.travel && S.travel.status !== 'tunggu')) {
         tutupLembar(); S.menit = (S.menit || 0) + 8; toast(pesanB, 3400); return;
       }
+      var mntSpbu = r.jenis !== 'listrik' ? window.KK_TANKI.antreMenit(S, r.jenis, r.liter) : (10 + Math.ceil(r.liter / 2.5));
       return mulaiAktAnim({
         jenis: 'spbu', mobil: mobil, ev: r.jenis === 'listrik', liter: r.liter,
         bbmNama: nmJBeli,
         judul: r.jenis === 'listrik' ? ('⚡ Cas ' + spbuInfJudulEv(spbuActInf)) : ('⛽ Mengisi BBM di ' + spbuActInf.spbu),
         sub: 'Petugas sedang mengisi ' + nmJBeli + '...',
-        menit: (r.jenis !== 'listrik' ? window.KK_TANKI.antreMenit(S, r.jenis, r.liter) : 15 + Math.ceil(r.liter / 1.5)), menitMin: 2, mult: (!spbuActInf.asing && r.jenis !== 'listrik' && window.KK_TANKI.stokJenis(S, r.jenis) === 'langka') ? 2 : 1, durDetik: 3.4, pesanAkhir: pesanB
+        menit: mntSpbu, menitMin: 2, mult: Math.max(4, Math.ceil(mntSpbu / 3.2)), durDetik: 3.0, pesanAkhir: pesanB
       });
     }
     if (SUARA) SUARA.bunyi('salah'); popupBensin(r, true);
@@ -19240,6 +19647,19 @@
       var el = e.target; if (!el || !el.id) return;
       if (el.id === 'in-bank-neg') {
         app.bankNegPilih = el.value;
+        app.pesan = '';
+        bukaHP('bank');
+        return;
+      }
+      if (el.id === 'in-trfg-src') {
+        app.trfGSrc = el.value;
+        app.pesan = '';
+        bukaHP('bank');
+        return;
+      }
+      if (el.id === 'in-trfg-dstneg') {
+        app.trfGDstNeg = el.value;
+        app.trfGDstBank = null;
         app.pesan = '';
         bukaHP('bank');
         return;

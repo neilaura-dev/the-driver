@@ -1837,6 +1837,183 @@
     return hasil;
   }
 
+  /* ---------- P669: Transfer Antar Bank Seluruh Dunia (Biaya Admin Asli) & Dompet Multi-Valas ---------- */
+  function biayaTransferGlobal(S, srcNeg, srcId, dstNeg, dstId, nominalSrc) {
+    var imSrc = srcNeg === 'id' ? { neg: 'id', mata: 'IDR', simbol: 'Rp', kurs: 1, des: 0, namaNegara: 'Indonesia' } : infoMataUang(S, srcNeg);
+    var imDst = dstNeg === 'id' ? { neg: 'id', mata: 'IDR', simbol: 'Rp', kurs: 1, des: 0, namaNegara: 'Indonesia' } : infoMataUang(S, dstNeg);
+    var nom = Math.max(0, +nominalSrc || 0);
+    var samaBank = srcNeg === dstNeg && srcId === dstId;
+    var samaNeg = srcNeg === dstNeg;
+    var kursSrc = Math.max(0.05, imSrc.kurs || 1);
+    var kursDst = Math.max(0.05, imDst.kurs || 1);
+    var pokokRp = Math.round(nom * kursSrc);
+    var feeRp = 0, spreadRp = 0, jaringan = 'Internal';
+    if (samaBank) {
+      feeRp = 0; spreadRp = 0; jaringan = 'Sesama Bank';
+    } else if (samaNeg && srcNeg === 'id') {
+      var bankS = (g.KK_NYATA && g.KK_NYATA.bank) ? g.KK_NYATA.bank.filter(function (b) { return b.id === srcId; })[0] : null;
+      var gratis = !!(bankS && bankS.gratisTransfer && ((S.bank && S.bank.transferBulanIni) || 0) < bankS.gratisTransfer);
+      feeRp = gratis ? 0 : ((g.KK_NYATA && g.KK_NYATA.biFast) || 2500);
+      jaringan = gratis ? 'BI-FAST (Kuota Gratis)' : 'BI-FAST';
+    } else if (samaNeg) {
+      if (srcNeg === 'sg' || srcNeg === 'my' || srcNeg === 'bn') { feeRp = srcNeg === 'sg' ? 0 : 1500; jaringan = srcNeg === 'sg' ? 'FAST SG' : 'DuitNow'; }
+      else if (imSrc.mata === 'EUR') { feeRp = 5000; jaringan = 'SEPA Instant'; }
+      else { feeRp = 18000; jaringan = 'Kliring Lokal'; }
+    } else {
+      var asiaKode = ['id', 'sg', 'my', 'bn', 'th', 'vn', 'ph', 'kh', 'la', 'mm', 'tl', 'jp', 'kr', 'cn', 'tw', 'in', 'pk', 'bd', 'lk', 'np'];
+      var samaAsia = asiaKode.indexOf(srcNeg) >= 0 && asiaKode.indexOf(dstNeg) >= 0;
+      feeRp = samaAsia ? 65000 : 125000;
+      spreadRp = imSrc.mata === imDst.mata ? 0 : Math.round(pokokRp * 0.0125);
+      jaringan = samaAsia ? 'SWIFT Regional' : 'SWIFT Internasional';
+    }
+    var totalBiayaRp = feeRp + spreadRp;
+    var feeSrc = imSrc.des >= 2 ? Math.round((totalBiayaRp / kursSrc) * 100) / 100 : Math.round(totalBiayaRp / kursSrc);
+    var totalDebitSrc = imSrc.des >= 2 ? Math.round((nom + feeSrc) * 100) / 100 : Math.round(nom + feeSrc);
+    var terimaDst = imDst.des >= 2 ? Math.round((pokokRp / kursDst) * 100) / 100 : Math.max(1, Math.round(pokokRp / kursDst));
+    return {
+      nomSrc: nom, feeRp: feeRp, spreadRp: spreadRp, totalBiayaRp: totalBiayaRp, feeSrc: feeSrc, totalDebitSrc: totalDebitSrc,
+      terimaDst: terimaDst, jaringan: jaringan, imSrc: imSrc, imDst: imDst, lintasNegara: !samaNeg
+    };
+  }
+  function transferGlobalBank(S, srcNeg, srcId, dstNeg, dstId, nominalSrc) {
+    if (!srcId || !dstId) return 'Pilih bank pengirim dan bank tujuan.';
+    if (srcNeg === dstNeg && srcId === dstId) return 'Bank pengirim dan tujuan tidak boleh sama.';
+    var nom = Math.max(0, +nominalSrc || 0);
+    if (nom <= 0) return 'Nominal transfer harus lebih dari 0.';
+    var est = biayaTransferGlobal(S, srcNeg, srcId, dstNeg, dstId, nom);
+    var nmSrc = srcId, nmDst = dstId;
+    /* 1. Cek & debit rekening asal */
+    if (srcNeg === 'id') {
+      if (!g.KK_UANG || !g.KK_UANG.bayarDariBankIndo) return 'Sistem bank Indonesia belum siap.';
+      var dId = g.KK_UANG.daftarBankIndo ? g.KK_UANG.daftarBankIndo(S) : [];
+      var bS = dId.filter(function (x) { return x.id === srcId; })[0];
+      nmSrc = bS ? bS.nama : srcId;
+      if (!bS || (bS.saldo || 0) < est.totalDebitSrc) return 'Saldo ' + nmSrc + ' kurang (butuh Rp' + Math.round(est.totalDebitSrc).toLocaleString('id-ID') + ' termasuk admin ' + est.jaringan + ').';
+      var rDeb = g.KK_UANG.bayarDariBankIndo(S, srcId, est.totalDebitSrc, 'Transfer ' + est.jaringan + ' → ' + dstId.toUpperCase() + ' (' + est.imDst.mata + ', admin Rp' + est.totalBiayaRp.toLocaleString('id-ID') + ')');
+      if (rDeb !== true && !(rDeb && rDeb.ok)) return typeof rDeb === 'string' ? rDeb : 'Gagal debit rekening asal.';
+      if (dstNeg === 'id' && g.KK_UANG.catatTransfer) g.KK_UANG.catatTransfer(S);
+    } else {
+      var recS = bankLnAktif(S, srcNeg);
+      var dRekS = daftarRekeningBankNegara(S, srcNeg);
+      var bS2 = dRekS.filter(function (x) { return x.id === srcId; })[0];
+      nmSrc = bS2 ? bS2.nama : srcId;
+      var sS2 = (recS && recS.rekening && recS.rekening[srcId]) || 0;
+      if (sS2 < est.totalDebitSrc) return 'Saldo ' + nmSrc + ' kurang (butuh ' + formatNominalLokal(est.totalDebitSrc, est.imSrc) + ').';
+      recS.rekening[srcId] = Math.max(0, Math.round((sS2 - est.totalDebitSrc) * 100) / 100);
+      if (recS.id === srcId) recS.saldo = recS.rekening[srcId];
+    }
+    /* 2. Kredit rekening tujuan (otomatis buka rekening jika belum terbuka) */
+    if (dstNeg === 'id') {
+      var rekId = g.KK_UANG && g.KK_UANG.sinkronRekeningIndo ? g.KK_UANG.sinkronRekeningIndo(S) : null;
+      var bD = (g.KK_NYATA && g.KK_NYATA.bank) ? g.KK_NYATA.bank.filter(function (x) { return x.id === dstId; })[0] : null;
+      nmDst = bD ? bD.nama : dstId;
+      if (rekId) {
+        rekId[dstId] = Math.round((rekId[dstId] || 0) + est.terimaDst);
+        if (S.bank && S.bank.id === dstId) S.bank.saldo = rekId[dstId];
+      } else if (S.bank) {
+        S.bank.saldo = Math.round((S.bank.saldo || 0) + est.terimaDst);
+      }
+      if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Terima ' + est.jaringan + ' dari ' + nmSrc, est.terimaDst);
+    } else {
+      var recD = bankLnAktif(S, dstNeg);
+      var dBankD = daftarBankNegara(dstNeg);
+      var bD2 = dBankD.filter(function (x) { return x.id === dstId; })[0] || dBankD[0];
+      nmDst = bD2 ? bD2.nama : dstId;
+      recD.buka = true;
+      recD.rekening[bD2.id] = Math.round(((recD.rekening[bD2.id] || 0) + est.terimaDst) * 100) / 100;
+      if (recD.id === bD2.id) recD.saldo = recD.rekening[bD2.id];
+    }
+    return { ok: true, est: est, nmSrc: nmSrc, nmDst: nmDst };
+  }
+  function daftarDompetMultiValas(S) {
+    var list = [{ neg: 'id', mata: 'IDR', simbol: 'Rp', namaNegara: 'Indonesia', saldo: (g.KK_UANG && g.KK_UANG.dompet) ? g.KK_UANG.dompet(S) : ((S.uang && S.uang.dompet) || 0), kurs: 1, des: 0 }];
+    var domLn = (S && S.eko && S.eko.dompetLn) || {};
+    var populer = ['us', 'de', 'sg', 'my', 'jp', 'gb', 'sa', 'ae', 'au', 'kr', 'cn', 'th'];
+    var keys = Object.keys(domLn).filter(function (m) { return (domLn[m] || 0) > 0; });
+    var negSudah = { id: true };
+    keys.forEach(function (mata) {
+      var nk = Object.keys(NEGARA).filter(function (k) { return NEGARA[k] && NEGARA[k].mata === mata; })[0];
+      if (nk && !negSudah[nk]) {
+        negSudah[nk] = true;
+        var im = infoMataUang(S, nk);
+        list.push({ neg: nk, mata: im.mata, simbol: im.simbol, namaNegara: im.namaNegara, saldo: im.saldo || 0, kurs: im.kurs, des: im.des });
+      }
+    });
+    populer.forEach(function (nk) {
+      if (!negSudah[nk] && NEGARA[nk]) {
+        negSudah[nk] = true;
+        var im = infoMataUang(S, nk);
+        list.push({ neg: nk, mata: im.mata, simbol: im.simbol, namaNegara: im.namaNegara, saldo: im.saldo || 0, kurs: im.kurs, des: im.des });
+      }
+    });
+    return list;
+  }
+  function tukarDompetMultiValas(S, srcNeg, dstNeg, nominalSrc) {
+    if (!srcNeg || !dstNeg || srcNeg === dstNeg) return 'Pilih dua mata uang dompet yang berbeda.';
+    var nom = Math.max(0, +nominalSrc || 0);
+    if (nom <= 0) return 'Nominal tukar harus lebih dari 0.';
+    var imSrc = srcNeg === 'id' ? { neg: 'id', mata: 'IDR', simbol: 'Rp', kurs: 1, des: 0 } : infoMataUang(S, srcNeg);
+    var imDst = dstNeg === 'id' ? { neg: 'id', mata: 'IDR', simbol: 'Rp', kurs: 1, des: 0 } : infoMataUang(S, dstNeg);
+    var kursSrc = Math.max(0.05, imSrc.kurs || 1), kursDst = Math.max(0.05, imDst.kurs || 1);
+    var rpNilai = Math.round(nom * kursSrc);
+    var spread = Math.round(rpNilai * 0.015);
+    var rpBersih = Math.max(100, rpNilai - spread);
+    var terimaDst = imDst.des >= 2 ? Math.round((rpBersih / kursDst) * 100) / 100 : Math.max(1, Math.round(rpBersih / kursDst));
+    if (srcNeg === 'id') {
+      var dRp = (g.KK_UANG && g.KK_UANG.dompet) ? g.KK_UANG.dompet(S) : ((S.uang && S.uang.dompet) || 0);
+      if (dRp < nom) return 'Uang tunai Rupiah di dompet tidak cukup.';
+      if (g.KK_UANG && g.KK_UANG.bayarDompet) g.KK_UANG.bayarDompet(S, nom);
+      else S.uang.dompet = Math.max(0, (S.uang.dompet || 0) - nom);
+    } else {
+      if ((imSrc.saldo || 0) < nom) return 'Tunai ' + imSrc.mata + ' di dompet tidak cukup.';
+      if (g.KK_EKO && g.KK_EKO.bayarLn) g.KK_EKO.bayarLn(S, imSrc.mata, nom);
+    }
+    if (dstNeg === 'id') {
+      if (g.KK_UANG && g.KK_UANG.terimaDompet) g.KK_UANG.terimaDompet(S, terimaDst);
+      else S.uang.dompet = (S.uang.dompet || 0) + terimaDst;
+    } else {
+      if (g.KK_EKO && g.KK_EKO.terimaLn) g.KK_EKO.terimaLn(S, imDst.mata, terimaDst);
+    }
+    return { ok: true, nomSrc: nom, terimaDst: terimaDst, spreadRp: spread, imSrc: imSrc, imDst: imDst };
+  }
+  function setorDompetGlobal(S, srcDompetNeg, dstBankNeg, dstBankId, nominalSrc) {
+    if (!dstBankId) return 'Pilih bank tujuan.';
+    var nom = Math.max(0, +nominalSrc || 0);
+    if (nom <= 0) return 'Nominal setor/transfer harus lebih dari 0.';
+    var est = biayaTransferGlobal(S, srcDompetNeg, 'dompet', dstBankNeg, dstBankId, nom);
+    /* Debit dompet sumber */
+    if (srcDompetNeg === 'id') {
+      var dRp = (g.KK_UANG && g.KK_UANG.dompet) ? g.KK_UANG.dompet(S) : ((S.uang && S.uang.dompet) || 0);
+      if (dRp < est.totalDebitSrc) return 'Uang tunai Rupiah di dompet kurang (butuh Rp' + Math.round(est.totalDebitSrc).toLocaleString('id-ID') + ').';
+      if (g.KK_UANG && g.KK_UANG.bayarDompet) g.KK_UANG.bayarDompet(S, est.totalDebitSrc);
+      else S.uang.dompet = Math.max(0, (S.uang.dompet || 0) - est.totalDebitSrc);
+    } else {
+      var imS = infoMataUang(S, srcDompetNeg);
+      if ((imS.saldo || 0) < est.totalDebitSrc) return 'Tunai ' + imS.mata + ' di dompet kurang (butuh ' + formatNominalLokal(est.totalDebitSrc, imS) + ').';
+      if (g.KK_EKO && g.KK_EKO.bayarLn) g.KK_EKO.bayarLn(S, imS.mata, est.totalDebitSrc);
+    }
+    /* Kredit bank tujuan */
+    var nmDst = dstBankId;
+    if (dstBankNeg === 'id') {
+      var rekId = g.KK_UANG && g.KK_UANG.sinkronRekeningIndo ? g.KK_UANG.sinkronRekeningIndo(S) : null;
+      var bD = (g.KK_NYATA && g.KK_NYATA.bank) ? g.KK_NYATA.bank.filter(function (x) { return x.id === dstBankId; })[0] : null;
+      nmDst = bD ? bD.nama : dstBankId;
+      if (rekId) {
+        rekId[dstBankId] = Math.round((rekId[dstBankId] || 0) + est.terimaDst);
+        if (S.bank && S.bank.id === dstBankId) S.bank.saldo = rekId[dstBankId];
+      } else if (S.bank) S.bank.saldo = Math.round((S.bank.saldo || 0) + est.terimaDst);
+      if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Setor/Kirim dari Dompet ' + est.imSrc.mata, est.terimaDst);
+    } else {
+      var recD = bankLnAktif(S, dstBankNeg);
+      var bD2 = daftarBankNegara(dstBankNeg).filter(function (x) { return x.id === dstBankId; })[0] || daftarBankNegara(dstBankNeg)[0];
+      nmDst = bD2 ? bD2.nama : dstBankId;
+      recD.buka = true;
+      recD.rekening[bD2.id] = Math.round(((recD.rekening[bD2.id] || 0) + est.terimaDst) * 100) / 100;
+      if (recD.id === bD2.id) recD.saldo = recD.rekening[bD2.id];
+    }
+    return { ok: true, est: est, nmDst: nmDst };
+  }
+
   g.KK_LN = {
     NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, BANK_DUNIA: BANK_DUNIA, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn, sinkronNegaraLokasi: sinkronNegaraLokasi,
     negaraKab: negaraKab, negaraAktif: negaraAktif, diLN: diLN, mataAktif: mataAktif, punyaPaspor: punyaPaspor,
@@ -1844,6 +2021,7 @@
     daftarBankNegara: daftarBankNegara, daftarRekeningBankNegara: daftarRekeningBankNegara, bankLnAktif: bankLnAktif, pilihBankLn: pilihBankLn, transferAntarBankLn: transferAntarBankLn,
     estimasiTukarBankKeLn: estimasiTukarBankKeLn, transferBankIndoKeBankLn: transferBankIndoKeBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet, saldoTabunganBankLn: saldoTabunganBankLn, tabunganBankLn: tabunganBankLn,
     estimasiBayarLintasMata: estimasiBayarLintasMata, bayarLangsungLintasBank: bayarLangsungLintasBank, setorDompetLokalKeBankLain: setorDompetLokalKeBankLain, daftarBankSumberBayar: daftarBankSumberBayar,
+    biayaTransferGlobal: biayaTransferGlobal, transferGlobalBank: transferGlobalBank, daftarDompetMultiValas: daftarDompetMultiValas, tukarDompetMultiValas: tukarDompetMultiValas, setorDompetGlobal: setorDompetGlobal,
     zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, apakahDst: apakahDst, indeksHargaNegara: indeksHargaNegara,
     UMR_LOKAL_SERI: UMR_LOKAL_SERI, TARIF_TRAVEL_LOKAL: TARIF_TRAVEL_LOKAL, tahunGame: tahunGame,
     umrIndoRef: umrIndoRef, faktorTahunHargaNegara: faktorTahunHargaNegara, umrNegara: umrNegara,

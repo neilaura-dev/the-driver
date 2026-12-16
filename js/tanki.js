@@ -57,8 +57,8 @@
   /* P105: waktu isi realistis = bayar 2 mnt + antre (normal 1-4 mnt, langka 15-30 mnt) + pompa ~12 L/mnt */
   function antreMenit(S, jenis, liter) {
     var lk = S && jenis && stokJenis(S, jenis) === 'langka';
-    var antre = lk ? 60 + Math.floor(Math.random() * 61) : 1 + Math.floor(Math.random() * 4); /* langka: antrean mengular 1-2 km, 1-2 jam */
-    return 1 + antre + Math.ceil((liter || 0) / 12); /* 12 L/mnt = 1 L tiap 5 detik */
+    var antre = lk ? 12 + Math.floor(Math.random() * 14) : 1 + Math.floor(Math.random() * 3); /* P669: antrean realistis tanpa hang lama */
+    return Math.min(lk ? 30 : 8, 1 + antre + Math.ceil((liter || 0) / 15));
   }
   function faktorKonsumsi(vehBbm, jenis) {
     if (!jenis || vehBbm === 'listrik') return 1;

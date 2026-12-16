@@ -31,6 +31,10 @@
     S.travel.autoTopupKas = false; /* P261 (Poin 12): Auto top-up Kas Travel dihapus permanen — isi manual saja */
     if (!Array.isArray(S.travel.kasMutasi)) S.travel.kasMutasi = [];
     if (!Array.isArray(S.travel.ulasan)) S.travel.ulasan = [];
+    if (!S.travel.pool || typeof S.travel.pool !== 'object') S.travel.pool = { jadwal: 'bebas', minPnp: 1, tarifCustom: 0 };
+    if (!S.travel.pool.jadwal) S.travel.pool.jadwal = 'bebas';
+    if (typeof S.travel.pool.minPnp !== 'number' || isNaN(S.travel.pool.minPnp)) S.travel.pool.minPnp = 1;
+    if (typeof S.travel.pool.tarifCustom !== 'number' || isNaN(S.travel.pool.tarifCustom)) S.travel.pool.tarifCustom = 0;
     S.travel.supir.forEach(function (sp) {
       if (typeof sp.qrisSaldo !== 'number' || isNaN(sp.qrisSaldo)) sp.qrisSaldo = 0;
       if (!Array.isArray(sp.qrisRiwayat)) sp.qrisRiwayat = [];
@@ -462,7 +466,33 @@
   function kursiDasar(S, unit) {
     var m = unit || (S && S.mobil);
     if (!m || !g.KK_MOBIL || m.bentuk === 'pikap') return 0;
-    return Math.max(0, g.KK_MOBIL.kapasitasPenumpang(S, m) - 1); /* satu kursi untuk sopir utama */
+    var kap = g.KK_MOBIL.kapasitasPenumpang(S, m);
+    /* P669: Aturan 1 baris = 3 orang:
+       - MPV/SUV/Mewah 3 baris (Alphard, Innova, Avanza, Xpander, Fortuner, dll.): 1 sebelah supir + 3 tengah + 3 belakang = 7 kursi PNP!
+       - Sedan/Hatchback 2 baris: 1 sebelah supir + 3 belakang = 4 kursi PNP!
+       - Minibus/HiAce: tetap sesuai kapasitas tinggi. */
+    var idL = String(m.id || '').toLowerCase();
+    var tigaBaris = m.bentuk === 'mpv' || m.bentuk === 'suv' || /alphard|vellfire|lexuslm|staria|innova|zenix|avanza|veloz|xpander|ertiga|xl7|brv|rush|terios|calya|sigra|stargazer|fortuner|pajerosport|palisade|landcruiser|crv/.test(idL);
+    if (m.bentuk === 'minibus' || kap >= 10) return Math.max(0, kap - 1);
+    if (tigaBaris) return Math.max(7, kap - 1);
+    return Math.max(4, kap - 1);
+  }
+  function barisTigaKursi(S, unit) {
+    var d = kursiDasar(S, unit);
+    if (d >= 10) return 3;
+    if (d >= 7) return 2; /* baris tengah (3) + baris belakang (3) -> maks +2 ekstra sepaket (total 8-9 pnp) */
+    if (d >= 4) return 1; /* 1 baris belakang (3) -> maks +1 ekstra sepaket (total 5 pnp) */
+    return 0;
+  }
+  function maksEkstraSepaket(S, unit) {
+    return barisTigaKursi(S, unit);
+  }
+  function ekstraSepaketAktif(S) {
+    var T = siapkan(S);
+    if (!Array.isArray(T.antri)) return 0;
+    var grup = {};
+    T.antri.forEach(function (p) { if (p && p.sepaketId) grup[p.sepaketId] = true; });
+    return Math.min(maksEkstraSepaket(S), Object.keys(grup).length);
   }
   function daftarKeluargaIkut(S) {
     var T = siapkan(S), asal = T.di || S.kota, DIRI = g.KK_DIRI;
@@ -563,7 +593,7 @@
     return Math.max(0, dasar - (pa ? pa.jumlah : 0));
   }
   function sinkronAntriKursi(S) {
-    var T = siapkan(S), maks = kursi(S);
+    var T = siapkan(S), maks = kursi(S) + ekstraSepaketAktif(S);
     if (T.antri && T.antri.length > maks) T.antri.length = maks;
   }
   function togglePendamping(S, kelId) {
@@ -1327,6 +1357,45 @@
     return { aktif: false, mult: 1, pct: 0, label: 'Normal', ikon: '' };
   }
 
+  /* ---------- P669: Pool Travel (Jadwal Keberangkatan, Atur Tarif Custom, Minimal Penumpang) ---------- */
+  var JADWAL_POOL = [
+    { id: 'bebas', nama: 'Fleksibel (Bebas)', jam: -1 },
+    { id: 'pagi', nama: 'Pagi · 06:00', jam: 6 },
+    { id: 'siang', nama: 'Siang · 12:00', jam: 12 },
+    { id: 'sore', nama: 'Sore · 16:00', jam: 16 },
+    { id: 'malam', nama: 'Malam · 20:00', jam: 20 }
+  ];
+  function infoJadwalPool(S) {
+    var T = siapkan(S), pl = T.pool || { jadwal: 'bebas', minPnp: 1, tarifCustom: 0 };
+    var jd = JADWAL_POOL.filter(function (x) { return x.id === pl.jadwal; })[0] || JADWAL_POOL[0];
+    var dekatJadwal = false, sisaMenit = 0;
+    if (jd.jam >= 0) {
+      var mNow = Math.floor((S.menit || 0) % 1440), targetM = jd.jam * 60;
+      sisaMenit = targetM - mNow;
+      if (sisaMenit < -30) sisaMenit += 1440;
+      dekatJadwal = sisaMenit >= -30 && sisaMenit <= 90;
+    }
+    return { id: jd.id, nama: jd.nama, jam: jd.jam, dekatJadwal: dekatJadwal, sisaMenit: Math.max(0, sisaMenit), minPnp: pl.minPnp || 0, tarifCustom: pl.tarifCustom || 0, mult: T.mult || 1 };
+  }
+  function aturPool(S, cfg) {
+    var T = siapkan(S);
+    if (!cfg || typeof cfg !== 'object') return false;
+    if (cfg.jadwal && JADWAL_POOL.some(function (x) { return x.id === cfg.jadwal; })) T.pool.jadwal = cfg.jadwal;
+    if (cfg.minPnp != null) {
+      var mk = Math.max(7, kursiDasar(S));
+      T.pool.minPnp = Math.max(0, Math.min(mk, Math.round(+cfg.minPnp || 0)));
+    }
+    if (cfg.mult != null) {
+      T.mult = Math.max(0.75, Math.min(1.5, Math.round((+cfg.mult || 1) * 100) / 100));
+      T.pool.tarifCustom = 0;
+    }
+    if (cfg.tarifCustom != null) {
+      var tc = Math.max(0, Math.round((+cfg.tarifCustom || 0) / 1000) * 1000);
+      T.pool.tarifCustom = tc;
+    }
+    return true;
+  }
+
   function rencana(S, tujuan, jalurKustom, detailTujuan) {
     var T = siapkan(S);
     var asal = T.di || S.kota;
@@ -1367,9 +1436,13 @@
     var namaJalanUtama = j.ruas[0] && j.ruas[0].jalan ? j.ruas[0].jalan : '';
     var namaTuj = (det && det.desa) ? (det.desa + ', Kec. ' + det.kecNama + ' (' + R.nama(tujuan).replace(/^Kab\. |^Kota /, '') + ')') : R.nama(tujuan);
     var surgeR = infoSurge(S);
+    var tarifCustomR = (T.pool && T.pool.tarifCustom > 0) ? T.pool.tarifCustom : 0;
+    var tarifAkhir = tarifCustomR > 0
+      ? Math.round(tarifCustomR * surgeR.mult / 1000) * 1000
+      : Math.round(std * (T.mult || 1) * surgeR.mult / 1000) * 1000;
     return {
       jalur: j, km: j.km, tol: j.tol, laut: laut, biayaBbm: biayaBbm, totalBiayaOps: biayaBbm + (j.tol || 0) + laut,
-      tarifStd: std, tarif: Math.round(std * T.mult * surgeR.mult / 1000) * 1000, surge: surgeR, jam: jamJalan, liter: liter,
+      tarifStd: std, tarif: tarifAkhir, tarifCustom: tarifCustomR, surge: surgeR, jam: jamJalan, liter: liter,
       nama: namaTuj, kondisi: kondisiTerburuk, namaJalan: namaJalanUtama, viaTeks: j.viaTeks || namaJalanUtama, label: j.label || ''
     };
   }
@@ -1382,11 +1455,14 @@
     var jam = Math.floor(S.menit / 60) % 24, pop = (rA + rB) / 2;
     var jarak = j.km < 150 ? 1.2 : j.km < 400 ? 1 : j.km < 900 ? 0.7 : 0.4;
     var nyaman = R.nyaman ? R.nyaman(S.mobil, 'mobil') : 1;
-    var harga = Math.pow(nyaman / T.mult, 1.6), mutu = 0.6 + T.rating * 0.1;
+    var rasioTarif = rc.tarifStd > 0 ? Math.max(0.6, Math.min(2.2, (rc.tarif / Math.max(1, (rc.surge && rc.surge.mult) || 1)) / rc.tarifStd)) : (T.mult || 1);
+    var harga = Math.pow(nyaman / rasioTarif, 1.6), mutu = 0.6 + T.rating * 0.1;
     var surgeL = rc.surge || infoSurge(S);
     var boostSurge = surgeL.aktif ? (1 + (surgeL.mult - 1) * 0.9) : 1;
     var boostRating = (T.rating || 4.5) >= 4.7 ? 1.12 : 1;
-    return 1.3 * JAM_RAMAI[jam] * pop * jarak * harga * mutu * boostSurge * boostRating * (hujan(S) ? 0.85 : 1) * g.KK_DIRI.faktorPromo(S);
+    var jdwL = infoJadwalPool(S);
+    var boostJadwal = jdwL.dekatJadwal ? 1.35 : 1;
+    return 1.3 * JAM_RAMAI[jam] * pop * jarak * harga * mutu * boostSurge * boostRating * boostJadwal * (hujan(S) ? 0.85 : 1) * g.KK_DIRI.faktorPromo(S);
   }
   function jeda(S, tujuan) { var l = Math.max(0.05, laju(S, tujuan)); return Math.max(2, -Math.log(1 - Math.random()) * 60 / l); }
   function penumpangBaru(S) {
@@ -1453,8 +1529,44 @@
     T.jalurPilihan = jalurKustom || null;
     return true;
   }
-  function ubahTarif(S) {
-    var T = siapkan(S); T.mult = 1; return true;
+  function ubahTarif(S, multBaru, customRp) {
+    var T = siapkan(S);
+    if (customRp != null) return aturPool(S, { tarifCustom: customRp });
+    if (multBaru != null) return aturPool(S, { mult: multBaru });
+    return true;
+  }
+  /* P669: Rombongan Sepaket Berempat (1 baris 3 kursi -> dipaksa 4 orang karena bawa anak/ramping, risiko sesak ditanggung sendiri) */
+  function bisaTerimaSepaket(S) {
+    var T = siapkan(S);
+    if (!T.aktif || T.status !== 'tunggu' || !T.tujuan) return { ok: false, alasan: 'Pilih tujuan dulu di Pangkalan Travel.' };
+    var maksEkstra = maksEkstraSepaket(S), sudahEkstra = ekstraSepaketAktif(S);
+    if (sudahEkstra >= maksEkstra) return { ok: false, alasan: 'Semua baris penumpang (' + maksEkstra + ' baris) sudah maksimal diisi rombongan sepaket.' };
+    var batasBaru = kursi(S) + sudahEkstra + 1;
+    if (T.antri.length + 4 > batasBaru) {
+      return { ok: false, alasan: 'Ruang tidak cukup untuk 1 rombongan sepaket berempat (butuh sisa minimal 3 kursi di 1 baris; sekarang ' + T.antri.length + '/' + batasBaru + ').' };
+    }
+    return { ok: true, barisKe: sudahEkstra + 1, batasBaru: batasBaru };
+  }
+  function terimaRombonganSepaket(S) {
+    var cek = bisaTerimaSepaket(S);
+    if (!cek.ok) return cek.alasan;
+    var T = siapkan(S), grpId = 'pkt_' + Date.now() + '_' + cek.barisKe;
+    var tipeR = Math.random() < 0.5 ? 'keluarga (3 dewasa + 1 anak)' : 'rombongan berbadan ramping';
+    var namaList = [];
+    for (var i = 0; i < 4; i++) {
+      var p = penumpangBaru(S);
+      p.sepaketId = grpId;
+      p.sepaket = true;
+      p.anak = (i === 3 && tipeR.indexOf('anak') >= 0);
+      p.ketSepaket = 'Sepaket berempat 1 baris (risiko sesak tanggung sendiri)';
+      T.antri.push(p);
+      namaList.push(p.nama.split(' ')[0]);
+    }
+    var mnt = 10;
+    return {
+      ok: true, menit: mnt, jumlah: 4, totalPnp: T.antri.length,
+      teks: '👨‍👩‍👧‍👦 Rombongan sepaket 4 org (' + namaList.join(', ') + ' · ' + tipeR + ') naik 1 baris berempat! Risiko sesak ditanggung sendiri. Total sekarang ' + T.antri.length + ' pnp!'
+    };
   }
   function autoIsiBbmTravel(S, m) {
     if (!m) return null;
@@ -1531,6 +1643,10 @@
       }
     }
     var paBrk = pendampingAktif(S);
+    var minPnpRule = (T.pool && T.pool.minPnp) ? T.pool.minPnp : 0;
+    if (minPnpRule > 0 && T.antri.length < minPnpRule && !(paBrk && paBrk.jumlah > 0)) {
+      return '📋 Aturan Pool Travel: minimal ' + minPnpRule + ' penumpang baru diizinkan berangkat (sekarang ' + T.antri.length + ' pnp). Tunggu/Jemput penumpang atau ubah aturan di ⚙️ Atur Pool.';
+    }
     var sgBrk = paBrk && paBrk.supirGanti ? paBrk.supirGanti : null;
     var upahSg = (sgBrk && sgBrk.upah > 0) ? sgBrk.upah : 0;
     var wajib = rc.tol + rc.laut + upahSg;
@@ -1744,6 +1860,20 @@
           { id: 'periksa', label: '🪪 Tunjukkan Surat & Cek Mobil', utama: true }
         ]
       };
+    } else if (jenis === 'ban_bocor') {
+      var banMapB = (g.KK_MOBIL && g.KK_MOBIL.siapkanBan && S.mobil) ? g.KK_MOBIL.siapkanBan(S.mobil) : null;
+      var posB = ['fl', 'fr', 'rl', 'rr'][Math.floor(Math.random() * 4)];
+      var lblPos = { fl: 'Depan Kiri (FL)', fr: 'Depan Kanan (FR)', rl: 'Belakang Kiri (RL)', rr: 'Belakang Kanan (RR)' }[posB];
+      if (banMapB && banMapB[posB]) banMapB[posB].bocor = true;
+      ev = {
+        id: idUnik, jenis: 'ban_bocor', wajibBerhenti: true, posBan: posB, petugas: 'Ban Bocor',
+        judul: '🛞 Ban ' + lblPos + ' Bocor di Jalan!',
+        ket: 'Mobil menepi darurat. Pilih tambal tubeless cepat (' + fmtUang(S, 55000) + ') atau masuk bengkel ganti ban baru sesuai brand & posisi.',
+        opsi: [
+          { id: 'tambal', label: '🔧 Tambal Ban (' + fmtUang(S, 55000) + ')', utama: true },
+          { id: 'bengkel', label: '🛞 Bengkel & Ganti Ban' }
+        ]
+      };
     } else {
       var kbC = infoKabin(S), salju = !!(kbC && kbC.suhuLuar <= 2);
       ev = {
@@ -1832,6 +1962,20 @@
         res.menit = 15;
         res.teks = '🚔 Ditegur ' + nmPol + ' (' + pelanggaran.join(', ') + '). Denda ' + fmtUang(S, terbayar || dendaR) + ' · telat 15 menit.';
       }
+    } else if (ev.jenis === 'ban_bocor') {
+      if (pilihan === 'tambal') {
+        var rTb = (g.KK_MOBIL && g.KK_MOBIL.tambalBan) ? g.KK_MOBIL.tambalBan(S, ev.posBan) : null;
+        if (rTb && rTb.ok) {
+          tr.menitHenti += rTb.menit || 15;
+          tr.kejadian.push(rTb.teks);
+          res.menit = rTb.menit || 15;
+          res.teks = rTb.teks + ' Mobil siap melaju lagi.';
+        } else {
+          return typeof rTb === 'string' ? rTb : 'Saldo tidak cukup untuk tambal ban.';
+        }
+      } else {
+        return { ok: true, bukaBengkel: true, posBan: ev.posBan, menit: 0, teks: 'Membuka Bengkel Jalanan & Ganti Ban...' };
+      }
     } else if (ev.jenis === 'cuaca') {
       if (pilihan === 'hati') {
         tr.hatiHatiSampaiKm = (tr.kmSelesai || 0) + 22;
@@ -1854,7 +1998,8 @@
     if (!m) { T.status = 'tunggu'; T.trip = null; return ['Mobil tidak ada, perjalanan dibatalkan.']; }
     var r = tr.ruas[tr.idx], kdR = R.infoKondisi ? R.infoKondisi(r) : { boros: 1, risikoBan: 1 }, v = kecepatan(S), gi = gigiObj(v.gigi, S), km = Math.min(v.kmh * dMenit / 60, r.km - tr.kmRuas);
     var kmlL = Math.max(1, m.kml || 12), tangkiL = Math.max(1, m.tangki || 40);
-    var liter = km / kmlL * gi.boros * (kdR.boros || 1) * faktorBbmKabin(S, v.kmh);
+    var infBanL = (g.KK_MOBIL && g.KK_MOBIL.infoBan) ? g.KK_MOBIL.infoBan(S) : null;
+    var liter = km / kmlL * gi.boros * (kdR.boros || 1) * faktorBbmKabin(S, v.kmh) * (infBanL ? infBanL.hematBbm : 1);
     var evM = m.bbm === 'listrik';
     /* P559: BBM habis → kendaraan BERHENTI di pinggir jalan (bukan diderek otomatis). Pemain beli BBM eceran ala warung Madura (isiEceran) atau panggil derek (panggilDerek). */
     if (S && S.hotelAktif && S.hotelAktif.id) {
@@ -1940,9 +2085,9 @@
     } else if (ngebutBatas && r2 < 0.011 * jamFrac) {
       var rusak = bayar(S, window.KK_HARGA ? window.KK_HARGA(S, 2000000) : 2000000, 'Perbaikan senggolan jalan'); tambahKejadian(T, 'Senggolan saat ngebut. Perbaikan ' + rp(rusak) + '.', rusak, 40, 1.5);
       kabar.push('Mobil menyenggol pembatas saat ngebut. Perbaikan ' + rp(rusak) + '.');
-    } else if (r2 < (0.002 * (kdR.risikoBan || 1) + (g.KK_MOBIL.telatServis(S) / 2500) * 0.01) * jamFrac) {
-      var ban = 150000 + Math.floor(Math.random() * 3) * 100000, pb = bayar(S, ban, 'Tambal ban dan bengkel'); tambahKejadian(T, 'Ban bocor, tambal dan bengkel ' + rp(pb) + '.', pb, 45, 0.4);
-      kabar.push('Ban bocor di jalan. Tambal dan bengkel ' + rp(pb) + ', telat 45 menit.');
+    } else if (!tr.eventAktif && r2 < (0.002 * (kdR.risikoBan || 1) * (infBanL ? infBanL.risikoBocor : 1) + (g.KK_MOBIL.telatServis(S) / 2500) * 0.01) * jamFrac) {
+      var evBan = cobaMunculEventJalan(S, 'ban_bocor');
+      if (evBan) kabar.push('🛞 ' + evBan.judul + ' — pilih tambal ban atau masuk bengkel ganti ban baru!');
     }
     if (w >= (T.peringatanLagi || 0) && (d.kenyang < 22 || d.minum < 22)) { T.peringatanLagi = w + 150; kabar.push((d.minum < d.kenyang ? 'Kamu mulai haus.' : 'Kamu mulai lapar.') + ' Berhenti di rumah makan.'); }
     /* henti otomatis hanya untuk lapar/haus darurat (kelelahan/ngantuk ditangani oleh P600 wajibHenti / supirGanti) */
@@ -1994,6 +2139,7 @@
     var skipMenit = Math.min(300, Math.ceil(sisaSebelum));
     var sampaiPelabuhan = sisaSebelum <= 300;
     var maxStK = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
+    var kygAwal = d.kenyang || 50, mnmAwal = d.minum || 50;
     if (isKamar) {
       d.stamina = maxStK;
       d.kesehatan = Math.min(100, (d.kesehatan == null ? 100 : d.kesehatan) + 12);
@@ -2002,15 +2148,21 @@
         pasTrv.perasaan = Math.min(100, (pasTrv.perasaan || 75) + 8);
       }
     } else {
-      d.stamina = Math.min(maxStK, (d.stamina || 0) + Math.round(skipMenit * 0.25));
+      d.stamina = Math.min(maxStK, (d.stamina || 0) + Math.round(skipMenit * 0.28));
     }
     var akhirTdr = (S.hari || 0) * 1440 + Math.floor(S.menit || 0) + skipMenit;
     d.riwayatTidur = (d.riwayatTidur || []).concat([{ akhir: akhirTdr, jam: Math.round((skipMenit / 60) * 10) / 10 }]).slice(-4);
     d._melekSejak = null;
     tr.wajibHenti = false;
     tr.menitNyetirTerus = 0;
-    var kabarDiri = (g.KK_DIRI && g.KK_DIRI.jalan) ? g.KK_DIRI.jalan(S, skipMenit) : [];
+    /* P669: Metabolisme saat tidur di kapal lebih hemat (35%) & hindari stuck sisaKapal pecahan */
+    var tidurMetab = Math.min(90, Math.max(5, Math.round(skipMenit * 0.35)));
+    var kabarDiri = (g.KK_DIRI && g.KK_DIRI.jalan) ? g.KK_DIRI.jalan(S, tidurMetab) : [];
+    if (kygAwal >= 20) d.kenyang = Math.max(18, d.kenyang || 18);
+    if (mnmAwal >= 20) d.minum = Math.max(18, d.minum || 18);
+    if (sampaiPelabuhan) tr.sisaKapal = Math.min(tr.sisaKapal, skipMenit);
     var kabarKapal = langkahKapal(S, skipMenit);
+    T.lompat = 0;
     var durTeks = skipMenit >= 60 ? (Math.floor(skipMenit / 60) + 'j ' + (skipMenit % 60 ? (skipMenit % 60) + 'm' : '')) : (skipMenit + ' menit');
     return {
       ok: true,
@@ -2131,8 +2283,9 @@
     var kabinAvg = (tr.kabinSample || 0) > 0 ? ((tr.kabinNyamanSkor || 0) / tr.kabinSample) : 0.85;
     var bonusKabin = kabinAvg >= 0.8 ? 0.2 : (kabinAvg < 0.45 ? -0.45 : 0);
     var kotorMbl = (S.mobil && typeof S.mobil.kotor === 'number') ? S.mobil.kotor : 0;
-    var bonusBersih = kotorMbl <= 25 ? 0.1 : (kotorMbl >= 70 ? -0.35 : 0);
-    var bonusEv = Math.min(0.45, tr.ratingBonusEvent || 0);
+    var bonusBersih = kotorMbl <= 2.5 ? 0.1 : (kotorMbl >= 6.5 ? -0.35 : 0);
+    var infBanS = (g.KK_MOBIL && g.KK_MOBIL.infoBan) ? g.KK_MOBIL.infoBan(S) : null;
+    var bonusEv = Math.min(0.45, (tr.ratingBonusEvent || 0) + (infBanS ? infBanS.nyaman : 0));
     tip += Math.round(tr.tipBonusEvent || 0);
     var ratingAwal = T.rating || 4.5;
     T.antri.forEach(function (p) {
@@ -2163,10 +2316,10 @@
           if (idxU === 0 && kjGab.indexOf('Rest Area') >= 0) teksU = 'Mantap! Sopir mau mampir rest area sesuai permintaan, kabinnya juga nyaman banget.';
           else if (idxU === 0 && kjGab.indexOf('jalur alternatif') >= 0) teksU = 'Cerdas ambil jalur alternatif jadi bebas macet! Sampai tujuan on-time.';
           else if (idxU === 0 && kjGab.indexOf('60 km/j') >= 0) teksU = 'Sangat aman saat cuaca buruk, nyetirnya kalem & tidak ugal-ugalan. Recommended!';
-          else if (kabinAvg >= 0.8 && kotorMbl <= 30) teksU = 'AC/suhu kabin pas & mobil bersih wangi banget! Bakal langganan travel ini.';
+          else if (kabinAvg >= 0.8 && kotorMbl <= 3.0) teksU = 'AC/suhu kabin pas & mobil bersih wangi banget! Bakal langganan travel ini.';
           else teksU = 'Perjalanan lancar, sopir ramah dan profesional. Bintang 5!';
         } else if (pu.nilai >= 3.7) {
-          if (kotorMbl >= 65) teksU = 'Perjalanan oke, cuma mobilnya agak kotor — kalau dicuci pasti makin nyaman.';
+          if (kotorMbl >= 6.0) teksU = 'Perjalanan oke, cuma mobilnya agak kotor — kalau dicuci pasti makin nyaman.';
           else if (kabinAvg < 0.55) teksU = 'Sampai dengan selamat, tapi suhu kabin sempat agak pengap/kurang pas.';
           else teksU = 'Cukup nyaman dan aman sampai tujuan, terima kasih Pak Sopir.';
         } else {
@@ -2265,9 +2418,9 @@
   function fase(S) {
     var T = S.travel; if (!T || !T.aktif) return null;
     var di = R.kota[T.di] || R.kota[S.kota] || { tema: 'kota', nama: T.di || S.kota };
-    var surgeF = infoSurge(S);
-    if (T.status === 'tunggu') return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, tujuan: T.tujuan, surge: surgeF, rating: T.rating || 4.5, lokSekarang: lokasiPool(S, T.di) };
-    var tr = T.trip; if (!tr) return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: 0, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, surge: surgeF, rating: T.rating || 4.5, lokSekarang: lokasiPool(S, T.di) };
+    var surgeF = infoSurge(S), jdwF = infoJadwalPool(S), ekstraF = ekstraSepaketAktif(S), maksEkstraF = maksEkstraSepaket(S);
+    if (T.status === 'tunggu') return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), ekstraSepaket: ekstraF, maksEkstraSepaket: maksEkstraF, pendampingJml: pendampingAktif(S).jumlah, tujuan: T.tujuan, surge: surgeF, jadwal: jdwF, rating: T.rating || 4.5, lokSekarang: lokasiPool(S, T.di) };
+    var tr = T.trip; if (!tr) return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: 0, kursi: kursi(S), kursiDasar: kursiDasar(S), ekstraSepaket: ekstraF, maksEkstraSepaket: maksEkstraF, pendampingJml: pendampingAktif(S).jumlah, surge: surgeF, jadwal: jdwF, rating: T.rating || 4.5, lokSekarang: lokasiPool(S, T.di) };
     var r = tr.ruas[tr.idx], a = tr.simpul[tr.idx], b = tr.simpul[tr.idx + 1], u = T.status === 'kapal' ? 1 - Math.max(0, tr.sisaKapal) / (((r.jam || 2) + 1) * 60) : Math.min(1, tr.kmRuas / Math.max(0.1, r.km));
     var v = T.status === 'kapal' ? { kmh: 0, gigi: 0 } : kecepatan(S);
     var kdF = R.infoKondisi ? R.infoKondisi(r) : { nama: 'Aspal Mulus' };
@@ -2319,6 +2472,8 @@
   g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, setModeAcKabin: setModeAcKabin, toggleKipasKabin: toggleKipasKabin, ubahSuhuAcKabin: ubahSuhuAcKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, segarUdaraKabin: segarUdaraKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
     setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, tidurDiKapal: tidurDiKapal, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
     infoSurge: infoSurge, cobaMunculEventJalan: cobaMunculEventJalan, jawabEventJalan: jawabEventJalan,
+    JADWAL_POOL: JADWAL_POOL, infoJadwalPool: infoJadwalPool, aturPool: aturPool,
+    maksEkstraSepaket: maksEkstraSepaket, ekstraSepaketAktif: ekstraSepaketAktif, bisaTerimaSepaket: bisaTerimaSepaket, terimaRombonganSepaket: terimaRombonganSepaket,
     KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,
     dana: dana, CEPAT_JALAN: CEPAT_JALAN, MULT_MIN: MULT_MIN, MULT_MAKS: MULT_MAKS, JEMPUT_MAKS: JEMPUT_MAKS, MAKS_SUPIR: MAKS_SUPIR,

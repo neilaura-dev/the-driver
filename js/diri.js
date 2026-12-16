@@ -1050,27 +1050,35 @@
     if (menekan) {
       d.hb = batas((d.hb || 0) - 0.55 * j);
     } else {
-      /* P543: bar HB TIDAK naik lagi tanpa pemicu (sebelumnya naik terjadwal per jam). Naik hanya karena pemicu nyata:
-         melirik / dekat lawan jenis, duduk dekat tamu lawan jenis di warung, membonceng penumpang lawan jenis, ciuman & foreplay (aksi). */
-      var naikHb = 0.8; /* baseline hormon alami ringan saat sehat */
+      /* P543 + P669: Bar HB lebih terkontrol & realistis:
+         baseline pelan; naik lebih terasa saat sering jumpa pasangan atau dikelilingi lawan jenis (termasuk penumpang Travel lawan jenis). */
+      var naikHb = 0.22; /* baseline hormon alami pelan saat sehat */
       var gPem = (S.profil && S.profil.gender) || 'cowok', lawanJ = gPem === 'cowok' ? 'cewek' : 'cowok';
       if (d.posisi !== 'kos' || S.transit) {
         var wsL = (S._wargaSekitar && S._wargaSekitar.list) || [], nLirik = 0;
         for (var wi = 0; wi < Math.min(5, wsL.length); wi++) if (wsL[wi] && wsL[wi].gender === lawanJ) nLirik++;
-        naikHb += Math.min(1.8, nLirik * 0.45); /* bonus melirik lawan jenis yang lewat */
+        naikHb += Math.min(0.65, nLirik * 0.18); /* bonus melirik lawan jenis yang lewat */
       }
       var oj = S.ojek;
-      if (lawanJ === 'cewek' && ((oj && oj.diWarkop) || (d.diTempat && d.posisi !== 'kos'))) naikHb += 1.2; /* bonus duduk dekat tamu cewek di warung */
+      if (lawanJ === 'cewek' && ((oj && oj.diWarkop) || (d.diTempat && d.posisi !== 'kos'))) naikHb += 0.45; /* duduk dekat tamu lawan jenis di warung */
       var trH = oj && oj.trip, xH = trH && trH.x;
-      if (xH && xH.jenis === 'penumpang' && xH.gender === lawanJ && !xH.anak && trH.sudahAmbil !== false && (trH.satuan !== 'km' || trH.sudahAmbil)) naikHb += 3.0; /* bonus membonceng lawan jenis */
-      /* P608: Bar HB juga naik nyata saat bersama istri/pasangan (di Travel, di kamar Hotel, atau di rumah)! */
+      if (xH && xH.jenis === 'penumpang' && xH.gender === lawanJ && !xH.anak && trH.sudahAmbil !== false && (trH.satuan !== 'km' || trH.sudahAmbil)) naikHb += 1.1; /* membonceng lawan jenis */
+      /* P669: Banyak penumpang Travel lawan jenis (mis. banyak cewek di kabin) bikin bar HB naik lebih cepat */
+      if (S.travel && S.travel.aktif && Array.isArray(S.travel.antri) && S.travel.antri.length) {
+        var nPnpLawan = 0;
+        for (var pi = 0; pi < S.travel.antri.length; pi++) {
+          if (S.travel.antri[pi] && S.travel.antri[pi].gender === lawanJ) nPnpLawan++;
+        }
+        if (nPnpLawan > 0) naikHb += Math.min(2.6, nPnpLawan * 0.55);
+      }
+      /* P608 + P669: Bar HB naik lebih terasa saat bersama istri/pasangan (Hotel, Travel, atau rumah) */
       var pasIkutHb = pasanganIkutTravel(S);
-      if (hotelAktif(S) && S.hotelAktif && S.hotelAktif.pasanganId) naikHb += 6.2;
-      else if (pasIkutHb && S.travel && S.travel.aktif) naikHb += 4.5;
+      if (hotelAktif(S) && S.hotelAktif && S.hotelAktif.pasanganId) naikHb += 2.8;
+      else if (pasIkutHb && S.travel && S.travel.aktif) naikHb += 1.9;
       else if (d.posisi === 'kos' && S.keluarga && S.keluarga.some(function (x) {
         return adalahPasangan(x) && x.gender === lawanJ && !(x.ldr && x.ldr.aktif) && !x.phLuar && x.lokasi !== 'kedai';
       })) {
-        naikHb += (jamLokal >= 20 || jamLokal < 5) ? 4.0 : 2.6;
+        naikHb += (jamLokal >= 20 || jamLokal < 5) ? 1.8 : 1.0;
       }
       d.hb = batas((d.hb || 0) + naikHb * (lambat ? 0.65 : 1) * j);
     }
@@ -1111,13 +1119,20 @@
         var sdhHbK = (kl.pernahHb || 0) > 0 || adalahPasangan(kl) || kl.pernahMenikah || kl.statusNikah === 'cerai';
         var refSahK = kl.terakhirHbPemainHari != null ? kl.terakhirHbPemainHari : (kl.terakhirHbHari != null ? kl.terakhirHbHari : (S.hari || 0));
         var hariTanpaSahK = adalahPasangan(kl) ? Math.max(0, (S.hari || 0) - refSahK) : 0;
-        var ekstraLamaK = hariTanpaSahK >= 7 ? Math.min(2.0, (hariTanpaSahK - 5) * 0.12) : 0;
-        kl.hb = batas((kl.hb == null ? 30 : kl.hb) + ((sdhHbK ? 6.8 : 3.2) + ekstraLamaK) * j);
-        if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51);
-        /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR & pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
+        var ekstraLamaK = hariTanpaSahK >= 14 ? Math.min(0.8, (hariTanpaSahK - 12) * 0.04) : 0;
+        /* P669: Bar HB istri/pasangan terkontrol & tidak lagi ditahan di 50%; naik lebih cepat bila sering jumpa pasangan atau ngumpul dengan lawan jenis */
+        var naikK = (sdhHbK ? 0.55 : 0.30) + ekstraLamaK;
         var sedangMessJ = !!(g.KK_KAPAL && ((g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) || (g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)))); /* P303: bertugas di kapal juga tidak ketemu muka */
         var sedangKunjungiLnJ = !!(S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id);
         var diKotaRumahJ = !sedangMessJ && (sedangKunjungiLnJ || kabDi(S) === kotaKeluarga(S, kl));
+        var bersamaPemainK = (apakahPasanganSedangIkut(S, kl)) || (hotelAktif(S) && S.hotelAktif && S.hotelAktif.pasanganId === kl.id) || (diKotaRumahJ && d.posisi === 'kos' && !(kl.ldr && kl.ldr.aktif) && !kl.phLuar && kl.lokasi !== 'kedai');
+        if (adalahPasangan(kl) && bersamaPemainK) naikK += 1.45;
+        var sedangNgumpulLuarK = !!(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai);
+        var adaLawanSerumahK = S.keluarga.some(function (x) { return x && x.id !== kl.id && !adalahPasangan(x) && adalahSerumah(x) && x.gender !== kl.gender && kotaKeluarga(S, x) === kotaKeluarga(S, kl); });
+        if (sedangNgumpulLuarK) naikK += 1.65;
+        else if (adaLawanSerumahK && !bersamaPemainK) naikK += 0.75;
+        kl.hb = batas((kl.hb == null ? 15 : kl.hb) + naikK * j);
+        /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR & pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
         if (diKotaRumahJ && kl.gender !== gPemJ && (adalahPasangan(kl) || adalahSerumah(kl)) && !(kl.ldr && kl.ldr.aktif) && (!kl.phLuar || sedangKunjungiLnJ) && d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !(kl.sedangSyutingSampai && (S.hari * 1440 + Math.floor(S.menit)) < kl.sedangSyutingSampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {
           S.ajakanHbHari = S.hari;
           S.ajakanHbPasanganId = kl.id;
@@ -1130,7 +1145,7 @@
           var pelIstMau = 0.45 + (lamaIstSah >= 10 ? Math.min(0.25, (lamaIstSah - 8) * 0.02) : 0);
           var istMau = istriBolehHbLuar(S, istRumah) && ((istRumah.hb || 55) >= 85 || (istRumah.bahagia || 80) < 45 || lamaIstSah >= 100) && Math.random() < pelIstMau;
           if (istMau) {
-            kl.hb = 10; istRumah.hb = 51;
+            kl.hb = 0; istRumah.hb = 0;
             if (g.KK_TEMAN && g.KK_TEMAN.catatSelingkuhPasangan) {
               g.KK_TEMAN.catatSelingkuhPasangan(S, istRumah, kl.nama + ' (' + labelPeran(S, kl) + ')', kl.gender, S.hari);
             }
@@ -2994,7 +3009,7 @@
       var listLainI = (S.keluarga || []).filter(function (x) { return x.peran === 'istri' && x.id !== kl.id; });
       kl.peran = 'istri'; kl.gender = 'cewek'; kl.livingTogether = false;
       kl.nikahIlegal = listLainI.length >= 4;
-      if (typeof kl.hb !== 'number') kl.hb = 55; kl.hb = Math.max(kl.hb, 51);
+      if (typeof kl.hb !== 'number') kl.hb = 20;
       if (kl.nikahIlegal) terapkanDampakPoligamiIlegal(S, listLainI, kl.nama);
       return true;
     }
@@ -4006,7 +4021,7 @@
             var rEx = g.KK_TEMAN.catatSesiHbPartner(S, p2, opsiEx);
             if (rEx && rEx.hamilBaru) hamilEx.push(p2.nama);
           } else {
-            p2.hb = (p2.peran === 'istri') ? 51 : 0;
+            p2.hb = 0;
             p2.pernahHb = (p2.pernahHb || 0) + 1;
             p2.perasaan = Math.min(100, (p2.perasaan == null ? 60 : p2.perasaan) + 22);
           }
@@ -4287,7 +4302,7 @@
       ? g.KK_TEMAN.catatSesiHbPartner(S, p, { adaForeplay: adaFp || isLong, pakaiKondom: !!terlindungi })
       : { hamilBaru: false };
     p.bahagia = 100;
-    p.hb = (p.peran === 'istri') ? 51 : 0;
+    p.hb = 0;
     p.hariHbTerakhir = S.hari || 0;
     if (p.ldr && p.ldr.aktif) p.ldr.hariHbTerakhir = S.hari || 0;
     p.perasaan = adaFp ? 100 : Math.min(100, (p.perasaan == null ? 75 : p.perasaan) + 18);
@@ -4397,7 +4412,7 @@
       g.KK_TEMAN.hitungKepuasanHb(S, pria, { foreplay: isLong, isLong: isLong });
       g.KK_TEMAN.hitungKepuasanHb(S, ps, { foreplay: isLong, isLong: isLong });
     }
-    ps.hb = 51;
+    ps.hb = 0;
     ps.bahagia = 100;
     ps.perasaan = 100;
     ps.hariHbTerakhir = S.hari || 0;
@@ -4673,7 +4688,7 @@
     if (pas) {
       pas.bahagia = 100;
       pas.perasaan = 100;
-      if (aksiId === 'layani') pas.hb = (pas.peran === 'istri') ? 51 : 0;
+      if (aksiId === 'layani') pas.hb = 0;
     }
     S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan || 85) + 12);
@@ -6545,7 +6560,7 @@
       if ((hotel.harga || 0) >= 350000) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 60) + 30); S.diri.minum = Math.min(100, (S.diri.minum || 60) + 30); }
     }
     if (kolabIstri && pasKolab) {
-      pasKolab.hb = 51;
+      pasKolab.hb = 0;
       pasKolab.bahagia = 100;
       pasKolab.hariHbTerakhir = S.hari || 0;
       pasKolab.perasaan = Math.min(100, (pasKolab.perasaan || 75) + 12);
@@ -9158,7 +9173,7 @@
           kabar.push('📹💕 ' + kl.nama + ' mengajakmu VCS untuk melepas rindu! (Bar HB ' + kl.nama + ' −20% → ' + kl.hb + '%).');
         } else {
           var kurHb = 8 + Math.floor(Math.random() * 8); /* 8% - 15% */
-          kl.hb = Math.max(51, Math.round((kl.hb || 100) - kurHb));
+          kl.hb = Math.max(0, Math.round((kl.hb || 100) - kurHb));
           kabar.push('🌙 ' + kl.nama + ' masturbasi sendiri di kamar untuk meredakan rindu (Bar HB −' + kurHb + '% → ' + kl.hb + '%).');
         }
       }

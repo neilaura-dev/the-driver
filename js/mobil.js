@@ -437,11 +437,175 @@
   }
   function gantiBan(S) {
     var m = S.mobil; if (!m) return 'Belum punya mobil.';
-    var h = hargaBan(m);
-    if (danaRawat(S) < h) return 'Saldo Kas Travel & rekening tidak cukup untuk ganti 4 ban (' + rp(h) + ').';
-    if (!bayarRawat(S, h, 'Ganti 4 ban ' + m.nama)) return 'Saldo tidak cukup untuk ganti 4 ban ' + m.nama + '.';
-    m.kmBan = m.km; S.hariIni.bengkel = (S.hariIni.bengkel || 0) + h;
-    return { ok: true, biaya: h, teks: '4 ban ' + m.nama + ' diganti baru (' + rp(h) + ') dari Kas Travel.' };
+    return gantiBanTerpilih(S, ['fl', 'fr', 'rl', 'rr'], 'bridgestone', false);
+  }
+
+  /* ---------- P669: Stok Ken / Jerigen BBM Bagasi (1 ken = 20 L, maks 12 ken = 240 L) ---------- */
+  var KEN_LITER = 20, KEN_MAKS = 12;
+  function siapkanKen(m) {
+    if (!m) return null;
+    if (!m.kenBbm || typeof m.kenBbm !== 'object') m.kenBbm = { liter: 0, jenis: m.bbm || 'pertalite' };
+    if (typeof m.kenBbm.liter !== 'number' || isNaN(m.kenBbm.liter)) m.kenBbm.liter = 0;
+    m.kenBbm.liter = Math.max(0, Math.min(KEN_LITER * KEN_MAKS, Math.round(m.kenBbm.liter * 10) / 10));
+    if (!m.kenBbm.jenis) m.kenBbm.jenis = m.bbm || 'pertalite';
+    return m.kenBbm;
+  }
+  function infoKen(S) {
+    var m = S && S.mobil;
+    if (!m) return null;
+    var ev = m.bbm === 'listrik';
+    var k = siapkanKen(m);
+    var jenis = m.bbm || k.jenis || 'pertalite';
+    var inf = M().hargaBbmAsing ? M().hargaBbmAsing(S, jenis) : { asing: false, mata: 'IDR', hargaLokal: M().hargaBbm(S, jenis), hargaRp: M().hargaBbm(S, jenis), labelJenis: N.bbm.nama[jenis] || jenis };
+    var maksL = KEN_LITER * KEN_MAKS;
+    var sisaRuangL = Math.max(0, Math.round((maksL - k.liter) * 10) / 10);
+    var ruangKen = Math.floor(sisaRuangL / KEN_LITER);
+    var harga1Ken = inf.asing ? Math.round(KEN_LITER * inf.hargaRp) : Math.round(KEN_LITER * inf.hargaRp / 100) * 100;
+    return {
+      ev: ev, liter: k.liter, maksLiter: maksL, kenTerisi: Math.round((k.liter / KEN_LITER) * 10) / 10,
+      kenPenuh: Math.floor(k.liter / KEN_LITER), kenMaks: KEN_MAKS, ruangKen: ruangKen, sisaRuangL: sisaRuangL,
+      jenis: k.jenis || jenis, namaJenis: inf.labelJenis || N.bbm.nama[jenis] || jenis,
+      harga1Ken: harga1Ken, asing: !!inf.asing, mata: inf.mata || 'IDR', hargaLokal1Ken: inf.asing ? Math.round(KEN_LITER * inf.hargaLokal * 100) / 100 : harga1Ken
+    };
+  }
+  function beliKen(S, jmlKen, jenisOpt, pratinjau) {
+    var m = S && S.mobil; if (!m) return 'Belum punya mobil.';
+    if (m.bbm === 'listrik') return 'Mobil listrik tidak memakai jerigen BBM.';
+    var k = siapkanKen(m);
+    var jenis = jenisOpt || m.bbm || 'pertalite';
+    var maksL = KEN_LITER * KEN_MAKS;
+    var ruangL = Math.max(0, Math.round((maksL - k.liter) * 10) / 10);
+    if (ruangL < 1) return 'Bagasi ken BBM sudah penuh (12/12 ken · 240 L).';
+    var literBeli = jmlKen === 'penuh' ? ruangL : Math.min(ruangL, Math.max(1, +jmlKen || 1) * KEN_LITER);
+    var inf = M().hargaBbmAsing ? M().hargaBbmAsing(S, jenis) : { asing: false, mata: 'IDR', hargaLokal: M().hargaBbm(S, jenis), hargaRp: M().hargaBbm(S, jenis), labelJenis: N.bbm.nama[jenis] || jenis };
+    var biaya = inf.asing ? Math.round(literBeli * inf.hargaRp) : Math.round(literBeli * inf.hargaRp / 100) * 100;
+    var nomLokal = inf.asing ? (inf.des >= 2 ? Math.round(literBeli * inf.hargaLokal * 100) / 100 : Math.max(1, Math.round(literBeli * inf.hargaLokal))) : biaya;
+    if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: literBeli, ken: Math.round((literBeli / KEN_LITER) * 10) / 10, jenis: jenis, labelJenis: inf.labelJenis || N.bbm.nama[jenis] || jenis, asing: !!inf.asing, mataLokal: inf.mata, nominalLokal: nomLokal };
+    var opsiB = inf.asing ? { mataLokal: inf.mata, nominalLokal: nomLokal } : null;
+    if (!bayarRawat(S, biaya, 'Beli stok ken bagasi ' + literBeli + ' L (' + (inf.labelJenis || jenis) + ') · ' + m.nama, opsiB)) {
+      return 'Saldo tidak cukup untuk beli stok ken BBM (' + rp(biaya) + ').';
+    }
+    k.liter = Math.min(maksL, Math.round((k.liter + literBeli) * 10) / 10);
+    k.jenis = jenis;
+    S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;
+    return { ok: true, liter: literBeli, biaya: biaya, sisaKenL: k.liter, teks: '🛢️ Isi stok bagasi +' + literBeli + ' L (' + (Math.round(literBeli / KEN_LITER * 10) / 10) + ' ken) · Total stok ' + k.liter + '/' + maksL + ' L.' };
+  }
+  function tuangKen(S, literOpt) {
+    var m = S && S.mobil; if (!m) return 'Belum punya mobil.';
+    if (m.bbm === 'listrik') return 'Mobil listrik tidak memakai jerigen BBM.';
+    var k = siapkanKen(m);
+    if (k.liter < 0.5) return 'Stok ken BBM di bagasi kosong. Beli dulu di SPBU atau Rest Area.';
+    var tangki = Math.max(1, m.tangki || 40);
+    var kosong = Math.max(0, Math.round((tangki - (m.isi || 0) * tangki) * 10) / 10);
+    if (kosong < 0.5) return 'Tangki mobil sudah penuh.';
+    var tuang = literOpt === 'penuh' || !literOpt ? Math.min(kosong, k.liter) : Math.min(kosong, k.liter, Math.max(1, +literOpt));
+    tuang = Math.round(tuang * 10) / 10;
+    k.liter = Math.max(0, Math.round((k.liter - tuang) * 10) / 10);
+    m.isi = Math.min(1, (m.isi || 0) + tuang / tangki);
+    if (S.travel && S.travel.trip && S.travel.trip.mogokBbm && m.isi * tangki >= 1) {
+      S.travel.trip.mogokBbm = false;
+    }
+    return { ok: true, liter: tuang, sisaKenL: k.liter, menit: 4, teks: '⛽ Menuang ' + tuang.toLocaleString('id-ID') + ' L dari ken bagasi ke tangki (sisa stok bagasi ' + k.liter.toLocaleString('id-ID') + ' L).' };
+  }
+
+  /* ---------- P669: Sistem Ban Per Posisi (FL/FR/RL/RR) & 7 Brand Ban Asli Dunia Nyata ---------- */
+  var POSISI_BAN = [
+    { id: 'fl', nama: 'Depan Kiri (FL)' },
+    { id: 'fr', nama: 'Depan Kanan (FR)' },
+    { id: 'rl', nama: 'Belakang Kiri (RL)' },
+    { id: 'rr', nama: 'Belakang Kanan (RR)' }
+  ];
+  var BRAND_BAN = [
+    { id: 'gt_radial', nama: 'GT Radial Champiro Eco', harga: 650000, umurKm: 42000, risikoBocor: 1.0, hematBbm: 1.0, gripHujan: 1.0, nyaman: 0, bonusTikungan: 1.0, ket: 'Ekonomis, standar harian (42rb km)' },
+    { id: 'dunlop', nama: 'Dunlop Enasave EC300+', harga: 880000, umurKm: 50000, risikoBocor: 0.85, hematBbm: 0.97, gripHujan: 1.05, nyaman: 0.03, bonusTikungan: 1.0, ket: 'Irit BBM +3% & tahan 50rb km' },
+    { id: 'bridgestone', nama: 'Bridgestone Turanza T005A', harga: 1280000, umurKm: 60000, risikoBocor: 0.65, hematBbm: 0.96, gripHujan: 1.12, nyaman: 0.08, bonusTikungan: 1.02, ket: 'Senyap, empuk & awet 60rb km' },
+    { id: 'yokohama', nama: 'Yokohama BluEarth-GT AE51', harga: 1680000, umurKm: 65000, risikoBocor: 0.55, hematBbm: 0.95, gripHujan: 1.25, nyaman: 0.10, bonusTikungan: 1.04, ket: 'Cengkeraman hujan superior (−40% slip)' },
+    { id: 'continental', nama: 'Continental UltraContact UC7', harga: 2150000, umurKm: 72000, risikoBocor: 0.42, hematBbm: 0.95, gripHujan: 1.28, nyaman: 0.14, bonusTikungan: 1.05, ket: 'Ultra-senyap, rem pakem, +rating nyaman' },
+    { id: 'michelin', nama: 'Michelin Primacy 4+ / PS5', harga: 2850000, umurKm: 85000, risikoBocor: 0.30, hematBbm: 0.95, gripHujan: 1.32, nyaman: 0.18, bonusTikungan: 1.06, ket: 'Awet 85rb km, bocor −70%, hemat BBM +5%' },
+    { id: 'pirelli', nama: 'Pirelli P Zero / Scorpion', harga: 3450000, umurKm: 78000, risikoBocor: 0.32, hematBbm: 0.96, gripHujan: 1.35, nyaman: 0.20, bonusTikungan: 1.10, ket: 'Flagship performa puncak, tikungan +10%' }
+  ];
+  function cariBrandBan(id) {
+    for (var i = 0; i < BRAND_BAN.length; i++) if (BRAND_BAN[i].id === id) return BRAND_BAN[i];
+    return BRAND_BAN[0];
+  }
+  function skalaHargaBanMobil(m) {
+    if (!m) return 1;
+    if (m.kelas === 'supercar' || m.kelas === 'sport') return 1.65;
+    if (m.kelas === 'mewah') return 1.45;
+    if (m.bentuk === 'suv' || m.bentuk === 'minibus') return 1.2;
+    return 1;
+  }
+  function hargaSatuBan(m, brandId) {
+    var b = cariBrandBan(brandId);
+    return Math.round((b.harga * skalaHargaBanMobil(m)) / 10000) * 10000;
+  }
+  function siapkanBan(m) {
+    if (!m) return null;
+    if (!m.ban || typeof m.ban !== 'object') {
+      var defBrand = (m.kelas === 'mewah' || m.kelas === 'sport' || m.kelas === 'supercar') ? 'michelin' : (m.bentuk === 'suv' ? 'bridgestone' : 'gt_radial');
+      var km0 = m.kmBan || 0;
+      m.ban = {
+        fl: { brand: defBrand, km: km0, tambal: 0, bocor: false },
+        fr: { brand: defBrand, km: km0, tambal: 0, bocor: false },
+        rl: { brand: defBrand, km: km0, tambal: 0, bocor: false },
+        rr: { brand: defBrand, km: km0, tambal: 0, bocor: false }
+      };
+    }
+    ['fl', 'fr', 'rl', 'rr'].forEach(function (p) {
+      if (!m.ban[p]) m.ban[p] = { brand: 'gt_radial', km: m.kmBan || 0, tambal: 0, bocor: false };
+    });
+    return m.ban;
+  }
+  function infoBan(S) {
+    var m = S && S.mobil; if (!m) return null;
+    var ban = siapkanBan(m), kmNow = m.km || 0;
+    var detail = {}, sumRisiko = 0, sumBbm = 0, sumNyaman = 0, sumTik = 0, adaBocor = null, minSisa = 100;
+    POSISI_BAN.forEach(function (pb) {
+      var x = ban[pb.id], br = cariBrandBan(x.brand);
+      var pakai = Math.max(0, kmNow - (x.km || 0));
+      var sisaPct = Math.max(0, Math.min(100, Math.round((1 - pakai / Math.max(10000, br.umurKm)) * 100)));
+      var risikoP = br.risikoBocor * (1 + (x.tambal || 0) * 0.25) * (sisaPct < 20 ? 2.2 : sisaPct < 40 ? 1.35 : 1);
+      detail[pb.id] = { id: pb.id, nama: pb.nama, brandId: br.id, brandNama: br.nama, sisaPct: sisaPct, pakaiKm: Math.round(pakai), umurKm: br.umurKm, tambal: x.tambal || 0, bocor: !!x.bocor };
+      if (x.bocor && !adaBocor) adaBocor = detail[pb.id];
+      if (sisaPct < minSisa) minSisa = sisaPct;
+      sumRisiko += risikoP; sumBbm += br.hematBbm; sumNyaman += br.nyaman; sumTik += (br.bonusTikungan || 1);
+    });
+    return {
+      detail: detail, adaBocor: adaBocor, minSisa: minSisa,
+      risikoBocor: sumRisiko / 4, hematBbm: sumBbm / 4, nyaman: sumNyaman / 4, bonusTikungan: sumTik / 4
+    };
+  }
+  function tambalBan(S, pos) {
+    var m = S && S.mobil; if (!m) return 'Belum punya mobil.';
+    var ban = siapkanBan(m);
+    var p = (pos && ban[pos]) ? pos : (['fl', 'fr', 'rl', 'rr'].filter(function (k) { return ban[k].bocor; })[0] || 'fl');
+    var biaya = 55000;
+    if (!bayarRawat(S, biaya, 'Tambal ban tubeless (' + p.toUpperCase() + ') ' + m.nama)) {
+      return 'Saldo tidak cukup untuk tambal ban (' + rp(biaya) + ').';
+    }
+    ban[p].bocor = false;
+    ban[p].tambal = (ban[p].tambal || 0) + 1;
+    S.hariIni.bengkel = (S.hariIni.bengkel || 0) + biaya;
+    return { ok: true, pos: p, biaya: biaya, menit: 15, teks: '🔧 Ban ' + p.toUpperCase() + ' berhasil ditambal tubeless (' + rp(biaya) + ', tambalan ke-' + ban[p].tambal + ').' };
+  }
+  function gantiBanTerpilih(S, posisiList, brandId, pratinjau) {
+    var m = S && S.mobil; if (!m) return 'Belum punya mobil.';
+    var ban = siapkanBan(m);
+    var list = Array.isArray(posisiList) ? posisiList.filter(function (p) { return !!ban[p]; }) : [];
+    if (!list.length) return 'Pilih minimal 1 ban yang ingin diganti.';
+    var br = cariBrandBan(brandId);
+    var perBan = hargaSatuBan(m, br.id);
+    var totalBiaya = perBan * list.length;
+    if (pratinjau) return { ok: true, pratinjau: true, jumlah: list.length, posisi: list, brand: br, perBan: perBan, biaya: totalBiaya };
+    if (!bayarRawat(S, totalBiaya, 'Ganti ' + list.length + ' ban ' + br.nama + ' (' + list.join(',').toUpperCase() + ') · ' + m.nama)) {
+      return 'Saldo tidak cukup untuk ganti ' + list.length + ' ban ' + br.nama + ' (' + rp(totalBiaya) + ').';
+    }
+    list.forEach(function (p) {
+      ban[p] = { brand: br.id, km: m.km || 0, tambal: 0, bocor: false };
+    });
+    if (list.length === 4) m.kmBan = m.km || 0;
+    S.hariIni.bengkel = (S.hariIni.bengkel || 0) + totalBiaya;
+    return { ok: true, jumlah: list.length, biaya: totalBiaya, menit: 10 + list.length * 8, teks: '🛞 ' + list.length + ' ban (' + list.map(function (x) { return x.toUpperCase(); }).join(', ') + ') diganti ' + br.nama + ' (' + rp(totalBiaya) + ')!' };
   }
 
   /* perjalanan */
@@ -550,5 +714,8 @@
 
   g.KK_MOBIL = { siapkan: siapkan, pilihAktif: pilihAktif, jumlah: jumlah, punya: punya, disewakan: disewakan, siapPakai: siapPakai, pikap: pikap, kapasitasPenumpang: kapasitasPenumpang, daftarCar: daftarCar, ambilOrderCar: ambilOrderCar, ruteTravel: ruteTravel, jalanTravel: jalanTravel, jalanAngkutan: jalanAngkutan, model: model, beliTunai: beliTunai, beliKredit: beliKredit, beliBekas: beliBekas, bekasBaru: bekasBaru, hitungKredit: hitungKredit, jual: jual, bayarCicilan: bayarCicilan, lunasi: lunasi,
     UPGRADE_MAKS: UPGRADE_MAKS, UPGRADE_INFO: UPGRADE_INFO, biayaUpgrade: biayaUpgrade, upgrade: upgrade,
-    isiBensin: isiBensin, servis: servis, tagihanPajak: tagihanPajak, bayarPajak: bayarPajak, telatServis: telatServis, telatBan: telatBan, hargaBan: hargaBan, gantiBan: gantiBan, kecepatan: kecepatan, gigi: gigi, kmhGigi: kmhGigi, cukup: cukup, jalan: jalan, gantiHari: gantiHari };
+    isiBensin: isiBensin, servis: servis, tagihanPajak: tagihanPajak, bayarPajak: bayarPajak, telatServis: telatServis, telatBan: telatBan, hargaBan: hargaBan, gantiBan: gantiBan,
+    KEN_LITER: KEN_LITER, KEN_MAKS: KEN_MAKS, siapkanKen: siapkanKen, infoKen: infoKen, beliKen: beliKen, tuangKen: tuangKen,
+    POSISI_BAN: POSISI_BAN, BRAND_BAN: BRAND_BAN, hargaSatuBan: hargaSatuBan, siapkanBan: siapkanBan, infoBan: infoBan, tambalBan: tambalBan, gantiBanTerpilih: gantiBanTerpilih,
+    kecepatan: kecepatan, gigi: gigi, kmhGigi: kmhGigi, cukup: cukup, jalan: jalan, gantiHari: gantiHari };
 })(window);

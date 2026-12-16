@@ -219,7 +219,7 @@
       if (tm) tm.terakhirHbPemainHari = hari;
       if (kl) kl.terakhirHbPemainHari = hari;
     }
-    utama.hb = (kl && kl.peran === 'istri') ? 51 : 0;
+    utama.hb = 0;
     utama.hbPenuhSejak = null;
     utama.hbTahanHari = null;
     utama.foreplayHari = -1;
@@ -1614,7 +1614,7 @@
           if (rumah) p.tamu = { sampai: jamNo + durasi, dengan: lawan };
           else p.keluar = { alasan: 'selingkuh', tempat: tempatLuar, sampai: jamNo + durasi, dengan: lawan, anak: [] };
           p.bahagia = Math.min(100, bahagia + (jmlBaru >= 1 ? 5 : 8));
-          p.hb = (p.peran === 'istri' || (p.peran === 'pasangan' && p.gender === 'cewek')) ? 51 : 0;
+          p.hb = 0;
           p.terakhirSelingkuhJam = jamNo;
           catatSelingkuhPasangan(S, p, lawan, p.gender === 'cewek' ? 'cowok' : 'cewek', S.hari);
           p.selingkuhDiam = p.selingkuhDiam || [];
