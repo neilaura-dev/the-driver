@@ -13842,7 +13842,7 @@
     if (!T.trip && !T._kelilingKota) { var kPt = kotaAktifSekarang(); if (kPt && T.di !== kPt) T.di = kPt; }
     var casTrvOn = !!(S.hp && S.hp.cas), pbCasTrvOn = !!(S.hp && S.hp.pbCas);
     var f = TRAVEL.fase(S), kbF = f.kabin || (TRAVEL.infoKabin ? TRAVEL.infoKabin(S) : null);
-    var key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, f.kursi, f.pendampingJml || 0, f.wajibHenti ? 1 : 0, f.sedangDiganti ? 1 : 0, f.supirGantiNama || '', kbF ? (kbF.acOn ? 1 : 0) : 1, kbF ? (kbF.bahayaDingin ? 1 : 0) : 0, kbF ? kbF.tertutupJml : 4, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
+    var key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, f.kursi, f.pendampingJml || 0, f.wajibHenti ? 1 : 0, f.sedangDiganti ? 1 : 0, f.supirGantiNama || '', f.eventAktif ? f.eventAktif.id : '', f.surge ? f.surge.pct : 0, Math.round((f.rating || 4.5) * 100), kbF ? (kbF.acOn ? 1 : 0) : 1, kbF ? (kbF.bahayaDingin ? 1 : 0) : 0, kbF ? kbF.tertutupJml : 4, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
     if (!paksa && key === travelKunci) return trvLive(f);
     travelKunci = key; var html, tMini = '<button type="button" class="chip-tombol" data-trv="mini">' + (travelMini ? 'Panel ▴' : 'Ciutkan ▾') + '</button>';
     if (f.mode === 'kota') {
@@ -13850,8 +13850,10 @@
       var paKota = TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S) : { jumlah: 0, daftar: [], supirGanti: null };
       var jAltAda = (T.tujuan && T.di !== T.tujuan && RUTE.semuaJalur) ? (RUTE.semuaJalur(T.di, T.tujuan, 3).length >= 2) : false;
       var isAsingTrv = !!(infoUangAktif().asing);
+      var surgeTagK = (f.surge && f.surge.aktif) ? ' <span class="trv-surge-pill">' + (f.surge.ikon || '🔥') + ' +' + f.surge.pct + '%</span>' : '';
+      var ratTagK = ' <span class="trv-rat-pill">★' + (f.rating || 4.5).toFixed(2) + '</span>';
       if (travelMini) {
-        html = '<div class="ojek-kartu travel kecil trv-mini"><b>' + (isAsingTrv ? '☕ Kedai ' : '☕ Warkop ') + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (paKota.jumlah ? ' · +' + paKota.jumlah + ' ikut' : '') + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 ' + (paKota.jumlah ? paKota.jumlah : 'Ikut') + '</button><button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin</button><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
+        html = '<div class="ojek-kartu travel kecil trv-mini"><b>' + (isAsingTrv ? '☕ ' : '☕ ') + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (paKota.jumlah ? ' · +' + paKota.jumlah + ' ikut' : '') + (rc ? ' → ' + esc(rc.nama) : '') + surgeTagK + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 ' + (paKota.jumlah ? paKota.jumlah : 'Ikut') + '</button><button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin</button><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
       } else {
         paKota.daftar.forEach(function (pd) {
           var ikP = pd.tipe === 'pasangan' ? '💑' : (pd.tipe === 'supir_npc' || pd.tipe === 'supir_kel') ? '🛞' : '👤';
@@ -13859,7 +13861,7 @@
         });
         T.antri.forEach(function (p) { chips += '<span class="chip-pnp ' + p.tipe + '">' + ikonTipe(p.tipe) + ' ' + esc(p.nama.split(' ')[0]) + '</span>'; });
         for (var i = T.antri.length; i < f.kursi; i++) chips += '<span class="chip-pnp kosong">○</span>';
-        html = '<div class="ojek-kartu travel kecil"><b>' + (isAsingTrv ? '☕ Kedai Kopi Pangkalan Travel · ' : '☕ Warkop Pangkalan Travel · ') + esc(RUTE.nama(T.di)) + '</b><small>' +
+        html = '<div class="ojek-kartu travel kecil"><b class="trv-pool-hdr"><span class="trv-pool-nm">☕ ' + esc(RUTE.nama(T.di).replace(/^Kab\. |^Kota /, '')) + '</span>' + ratTagK + surgeTagK + '</b><small>' +
           (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + formatUangAktifPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + formatUangAktifPendek(rc.tol) : '') + ' · ' + formatUangAktifPendek(rc.tarif) + '/kursi' : (isAsingTrv ? 'Istirahat di kedai kopi lokal — pilih tujuan, pesan makanan lokal &amp; cas HP sambil tunggu penumpang.' : 'Duduk di warkop mangkal ojek — pilih tujuan, bisa ngopi, makan &amp; cas HP sambil tunggu penumpang.')) + '</small>' +
           '<div class="pnp-baris">' + chips + '</div>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') +
@@ -13893,6 +13895,13 @@
       var gr = '';
       if (f.wajibHenti) {
         gr += '<div class="ojek-kartu travel kecil" style="margin-top:6px;border-color:rgba(239,68,68,.55);background:rgba(127,29,29,.88)"><b>😴 Wajib Menepi Berhenti — Kamu Mengantuk/Kelelahan!</b><small>Mobil berhenti demi keselamatan. Istirahat dulu sampai stamina pulih atau sewa hotel.</small><div class="ojek-tombol" style="margin-top:4px"><button type="button" class="chip-tombol pilih" data-trv="isti:rehat">😴 Rehat 2 Jam</button><button type="button" class="chip-tombol" data-trv="isti:menepi">⏱️ Menepi 20m</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Hotel / Rest Area</button></div></div>';
+      } else if (f.eventAktif) {
+        var evJ = f.eventAktif;
+        gr += '<div class="trv-event-card' + (evJ.wajibBerhenti ? ' trv-event-razia' : '') + '">' +
+          '<div class="trv-ev-teks"><b>' + esc(evJ.judul) + '</b><small>' + esc(evJ.ket) + '</small></div>' +
+          '<div class="trv-ev-aksi">' + (evJ.opsi || []).map(function (op) {
+            return '<button type="button" class="chip-tombol' + (op.utama ? ' pilih' : '') + '" data-trv="event:' + esc(op.id) + '">' + esc(op.label) + '</button>';
+          }).join('') + '</div></div>';
       } else if (f.supirGantiNama) {
         gr += '<div class="ojek-kartu travel kecil trv-mini" style="margin-top:5px"><b>' + (f.sedangDiganti ? ('🔄 Kemudi: ' + esc(f.supirGantiNama) + ' (Kamu istirahat)') : ('🛞 Kemudi: Kamu · Cadangan: ' + esc(f.supirGantiNama))) + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="gantiSupir">' + (f.sedangDiganti ? '🛞 Ambil Alih' : '🔄 Ganti Supir') + '</button></div></div>';
       }
@@ -14347,7 +14356,8 @@
     bukaLembar('travelLaporan', kepala('Tiba di ' + (L.tujuanNama || RUTE.nama(L.ke)), 'Dari ' + (L.dariNama ? L.dariNama + ', ' : '') + RUTE.nama(L.dari) + ' · pukul ' + jam(S.menit)) +
       '<ul class="daftar angka">' + baris('Jarak dan waktu', L.km.toLocaleString('id-ID') + ' km · ' + jamTeks(L.menit / 60)) + baris('Penumpang', L.penumpang.length) + baris('Ongkos penumpang', fmtLap(L.pendapatan)) + (L.tip ? baris('Tip', fmtLap(L.tip)) : '') +
       (negTj !== 'id' && L.tunai ? baris('Masuk Dompet ' + (L.mataTujuan || 'Valas'), fmtLap(L.tunai)) : (L.tunai ? baris('Masuk dompet (Tunai)', rupiah(L.tunai)) : '')) + (negTj === 'id' && L.qris ? baris('Masuk QRIS (cair besok)', rupiah(L.qris)) : '') +
-      baris('Tol', '−' + fmtLap(L.tol)) + (L.kapal ? baris('Kapal', '−' + fmtLap(L.kapal)) : '') + baris(L.ev ? 'Daya terpakai' : 'Bensin terpakai', L.bensinLiter.toLocaleString('id-ID') + (L.ev ? ' kWh' : ' L')) + baris('Nilai kamu sekarang', '★ ' + L.rating.toLocaleString('id-ID')) + '</ul>' +
+      baris('Tol', '−' + fmtLap(L.tol)) + (L.kapal ? baris('Kapal', '−' + fmtLap(L.kapal)) : '') + (L.surge && L.surge.aktif ? baris('Tarif Musim Ramai', (L.surge.ikon || '🔥') + ' +' + L.surge.pct + '% (' + esc(L.surge.label) + ')') : '') + baris(L.ev ? 'Daya terpakai' : 'Bensin terpakai', L.bensinLiter.toLocaleString('id-ID') + (L.ev ? ' kWh' : ' L')) + baris('Nilai kamu sekarang', '★ ' + L.rating.toLocaleString('id-ID')) + '</ul>' +
+      (L.ulasan && L.ulasan.length ? '<h3 class="subjudul">💬 Ulasan Penumpang</h3><div class="trv-ulasan-list">' + L.ulasan.map(function (u) { return '<div class="trv-ulasan-item"><div class="trv-ul-top"><b>' + esc(u.nama) + '</b><span>★ ' + u.bintang.toLocaleString('id-ID') + '</span></div><p>“' + esc(u.teks) + '”</p></div>'; }).join('') + '</div>' : '') +
       (L.penumpang.length ? '<h3 class="subjudul">Penumpang</h3><ul class="daftar kabar">' + L.penumpang.map(function (p) { return '<li><span>' + ikonTipe(p.tipe) + ' <b>' + esc(p.nama) + '</b> · ★ ' + p.nilai.toLocaleString('id-ID') + ' · ' + fmtLap(p.bayar) + (p.turun ? '<br><small>📍 Turun: ' + esc(p.turun) + '</small>' : '') + (p.ket ? '<br><small>' + esc(p.ket) + '</small>' : '') + '</span></li>'; }).join('') + '</ul>' : '') +
       (L.kejadian.length ? '<h3 class="subjudul">Di perjalanan</h3><ul class="daftar kabar">' + L.kejadian.map(function (k) { return '<li><span>' + esc(k) + '</span></li>'; }).join('') + '</ul>' : '') +
       '<div style="margin-top:16px"><button type="button" class="aksi" data-tutup>Lanjut</button></div>');
@@ -14650,6 +14660,28 @@
       S.diri.diTempat = { id: 'warkop', nama: (imWkT && imWkT.asing ? 'Kedai Kopi Lokal · ' : 'Warkop Pangkalan · ') + nmKotaWk, colokan: true, _travelWarkop: true };
       return bukaMenuTempat('menu');
     }
+    if (nama === 'event') {
+      var evA = S.travel && S.travel.trip && S.travel.trip.eventAktif;
+      if (evA && evA.jenis === 'macet' && nilai === 'alternatif' && evA.biayaAlt > 0) {
+        return mintaKonfirmBayar('🛣️ Jalur Alternatif Hindari Macet', evA.biayaAlt, function (metode) {
+          S._metodeBayar = metode;
+          var rEvP = TRAVEL.jawabEventJalan ? TRAVEL.jawabEventJalan(S, nilai) : null;
+          S._metodeBayar = null;
+          if (rEvP && rEvP.ok) {
+            if (rEvP.menit > 0) lompatWaktu(rEvP.menit);
+            toast(rEvP.teks, 3400);
+          } else if (typeof rEvP === 'string') toast(rEvP, 2600);
+          travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+        }, { tanpaKredit: true });
+      }
+      var rEv = TRAVEL.jawabEventJalan ? TRAVEL.jawabEventJalan(S, nilai) : null;
+      if (rEv && rEv.ok) {
+        if (rEv.menit > 0) lompatWaktu(rEv.menit);
+        toast(rEv.teks, 3400);
+      } else if (typeof rEv === 'string') toast(rEv, 2600);
+      travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      return;
+    }
     if (nama === 'tujuan') { return bukaPilihJalurTravel(nilai, null); }
     else if (nama === 'tarif') TRAVEL.ubahTarif(S, +nilai);
     else if (nama === 'jemput') { r = TRAVEL.jemput(S); if (r && r.ok) { lompatWaktu(r.menit); toast(r.teks, 2400); } else toast(r, 2200); }
@@ -14808,7 +14840,8 @@
       var sfR = siapkanFilterTrv(asal);
       var daf = Object.keys(RUTE.kota).filter(function (id) { return id !== asal && cocokFilterWil(RUTE.kota[id], sfR.flt, sfR.pulauAkt, id, sfR); }).map(function (id) { var j = RUTE.jalur(asal, id); return j ? { id: id, j: j } : null; }).filter(Boolean);
       daf.sort(function (a, b) { return a.j.km - b.j.km; });
-      var wilBarR = '<div class="kartu-item" style="margin-bottom:8px;padding:7px 10px"><div><small>Wilayah Tujuan (' + daf.length + ' rute · Per Pop Up)</small><b style="font-size:12.5px">' + esc(trvBreadcrumb(sfR)) + '</b></div>' +
+      var surgeRt = TRAVEL.infoSurge ? TRAVEL.infoSurge(S) : { aktif: false, mult: 1, pct: 0, label: 'Normal' };
+      var wilBarR = '<div class="kartu-item" style="margin-bottom:8px;padding:7px 10px"><div><small>Wilayah Tujuan (' + daf.length + ' rute' + (surgeRt.aktif ? ' · ' + (surgeRt.ikon || '🔥') + ' Tarif Ramai +' + surgeRt.pct + '%' : '') + ')</small><b style="font-size:12.5px">' + esc(trvBreadcrumb(sfR)) + '</b></div>' +
         '<div class="ki-aksi" style="display:flex;gap:4px">' +
         (sfR.provList.length > 2 ? '<button type="button" class="chip-tombol" data-trv="wilPop:rute|prov">🏛️ Prov</button>' : '') +
         '<button type="button" class="chip-tombol pilih" data-trv="wilPop:rute|benua">🗺️ Ganti Wilayah</button></div></div>';
@@ -14818,9 +14851,10 @@
           var infoR = [singkatProvTrv(k.prov || k.pulau), kd.nama.split(' ')[0]];
           if (x.j.tol) infoR.push('Tol ' + formatUangAktifPendek(x.j.tol));
           if (x.j.laut) infoR.push('Feri ' + formatUangAktifPendek(x.j.laut));
-          return '<div class="kartu-item" style="padding:7px 9px;gap:3px"><div class="ki-top" style="gap:4px;margin-bottom:2px"><span class="ki-tag">' + x.j.km.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + (x.j.laut ? '⛴️ Feri' : esc(kd.nama.split(' ')[0])) + '</span></div>' +
+          var tarifR = Math.round(RUTE.tarifStandar(x.j, m, S) * (surgeRt.mult || 1) / 1000) * 1000;
+          return '<div class="kartu-item" style="padding:7px 9px;gap:3px"><div class="ki-top" style="gap:4px;margin-bottom:2px"><span class="ki-tag">' + x.j.km.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + (x.j.laut ? '⛴️ Feri' : esc(kd.nama.split(' ')[0])) + '</span>' + (surgeRt.aktif ? '<span class="ki-tag milik">+' + surgeRt.pct + '%</span>' : '') + '</div>' +
             '<b style="font-size:12.5px;line-height:1.2">' + esc(k.nama) + '</b><small style="font-size:10.5px;line-height:1.25">' + esc(infoR.join(' · ')) + '</small>' +
-            '<div style="font-size:12px;font-weight:800;color:#0f766e;margin-top:2px">' + formatUangAktifPendek(RUTE.tarifStandar(x.j, m, S)) + '/kursi</div></div>';
+            '<div style="font-size:12px;font-weight:800;color:#0f766e;margin-top:2px">' + formatUangAktifPendek(tarifR) + '/kursi</div></div>';
         }).join('') + '</div>';
     }
     /* tab === 'sendiri' (super ringkas & fokus langsung jalan!) */
@@ -14836,7 +14870,15 @@
     var ringkasPend = paLyr.daftar.length
       ? paLyr.daftar.map(function (x) { return x.nama + (x.tipe === 'supir_npc' || x.tipe === 'supir_kel' ? ' (Supir Ganti)' : ''); }).join(', ')
       : 'Belum ada pendamping atau supir pengganti.';
-    return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#3e2c82,#6a4fd8)"><small>Armada Aktif · ' + (m ? esc(klsTrv) : 'Belum ada mobil') + '</small><b>' + (m ? esc(m.nama) : 'Beli mobil penumpang dulu') + '</b></div>' +
+    var surgeLyr = TRAVEL.infoSurge ? TRAVEL.infoSurge(S) : { aktif: false, pct: 0, label: 'Normal', ikon: '' };
+    var ulasanTerbaru = (T.ulasan || []).slice(0, 3);
+    var ulasanHtml = ulasanTerbaru.length
+      ? '<div class="trv-ulasan-box"><div class="trv-ul-head"><b>💬 Ulasan Penumpang Terbaru</b><span>★ ' + (T.rating || 4.5).toFixed(2) + (T.rating >= 4.7 ? ' · Bonus Tip +12%' : '') + '</span></div>' +
+        ulasanTerbaru.map(function (u) {
+          return '<div class="trv-ulasan-item"><div class="trv-ul-top"><b>' + esc(u.nama) + ' <small>(' + esc(u.rute || '') + ')</small></b><span>★ ' + (u.bintang || 5).toFixed(1) + '</span></div><p>“' + esc(u.teks) + '”</p></div>';
+        }).join('') + '</div>'
+      : '';
+    return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#3e2c82,#6a4fd8)"><small>Armada Aktif · ' + (m ? esc(klsTrv) : 'Belum ada mobil') + (surgeLyr.aktif ? ' · <span class="trv-surge-pill">' + (surgeLyr.ikon || '🔥') + ' Tarif Ramai +' + surgeLyr.pct + '% (' + esc(surgeLyr.label) + ')</span>' : '') + '</small><b>' + (m ? esc(m.nama) : 'Beli mobil penumpang dulu') + '</b></div>' +
       '<div class="stat-grid-2">' +
       '<div class="stat-box"><small>Kursi PNP · Rating</small><b>' + (m ? (paLyr.jumlah ? TRAVEL.kursi(S) + '/' + kursiDasarLyr : TRAVEL.kursi(S)) + ' pnp' : '—') + ' · ★' + T.rating.toLocaleString('id-ID') + '</b></div>' +
       '<div class="stat-box"><small>Saldo Kas Travel</small><b>' + rupiahPendek(T.kas || 0) + '</b></div>' +
@@ -14844,6 +14886,7 @@
       '<div class="stat-box"><small>Total Travel</small><b>' + T.total.trip + ' trip · ' + rupiahPendek(T.total.bersih) + '</b></div></div>' +
       (pasTrvAda ? '<div class="kartu-item" style="margin:6px 0"><div><b>💑 Bawa ' + esc(pasTrvAda.nama) + ' di Perjalanan Travel</b><small>' + (T.bawaIstri ? 'Pasangan ikut duduk di kabin depan (−1 slot PNP, +4% bahagia tiap tiba).' : 'Aktifkan untuk mengajak pasangan ikut jalan (−1 slot PNP).') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (T.bawaIstri ? ' pilih' : '') + '" data-aksi="toggleTravelIstri:1">' + (T.bawaIstri ? 'Ikut ✓' : 'Ajak') + '</button></div></div>' : '') +
       '<div class="kartu-item" style="margin:6px 0"><div><span class="ki-tag' + (paLyr.jumlah ? ' milik' : '') + '">' + (paLyr.jumlah ? (paLyr.jumlah + ' ikut · sisa ' + TRAVEL.kursi(S) + ' PNP') : 'Opsional') + '</span><b>👥 Keluarga &amp; Supir Pengganti</b><small>' + esc(ringkasPend) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="pendampingMenu">Atur</button></div></div>' +
+      ulasanHtml +
       (T.aktif ? '<p class="catatan">Travel sedang berjalan. Tutup HP untuk melanjutkan.</p>' : e ? '<p class="racik-pesan salah">' + esc(e) + '</p>' :
         '<div style="margin:10px 0"><button type="button" class="aksi" data-aksi="mulaiTravel:1">🚐 Mulai Travel dari ' + esc(kota) + '</button></div>') +
       '<div class="cat-strip"><button type="button" data-app="kastravel">💼 Kas Travel</button><button type="button" data-app="qriskaryawan">📲 QRIS Supir</button></div>';

@@ -1902,3 +1902,175 @@
     gap: 4px !important;
   }
 }
+
+/* =====================================================================
+   P668: TAHAP 1 TRAVEL — KARTU EVENT JALANAN, BADGE SURGE, & ULASAN
+   ===================================================================== */
+.trv-pool-hdr {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+.trv-pool-nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+.trv-surge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(234, 88, 12, 0.92));
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.trv-rat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(250, 204, 21, 0.22);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fde047 !important;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.trv-event-card {
+  margin-top: 6px;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.94));
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.20);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #f8fafc;
+}
+.trv-event-card.trv-event-razia {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: linear-gradient(145deg, rgba(69, 10, 10, 0.92), rgba(30, 27, 75, 0.94));
+}
+.trv-ev-teks {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.trv-ev-teks b {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+.trv-ev-teks small {
+  display: block;
+  font-size: 10.5px;
+  color: #cbd5e1;
+  line-height: 1.28;
+  margin-top: 2px;
+}
+.trv-ev-aksi {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.trv-ev-aksi .chip-tombol {
+  white-space: nowrap;
+  font-size: 11px !important;
+  padding: 5px 10px !important;
+}
+.trv-ulasan-box {
+  margin: 8px 0;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+#app#app#app.tema-gelap .trv-ulasan-box {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border-color: rgba(125, 211, 252, 0.20) !important;
+}
+.trv-ul-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.trv-ul-head span {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f59e0b;
+}
+.trv-ulasan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.trv-ulasan-item {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  margin-top: 5px;
+}
+#app#app#app.tema-gelap .trv-ulasan-item {
+  background: rgba(30, 41, 59, 0.72) !important;
+  border-color: rgba(125, 211, 252, 0.16) !important;
+}
+.trv-ul-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+.trv-ul-top small {
+  font-weight: 500;
+  opacity: 0.72;
+}
+.trv-ul-top span {
+  font-weight: 800;
+  color: #f59e0b;
+  white-space: nowrap;
+}
+.trv-ulasan-item p {
+  margin: 3px 0 0;
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: 0.88;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .trv-event-card {
+    margin-top: 4px !important;
+    padding: 5px 9px !important;
+    gap: 8px !important;
+  }
+  .trv-ev-teks b { font-size: 11px !important; }
+  .trv-ev-teks small { font-size: 9.8px !important; }
+  .trv-ev-aksi .chip-tombol {
+    font-size: 10px !important;
+    padding: 4px 8px !important;
+  }
+}

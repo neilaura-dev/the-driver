@@ -30,6 +30,7 @@
     if (typeof S.travel.kas !== 'number' || isNaN(S.travel.kas)) S.travel.kas = 0;
     S.travel.autoTopupKas = false; /* P261 (Poin 12): Auto top-up Kas Travel dihapus permanen — isi manual saja */
     if (!Array.isArray(S.travel.kasMutasi)) S.travel.kasMutasi = [];
+    if (!Array.isArray(S.travel.ulasan)) S.travel.ulasan = [];
     S.travel.supir.forEach(function (sp) {
       if (typeof sp.qrisSaldo !== 'number' || isNaN(sp.qrisSaldo)) sp.qrisSaldo = 0;
       if (!Array.isArray(sp.qrisRiwayat)) sp.qrisRiwayat = [];
@@ -1303,6 +1304,29 @@
     r.ruas = [seg].concat(j.ruas); r.simpul = [asal].concat(j.simpul); r.km = Math.round((j.km + km) * 10) / 10; r.extraKmAwal = km;
     return r;
   }
+  /* ---------- P668: Tarif Musim Ramai / Surge Pricing Travel ---------- */
+  function infoSurge(S) {
+    var kal = g.KK_KAL, hari = (S && S.hari) || 0;
+    var jamL = Math.floor(((S && S.menit) || 0) / 60) % 24;
+    var t = (kal && kal.tgl) ? kal.tgl(hari) : { dow: 1, m: 1, d: 1 };
+    if (kal && ((kal.statusLebaran && kal.statusLebaran(hari)) || (kal.apakahMalamTakbiran && kal.apakahMalamTakbiran(hari)))) {
+      return { aktif: true, mult: 1.35, pct: 35, label: 'Mudik Lebaran', ikon: '🌙' };
+    }
+    if (kal && ((kal.apakahNatal && kal.apakahNatal(hari)) || (kal.apakahMalamTahunBaru && kal.apakahMalamTahunBaru(hari)))) {
+      return { aktif: true, mult: 1.30, pct: 30, label: 'Libur Nataru', ikon: '🎄' };
+    }
+    if (kal && kal.apakahLibur && kal.apakahLibur(hari)) {
+      return { aktif: true, mult: 1.25, pct: 25, label: 'Hari Libur', ikon: '🔥' };
+    }
+    if (t.dow === 0 || t.dow === 6 || (t.dow === 5 && jamL >= 16)) {
+      return { aktif: true, mult: 1.20, pct: 20, label: 'Akhir Pekan', ikon: '🔥' };
+    }
+    if ((jamL >= 6 && jamL < 9) || (jamL >= 16 && jamL < 20)) {
+      return { aktif: true, mult: 1.15, pct: 15, label: 'Jam Sibuk', ikon: '⚡' };
+    }
+    return { aktif: false, mult: 1, pct: 0, label: 'Normal', ikon: '' };
+  }
+
   function rencana(S, tujuan, jalurKustom, detailTujuan) {
     var T = siapkan(S);
     var asal = T.di || S.kota;
@@ -1342,9 +1366,10 @@
     var biayaBbm = Math.round(liter * bbm);
     var namaJalanUtama = j.ruas[0] && j.ruas[0].jalan ? j.ruas[0].jalan : '';
     var namaTuj = (det && det.desa) ? (det.desa + ', Kec. ' + det.kecNama + ' (' + R.nama(tujuan).replace(/^Kab\. |^Kota /, '') + ')') : R.nama(tujuan);
+    var surgeR = infoSurge(S);
     return {
       jalur: j, km: j.km, tol: j.tol, laut: laut, biayaBbm: biayaBbm, totalBiayaOps: biayaBbm + (j.tol || 0) + laut,
-      tarifStd: std, tarif: Math.round(std * T.mult / 1000) * 1000, jam: jamJalan, liter: liter,
+      tarifStd: std, tarif: Math.round(std * T.mult * surgeR.mult / 1000) * 1000, surge: surgeR, jam: jamJalan, liter: liter,
       nama: namaTuj, kondisi: kondisiTerburuk, namaJalan: namaJalanUtama, viaTeks: j.viaTeks || namaJalanUtama, label: j.label || ''
     };
   }
@@ -1358,7 +1383,10 @@
     var jarak = j.km < 150 ? 1.2 : j.km < 400 ? 1 : j.km < 900 ? 0.7 : 0.4;
     var nyaman = R.nyaman ? R.nyaman(S.mobil, 'mobil') : 1;
     var harga = Math.pow(nyaman / T.mult, 1.6), mutu = 0.6 + T.rating * 0.1;
-    return 1.3 * JAM_RAMAI[jam] * pop * jarak * harga * mutu * (hujan(S) ? 0.85 : 1) * g.KK_DIRI.faktorPromo(S);
+    var surgeL = rc.surge || infoSurge(S);
+    var boostSurge = surgeL.aktif ? (1 + (surgeL.mult - 1) * 0.9) : 1;
+    var boostRating = (T.rating || 4.5) >= 4.7 ? 1.12 : 1;
+    return 1.3 * JAM_RAMAI[jam] * pop * jarak * harga * mutu * boostSurge * boostRating * (hujan(S) ? 0.85 : 1) * g.KK_DIRI.faktorPromo(S);
   }
   function jeda(S, tujuan) { var l = Math.max(0.05, laju(S, tujuan)); return Math.max(2, -Math.log(1 - Math.random()) * 60 / l); }
   function penumpangBaru(S) {
@@ -1541,7 +1569,8 @@
       menitNyetirTerus: 0,
       menitSupirGanti: 0,
       wajibHenti: false,
-      gigiMenit: [0, 0, 0, 0, 0, 0, 0], tarifKursi: rc.tarif, tol: 0, kapal: 0, penalti: 0, penaltiTipe: { cepat: 0, santai: 0, biasa: 0 }, kejadian: [], bensin0: m.isi * Math.max(1, m.tangki || 40), bensinTerpakai: 0, peringatan: false, tolAsal: rc.tol };
+      gigiMenit: [0, 0, 0, 0, 0, 0, 0], tarifKursi: rc.tarif, surge: rc.surge || infoSurge(S), tol: 0, kapal: 0, penalti: 0, penaltiTipe: { cepat: 0, santai: 0, biasa: 0 }, kejadian: [], bensin0: m.isi * Math.max(1, m.tangki || 40), bensinTerpakai: 0, peringatan: false, tolAsal: rc.tol,
+      eventAktif: null, eventBerikutKm: Math.min(Math.max(18, rc.km * 0.28), 30 + Math.random() * 24), eventCount: 0, eventRiwayat: [], macetSampaiKm: 0, hatiHatiSampaiKm: 0, tipBonusEvent: 0, ratingBonusEvent: 0, kabinNyamanSkor: 0, kabinSample: 0 };
     T.status = 'jalan';
     var kabar = kabarAuto.concat(masukRuas(S));
     var ketIkut = [];
@@ -1625,9 +1654,18 @@
       T.trip.menitNyetirTerus = 0;
       berhentiLelah = false;
     }
+    var berhentiEvent = !!(T.trip && T.trip.eventAktif && T.trip.eventAktif.wajibBerhenti);
+    if (!berhentiEvent && T.trip && (T.trip.macetSampaiKm || 0) > (T.trip.kmSelesai || 0)) {
+      v *= 0.52;
+      ket = '🚧 Macet proyek jalan';
+    } else if (!berhentiEvent && T.trip && (T.trip.hatiHatiSampaiKm || 0) > (T.trip.kmSelesai || 0)) {
+      v = Math.min(v, 60);
+      ket = '🛡️ Melaju hati-hati (cuaca buruk)';
+    }
     if (diHotelTrv) ket = '🏨 Menginap di hotel (mobil parkir)';
     else if (berhentiLelah) ket = '😴 Wajib menepi berhenti (mengantuk/kelelahan)';
-    return { kmh: (diHotelTrv || (T.trip && (T.trip.mogokBbm || berhentiLelah))) ? 0 : Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
+    else if (berhentiEvent) ket = '🚔 Berhenti di pemeriksaan ' + (T.trip.eventAktif.petugas || 'petugas');
+    return { kmh: (diHotelTrv || berhentiEvent || (T.trip && (T.trip.mogokBbm || berhentiLelah))) ? 0 : Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
   }
   function setGigi(S) {
     var T = siapkan(S);
@@ -1638,6 +1676,179 @@
   function tambahKejadian(T, teks, denda, menit, penalti) {
     var tr = T.trip; tr.kejadian.push(teks); tr.penalti += penalti || 0; tr.menitHenti += menit || 0; T.lompat += menit || 0;
   }
+  /* ---------- P668: Event Jalanan Dinamis Travel ---------- */
+  function namaPolisiLokal(S) {
+    var neg = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    if (neg === 'id') return 'Polantas RI';
+    if (neg === 'de' || neg === 'at' || neg === 'ch') return 'Polizei';
+    if (neg === 'jp') return 'Keisatsu (Polisi Jalan Raya)';
+    if (neg === 'us' || neg === 'gb' || neg === 'au' || neg === 'ca' || neg === 'nz') return 'Highway Patrol';
+    if (neg === 'fr' || neg === 'be') return 'Gendarmerie';
+    if (neg === 'my' || neg === 'sg' || neg === 'bn') return 'Polis Trafik';
+    if (neg === 'sa' || neg === 'ae' || neg === 'qa' || neg === 'kw' || neg === 'om') return 'Muroor (Traffic Police)';
+    return 'Traffic Police';
+  }
+  function cobaMunculEventJalan(S, paksaJenis) {
+    var T = S && S.travel, tr = T && T.trip;
+    if (!T || !tr || T.status !== 'jalan') return null;
+    if (tr.eventAktif && !paksaJenis) return null;
+    if (!paksaJenis) {
+      if ((tr.eventCount || 0) >= 3 || (tr.km || 0) < 25) return null;
+      if ((tr.kmSelesai || 0) < (tr.eventBerikutKm || 30)) return null;
+      if (((tr.km || 0) - (tr.kmSelesai || 0)) < 12) return null;
+    }
+    var riw = tr.eventRiwayat || [];
+    var jenis = paksaJenis;
+    if (!jenis) {
+      var kandidat = [];
+      if (T.antri.length > 0 || (tr.pendampingAktifJml || 0) > 0) kandidat.push('rest_area');
+      kandidat.push('macet');
+      kandidat.push('razia');
+      var kbEv = infoKabin(S);
+      var cuacaBuruk = hujan(S) || (kbEv && kbEv.suhuLuar <= 6);
+      kandidat.push('cuaca');
+      if (cuacaBuruk) kandidat.push('cuaca');
+      var belum = kandidat.filter(function (k) { return riw.indexOf(k) < 0; });
+      var pool = belum.length ? belum : kandidat;
+      jenis = pool[Math.floor(Math.random() * pool.length)];
+    }
+    var ev = null, idUnik = jenis + '_' + Math.round(tr.kmSelesai || 0) + '_' + ((tr.eventCount || 0) + 1);
+    if (jenis === 'rest_area') {
+      ev = {
+        id: idUnik, jenis: 'rest_area', wajibBerhenti: false,
+        judul: '🚽 Penumpang Minta Mampir Rest Area',
+        ket: 'Penumpang ingin ke toilet & beli camilan sebentar (15 menit). Singgah meningkatkan kepuasan & tip.',
+        opsi: [
+          { id: 'singgah', label: '☕ Singgah 15m (+Tip & Rating)', utama: true },
+          { id: 'lanjut', label: '⏩ Lanjut Jalan' }
+        ]
+      };
+    } else if (jenis === 'macet') {
+      var biayaAlt = 35000 + Math.floor(Math.random() * 5) * 5000;
+      ev = {
+        id: idUnik, jenis: 'macet', wajibBerhenti: false, biayaAlt: biayaAlt,
+        judul: '🚧 Kemacetan Proyek Jalan',
+        ket: 'Ada perbaikan jalan di depan. Ambil jalur alternatif (' + fmtUang(S, biayaAlt) + ') atau antre pelan?',
+        opsi: [
+          { id: 'alternatif', label: '🛣️ Jalur Alternatif (' + fmtUang(S, biayaAlt) + ')', utama: true, biaya: biayaAlt },
+          { id: 'tunggu', label: '🐢 Tetap di Jalur' }
+        ]
+      };
+    } else if (jenis === 'razia') {
+      var nmPol = namaPolisiLokal(S);
+      ev = {
+        id: idUnik, jenis: 'razia', wajibBerhenti: true, petugas: nmPol,
+        judul: '🚔 Pemeriksaan ' + nmPol,
+        ket: 'Petugas menghentikan mobil untuk mengecek SIM A, pajak kendaraan, dan kelayakan jalan.',
+        opsi: [
+          { id: 'periksa', label: '🪪 Tunjukkan Surat & Cek Mobil', utama: true }
+        ]
+      };
+    } else {
+      var kbC = infoKabin(S), salju = !!(kbC && kbC.suhuLuar <= 2);
+      ev = {
+        id: idUnik, jenis: 'cuaca', wajibBerhenti: false, salju: salju,
+        judul: salju ? '❄️ Jalan Licin & Badai Salju' : '🌧️ Kabut Tebal & Angin Kencang',
+        ket: 'Jarak pandang menipis di ruas ini. Kurangi kecepatan ke 60 km/j agar aman atau tetap melaju normal?',
+        opsi: [
+          { id: 'hati', label: '🛡️ Hati-hati 60 km/j (+Aman)', utama: true },
+          { id: 'gas', label: '⚡ Tetap Gas Normal' }
+        ]
+      };
+    }
+    tr.eventAktif = ev;
+    tr.eventCount = (tr.eventCount || 0) + 1;
+    if (riw.indexOf(jenis) < 0) riw.push(jenis);
+    tr.eventRiwayat = riw;
+    tr.eventBerikutKm = (tr.kmSelesai || 0) + 42 + Math.random() * 38;
+    return ev;
+  }
+  function jawabEventJalan(S, pilihan) {
+    var T = S && S.travel, tr = T && T.trip;
+    if (!T || !tr || !tr.eventAktif) return 'Tidak ada kejadian jalan aktif.';
+    var ev = tr.eventAktif, jmlPnp = Math.max(1, T.antri.length);
+    var res = { ok: true, menit: 0, teks: '' };
+    if (ev.jenis === 'rest_area') {
+      if (pilihan === 'singgah') {
+        segarUdaraKabin(S);
+        if (S.diri) {
+          S.diri.kebelet = 0;
+          S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 0) + 5);
+          S.diri.minum = Math.min(100, (S.diri.minum || 0) + 12);
+        }
+        var tipRa = 15000 * jmlPnp;
+        tr.ratingBonusEvent = (tr.ratingBonusEvent || 0) + 0.25;
+        tr.tipBonusEvent = (tr.tipBonusEvent || 0) + tipRa;
+        tr.menitHenti += 15;
+        tr.kejadian.push('☕ Singgah 15 menit di Rest Area sesuai permintaan penumpang (kabin segar, +tip ' + fmtUang(S, tipRa) + ').');
+        res.menit = 15;
+        res.teks = '☕ Mampir Rest Area 15 menit — penumpang senang (+rating & tip ' + fmtUang(S, tipRa) + '), udara kabin kembali 100% segar!';
+      } else {
+        tr.penalti = (tr.penalti || 0) + 0.2;
+        tr.kejadian.push('⏩ Tidak jadi mampir Rest Area demi mengejar waktu.');
+        res.teks = '⏩ Lanjut jalan tanpa mampir — perjalanan lebih cepat, sebagian penumpang agak kecewa.';
+      }
+    } else if (ev.jenis === 'macet') {
+      if (pilihan === 'alternatif') {
+        var biayaAlt = ev.biayaAlt || 40000;
+        if (dana(S) < biayaAlt) {
+          tr.macetSampaiKm = (tr.kmSelesai || 0) + 18;
+          tr.kejadian.push('🚧 Dana kurang untuk jalur alternatif — terpaksa antre macet proyek jalan.');
+          res.teks = 'Dana tidak cukup (' + fmtUang(S, biayaAlt) + ') — terpaksa antre di jalur proyek (kecepatan melambat sementara).';
+        } else {
+          bayar(S, biayaAlt, 'Jalur alternatif hindari macet');
+          var tipAlt = 10000 * jmlPnp;
+          tr.ratingBonusEvent = (tr.ratingBonusEvent || 0) + 0.15;
+          tr.tipBonusEvent = (tr.tipBonusEvent || 0) + tipAlt;
+          tr.kejadian.push('🛣️ Lewat jalur alternatif (' + fmtUang(S, biayaAlt) + ') — bebas macet, penumpang puas!');
+          res.teks = '🛣️ Mengambil jalur alternatif (' + fmtUang(S, biayaAlt) + ') — jalan lancar & penumpang mengapresiasi (+tip)!';
+        }
+      } else {
+        tr.macetSampaiKm = (tr.kmSelesai || 0) + 18;
+        tr.kejadian.push('🚧 Antre di kemacetan proyek jalan sepanjang 18 km (hemat biaya).');
+        res.teks = '🐢 Tetap di jalur utama — kecepatan turun sementara sekitar 18 km ke depan.';
+      }
+    } else if (ev.jenis === 'razia') {
+      var nmPol = ev.petugas || namaPolisiLokal(S);
+      var punyaSimA = !!(S.surat && S.surat.simA);
+      var telatPajak = !!(S.mobil && g.KK_MOBIL && g.KK_MOBIL.tagihanPajak && g.KK_MOBIL.tagihanPajak(S.mobil, S.hari) > 0);
+      var telatServis = (g.KK_MOBIL && g.KK_MOBIL.telatServis) ? g.KK_MOBIL.telatServis(S) : 0;
+      var pelanggaran = [];
+      if (!punyaSimA) pelanggaran.push('belum punya SIM A');
+      if (telatPajak) pelanggaran.push('pajak kendaraan menunggak');
+      if (telatServis > 4000) pelanggaran.push('servis kendaraan terlewat ' + Math.round(telatServis) + ' km');
+      if (!pelanggaran.length) {
+        tr.ratingBonusEvent = (tr.ratingBonusEvent || 0) + 0.2;
+        tr.menitHenti += 5;
+        tr.kejadian.push('✅ Lolos pemeriksaan ' + nmPol + ' — SIM A, pajak & kondisi mobil lengkap.');
+        res.menit = 5;
+        res.teks = '✅ Surat & kondisi mobil lengkap! Petugas ' + nmPol + ' memuji kedisiplinanmu (+rating).';
+      } else {
+        var dendaR = Math.min(500000, pelanggaran.length * 250000);
+        var terbayar = bayar(S, dendaR, 'Tilang pemeriksaan ' + nmPol);
+        tr.penalti = (tr.penalti || 0) + 0.25;
+        tr.menitHenti += 15;
+        tr.kejadian.push('🚔 Kena tilang ' + nmPol + ' (' + pelanggaran.join(', ') + ') · denda ' + fmtUang(S, terbayar || dendaR) + '.');
+        res.menit = 15;
+        res.teks = '🚔 Ditegur ' + nmPol + ' (' + pelanggaran.join(', ') + '). Denda ' + fmtUang(S, terbayar || dendaR) + ' · telat 15 menit.';
+      }
+    } else if (ev.jenis === 'cuaca') {
+      if (pilihan === 'hati') {
+        tr.hatiHatiSampaiKm = (tr.kmSelesai || 0) + 22;
+        tr.ratingBonusEvent = (tr.ratingBonusEvent || 0) + 0.2;
+        tr.kejadian.push('🛡️ Menurunkan kecepatan ke 60 km/j saat cuaca buruk — penumpang merasa aman.');
+        res.teks = '🛡️ Mengemudi hati-hati (maks 60 km/j) selama 22 km ke depan — penumpang merasa sangat aman (+rating)!';
+      } else {
+        if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - 4);
+        tr.penalti = (tr.penalti || 0) + 0.15;
+        tr.kejadian.push('⚡ Tetap melaju normal menerjang cuaca buruk (stamina terkuras & penumpang tegang).');
+        res.teks = '⚡ Tetap melaju normal — butuh konsentrasi ekstra (−4 stamina, sebagian penumpang sedikit tegang).';
+      }
+    }
+    tr.eventAktif = null;
+    return res;
+  }
+
   function langkahJalan(S, dMenit) {
     var T = S.travel, tr = T.trip, m = S.mobil, kabar = [];
     if (!m) { T.status = 'tunggu'; T.trip = null; return ['Mobil tidak ada, perjalanan dibatalkan.']; }
@@ -1653,6 +1864,10 @@
     if (tr.mogokBbm) {
       if (m.isi * tangkiL >= 1) { tr.mogokBbm = false; kabar.push('Mesin hidup lagi. Lanjut jalan.'); }
       else { tr.menitHenti += dMenit; return kabar; }
+    }
+    if (tr.eventAktif && tr.eventAktif.wajibBerhenti) {
+      tr.menitHenti += dMenit;
+      return kabar;
     }
     var d = S.diri, w = waktu(S);
     /* P600 + P640: Logika wajib berhenti saat kelelahan/mengantuk (hanya saat stamina < 30%) & gantian supir pengganti */
@@ -1706,6 +1921,16 @@
     var resKabin = langkahKabin(S, dMenit, v.kmh);
     if (resKabin && resKabin.kabar && resKabin.kabar.length) kabar = kabar.concat(resKabin.kabar);
     if (resKabin && resKabin.fatal) return kabar;
+    /* P668: Sampling kenyamanan kabin & pemicu event jalanan dinamis */
+    var kbSamp = infoKabin(S);
+    if (kbSamp) {
+      var skorKb = (!kbSamp.pengap && !kbSamp.bahayaDingin && kbSamp.suhuKabin >= 18 && kbSamp.suhuKabin <= 27) ? 1
+        : (!kbSamp.pengap && kbSamp.suhuKabin >= 15 && kbSamp.suhuKabin <= 30) ? 0.6 : 0.15;
+      tr.kabinNyamanSkor = (tr.kabinNyamanSkor || 0) + skorKb;
+      tr.kabinSample = (tr.kabinSample || 0) + 1;
+    }
+    var evBaru = cobaMunculEventJalan(S);
+    if (evBaru) kabar.push(evBaru.judul + ' — pilih tindakan di panel perjalanan!');
     var jamFrac = dMenit / 60, r2 = Math.random();
     var isTolRuas = !!(r && (r.kondisi === 'tol' || (r.tol || 0) > 0));
     var ngebutBatas = isTolRuas ? (v.gigi === 5 && v.kmh > Math.max(155, Math.round((v.vmax || 170) * 0.81))) : (v.gigi === 5 && v.kmh > 135);
@@ -1902,8 +2127,16 @@
     });
     var ideal = Math.max(30, jamIdeal * 60), telat = menitTotal / ideal;
     var gm = tr.gigiMenit, gerak = Math.max(1, tr.menitGerak), pangsa5 = (gm[5] + gm[6]) / gerak, pangsa6 = gm[6] / gerak, pangsa1 = (gm[1] + gm[2]) / gerak;
+    /* P668: Penilaian kenyamanan kabin, kebersihan mobil, bonus event, dan tip rating tinggi */
+    var kabinAvg = (tr.kabinSample || 0) > 0 ? ((tr.kabinNyamanSkor || 0) / tr.kabinSample) : 0.85;
+    var bonusKabin = kabinAvg >= 0.8 ? 0.2 : (kabinAvg < 0.45 ? -0.45 : 0);
+    var kotorMbl = (S.mobil && typeof S.mobil.kotor === 'number') ? S.mobil.kotor : 0;
+    var bonusBersih = kotorMbl <= 25 ? 0.1 : (kotorMbl >= 70 ? -0.35 : 0);
+    var bonusEv = Math.min(0.45, tr.ratingBonusEvent || 0);
+    tip += Math.round(tr.tipBonusEvent || 0);
+    var ratingAwal = T.rating || 4.5;
     T.antri.forEach(function (p) {
-      var n = 5 - tr.penalti - (tr.penaltiTipe[p.tipe] || 0), bayarKursi = tr.tarifKursi, ket = '';
+      var n = 5 - tr.penalti - (tr.penaltiTipe[p.tipe] || 0) + bonusKabin + bonusBersih + bonusEv, bayarKursi = tr.tarifKursi, ket = '';
       if (p.tipe === 'cepat') {
         if (telat > 1.2) { n -= Math.min(3, (telat - 1.2) * 6); ket = 'minta cepat, merasa kelamaan'; }
         else { bayarKursi = Math.round(bayarKursi * 1.2 / 1000) * 1000; ket = 'minta cepat, puas (+20%)'; }
@@ -1914,8 +2147,39 @@
         if (telat > 1.8) { n -= 1; ket = 'merasa kelamaan'; }
         if (pangsa5 > 0.85) n -= 0.3;
       }
+      if (ratingAwal >= 4.7 && n >= 4.5) {
+        tip += Math.round(bayarKursi * 0.12 / 1000) * 1000;
+      }
       n = Math.max(1, Math.min(5, n)); sumNilai += n; total += bayarKursi; rinci.push({ nama: p.nama, tipe: p.tipe, nilai: Math.round(n * 10) / 10, bayar: bayarKursi, ket: ket, turun: p.turun || '' });
     });
+    /* P668: Buat ulasan penumpang kontekstual berdasarkan pengalaman nyata di trip ini */
+    var ulasanTrip = [];
+    if (rinci.length) {
+      var pUlas = rinci.slice(0, Math.min(2, rinci.length));
+      var kjGab = (tr.kejadian || []).join(' ');
+      pUlas.forEach(function (pu, idxU) {
+        var teksU = '';
+        if (pu.nilai >= 4.6) {
+          if (idxU === 0 && kjGab.indexOf('Rest Area') >= 0) teksU = 'Mantap! Sopir mau mampir rest area sesuai permintaan, kabinnya juga nyaman banget.';
+          else if (idxU === 0 && kjGab.indexOf('jalur alternatif') >= 0) teksU = 'Cerdas ambil jalur alternatif jadi bebas macet! Sampai tujuan on-time.';
+          else if (idxU === 0 && kjGab.indexOf('60 km/j') >= 0) teksU = 'Sangat aman saat cuaca buruk, nyetirnya kalem & tidak ugal-ugalan. Recommended!';
+          else if (kabinAvg >= 0.8 && kotorMbl <= 30) teksU = 'AC/suhu kabin pas & mobil bersih wangi banget! Bakal langganan travel ini.';
+          else teksU = 'Perjalanan lancar, sopir ramah dan profesional. Bintang 5!';
+        } else if (pu.nilai >= 3.7) {
+          if (kotorMbl >= 65) teksU = 'Perjalanan oke, cuma mobilnya agak kotor — kalau dicuci pasti makin nyaman.';
+          else if (kabinAvg < 0.55) teksU = 'Sampai dengan selamat, tapi suhu kabin sempat agak pengap/kurang pas.';
+          else teksU = 'Cukup nyaman dan aman sampai tujuan, terima kasih Pak Sopir.';
+        } else {
+          if (kabinAvg < 0.45) teksU = 'Kabin terasa pengap dan kurang nyaman selama perjalanan, mohon perhatikan AC/jendela.';
+          else if (telat > 1.35) teksU = 'Perjalanan terlalu lama dari jadwal yang dijanjikan.';
+          else teksU = 'Kurang puas di perjalanan kali ini, semoga ke depan bisa lebih ditingkatkan.';
+        }
+        var uObj = { nama: pu.nama, bintang: pu.nilai, teks: teksU, rute: R.nama(tr.dari) + ' → ' + R.nama(tr.ke), hari: S.hari };
+        ulasanTrip.push(uObj);
+        T.ulasan.unshift(uObj);
+      });
+      if (T.ulasan.length > 20) T.ulasan.length = 20;
+    }
     var tujuan = tr.ke, dari = tr.dari, bensin = tr.bensinTerpakai > 0 ? tr.bensinTerpakai : Math.max(0, tr.bensin0 - S.mobil.isi * S.mobil.tangki);
     sinkronBatasNegara(S, tujuan, kabar);
     segarUdaraKabin(S);
@@ -1945,6 +2209,7 @@
     S.hariIni.travel = (S.hariIni.travel || 0) + (pnp ? total + tip - biayaPerjalanan : -biayaPerjalanan);
     T.laporan = { dari: dari, dariNama: tr.dariNama || '', ke: tujuan, tujuanNama: tr.tujuanNama || R.nama(tujuan), km: tr.km, menit: Math.round(menitTotal), penumpang: rinci, pendapatan: total, tip: tip, tunai: bayarTunai || 0, qris: bayarQris || 0, tol: tr.tol, kapal: tr.kapal, bensinLiter: Math.round(bensin * 10) / 10, ev: !!(S.mobil && S.mobil.bbm === 'listrik'),
       mataTujuan: imAsal && imAsal.asing ? imAsal.mata : 'IDR',
+      surge: tr.surge || null, ulasan: ulasanTrip,
       kejadian: tr.kejadian.slice(), rating: T.rating, hari: S.hari };
     /* Sinkronkan lokasi karakter ke desa/kecamatan/kota tujuan Travel (Kalbar, Kalteng, maupun seluruh Indonesia) */
     if (S.ojek && g.KK_WILAYAH) {
@@ -2000,8 +2265,9 @@
   function fase(S) {
     var T = S.travel; if (!T || !T.aktif) return null;
     var di = R.kota[T.di] || R.kota[S.kota] || { tema: 'kota', nama: T.di || S.kota };
-    if (T.status === 'tunggu') return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, tujuan: T.tujuan, lokSekarang: lokasiPool(S, T.di) };
-    var tr = T.trip; if (!tr) return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: 0, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, lokSekarang: lokasiPool(S, T.di) };
+    var surgeF = infoSurge(S);
+    if (T.status === 'tunggu') return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, tujuan: T.tujuan, surge: surgeF, rating: T.rating || 4.5, lokSekarang: lokasiPool(S, T.di) };
+    var tr = T.trip; if (!tr) return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: 0, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, surge: surgeF, rating: T.rating || 4.5, lokSekarang: lokasiPool(S, T.di) };
     var r = tr.ruas[tr.idx], a = tr.simpul[tr.idx], b = tr.simpul[tr.idx + 1], u = T.status === 'kapal' ? 1 - Math.max(0, tr.sisaKapal) / (((r.jam || 2) + 1) * 60) : Math.min(1, tr.kmRuas / Math.max(0.1, r.km));
     var v = T.status === 'kapal' ? { kmh: 0, gigi: 0 } : kecepatan(S);
     var kdF = R.infoKondisi ? R.infoKondisi(r) : { nama: 'Aspal Mulus' };
@@ -2023,6 +2289,7 @@
     var kbFase = infoKabin(S);
     return { mode: T.status === 'kapal' ? 'kapal' : 'jalan', dari: a, ke: b, u: u, temaA: (R.kota[a] && R.kota[a].tema) || 'kota', temaB: (R.kota[b] && R.kota[b].tema) || 'kota', penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, kmh: v.kmh, gigi: v.gigi, tol: (r.tol || 0) > 0, kondisi: r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'), namaKondisi: kdF.nama, namaJalan: r.jalan || '', lokSekarang: lokKoridor, tujuanNama: tr.tujuanNama || R.nama(tr.ke),
       wajibHenti: !!tr.wajibHenti, sedangDiganti: !!tr.sedangDiganti, supirGantiNama: (tr.supirGanti && tr.supirGanti.nama) || '', menitNyetirTerus: tr.menitNyetirTerus || 0,
+      eventAktif: tr.eventAktif || null, surge: tr.surge || surgeF, rating: T.rating || 4.5,
       kabin: kbFase,
       kemajuan: Math.min(1, tr.kmSelesai / Math.max(0.1, tr.km)), sisaKm: Math.max(0, tr.km - tr.kmSelesai),
       judulA: tr.dariNama || R.nama(tr.dari), judulB: tr.tujuanNama || R.nama(tr.ke),
@@ -2051,6 +2318,7 @@
 
   g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, setModeAcKabin: setModeAcKabin, toggleKipasKabin: toggleKipasKabin, ubahSuhuAcKabin: ubahSuhuAcKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, segarUdaraKabin: segarUdaraKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
     setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, tidurDiKapal: tidurDiKapal, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
+    infoSurge: infoSurge, cobaMunculEventJalan: cobaMunculEventJalan, jawabEventJalan: jawabEventJalan,
     KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,
     dana: dana, CEPAT_JALAN: CEPAT_JALAN, MULT_MIN: MULT_MIN, MULT_MAKS: MULT_MAKS, JEMPUT_MAKS: JEMPUT_MAKS, MAKS_SUPIR: MAKS_SUPIR,
