@@ -345,10 +345,19 @@
     };
   }
 
+  function cekLokasiKerja(S, k) {
+    if (S.distrib && S.distrib.covid && S.distrib.covid.sampai >= (S.hari || 0)) return '🦠 Kamu sedang isolasi mandiri — tidak bisa masuk kantor.';
+    var negSkrgK = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    var negKerja = k.negara || 'id';
+    if (negSkrgK !== negKerja) return '✈️ Kamu sedang di luar negara tempat kantormu berada! Kembali ke negara tempat kerja dulu (atau ambil cuti).';
+    return null;
+  }
   /* Aksi 1: Absen Masuk Kerja Harian */
   function absenMasuk(S) {
     var k = siapkan(S), kj = cariJob(k.id);
     if (!kj) return 'Kamu belum memiliki pekerjaan tetap.';
+    var errLok = cekLokasiKerja(S, k);
+    if (errLok) return errLok;
     if (!hariKerjaAktif(S)) return 'Hari ini hari libur jadwal kerjamu! Istirahat atau ambil sampingan/ojol.';
     if (k.harian.cuti) return 'Hari ini kamu sudah mengambil cuti/izin resmi.';
     if (k.harian.absen) return 'Kamu sudah absen masuk hari ini. Lanjutkan tugas harianmu!';
@@ -366,10 +375,17 @@
       k.telatBulan = (k.telatBulan || 0) + 1;
       k.potonganBulan = (k.potonganBulan || 0) + pf.potongTelat;
       k.kpi = batas((k.kpi || 65) - 5, 0, 100);
-      if (k.telatBulan >= 4 && k.sp.length < 3) {
-        k.sp.push({ hari: S.hari, tingkat: k.sp.length + 1, alasan: 'Terlambat absen berulang (' + k.telatBulan + '× bulan ini)' });
+      var kenaSpT = false, kenaPhkT = false;
+      if (k.telatBulan >= 4) {
+        k.telatBulan = 0;
+        k.sp.push({ hari: S.hari, tingkat: k.sp.length + 1, alasan: 'Terlambat absen berulang (4× bulan ini)' });
+        kenaSpT = true;
+        if (k.sp.length >= 3) {
+          kenaPhkT = true;
+          k.id = null; k.level = 1; k.sp = [];
+        }
       }
-      return { ok: true, menit: 20, teks: '⏰ Absen masuk TERLAMBAT di ' + kj.kantorNama + '! Potongan telat ' + rp(pf.potongTelat, S) + ' & KPI -5%.' + (k.telatBulan >= 4 ? ' ⚠️ Kena Surat Peringatan (SP' + k.sp.length + ')!' : '') };
+      return { ok: true, menit: 20, teks: '⏰ Absen masuk TERLAMBAT di ' + kj.kantorNama + '! Potongan telat ' + rp(pf.potongTelat, S) + ' & KPI -5%.' + (kenaPhkT ? ' 🚨 Kena SP3 & resmi di-PHK karena keterlambatan berulang!' : kenaSpT ? (' ⚠️ Kena Surat Peringatan (SP' + k.sp.length + ')!') : '') };
     }
     k.kpi = batas((k.kpi || 65) + 3, 0, 100);
     return { ok: true, menit: 15, teks: '✅ Absen masuk tepat waktu di ' + kj.kantorNama + ' (' + pangkatSekarang(S) + ')! KPI +3%. Kerjakan SOP & tugas harianmu sekarang.' };
@@ -379,6 +395,8 @@
   function kerjakanTugas(S, tipe) {
     var k = siapkan(S), kj = cariJob(k.id);
     if (!kj) return 'Kamu belum memiliki pekerjaan tetap.';
+    var errLokT = cekLokasiKerja(S, k);
+    if (errLokT) return errLokT;
     if (!hariKerjaAktif(S)) return 'Hari ini hari libur kerja.';
     if (k.harian.cuti) return 'Hari ini kamu sedang cuti resmi.';
     if (!k.harian.absen) return 'Absen masuk dulu sebelum menjalankan tugas hari ini!';
@@ -393,7 +411,8 @@
     else k.harian.khusus = true;
 
     if (S.diri) {
-      S.diri.stamina = batas((S.diri.stamina || 60) + tg.stm, 0, 100);
+      var maxStKt = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
+      S.diri.stamina = batas((S.diri.stamina || 60) + tg.stm, 0, maxStKt);
       S.diri.kenyang = batas((S.diri.kenyang || 60) - 10, 0, 100);
       S.diri.minum = batas((S.diri.minum || 60) - 12, 0, 100);
     }
@@ -425,6 +444,8 @@
   function kerjaLembur(S) {
     var k = siapkan(S), kj = cariJob(k.id);
     if (!kj) return 'Kamu belum memiliki pekerjaan tetap.';
+    var errLokL = cekLokasiKerja(S, k);
+    if (errLokL) return errLokL;
     if (k.harian.cuti) return 'Sedang cuti, tidak bisa lembur hari ini.';
     if (!k.harian.absen && hariKerjaAktif(S)) return 'Absen masuk kerja dulu sebelum ambil lembur.';
     if (k.harian.lembur) return 'Kamu sudah mengambil lembur hari ini. Jaga kesehatan!';
@@ -437,7 +458,8 @@
     k.jamLemburBulan = (k.jamLemburBulan || 0) + jamL;
     k.kpi = batas((k.kpi || 65) + 6, 0, 100);
     if (S.diri) {
-      S.diri.stamina = batas((S.diri.stamina || 60) - 18, 0, 100);
+      var maxStKl = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
+      S.diri.stamina = batas((S.diri.stamina || 60) - 18, 0, maxStKl);
       S.diri.kenyang = batas((S.diri.kenyang || 60) - 10, 0, 100);
     }
     if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, 10);

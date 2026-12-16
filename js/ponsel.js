@@ -13,7 +13,7 @@
       { id: 'sys_telp', nama: 'Telepon', e: '📞', c: '#34c759', buka: 'teman' }, { id: 'sys_pesan', nama: 'Pesan', e: '💬', c: '#30d158', buka: 'teman' },
       { id: 'sys_safari', nama: 'Safari', e: '🧭', c: '#0a84ff', info: 'Safari dibuka. Penjelajahan web belum ada fiturnya di game.' },
       { id: 'sys_foto', nama: 'Foto', e: '🌸', c: '#ff9f0a', info: 'Galeri foto penuh kenangan.' },
-      { id: 'sys_peta', nama: 'Peta', e: '🗺️', c: '#32d74b', buka: 'maps' }, { id: 'sys_kamera', nama: 'Kamera', e: '📷', c: '#8e8e93', info: 'Kamera siap. Foto diambil lewat menu Sosmed.' },
+      { id: 'sys_peta', nama: 'Peta', e: '🗺️', c: '#32d74b', buka: 'peta' }, { id: 'sys_kamera', nama: 'Kamera', e: '📷', c: '#8e8e93', info: 'Kamera siap. Foto diambil lewat menu Sosmed.' },
       { id: 'sys_jam', nama: 'Jam', e: '🕒', c: '#1c1c1e', buka: 'kalender' }, { id: 'sys_kal', nama: 'Kalender', e: '📅', c: '#ff453a', buka: 'kalender' },
       { id: 'sys_dompet', nama: 'Dompet', e: '💳', c: '#1c1c1e', buka: 'bank' }, { id: 'sys_set', nama: 'Pengaturan', e: '⚙️', c: '#636366', buka: 'gadget' }
     ],
@@ -29,11 +29,11 @@
   /* aplikasi nyata yang membuka menu game yang sudah ada */
   var BUKA = {
     instagram: 'sosmed:ig', threads: 'sosmed:threads', twitter: 'sosmed:x', facebook: 'sosmed:fb',
-    googlemaps: 'maps', waze: 'maps', gojek: 'ojol', grab: 'ojol', maxim: 'ojol',
+    googlemaps: 'peta', waze: 'peta', gojek: 'driver', grab: 'driver', maxim: 'driver',
     bcamobile: 'bank', brimo: 'bank', livin: 'bank', bnimobile: 'bank', jago: 'bank', dana: 'bank', ovo: 'bank', linkaja: 'bank',
-    tokopedia: 'belanja', shopee: 'belanja', lazada: 'belanja', bukalapak: 'belanja', blibli: 'belanja',
+    tokopedia: 'toko', shopee: 'toko', lazada: 'toko', bukalapak: 'toko', blibli: 'toko',
     traveloka: 'travel', tiketcom: 'travel', kai: 'travel', halodoc: 'kesehatan', alodokter: 'kesehatan',
-    pedulilindungi: 'layanan', jmo: 'layanan', mypertamina: 'layanan', plnmobile: 'layanan', kasirpro: 'usaha',
+    pedulilindungi: 'layanan', jmo: 'layanan', mypertamina: 'layanan', plnmobile: 'layanan', kasirpro: 'ekosistem',
     mytelkomsel: 'gadget', myxl: 'gadget', byu: 'gadget',
     whatsapp: 'teman', wabusiness: 'teman', telegram: 'teman', line: 'teman'
   };
@@ -306,7 +306,8 @@
     var sblm = st.baterai;
     if (!st.cas && fak > 0) st.baterai = Math.max(0, st.baterai - (g.KK_DIRI.maAktifHp(m) * fak * j) / mahEf * 100);
     if (st.cas) {
-      var listrik = d.posisi === 'kos' && !(S.rumah && S.rumah.padam) && !S.transit;
+      var adaColokan = !!(S.hotelAktif || (d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa)));
+      var listrik = ((d.posisi === 'kos' && !(S.rumah && S.rumah.padam)) || adaColokan) && !S.transit;
       var ch = terbaik(S, m);
       if (listrik && ch) {
         var wh = Math.max(5, mahEf * 3.85 / 1000), kurva = st.baterai >= 80 ? 0.58 : 0.86;
@@ -324,8 +325,9 @@
   function toggleCas(S, slot) {
     var st = stSlot(S, slot), m = modelSlot(S, slot); if (!st || !m) return 'HP belum dipasang.';
     if (slot === 'kerja') { st.cas = !st.cas; return true; }
-    var listrik = S.diri.posisi === 'kos' && !(S.rumah && S.rumah.padam);
-    if (!st.cas && !listrik) return 'Tidak ada listrik di sini. Cas di rumah atau di kedai.';
+    var adaColokanCas = !!(S.hotelAktif || (S.diri && S.diri.diTempat && S.diri.diTempat.colokan) || (S.diri && S.diri.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa)));
+    var listrik = ((S.diri.posisi === 'kos' && !(S.rumah && S.rumah.padam)) || adaColokanCas) && !S.transit;
+    if (!st.cas && !listrik) return 'Tidak ada stopkontak di sini. Cas di rumah, hotel, atau kafe yang punya colokan.';
     if (!st.cas && !terbaik(S, m)) return 'Charger yang cocok untuk port ' + g.KK_DIRI.portHp(m) + ' belum ada. Beli di Toko Charger.';
     st.cas = !st.cas; return true;
   }

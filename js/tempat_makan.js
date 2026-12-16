@@ -420,7 +420,7 @@
     if (!buka(S, j)) return j.nama + ' sudah tutup (buka ' + jamTeks(j) + ').';
     var x = menu(S, j).filter(function (m) { return m.id === itemId; })[0]; if (!x) return 'Menu tidak ada.';
     var pasTrvP = (g.KK_DIRI && g.KK_DIRI.pasanganIkutTravel) ? g.KK_DIRI.pasanganIkutTravel(S) : null;
-    var by = g.KK_UANG.bayarPilihan(S, x.harga, t.nama + ': ' + x.nama + (pasTrvP ? ' (2× berdua ' + pasTrvP.nama + ')' : '') + (bungkus ? ' (bungkus)' : ''), S._metodeBayar || 'dompet');
+    var by = g.KK_UANG.bayarPilihan(S, x.harga, t.nama + ': ' + x.nama + (pasTrvP ? ' (2× berdua ' + pasTrvP.nama + ')' : '') + (bungkus ? ' (bungkus)' : ''), S._metodeBayar || 'dompet', { tanpaIndeks: true });
     if (by !== true) return by;
     catatBelanja(S, x.harga);
     if (pasTrvP) pasTrvP.bahagia = Math.min(100, (pasTrvP.bahagia || 75) + 2);
@@ -457,7 +457,7 @@
     if (!buka(S, j)) return j.nama + ' sedang tutup (buka ' + jamTeks(j) + ').';
     var x = menu(S, j).filter(function (m) { return m.id === itemId; })[0]; if (!x) return 'Menu tidak ada.';
     var biaya = hargaGofood(S, x), mo = N.makanOjol || { tunggu: 35 };
-    var by = g.KK_UANG.bayarPilihan(S, biaya, 'Pesan Antar ' + x.nama, S._metodeBayar || 'bank');
+    var by = g.KK_UANG.bayarPilihan(S, biaya, 'Pesan Antar ' + x.nama, S._metodeBayar || 'bank', { tanpaIndeks: true });
     if (by !== true) return by;
     catatBelanja(S, biaya);
     var d = S.diri; d.kiriman = d.kiriman || [];

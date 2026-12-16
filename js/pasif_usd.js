@@ -115,8 +115,8 @@
 
   function bayarPasif(S, nom, ket) {
     if (!g.KK_UANG || !g.KK_UANG.bayarPilihan) return 'Sistem pembayaran tidak tersedia.';
-    var b = g.KK_UANG.bayarPilihan(S, nom, ket, S._metodeBayar || 'bank');
-    if (b !== true && !S._metodeBayar) b = g.KK_UANG.bayarPilihan(S, nom, ket, 'dompet');
+    var b = g.KK_UANG.bayarPilihan(S, nom, ket, S._metodeBayar || 'bank', { rp: true, tanpaIndeks: true });
+    if (b !== true && !S._metodeBayar) b = g.KK_UANG.bayarPilihan(S, nom, ket, 'dompet', { rp: true, tanpaIndeks: true });
     return b;
   }
 
@@ -224,7 +224,7 @@
     p.saldoUsd = 0;
     p.totalCairRp = (p.totalCairRp || 0) + idr;
     if (g.KK_UANG && g.KK_UANG.tambahBank) {
-      g.KK_UANG.tambahBank(S, idr, 'Pencairan Pasif USD ' + usd(bersihUsd) + ' (Kurs ' + rp(KURS_USD) + ' − 5% SWIFT)');
+      g.KK_UANG.tambahBank(S, idr, 'Pencairan Pasif USD ' + usd(bersihUsd) + ' (Kurs ' + rp(KURS_USD) + ' − 5% SWIFT)', { rp: true });
     } else if (S.bank) {
       S.bank.saldo = (S.bank.saldo || 0) + idr;
     }
@@ -247,7 +247,8 @@
         var bayarListrik = false;
         if (S.bank && S.bank.saldo >= listrikRp) {
           S.bank.saldo -= listrikRp;
-          if (S.bank.mutasi) S.bank.mutasi.unshift({ n: nBaru, ket: 'Listrik & Internet Server Cloud', jml: -listrikRp });
+          if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Listrik & Internet Server Cloud', -listrikRp, nBaru);
+          else if (S.bank.mutasi) S.bank.mutasi.unshift({ n: nBaru, ket: 'Listrik & Internet Server Cloud', jml: -listrikRp });
           bayarListrik = true;
         } else if (S.uang && S.uang.dompet >= listrikRp) {
           S.uang.dompet -= listrikRp;

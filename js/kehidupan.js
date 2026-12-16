@@ -642,6 +642,10 @@
     if (S.distrib && S.distrib.aktif) return 'Kamu masih bekerja sebagai supir distrik distributor. Resign dulu sebelum melamar kerja kantor.';
     if (S.kerjaBus && S.kerjaBus.aktif) return 'Kamu masih bekerja sebagai Supir Bus. Resign dulu sebelum melamar kerja kantor.';
     if (S.kerjaSupir && S.kerjaSupir.aktif) return 'Kamu masih bekerja sebagai Supir Ekspedisi. Resign dulu sebelum melamar kerja kantor.';
+    if (S.kapalExpress && S.kapalExpress.aktif) return 'Kamu masih bekerja sebagai Nahkoda Kapal Express. Resign dulu sebelum melamar kerja kantor.';
+    if (kj.syaratKedinasan && kj.syaratKedinasan.length && g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) {
+      return 'Jabatan ASN / TNI / Polri khusus untuk Warga Negara Indonesia (WNI).';
+    }
     if (kj.syaratKedinasan && kj.syaratKedinasan.length) {
       var punyaKed = kj.syaratKedinasan.some(function (kid) { return S.profil.kedinasan && S.profil.kedinasan[kid]; });
       if (!punyaKed) return 'Butuh lulusan Sekolah Kedinasan (' + kj.syaratKedinasan.join(' / ') + ') untuk melamar ' + kj.nama + '. Daftar di tab 🎓 Kuliah & Kedinasan!';
@@ -656,6 +660,8 @@
       return 'Butuh pendidikan minimal ' + (sy ? sy.nama : 'lebih tinggi') + ' untuk posisi ' + kj.nama + '. Ambil Kuliah di tab 🎓 Kuliah dulu!';
     }
     S.karier.id = kj.id;
+    S.karier.negara = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    S.karier.kota = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
     S.karier.hadirBulan = 0;
     S.karier.level = 1;
     S.karier.kpi = 68;
@@ -692,7 +698,7 @@
     S.karier.totalHadir = (S.karier.totalHadir || 0) + 1;
     if (g.KK_KARIER && g.KK_KARIER.siapkan) {
       var kk = g.KK_KARIER.siapkan(S);
-      var pfK = g.KK_KARIER.profilJob(kj);
+      var pfK = g.KK_KARIER.profilJob(kj, S);
       kk.harian.absen = true;
       kk.harian.inti = true;
       kk.kpi = batas((kk.kpi || 65) + 8);
@@ -962,14 +968,18 @@
     S.rumah = S.rumah || {};
     S.rumah.wilayah = titik;
     if (S.ojek) { S.ojek.lokasi = titik; S.ojek.pos = { x: 0, y: 0 }; }
-    /* P372 & P622: Relokasi kendaraan utama yang dibawa ikut ke domisili baru; yang tidak dibawa TETAP di kota asal */
+    /* P372 & P622 & P666: Relokasi kendaraan utama HANYA jika benar-benar sedang terparkir di kota asal (anti-teleport kendaraan di kota ketiga!) */
     if (op.bawaMobil !== false) {
-      if (S.mobil) S.mobil.kotaLokasi = kabId;
-      if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kabId;
+      if (S.mobil && (!S.mobil.kotaLokasi || S.mobil.kotaLokasi === asalKabSebelum)) S.mobil.kotaLokasi = kabId;
+      if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && (!S.armadaMobil[S.mobilAktif || 0].kotaLokasi || S.armadaMobil[S.mobilAktif || 0].kotaLokasi === asalKabSebelum)) {
+        S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kabId;
+      }
     }
     if (op.bawaMotor !== false) {
-      if (S.motor) S.motor.kotaLokasi = kabId;
-      if (S.armadaMotor && S.armadaMotor[S.motorAktif || 0]) S.armadaMotor[S.motorAktif || 0].kotaLokasi = kabId;
+      if (S.motor && (!S.motor.kotaLokasi || S.motor.kotaLokasi === asalKabSebelum)) S.motor.kotaLokasi = kabId;
+      if (S.armadaMotor && S.armadaMotor[S.motorAktif || 0] && (!S.armadaMotor[S.motorAktif || 0].kotaLokasi || S.armadaMotor[S.motorAktif || 0].kotaLokasi === asalKabSebelum)) {
+        S.armadaMotor[S.motorAktif || 0].kotaLokasi = kabId;
+      }
     }
     if (S.travel && !S.travel.trip) {
       S.travel.di = kabId;

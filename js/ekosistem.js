@@ -271,7 +271,7 @@
       nama = 'BPKB ' + S.motor.nama;
     } else return 'Jenis gadai tidak dikenal.';
     var cair = Math.round(nilaiTaksir * 0.8 / 5000) * 5000;
-    if (jenis !== 'hp') e.gadai.push({ jenis: jenis, id: id || jenis, nama: nama, qtyEmas: jenis === 'emas' ? Math.round(nilaiTaksir / (g.KK_HIDUP ? g.KK_HIDUP.hargaInvest(S, 'emas_antam') : 860000)) : 0, cair: cair, mulai: S.hari, tempoHari: S.hari + 30 });
+    if (jenis !== 'hp') e.gadai.push({ jenis: jenis, id: id || jenis, motorId: jenis === 'bpkb_motor' ? (S.motor && S.motor.id) : null, nama: nama, qtyEmas: jenis === 'emas' ? Math.round(nilaiTaksir / (g.KK_HIDUP ? g.KK_HIDUP.hargaInvest(S, 'emas_antam') : 860000)) : 0, cair: cair, mulai: S.hari, tempoHari: S.hari + 30 });
     S.bank.saldo += cair;
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Pegadaian: Gadai ' + nama, jml: cair });
     return { ok: true, cair: cair, teks: '⚖️ ' + nama + ' digadaikan di Pegadaian! Dana cair ' + rp(cair) + ' ke rekening (tebus dlm 30 hari, sewa modal 2,4%).' };
@@ -976,26 +976,41 @@
   }
   function lanjutGenerasiAnak(S, anakId) {
     var e = siapkan(S);
+    if (g.KK_DIRI && g.KK_DIRI.teruskanKeAnakManual) {
+      var resGen = g.KK_DIRI.teruskanKeAnakManual(S, anakId);
+      if (resGen && resGen.ok) {
+        S.generasi = S.generasiKe || ((S.generasi || 1) + 1);
+        e.paru = 100; e.burnout = false;
+      }
+      return resGen;
+    }
     var uPem = KAL.usia(S.hari, S.profil && S.profil.tglLahir);
     var anak = (S.keluarga || []).filter(function (k) { return k.id === anakId && k.peran === 'anak'; })[0];
     if (!anak) return 'Pilih anak kandung yang akan melanjutkan generasi berikutnya.';
     var uAnak = KAL.usia(S.hari, anak.tglLahir);
     if (uPem < 48 && uAnak < 18) return 'Mode Generasi ke-2 terbuka saat usiamu ≥ 48 tahun atau anak sudah dewasa (≥ 18 tahun).';
     var namaLama = S.namaPemain || 'Orang Tua';
+    var pasLama = (S.keluarga || []).filter(function (k) { return k && (k.peran === 'istri' || k.peran === 'suami' || k.peran === 'pasangan'); })[0];
     S.namaPemain = anak.nama;
     S.profil.gender = anak.gender || 'cowok';
     S.profil.tglLahir = anak.tglLahir || '2006-05-15';
     S.profil.pendidikan = uAnak >= 22 ? 's1' : 'sma';
     S.profil.kedinasan = {};
     S.profil.dokterTahap = '';
-    S.keluarga = (S.keluarga || []).filter(function (k) { return k.id !== anakId; });
-    S.generasi = (S.generasi || 1) + 1;
-    S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS(S)); S.diri.kesehatan = 100; e.paru = 100; e.burnout = false;
-    /* orang tua baru adalah karakter generasi sebelumnya! */
+    if (anak.tampilan) { S.profil.tampilan = anak.tampilan; S.tampilan = anak.tampilan; }
+    S.keluarga = (S.keluarga || []).filter(function (k) {
+      return k && k.id !== anakId && k.peran !== 'istri' && k.peran !== 'suami' && k.peran !== 'pasangan' && k.peran !== 'serumah';
+    });
+    S.generasiKe = (S.generasiKe || S.generasi || 1) + 1;
+    S.generasi = S.generasiKe;
+    S.riwayatHb = { total: 0, daftar: [], bo: 0 };
+    S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS(S)); S.diri.kesehatan = 100;
+    S.diri.hiv = false; S.diri.sakit = null; S.diri.hamil = null; S.diri.rasaBersalah = 0;
+    e.paru = 100; e.burnout = false;
     e.ortu = {
       berada: (S.bank.saldo || 0) >= 100000000,
       ayah: { nama: namaLama + ' (Gen-' + (S.generasi - 1) + ')', usia: uPem, hidup: true, warisanDiterima: false },
-      ibu: { nama: 'Ibu (Gen-' + (S.generasi - 1) + ')', usia: Math.max(40, uPem - 2), hidup: true, warisanDiterima: false },
+      ibu: { nama: (pasLama ? pasLama.nama : 'Ibu') + ' (Gen-' + (S.generasi - 1) + ')', usia: Math.max(40, uPem - 2), hidup: true, warisanDiterima: false },
       kirimBulan: -1, telpHari: -1
     };
     return { ok: true, teks: '👑 GENERASI KE-' + S.generasi + ' DIMULAI! Kini kamu bermain sebagai ' + anak.nama + ' (' + uAnak + ' thn) mewarisi seluruh rumah, kendaraan, bisnis & tabungan keluarga!' };
@@ -1103,11 +1118,28 @@
         }
       }
     }
-    /* 7. Pegadaian: lelang otomatis jika lewat 15 hari dari jatuh tempo */
+    /* 7. Pegadaian: lelang otomatis jika lewat 15 hari dari jatuh tempo (P666: sita motor asli jika gadai BPKB gagal tebus!) */
     if (e.gadai.length) {
       e.gadai = e.gadai.filter(function (gd) {
         if (nBaru > gd.tempoHari + 15) {
-          kabar.push('⚖️ Barang gadai ' + gd.nama + ' dilelang Pegadaian karena lewat batas tebus.');
+          if (gd.jenis === 'bpkb_motor') {
+            if (Array.isArray(S.armadaMotor) && S.armadaMotor.length) {
+              var idxG = -1;
+              if (gd.motorId) idxG = S.armadaMotor.findIndex(function (m) { return m && m.id === gd.motorId; });
+              if (idxG < 0) idxG = S.motorAktif || 0;
+              if (idxG >= 0 && idxG < S.armadaMotor.length) {
+                S.armadaMotor.splice(idxG, 1);
+                S.motorAktif = Math.min(S.motorAktif || 0, Math.max(0, S.armadaMotor.length - 1));
+                S.motor = S.armadaMotor[S.motorAktif] || null;
+              }
+            } else if (S.motor) {
+              S.motor = null;
+            }
+            if (!S.motor && S.ojek && S.ojek.mode === 'motor') { S.ojek.online = false; S.ojek.tawaran = null; }
+            kabar.push('⚖️ ' + gd.nama + ' dilelang Pegadaian & unit motor resmi disita karena melewati batas tebus 15 hari.');
+          } else {
+            kabar.push('⚖️ Barang gadai ' + gd.nama + ' dilelang Pegadaian karena lewat batas tebus.');
+          }
           return false;
         }
         return true;

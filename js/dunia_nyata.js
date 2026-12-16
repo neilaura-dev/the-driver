@@ -323,21 +323,69 @@
       return 'Kamu masih di luar Singapura. Pakai menu Imigrasi → Masuk Singapura (lewat Changi).';
     }
     var LN = g.KK_LN, diLn = !!(LN && LN.diLN(S));
+    var kotaSkrgPb = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
     if (LN) {
       var tujNeg = LN.negaraKab(tj.titik && tj.titik.kabId), curNeg = diLn ? S.ln.neg : 'id';
-      var negTujLengkap = !!(g.KK_WILAYAH && g.KK_WILAYAH.negaraLengkap && g.KK_WILAYAH.negaraLengkap(tujNeg));
-      if (diLn && tj.aksi === 'pulang' && !negTujLengkap) { var rjL = LN.rumahJauh(S); if (rjL) return rjL; }
+      if (diLn && tj.aksi === 'pulang') { var rjL = LN.rumahJauh(S); if (rjL) return rjL; }
       if (cara === 'bus') {
         if (!diLn) return 'Bus lokal hanya untuk perjalanan di dalam luar negeri.';
         if (tujNeg !== curNeg) return 'Bus tidak melewati batas negara. Pakai kendaraan atau Pindah/Pergi langsung ke negara tujuan.';
-      } else if (diLn && !negTujLengkap && (cara === 'motor' || cara === 'mobil' || cara === 'teman')) {
-        return 'Kendaraan dan temanmu ada di Indonesia (kendaraan RI butuh izin khusus ke luar negeri). Di ' + LN.NEGARA[curNeg].nama + ' pakai Jalan Kaki atau Bus.';
-      } else if (tujNeg !== 'id' && tujNeg !== 'sg' && tujNeg !== curNeg && !negTujLengkap) {
-        return 'Tujuan ada di ' + LN.NEGARA[tujNeg].nama + '. Lewati pos lintas batas dulu (Layanan Warga → Imigrasi).';
-      } else if (diLn && tujNeg !== curNeg && !negTujLengkap) {
-        return 'Tujuan ada di negara lain. Lewati pos lintas batas dulu (Layanan Warga → Imigrasi).';
+      } else if (diLn && cara === 'teman') {
+        return 'Temanmu di Indonesia tidak bisa menjemputmu ke ' + ((LN.NEGARA[curNeg] && LN.NEGARA[curNeg].nama) || curNeg.toUpperCase()) + '. Pakai Jalan Kaki atau Bus/Kendaraan lokal.';
+      } else if (diLn && (cara === 'motor' || cara === 'mobil')) {
+        var kCekLn = cara === 'mobil' ? S.mobil : S.motor;
+        var kNegLn = kCekLn ? LN.negaraKab(kCekLn.kotaLokasi || S.kota) : 'id';
+        if (kNegLn !== curNeg) {
+          return 'Kendaraanmu ada di negara lain (' + kNegLn.toUpperCase() + '), tidak berada di ' + ((LN.NEGARA[curNeg] && LN.NEGARA[curNeg].nama) || curNeg.toUpperCase()) + '. Pakai Jalan Kaki, Bus, atau beli kendaraan lokal.';
+        }
+      } else if (tujNeg !== 'id' && tujNeg !== 'sg' && tujNeg !== curNeg) {
+        return 'Tujuan ada di ' + ((LN.NEGARA[tujNeg] && LN.NEGARA[tujNeg].nama) || tujNeg.toUpperCase()) + '. Lewati pos lintas batas / bandara dulu.';
+      } else if (diLn && tujNeg !== curNeg) {
+        return 'Tujuan ada di negara lain. Lewati pos lintas batas / bandara dulu.';
       }
     }
+    /* P666: Validasi kendaraan & lokasi parkir SEBELUM memotong uang bus/MRT/feri/tol */
+    if (cara === 'jalan') {
+      if (menyeberangPulau || (jalurOpsi && jalurOpsi.laut)) return 'Tujuan melewati perairan / pulau (⛵). Tidak bisa jalan kaki menyeberangi laut — pakai Motor/Mobil (naik feri/klotok)!';
+      if (km > 12) return 'Jarak ' + km.toFixed(1) + ' km terlalu jauh untuk jalan kaki! Pakai kendaraan sendiri atau minta dijemput teman.';
+      var kurStam0 = Math.min(25, Math.round(km * 2.8));
+      if (S.diri.stamina < kurStam0 + 5) return 'Stamina terlalu rendah untuk jalan kaki ' + km.toFixed(1) + ' km.';
+    } else if (cara === 'teman') {
+      var tmCek = (S.teman || []).filter(function (x) { return x.id === temanId; })[0];
+      if (!tmCek) return 'Pilih teman/pacar dulu untuk menjemputmu!';
+      if ((tmCek.hubungan || 0) < 45) return tmCek.nama + ' menolak jemput karena hubungan baru ' + Math.round(tmCek.hubungan || 0) + '% (butuh ≥45%).';
+    } else if (cara === 'motor' || cara === 'mobil') {
+      var pakaiMblCek = (cara === 'mobil');
+      var kndCek = pakaiMblCek ? g.KK_MOBIL : g.KK_MOTOR;
+      var kObjCek = pakaiMblCek ? S.mobil : S.motor;
+      if (pakaiMblCek && !S.mobil) return 'Belum punya mobil. Pilih Motor, Jalan Kaki, atau Dijemput Teman.';
+      if (!pakaiMblCek && !S.motor) return 'Belum punya motor! Pilih Jalan Kaki atau Minta Dijemput Teman.';
+      if (kObjCek && kObjCek.kotaLokasi && kotaSkrgPb && kObjCek.kotaLokasi !== kotaSkrgPb) {
+        var nmLokK = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kObjCek.kotaLokasi) : kObjCek.kotaLokasi;
+        var nmSkrgK = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaSkrgPb) : kotaSkrgPb;
+        return '🚫 ' + (pakaiMblCek ? 'Mobil' : 'Motor') + 'mu terparkir di ' + nmLokK + ', bukan di ' + nmSkrgK + '!';
+      }
+      if (kObjCek && kObjCek.mogokAir) return (pakaiMblCek ? 'Mobil' : 'Motor') + ' sedang mogok kena banjir! Kuras mesin dulu di Garasi.';
+      if (kndCek && kndCek.disewakan && kndCek.disewakan(S)) return (pakaiMblCek ? 'Mobil' : 'Motor') + ' sedang disewakan di Sewa Aset! Hentikan sewa dulu.';
+      if (!kndCek || !kndCek.cukup(S, km)) return (pakaiMblCek ? (kObjCek && kObjCek.bbm === 'listrik' ? 'Baterai mobil listrik' : 'Bensin mobil') : (kObjCek && kObjCek.bbm === 'listrik' ? 'Baterai motor listrik' : 'Bensin motor')) + ' tidak cukup untuk ' + km.toFixed(1) + ' km!';
+    }
+
+    var ketTol = '';
+    var tolHitung = (jalurOpsi && jalurOpsi.tol > 0) ? jalurOpsi.tol : 0;
+    if (cara === 'mobil' && !(jalurOpsi && jalurOpsi.tol != null) && tj.titik && g.KK_RUTE && g.KK_RUTE.semuaJalur) {
+      try {
+        var skT = (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null;
+        var kAsT = (skT && skT.kabId) || S.kota, kTjT = tj.titik.kabId;
+        if (kAsT && kTjT && kAsT !== kTjT) { var jT = g.KK_RUTE.semuaJalur(kAsT, kTjT, 1); if (jT && jT[0]) tolHitung = jT[0].tol || 0; }
+      } catch (eT) {}
+    }
+    /* P666: Cek kecukupan saldo gabungan feri + tol sebelum memotong agar tidak ada potongan parsial jika gagal */
+    var butuhFeriTol = Math.round(biayaFeri || 0) + (cara === 'mobil' && tolHitung > 0 ? Math.max(0, Math.round(tolHitung) - ((S.etoll && S.etoll.saldo) || 0)) : 0);
+    if (butuhFeriTol > 0 && !diLn) {
+      var totalDanaL = ((S.bank && S.bank.saldo) || 0) + ((S.uang && S.uang.dompet) || 0) + (g.KK_UANG && g.KK_UANG.tersedia ? g.KK_UANG.tersedia(S) : 0);
+      if (totalDanaL < butuhFeriTol) return 'Saldo tidak cukup untuk biaya penyeberangan & tol (' + rp(butuhFeriTol) + ').';
+    }
+
     var tarifBusBayar = 0;
     if (cara === 'bus') {
       var byB = LN.bayarBus(S, km);
@@ -358,46 +406,21 @@
       menit = Math.max(8, Math.round(km * 3.2 + 8));
       S.diri.stamina = batasS(S, S.diri.stamina - 1);
       ket = '🚇 Naik MRT/Bus ke ' + tj.nama + ' (' + km.toFixed(1) + ' km · ' + menit + ' mnt · tarif S$' + tarifMrtBayar.toFixed(2).replace('.', ',') + ' dari Dompet SGD).';
-    } else if (cara === 'jalan') {
-      if (menyeberangPulau || (jalurOpsi && jalurOpsi.laut)) return 'Tujuan melewati perairan / pulau (⛵). Tidak bisa jalan kaki menyeberangi laut — pakai Motor/Mobil (naik feri/klotok)!';
-      if (km > 12) return 'Jarak ' + km.toFixed(1) + ' km terlalu jauh untuk jalan kaki! Pakai kendaraan sendiri atau minta dijemput teman.';
-      var kurStam0 = Math.min(25, Math.round(km * 2.8));
-      if (S.diri.stamina < kurStam0 + 5) return 'Stamina terlalu rendah untuk jalan kaki ' + km.toFixed(1) + ' km.';
-    } else if (cara === 'teman') {
-      var tmCek = (S.teman || []).filter(function (x) { return x.id === temanId; })[0];
-      if (!tmCek) return 'Pilih teman/pacar dulu untuk menjemputmu!';
-      if ((tmCek.hubungan || 0) < 45) return tmCek.nama + ' menolak jemput karena hubungan baru ' + Math.round(tmCek.hubungan || 0) + '% (butuh ≥45%).';
-    } else {
-      var pakaiMblCek = (cara === 'mobil');
-      var kndCek = pakaiMblCek ? g.KK_MOBIL : g.KK_MOTOR;
-      var kObjCek = pakaiMblCek ? S.mobil : S.motor;
-      if (pakaiMblCek && !S.mobil) return 'Belum punya mobil. Pilih Motor, Jalan Kaki, atau Dijemput Teman.';
-      if (!pakaiMblCek && !S.motor) return 'Belum punya motor! Pilih Jalan Kaki atau Minta Dijemput Teman.';
-      if (kObjCek && kObjCek.mogokAir) return (pakaiMblCek ? 'Mobil' : 'Motor') + ' sedang mogok kena banjir! Kuras mesin dulu di Garasi.';
-      if (kndCek && kndCek.disewakan && kndCek.disewakan(S)) return (pakaiMblCek ? 'Mobil' : 'Motor') + ' sedang disewakan di Sewa Aset! Hentikan sewa dulu.';
-      if (!kndCek || !kndCek.cukup(S, km)) return (pakaiMblCek ? 'Bensin mobil' : 'Bensin motor') + ' tidak cukup untuk ' + km.toFixed(1) + ' km!';
     }
 
     if (biayaFeri > 0) {
       var byF = g.KK_UANG.bayarPilihan(S, biayaFeri, 'Tiket Feri / Penyeberangan (' + tj.nama + ')', S._metodeBayar || 'bank');
       if (byF !== true) return byF;
     }
-
-    var ketTol = '';
-    var tolHitung = (jalurOpsi && jalurOpsi.tol > 0) ? jalurOpsi.tol : 0;
-    if (cara === 'mobil' && !(jalurOpsi && jalurOpsi.tol != null) && tj.titik && g.KK_RUTE && g.KK_RUTE.semuaJalur) {
-      try {
-        var skT = (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null;
-        var kAsT = (skT && skT.kabId) || S.kota, kTjT = tj.titik.kabId;
-        if (kAsT && kTjT && kAsT !== kTjT) { var jT = g.KK_RUTE.semuaJalur(kAsT, kTjT, 1); if (jT && jT[0]) tolHitung = jT[0].tol || 0; }
-      } catch (eT) {}
-    }
     if (cara === 'mobil' && tolHitung > 0) {
       var tolRp = Math.round(tolHitung), rE = g.KK_DIRI && g.KK_DIRI.pakaiEtoll ? g.KK_DIRI.pakaiEtoll(S, tolRp, 'Tol ' + ((jalurOpsi && jalurOpsi.label) || tj.nama)) : { ok: false };
       if (rE && rE.ok) ketTol = ' ' + rE.teks;
       else {
         var byT = g.KK_UANG.bayarPilihan(S, tolRp, 'Tarif Tol (saldo E-Toll kurang) ' + ((jalurOpsi && jalurOpsi.label) || tj.nama), S._metodeBayar || 'bank');
-        if (byT !== true) return 'Saldo E-Toll ' + rp((rE && rE.sisa) || 0) + ' kurang untuk tol ' + rp(tolRp) + '. Top-up dulu di Keuangan Cepat. (' + byT + ')';
+        if (byT !== true) {
+          if (biayaFeri > 0 && g.KK_UANG && g.KK_UANG.tambahBank) g.KK_UANG.tambahBank(S, biayaFeri, 'Refund Tiket Feri (perjalanan batal)');
+          return 'Saldo E-Toll ' + rp((rE && rE.sisa) || 0) + ' kurang untuk tol ' + rp(tolRp) + '. Top-up dulu di Keuangan Cepat. (' + byT + ')';
+        }
         ketTol = ' 💳 Tol ' + rp(tolRp) + ' dibayar tunai/bank (E-Toll kurang).';
       }
     }
@@ -723,6 +746,7 @@
     siapkan(S);
     var k = jenis === 'mobil' ? S.mobil : S.motor;
     if (!k) return 'Kendaraan belum dimiliki.';
+    if (k.bbm === 'listrik') return '⚡ Kendaraan listrik (EV) tidak menggunakan oli mesin!';
     var harga = jenis === 'mobil' ? (resmi ? 580000 : 340000) : (resmi ? 95000 : 52000);
     var by = g.KK_UANG.bayarPilihan(S, harga, (resmi ? 'Bengkel Resmi: ' : 'Bengkel Pinggir Jalan: ') + 'Ganti Oli ' + k.nama, S._metodeBayar || 'dompet');
     if (by !== true) return by;
@@ -2241,61 +2265,76 @@
       c.harga = Math.max(Math.round(m.hargaAwal * 0.25), Math.round(c.harga * (1 + delta)));
     });
 
-    /* 2. BBM Langka (jarang ~7% per hari, bertahan 2 hari) */
-    if (R.bbmLangka.aktif && nBaru > R.bbmLangka.sampai) {
+    var diIndoR = !(g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.negaraAktif(S) !== 'id');
+
+    /* 2. BBM Langka (hanya di Indonesia — Pertamina) */
+    if (diIndoR) {
+      if (R.bbmLangka.aktif && nBaru > R.bbmLangka.sampai) {
+        R.bbmLangka.aktif = false;
+        kabar.push('⛽ Pasokan BBM Pertamina kembali normal di seluruh SPBU.');
+      } else if (!R.bbmLangka.aktif && Math.random() < 0.07) {
+        R.bbmLangka.aktif = true;
+        R.bbmLangka.sampai = nBaru + 1;
+        kabar.push('⛽ BERITA: Terjadi antrean panjang & BBM Langka di SPBU! Kesempatan antre jerigen & jual eceran cuan!');
+      }
+    } else if (R.bbmLangka.aktif) {
       R.bbmLangka.aktif = false;
-      kabar.push('⛽ Pasokan BBM Pertamina kembali normal di seluruh SPBU.');
-    } else if (!R.bbmLangka.aktif && Math.random() < 0.07) {
-      R.bbmLangka.aktif = true;
-      R.bbmLangka.sampai = nBaru + 1;
-      kabar.push('⛽ BERITA: Terjadi antrean panjang & BBM Langka di SPBU! Kesempatan antre jerigen & jual eceran cuan!');
     }
 
-    /* 3. Bencana Alam Nusantara (Kabut Asap kemarau / Gempa ringan) */
+    /* 3. Bencana Alam Nusantara (Kabut Asap kemarau / Gempa ringan — khusus di Indonesia) */
     var kemarau = (tB.m >= 7 && tB.m <= 10);
-    if (R.bencana.kabutAsap) {
-      if (Math.random() < 0.45) { R.bencana.kabutAsap = false; kabar.push('🌤️ Kabut asap karhutla mulai reda, udara kembali bersih.'); }
-      else if ((R.bencana.maskerN95 || 0) > 0) { R.bencana.maskerN95--; }
-      else if (S.diri) { S.diri.kesehatan = Math.max(15, (S.diri.kesehatan || 100) - 6); kabar.push('🌫️ Kabut asap tebal & kamu tidak pakai Masker N95! Kesehatan -6%.'); }
-    } else if (kemarau && Math.random() < 0.08) {
-      R.bencana.kabutAsap = true;
-      kabar.push('🌫️ PERINGATAN: Kabut Asap Karhutla menyelimuti wilayah! Siapkan Masker N95.');
-    }
-    if (Math.random() < 0.012) {
-      R.bencana.gempaHari = nBaru;
-      kabar.push('🌋 BMKG: Gempa bumi ringan M4,8 terasa sebentar, tidak berpotensi tsunami.');
+    if (diIndoR) {
+      if (R.bencana.kabutAsap) {
+        if (Math.random() < 0.45) { R.bencana.kabutAsap = false; kabar.push('🌤️ Kabut asap karhutla mulai reda, udara kembali bersih.'); }
+        else if ((R.bencana.maskerN95 || 0) > 0) { R.bencana.maskerN95--; }
+        else if (S.diri) { S.diri.kesehatan = Math.max(15, (S.diri.kesehatan || 100) - 6); kabar.push('🌫️ Kabut asap tebal & kamu tidak pakai Masker N95! Kesehatan -6%.'); }
+      } else if (kemarau && Math.random() < 0.08) {
+        R.bencana.kabutAsap = true;
+        kabar.push('🌫️ PERINGATAN: Kabut Asap Karhutla menyelimuti wilayah! Siapkan Masker N95.');
+      }
+      if (Math.random() < 0.012) {
+        R.bencana.gempaHari = nBaru;
+        kabar.push('🌋 BMKG: Gempa bumi ringan M4,8 terasa sebentar, tidak berpotensi tsunami.');
+      }
+    } else if (R.bencana.kabutAsap) {
+      R.bencana.kabutAsap = false;
     }
 
-    /* 4. PDAM mati (lebih sering di kemarau) + stok air toren (P471) */
+    /* 4. PDAM mati (khusus di Indonesia) */
     var P = R.pdam, kapAir = P.torenL || 150, pakaiAir1 = pakaiAirHari(S);
-    if (P.mati && nBaru > P.sampai) {
+    if (diIndoR) {
+      if (P.mati && nBaru > P.sampai) {
+        P.mati = false;
+        kabar.push('🚰 Air PDAM mengalir lagi.' + (kosAir(S) ? '' : ' Toren terisi kembali.'));
+      } else if (!P.mati && Math.random() < (kemarau ? 0.08 : 0.015)) {
+        P.mati = true; P.sampai = nBaru + (kemarau ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 2));
+        if (!kosAir(S)) {
+          var sisaHr = P.sumur ? null : Math.floor(Math.min(kapAir, P.isi) / pakaiAir1 * 10) / 10;
+          kabar.push('🚰 Air PDAM mati!' + (P.sumur ? ' Sumur bormu masih mengalir.' : ' Stok air cukup ±' + sisaHr + ' hari. Beli air tangki di menu Listrik & Air.'));
+        } else kabar.push('🚰 Air PDAM mati. Pemilik kos menyalakan pompa cadangan.');
+      }
+      if (P.sumur || !P.mati) P.isi = kapAir;
+      else if (!kosAir(S)) {
+        P.isi = Math.max(0, P.isi - pakaiAir1);
+        if (P.isi <= 0) kabar.push('🚰 Air di rumah HABIS dan PDAM masih mati. Beli air tangki agar bisa mandi.');
+      }
+    } else {
       P.mati = false;
-      kabar.push('🚰 Air PDAM mengalir lagi.' + (kosAir(S) ? '' : ' Toren terisi kembali.'));
-    } else if (!P.mati && Math.random() < (kemarau ? 0.08 : 0.015)) {
-      P.mati = true; P.sampai = nBaru + (kemarau ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 2));
-      if (!kosAir(S)) {
-        var sisaHr = P.sumur ? null : Math.floor(Math.min(kapAir, P.isi) / pakaiAir1 * 10) / 10;
-        kabar.push('🚰 Air PDAM mati!' + (P.sumur ? ' Sumur bormu masih mengalir.' : ' Stok air cukup ±' + sisaHr + ' hari. Beli air tangki di menu Listrik & Air.'));
-      } else kabar.push('🚰 Air PDAM mati. Pemilik kos menyalakan pompa cadangan.');
-    }
-    if (P.sumur || !P.mati) P.isi = kapAir;
-    else if (!kosAir(S)) {
-      P.isi = Math.max(0, P.isi - pakaiAir1);
-      if (P.isi <= 0) kabar.push('🚰 Air di rumah HABIS dan PDAM masih mati. Beli air tangki agar bisa mandi.');
+      P.isi = kapAir;
     }
 
-    /* 4d. Lingkungan RT & perawatan elektronik (P477) */
-    tickLingkungan(S, nBaru, kabar, tB);
+    /* 4d. Lingkungan RT & perawatan elektronik (P477: RT/Mudik/Event lokal hanya di Indonesia) */
+    if (diIndoR) tickLingkungan(S, nBaru, kabar, tB);
     tickElek(S, nBaru, kabar);
-    tickAcara(S, nBaru, kabar);
-    tickMudik(S, nBaru, kabar, tB);
-    tickEventKota(S, nBaru, kabar);
+    if (diIndoR) tickAcara(S, nBaru, kabar);
+    if (diIndoR) tickMudik(S, nBaru, kabar, tB);
+    if (diIndoR) tickEventKota(S, nBaru, kabar);
     tickHewan(S, nBaru, kabar);
-    tickKonflik(S, nBaru, kabar);
+    if (diIndoR) tickKonflik(S, nBaru, kabar);
 
-    /* 4c. Pandemi, hama & DBD (P475) */
+    /* 4c. Pandemi, hama & DBD (P475: DBD tropis hanya di Indonesia) */
     tickPandemi(S, nBaru, kabar);
-    tickHama(S, nBaru, kabar, tB.m >= 11 || tB.m <= 3);
+    if (diIndoR) tickHama(S, nBaru, kabar, tB.m >= 11 || tB.m <= 3);
 
     /* 4b. Pengingat imunisasi anak (P473) */
     tickImun(S, nBaru, kabar);
@@ -2323,7 +2362,7 @@
     if (gantiBulan) {
       if (S.karier && S.karier.id && g.KK_HIDUP && g.KK_HIDUP.KARIER_TETAP) {
         var kjJht = g.KK_HIDUP.KARIER_TETAP.filter(function (x) { return x.id === S.karier.id; })[0];
-        var gajiJht = kjJht ? kjJht.gaji : 0;
+        var gajiJht = kjJht ? ((g.KK_KARIER && g.KK_KARIER.gajiPokokLevel) ? g.KK_KARIER.gajiPokokLevel(S, kjJht) : kjJht.gaji) : 0;
         if (gajiJht > 0) {
           var iuranJht = Math.round(gajiJht * 0.057);
           R.jht.saldo = (R.jht.saldo || 0) + iuranJht;

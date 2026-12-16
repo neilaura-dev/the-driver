@@ -181,10 +181,12 @@
   function lamar(S, poId) {
     var kb = siapkan(S);
     if (kb.aktif) return 'Kamu sudah bekerja sebagai Supir Bus di ' + poAktif(S).nama + '. Resign dulu jika ingin pindah PO.';
+    if (g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.negaraAktif(S) !== 'id') return '✈️ PO Bus Kalimantan Barat hanya beroperasi di Indonesia. Pulang ke Indonesia dulu sebelum melamar.';
     if (S.distrib && S.distrib.aktif) return 'Resign dulu dari pekerjaan Supir Distrik Gudang Garam sebelum melamar Supir Bus.';
     if (S.kerjaSupir && S.kerjaSupir.aktif) return 'Resign dulu dari Supir Ekspedisi sebelum melamar Supir Bus.';
     if (S.karier && S.karier.id) return 'Resign dulu dari pekerjaan kantoran sebelum melamar Supir Bus.';
-    if (!kb.simB2) return 'Syarat wajib Supir Bus adalah SIM B2 Umum! Urus SIM B2 Umum dulu di menu ini (' + rp(nilai(S, BIAYA_SIM_B2, 10000)) + ').';
+    if (S.kapalExpress && S.kapalExpress.aktif) return 'Resign dulu dari Nahkoda Kapal Express sebelum melamar Supir Bus.';
+    if (!kb.simB2) return 'Syarat wajib Supir Bus adalah SIM B2 Umum! Urus SIM B2 Umum dulu di menu ini (' + rp(nilai(S, BIAYA_SIM_B2, 10000), S) + ').';
     var po = cariPO(poId);
     kb.aktif = true;
     kb.poId = po.id;
@@ -329,11 +331,11 @@
     var premi = tr.borongan > 0
       ? Math.round(nilai(S, tr.borongan, 5000) * pnk.mult)
       : Math.round(nilai(S, kbJ.premiPerTrip, 5000) * pnk.mult);
-    var komisi = (kbJ.komisiTiketPct > 0 && tr.tiket > 0) ? Math.round(tr.penumpang * tr.tiket * kbJ.komisiTiketPct) : 0;
+    var komisi = (kbJ.komisiTiketPct > 0 && tr.tiket > 0) ? nilai(S, Math.round(tr.penumpang * tr.tiket * kbJ.komisiTiketPct), 5000) : 0;
     var uangMakan = nilai(S, kbJ.uangMakanTrip, 5000);
     var bonusOnTime = (kbJ.bonusOnTime > 0 && Math.random() < 0.78) ? nilai(S, kbJ.bonusOnTime, 5000) : 0;
     var bersihBonus = (kb.bus.kotor || 0) < 4 ? 1.15 : 0.72;
-    var tips = Math.round((25000 + Math.random() * 55000) * kbJ.tipsMult * bersihBonus / 5000) * 5000;
+    var tips = nilai(S, Math.round((25000 + Math.random() * 55000) * kbJ.tipsMult * bersihBonus), 5000);
     var totalTerima = premi + komisi + uangMakan + bonusOnTime + tips;
     if (g.KK_UANG && g.KK_UANG.tambahDompet) g.KK_UANG.tambahDompet(S, totalTerima, 'Upah Supir Bus ' + po.singkat + ' (' + tr.nama + ')');
     else if (S.uang) S.uang.dompet = (S.uang.dompet || 0) + totalTerima;
@@ -346,7 +348,7 @@
     if (kb.riwayat.length > 15) kb.riwayat.length = 15;
     var rNm = tr.nama, tNm = tr.tujuan, pCnt = tr.penumpang;
     kb.tripAktif = null;
-    return '🏁 Tiba di ' + tNm + '! ' + pCnt + ' penumpang turun dengan selamat. Terima ' + rp(totalTerima) + ' (Premi/Borongan ' + rp(premi) + (komisi ? ', Komisi tiket ' + rp(komisi) : '') + (bonusOnTime ? ', Bonus On-Time ' + rp(bonusOnTime) : '') + ', Uang makan ' + rp(uangMakan) + ', Tips ' + rp(tips) + '). Rating ★' + kb.rating.toFixed(2) + '!';
+    return '🏁 Tiba di ' + tNm + '! ' + pCnt + ' penumpang turun dengan selamat. Terima ' + rp(totalTerima, S) + ' (Premi/Borongan ' + rp(premi, S) + (komisi ? ', Komisi tiket ' + rp(komisi, S) : '') + (bonusOnTime ? ', Bonus On-Time ' + rp(bonusOnTime, S) : '') + ', Uang makan ' + rp(uangMakan, S) + ', Tips ' + rp(tips, S) + '). Rating ★' + kb.rating.toFixed(2) + '!';
   }
 
   function mulaiIstirahatRm(S) {
@@ -400,7 +402,7 @@
       if (tot > 0) {
         if (g.KK_UANG && g.KK_UANG.tambahBank) g.KK_UANG.tambahBank(S, tot, 'Gaji Bulanan Supir Bus ' + po.nama);
         else if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + tot;
-        return '🚌 Gajian ' + po.nama + ': ' + rp(tot) + ' masuk rekening bank (' + (gp ? ('Gaji pokok ' + rp(gp)) : '') + (bonusTrip ? (' + Bonus kerajinan ' + rp(bonusTrip)) : '') + ')!';
+        return '🚌 Gajian ' + po.nama + ': ' + rp(tot, S) + ' masuk rekening bank (' + (gp ? ('Gaji pokok ' + rp(gp, S)) : '') + (bonusTrip ? (' + Bonus kerajinan ' + rp(bonusTrip, S)) : '') + ')!';
       }
     }
     return null;

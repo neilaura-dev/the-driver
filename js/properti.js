@@ -280,11 +280,25 @@
     var angFloat = Math.round(anuitas(pokok * 0.93, K.bungaFloating, tenorTahun * 12 - K.tahunFix * 12) / 100) * 100; /* perkiraan sisa pokok setelah masa tetap */
     return { harga: h, dp: uangMuka, pokok: pokok, bunga: K.bungaFix, biaya: biaya, bphtb: bb, bayarAwal: uangMuka + biaya + bb, angsuran: ang, angsuranFloating: angFloat, tenor: tenorTahun * 12 };
   }
-  function syarat(S, tipe, x) {
+  function danaTersediaProperti(S, kotaId) {
+    var negPr = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kotaId || S.kota) : 'id';
+    if (negPr && negPr !== 'id' && g.KK_LN && g.KK_LN.infoMataUang) {
+      var im = g.KK_LN.infoMataUang(S, negPr);
+      var bLn = (S.eko && S.eko.bankLn && S.eko.bankLn[negPr]) ? (S.eko.bankLn[negPr].saldo || 0) : 0;
+      var valas = (im && im.saldo) || 0;
+      var kurs = (im && im.kurs) || 1;
+      return Math.round((valas + bLn) * kurs);
+    } else {
+      var totIndoP = ((S.bank && S.bank.saldo) || 0) + ((S.uang && S.uang.dompet) || 0) + (g.KK_UANG && g.KK_UANG.tersedia ? g.KK_UANG.tersedia(S) : 0);
+      return Math.max((S.bank && S.bank.saldo) || 0, totIndoP);
+    }
+  }
+  function syarat(S, tipe, x, kotaId) {
     var daftar = [];
-    if (x.tunai) { daftar.push({ teks: 'Saldo rekening ' + rp(x.bayarAwal), ok: S.bank.saldo >= x.bayarAwal }); return daftar; }
+    var dana = danaTersediaProperti(S, kotaId);
+    if (x.tunai) { daftar.push({ teks: 'Saldo rekening ' + rp(x.bayarAwal), ok: dana >= x.bayarAwal }); return daftar; }
     daftar.push({ teks: 'Tidak ada riwayat telat bayar cicilan (SLIK OJK)', ok: !S.kreditBuruk });
-    daftar.push({ teks: 'Saldo rekening untuk uang muka dan biaya ' + rp(x.bayarAwal), ok: S.bank.saldo >= x.bayarAwal });
+    daftar.push({ teks: 'Saldo rekening untuk uang muka dan biaya ' + rp(x.bayarAwal), ok: dana >= x.bayarAwal });
     return daftar;
   }
   function ajukan(S, tipe, dp, tenorTahun, tunai, kotaId, wil, namaWil) {
@@ -293,12 +307,12 @@
     var kId = kotaId || S.kota, wId = WILAYAH[wil] ? wil : 'kota';
     var nmW = String(namaWil || '').trim().slice(0, 32);
     var lblLok = (nmW ? nmW + ', ' : (wId !== 'kota' ? WILAYAH[wId].nama + ' ' : '')) + namaKota(kId);
-    var x = hitung(S, tipe, dp, tenorTahun, tunai, kId, wId), s = syarat(S, tipe, x), gagal = s.filter(function (y) { return !y.ok; });
+    var x = hitung(S, tipe, dp, tenorTahun, tunai, kId, wId), s = syarat(S, tipe, x, kId), gagal = s.filter(function (y) { return !y.ok; });
     if (gagal.length) return (tunai ? '' : 'Bank menolak: ') + gagal[0].teks + '.';
     var T = P.tipe[tipe];
     var negPr = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kId) : 'id';
-    if (negPr && negPr !== 'id' && g.KK_UANG && g.KK_UANG.bayarPilihan) {
-      var byP = g.KK_UANG.bayarPilihan(S, x.bayarAwal, (tunai ? 'Beli tunai ' : 'Uang muka + biaya KPR ') + T.nama + ' (' + lblLok + ')', S._metodeBayar || 'dompet', { tanpaIndeks: true, neg: negPr });
+    if (g.KK_UANG && g.KK_UANG.bayarPilihan) {
+      var byP = g.KK_UANG.bayarPilihan(S, x.bayarAwal, (tunai ? 'Beli tunai ' : 'Uang muka + biaya KPR ') + T.nama + ' (' + lblLok + ')', S._metodeBayar || 'bank', { tanpaIndeks: true, neg: negPr });
       if (byP !== true) return byP;
     } else {
       S.bank.saldo -= x.bayarAwal;
@@ -315,6 +329,9 @@
 
   /* pindah: ke rumah pilihan atau balik ke kos. Hasil { ok, menit, biaya, teks } */
   function pindah(S, ke, paksa, rumahIdx) {
+    if (!paksa && ((S.travel && S.travel.trip) || (S.kapalExpress && S.kapalExpress.trip) || S.transit)) {
+      return '⏳ Selesaikan perjalanan yang sedang berlangsung dulu sebelum pindah hunian.';
+    }
     var list = daftarRumah(S), r = rumahIdx != null ? list[rumahIdx] : S.properti.rumah, kos = g.KK_DIRI.kota(S);
     if (ke === 'rumah') {
       if (!r || r.status !== 'siap') return 'Kunci rumah belum diterima.';
@@ -326,8 +343,22 @@
     var pTuj = (ke === 'rumah' && r && r.kota && g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[r.kota] && g.KK_RUTE.kota[r.kota].pulau) || pAsal;
     var bedaPulauR = ke === 'rumah' && pAsal !== pTuj;
     var biaya = paksa ? 0 : bedaPulauR ? 1850000 : (pikap ? 0 : P.jasaPindahan);
-    if (biaya && S.bank.saldo < biaya) return 'Saldo rekening tidak cukup untuk ' + (bedaPulauR ? 'ekspedisi kapal laut pindahan antar pulau ' : 'jasa pindahan ') + rp(biaya) + '.';
-    if (biaya) { S.bank.saldo -= biaya; M().catatBank(S, bedaPulauR ? 'Ekspedisi kapal pindahan antar pulau' : 'Jasa pindahan (pikap + 2 orang)', -biaya); S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya; }
+    var biayaKosAwal = (!paksa && ke !== 'rumah') ? (kos.kos || 0) : 0;
+    var totalButuh = biaya + biayaKosAwal;
+    if (totalButuh > 0) {
+      var saldoGab = ((S.bank && S.bank.saldo) || 0) + ((S.uang && S.uang.dompet) || 0);
+      if (saldoGab < totalButuh) {
+        return 'Saldo bank & dompet tidak cukup untuk biaya pindahan' + (biayaKosAwal ? ' + sewa kos bulan pertama' : '') + ' (' + rp(totalButuh) + ').';
+      }
+    }
+    if (biaya) {
+      var byPnd = (g.KK_UANG && g.KK_UANG.bayarPilihan) ? g.KK_UANG.bayarPilihan(S, biaya, bedaPulauR ? 'Ekspedisi kapal pindahan antar pulau' : 'Jasa pindahan (pikap + 2 orang)', S._metodeBayar || 'bank', { tanpaIndeks: true }) : false;
+      if (byPnd !== true && g.KK_UANG && g.KK_UANG.bayarPilihan) byPnd = g.KK_UANG.bayarPilihan(S, biaya, bedaPulauR ? 'Ekspedisi kapal pindahan antar pulau' : 'Jasa pindahan (pikap + 2 orang)', 'dompet', { tanpaIndeks: true });
+      if (byPnd !== true) return 'Saldo tidak cukup untuk ' + (bedaPulauR ? 'ekspedisi kapal laut pindahan antar pulau ' : 'jasa pindahan ') + rp(biaya) + '.';
+      S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    }
+    if (S.hotelAktif) S.hotelAktif = null;
+    if (S.diri) S.diri.diHotelHari = null;
     var barang = S.rumah.barang, infoBarang = S.rumah.infoBarang || {}, oldWil = S.rumah.wilayah || null;
     list.forEach(function (x) { x.dihuni = false; });
     if (ke === 'rumah') {
@@ -353,7 +384,28 @@
       if (bawaMobProp && S.mobil) S.mobil.kotaLokasi = r.kota;
       if (bawaMotProp && S.motor) S.motor.kotaLokasi = r.kota;
       S.tamuRumah = null;
-      (S.teman || []).forEach(function (t) { if (t && t.livingTogether && r.kota) t.kabId = r.kota; });
+      if (bedaKotaProp && Array.isArray(S.keluarga)) {
+        var nmKotaLama = namaKota(kotaLamaProp);
+        S.keluarga.forEach(function (kl) {
+          if (!kl || kl.phLuar) return;
+          var ikutKl = !!(g.KK_DIRI && g.KK_DIRI.apakahPasanganSedangIkut && g.KK_DIRI.apakahPasanganSedangIkut(S, kl));
+          if (ikutKl || kl.peran === 'serumah') {
+            kl.kabId = r.kota;
+            if (kl.ldr && kl.ldr.aktif) kl.ldr = null;
+          } else {
+            if (!kl.kabId) kl.kabId = kotaLamaProp;
+            if (kl.kabId !== r.kota && (kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan')) {
+              kl.ldr = { aktif: true, kotaId: kl.kabId, kotaNama: namaKota(kl.kabId) || nmKotaLama, mulaiHari: S.hari || 0 };
+            }
+          }
+        });
+      }
+      (S.teman || []).forEach(function (t) {
+        if (t && t.livingTogether && r.kota) {
+          t.kabId = r.kota;
+          (S.keluarga || []).forEach(function (kl) { if (kl && kl.temanId === t.id) kl.kabId = r.kota; });
+        }
+      });
       if (S.travel && !S.travel.trip) {
         S.travel.di = S.kota; S.travel.tujuan = null; S.travel.antri = [];
         if (S.travel.aktif && S.travel.status === 'tunggu') S.travel.aktif = false;
@@ -387,7 +439,10 @@
           jmlKemas++;
         }
       });
-      if (S.bank.saldo >= kos.kos) { S.bank.saldo -= kos.kos; M().catatBank(S, 'Sewa kos bulan pertama', -kos.kos); }
+      if (biayaKosAwal > 0) {
+        var byKos1 = (g.KK_UANG && g.KK_UANG.bayarPilihan) ? g.KK_UANG.bayarPilihan(S, biayaKosAwal, 'Sewa kos bulan pertama', S._metodeBayar || 'bank', { tanpaIndeks: true }) : false;
+        if (byKos1 !== true && g.KK_UANG && g.KK_UANG.bayarPilihan) byKos1 = g.KK_UANG.bayarPilihan(S, biayaKosAwal, 'Sewa kos bulan pertama', 'dompet', { tanpaIndeks: true });
+      } else if (paksa && S.bank.saldo >= kos.kos) { S.bank.saldo -= kos.kos; M().catatBank(S, 'Sewa kos bulan pertama', -kos.kos); }
     }
     return { ok: true, menit: 180, biaya: biaya, pikap: pikap,
       teks: ke === 'rumah' ? 'Pindah ke ' + r.nama + ' (' + (r.lokasiTeks || namaKota(r.kota)) + ')' + (pikap ? ' pakai pikap sendiri.' : ', jasa pindahan ' + rp(biaya) + '.') + ' Meteran listrik rumah masih kosong: beli token di PLN Mobile.'
@@ -510,6 +565,7 @@
             k.pokok = Math.max(0, k.pokok - (k.angsuran - k.pokok * k.bunga / 12)); k.sisa--;
             kabar.push('🏠 Autodebit KPR ' + nmLok + ' ' + rp(k.angsuran) + ' berhasil. Sisa ' + k.sisa + ' bulan.');
           } else {
+            k.pokok = Math.max(0, k.pokok - Math.max(0, k.angsuran - k.pokok * k.bunga / 12));
             k.tunggakan += k.angsuran; k.sisa--; k.bulanTelat++; if (M().tandaiKreditBuruk) M().tandaiKreditBuruk(S, nBaru); else { S.kreditBuruk = true; S.kreditBurukSampai = nBaru + 365; }
             kabar.push('⚠️ Saldo kurang untuk autodebit KPR ' + nmLok + '. Menunggak ' + k.bulanTelat + ' bulan.');
             if (k.bulanTelat >= P.sitaSetelahBulan) {

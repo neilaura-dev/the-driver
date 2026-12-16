@@ -85,7 +85,8 @@
     if (p.status === 'beku') p.status = 'aktif';
     /* naikkan limit otomatis jika rajin bayar (maks Rp1 Miliar) */
     var PL = N.paylater || { limitMaks: 1000000000 };
-    var totAsetPl = ((S.bank && S.bank.saldo) || 0) + ((S.bank && S.bank.deposito && S.bank.deposito.pokok) || 0);
+    var depPl = ((S.invest && S.invest.milik && S.invest.milik.deposito && S.invest.milik.deposito.qty) || 0) * 1000000;
+    var totAsetPl = totalBankIndo(S) + ((S.bank && S.bank.tabunganGaji) || 0) + depPl;
     var saldoPl = totAsetPl > 0 ? totAsetPl * 0.20 : 0;
     var targetLim = Math.min(PL.limitMaks, Math.max(p.limit, Math.round(Math.max(penghasilanKk(S) * 2.0, saldoPl, p.limit + 1000000) / 500000) * 500000));
     if (targetLim > p.limit) p.limit = targetLim;
@@ -95,7 +96,8 @@
     var p = siapkanPaylater(S), PL = N.paylater || { limitMaks: 1000000000 };
     if (p.status !== 'aktif' || p.denda > 0) return 'Lunasi dulu tagihan & denda PayLater sebelum menaikkan limit.';
     var gj = penghasilanKk(S);
-    var totAsetPl = ((S.bank && S.bank.saldo) || 0) + ((S.bank && S.bank.deposito && S.bank.deposito.pokok) || 0);
+    var depPl = ((S.invest && S.invest.milik && S.invest.milik.deposito && S.invest.milik.deposito.qty) || 0) * 1000000;
+    var totAsetPl = totalBankIndo(S) + ((S.bank && S.bank.tabunganGaji) || 0) + depPl;
     var saldoPl = totAsetPl > 0 ? totAsetPl * 0.25 : 0;
     var baru = Math.min(PL.limitMaks, Math.max(p.limit, Math.round(Math.max(gj * 2.5, saldoPl) / 500000) * 500000));
     if (baru <= p.limit) return 'Penghasilan atau saldo saat ini belum cukup untuk naikkan limit di atas ' + rp(p.limit) + '.';
@@ -245,10 +247,11 @@
     return null;
   }
   function bayarDompet(S, jml, ket, opsi) {
+    opsi = opsi || {};
     var im = infoAsingAktif(S, opsi);
     if (im && g.KK_EKO && g.KK_EKO.bayarLn) {
       var nomInd = (!opsi.mataLokal && !opsi.tanpaIndeks && g.KK_LN.indeksHargaNegara) ? Math.round(jml * g.KK_LN.indeksHargaNegara(S, im.neg)) : jml;
-      var nomL = (opsi && opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomInd, im);
+      var nomL = (opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomInd, im);
       return g.KK_EKO.bayarLn(S, im.mata, nomL, ket) === true;
     }
     if (!S.uang || (S.uang.dompet || 0) < jml) return false;
@@ -305,12 +308,21 @@
     if (im && g.KK_EKO && g.KK_EKO.bayarLn) {
       var nomIndP = (!opsi.mataLokal && !opsi.tanpaIndeks && g.KK_LN.indeksHargaNegara) ? Math.round(jml * g.KK_LN.indeksHargaNegara(S, im.neg)) : jml;
       var nomAsing = (opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomIndP, im);
-      var hasilLn = g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri');
-      if (hasilLn === true) return true;
       var bLnU = g.KK_LN && g.KK_LN.bankLnAktif ? g.KK_LN.bankLnAktif(S, im.neg) : null;
-      if ((m === 'bankln' || m === 'bank') && bLnU && bLnU.buka && (bLnU.saldo || 0) >= nomAsing && g.KK_LN.pindahBankLnDompet) {
-        var rTrk = g.KK_LN.pindahBankLnDompet(S, im.neg, 'tarik', nomAsing);
-        if (rTrk && rTrk.ok && g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri') === true) return true;
+      var pakaiBankLnDulu = (m === 'bankln' || m === 'bank');
+      var cobaBankLn = function () {
+        if (bLnU && bLnU.buka && (bLnU.saldo || 0) >= nomAsing && g.KK_LN.pindahBankLnDompet) {
+          var rTrk = g.KK_LN.pindahBankLnDompet(S, im.neg, 'tarik', nomAsing);
+          if (rTrk && rTrk.ok && g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri') === true) return true;
+        }
+        return false;
+      };
+      if (pakaiBankLnDulu) {
+        if (cobaBankLn()) return true;
+        if (g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri') === true) return true;
+      } else {
+        if (g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri') === true) return true;
+        if (cobaBankLn()) return true;
       }
       return 'Di ' + im.namaNegara + ' wajib membayar dengan ' + im.nama + ' (' + im.mata + ')! Butuh ' + g.KK_LN.formatNominalLokal(nomAsing, im) + ' (≈ ' + rp(nomIndP) + '), dompet ' + im.mata + ' ' + g.KK_LN.formatNominalLokal(im.saldo, im) + (bLnU && bLnU.buka ? (' · ' + bLnU.singkat + ' ' + g.KK_LN.formatNominalLokal(bLnU.saldo || 0, im)) : '') + '. Tukar Rupiah atau kelola bank di HP → Bank → Bank & Valas.';
     }
@@ -497,7 +509,8 @@
   }
   function hitungLimitKk(S) {
     var KK = N.kartuKredit, gj = penghasilanKk(S);
-    var totAsetKk = ((S.bank && S.bank.saldo) || 0) + ((S.bank && S.bank.deposito && S.bank.deposito.pokok) || 0);
+    var depKk = ((S.invest && S.invest.milik && S.invest.milik.deposito && S.invest.milik.deposito.qty) || 0) * 1000000;
+    var totAsetKk = totalBankIndo(S) + ((S.bank && S.bank.tabunganGaji) || 0) + depKk;
     var dasarSaldo = totAsetKk > 0 ? totAsetKk * 0.35 : 0;
     var acuan = Math.max(gj * KK.kaliLimit, dasarSaldo);
     if (gj < KK.syaratGaji && dasarSaldo < KK.limitMin) return KK.limitMin;
@@ -606,7 +619,7 @@
     var potongTagihan = Math.min(k.tagihan, sisaBayar); k.tagihan -= potongTagihan; sisaBayar -= potongTagihan;
     k.dibayarBulanIni += potongDenda + potongTagihan;
     if (sisaBayar > 0) k.pakai = Math.max(0, k.pakai - sisaBayar);
-    if (k.status === 'blokir' && (k.tagihan === 0 || k.dibayarBulanIni >= k.minBayar)) k.status = 'aktif';
+    if (k.status === 'blokir' && k.denda === 0 && (k.tagihan === 0 || k.dibayarBulanIni >= k.minBayar)) k.status = 'aktif';
     return { ok: true, jml: jml };
   }
 

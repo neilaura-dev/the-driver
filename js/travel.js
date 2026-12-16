@@ -23,14 +23,7 @@
     if (!S.travel) S.travel = { aktif: false, di: null, status: 'tunggu', tujuan: null, mult: 1, gigi: 4, antri: [], jemput: 0, rating: 4.5, berikut: 0, trip: null, lompat: 0, laporan: null,
       hariIni: { trip: 0, bersih: 0 }, total: { trip: 0, bersih: 0, km: 0 } };
     if (!S.travel.total.km) S.travel.total.km = 0;
-    /* P540: perbaiki mobil yang "nyangkut" di kota tujuan travel terakhir (akibat pulang paksa sebelumnya) */
-    try {
-      var Tp = S.travel;
-      if (!Tp.aktif && !Tp.trip && S.kota && Tp.di === S.kota && Tp.laporan && Tp.laporan.ke && Tp.laporan.ke !== S.kota) {
-        if (S.mobil && S.mobil.kotaLokasi === Tp.laporan.ke) S.mobil.kotaLokasi = S.kota;
-        if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && S.armadaMobil[S.mobilAktif || 0].kotaLokasi === Tp.laporan.ke) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = S.kota;
-      }
-    } catch (eP540) { /* abaikan */ }
+    /* P666: Dihapus blok P540 auto-teleport mobil kembali ke S.kota agar mobil tetap di kota parkir aslinya! */
     if (!S.travel.supir) S.travel.supir = [];
     if (!Array.isArray(S.travel.pendampingIds)) S.travel.pendampingIds = [];
     if (typeof S.travel.supirGanti === 'undefined') S.travel.supirGanti = null;
@@ -745,9 +738,10 @@
     var badaiEs = !!(sw.badaiEs || suhuLuar <= -6);
     var badaiSalju = !!(sw.badaiSalju || (salju && suhuLuar <= -2));
     var musimDingin = !!(sw.musim === 'Musim dingin' || salju || badaiEs || badaiSalju || suhuLuar <= 6);
-    var infoCw = (g.KK_DUNIA && g.KK_DUNIA.infoCuacaSekarang) ? g.KK_DUNIA.infoCuacaSekarang(S) : (sw.cuaca || null);
-    var hujanLuar = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
+    var infoCw = (!sw.luar && g.KK_DUNIA && g.KK_DUNIA.infoCuacaSekarang) ? g.KK_DUNIA.infoCuacaSekarang(S) : (sw.cuaca || null);
+    var hujanLuar = !sw.luar && !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
     var hujanLevel = (infoCw && typeof infoCw.hujan === 'number') ? infoCw.hujan : (hujanLuar ? 1 : 0);
+    if (sw.luar) { hujanLuar = false; hujanLevel = 0; }
     if (hujanLevel > 0) hujanLuar = true;
     var label = badaiEs ? 'Badai Es 🧊' : badaiSalju ? 'Badai Salju 🌨️' : salju ? 'Salju ❄️' : musimDingin ? 'Musim Dingin ❄️' : hujanLevel >= 2 ? 'Hujan Deras ⛈️' : hujanLuar ? 'Hujan 🌧️' : (sw.ket || 'Cerah');
     return { suhuLuar: suhuLuar, salju: salju, badaiEs: badaiEs, badaiSalju: badaiSalju, musimDingin: musimDingin, hujan: hujanLuar, hujanLevel: hujanLevel, musim: sw.musim || '', label: label };
@@ -1013,7 +1007,7 @@
         kabar.push('💦 Air ' + (c.hujanLevel >= 2 ? 'hujan deras' : 'hujan') + ' masuk ke kabin (basah ' + Math.round(k.basah) + '%)! Tutup kaca hingga ≥90% (maks buka 10%) agar tidak kebasahan.');
       }
     } else if ((k.basah || 0) > 0) {
-      var keringLaju = k.modeAc === 'heater' ? 3.5 : k.modeAc === 'ac' ? 2.2 : k.modeAc === 'fan' ? 1.4 : 0.8;
+      var keringLaju = k.modeAc === 'heater' ? 3.5 : k.modeAc === 'ac' ? 2.2 : k.kipasOn ? 1.4 : 0.8;
       k.basah = Math.max(0, k.basah - dMenit * keringLaju);
     }
 
@@ -1384,6 +1378,12 @@
     var kSup = g.KK_KERJA_SUPIR && g.KK_KERJA_SUPIR.terkunci(S); if (kSup) return kSup;
     if (g.KK_EKSPEDISI && g.KK_EKSPEDISI.sedangDiLuar(S)) return 'Pikapmu masih di luar kota (ekspedisi). Pulang dulu.';
     if (!S.mobil) return 'Travel butuh mobil. Beli mobil keluarga atau MPV dulu di aplikasi Kendaraan.';
+    var kotaFisikCek = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
+    if (S.mobil.kotaLokasi && kotaFisikCek && S.mobil.kotaLokasi !== kotaFisikCek) {
+      var nmMobT = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(S.mobil.kotaLokasi) : S.mobil.kotaLokasi;
+      var nmSkT = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaFisikCek) : kotaFisikCek;
+      return '🚫 Mobilmu (' + S.mobil.nama + ') terparkir di ' + nmMobT + ', bukan di ' + nmSkT + '. Ambil/kirim mobil dulu atau ganti mobil yang ada di kota ini.';
+    }
     if (g.KK_MOBIL && g.KK_MOBIL.disewakan && g.KK_MOBIL.disewakan(S)) return 'Mobil utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau pilih mobil lain di Garasi.';
     if (kursiDasar(S) < 2) return 'Mobil ini kurang cocok untuk travel (kursi penumpang kurang dari 2). Pakai hatchback, sedan, MPV, atau SUV.';
     if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu.';

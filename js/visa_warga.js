@@ -154,8 +154,9 @@
         w.sejak = nBaru;
         var R = g.KK_REAL && g.KK_REAL.siapkan ? g.KK_REAL.siapkan(S) : null;
         if (R && R.paspor) R.paspor.punya = false;
+        if (R) R.pasporAsing = { punya: true, neg: neg, namaNeg: namaNeg(neg), terbit: nBaru };
         if (S.ojek && S.ojek.online && g.KK_OJEK && g.KK_OJEK.offline) g.KK_OJEK.offline(S, true);
-        kabar.push('🏅 Kamu resmi jadi warga negara ' + namaNeg(neg) + '! Paspor RI dicabut & layanan WNI (ojol, KTP, RT, koperasi) ditutup.');
+        kabar.push('🏅 Kamu resmi jadi warga negara ' + namaNeg(neg) + '! Paspor ' + namaNeg(neg) + ' otomatis terbit, sementara Paspor RI & layanan WNI (ojol, KTP, RT, koperasi) ditutup.');
       }
     });
     /* hitung hari tinggal: hari ketika rumah ada di negara itu & visa tinggal aktif */

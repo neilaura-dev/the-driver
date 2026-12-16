@@ -80,8 +80,7 @@
     if (!kr) return 'Kru kapal tidak ditemukan.';
     kr.hubungan = Math.min(100, (kr.hubungan || 45) + 8);
     kr.hb = Math.min(100, (kr.hb || 40) + 6);
-    if (typeof S.menit === 'number') S.menit = Math.min(1430, S.menit + 15);
-    return { ok: true, teks: '💬 Ngobrol santai dengan ' + kr.nama + ' (' + kr.jabatan + '). Hubungan +8% (' + Math.round(kr.hubungan) + '%).' };
+    return { ok: true, menit: 15, teks: '💬 Ngobrol santai dengan ' + kr.nama + ' (' + kr.jabatan + '). Hubungan +8% (' + Math.round(kr.hubungan) + '%).' };
   }
 
   /* P316: Cek apakah pasangan sah sedang ikut bersama pemain di lokasi kapal/rumah dinas */
@@ -392,9 +391,12 @@
     return { ok: true, teks: '🕒 Jadwal tersimpan: ' + hari.map(function (d) { return NM[d]; }).join('·') + ' — ' + f(o) + ' ' + asalN + ' → ' + tujN + ', ' + f(b) + ' ' + tujN + ' → ' + asalN + '. Boarding dibuka 90 menit sebelumnya.' };
   }
   function ketLibur(S) { var d = _tgl((S && S.hari) || 18500).dow; return alasanLiburPelayaran(S) || ((d === 0 || d === 6) ? 'Sabtu/Minggu' : 'Di luar hari jadwal'); }
-  /* P321: Jadwal resmi per rute (Senin–Jumat, tanpa override jadwal manual lama yang bisa menyangkut di save!) */
+  /* P321 + P666: Jadwal resmi per rute, tetap menghormati jadwal kustom dari aturJadwal bila ada */
   function jadwalRute(K, rt) {
     var id = (K && K.ruteId) || 'sukabangun_senghi';
+    if (K && K.jadwalRute && K.jadwalRute[id] && Array.isArray(K.jadwalRute[id].hari) && K.jadwalRute[id].hari.length) {
+      return K.jadwalRute[id];
+    }
     var r1 = (id === 'sukabangun_senghi');
     return r1
       ? { hari: [1, 2, 3, 4, 5], out: 480, balik: 960 }
@@ -475,7 +477,6 @@
       };
     } else {
       var K = S.kapalExpress;
-      if (K.jadwalRute) delete K.jadwalRute; /* P321: bersihkan sisa jadwal manual lama dari save */
       if (typeof K.cutiSaldo !== 'number') K.cutiSaldo = 2;
       if (K.aktif && !K.trip && K.ruteId === 'pontianak_bali_transit' && g.KK_MARITIM && g.KK_MARITIM.RUTE_LAUT && g.KK_MARITIM.RUTE_LAUT.pontianak_bali_transit) {
         var rtSync = g.KK_MARITIM.RUTE_LAUT.pontianak_bali_transit;
@@ -506,6 +507,10 @@
   function lamarNahkoda(S) {
     var K = siapkan(S);
     if (K.aktif) return 'Kamu sudah bekerja sebagai Nahkoda ' + SPEK_KAPAL.nama + '.';
+    if (g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.negaraAktif(S) !== 'id') return '✈️ Kamu sedang di luar negeri. Pulang ke Indonesia (Kalimantan Barat) dulu untuk melamar Nahkoda Kapal Express.';
+    if (S.karier && S.karier.id) return 'Resign dulu dari pekerjaan kantoran sebelum melamar Nahkoda Kapal Express.';
+    if (S.distrib && S.distrib.aktif) return 'Resign dulu dari Supir Distrik Distributor sebelum melamar Nahkoda Kapal Express.';
+    if (S.kerjaBus && S.kerjaBus.aktif) return 'Resign dulu dari Supir Bus sebelum melamar Nahkoda Kapal Express.';
     var tNow = _tgl(S.hari || 18500);
     K.aktif = true;
     K.ruteId = 'sukabangun_senghi';
@@ -562,7 +567,8 @@
     K.hariCuti = S.hari || 0;
     K.standby = null;
     if (S.diri) {
-      S.diri.stamina = Math.min(100, (S.diri.stamina || 60) + 35);
+      var maxStKp = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
+      S.diri.stamina = Math.min(maxStKp, (S.diri.stamina || 60) + 35);
       if (typeof S.diri.melek === 'number') S.diri.melek = Math.min(100, S.diri.melek + 25);
     }
     return { ok: true, teks: '🏖️ Cuti 1 hari disetujui! Kapal digantikan nahkoda cadangan hari ini. Sisa cuti: ' + K.cutiSaldo + ' hari (hangus di pergantian tahun).' };
@@ -578,8 +584,9 @@
     if (biaya > sisa) biaya = sisa;
     K.klaimSehatSisa = Math.max(0, sisa - biaya);
     if (S.diri) {
+      var maxStKl = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
       S.diri.sakit = false;
-      S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + (sakit ? 50 : 30));
+      S.diri.stamina = Math.min(maxStKl, (S.diri.stamina || 50) + (sakit ? 50 : 30));
       if (typeof S.diri.melek === 'number') S.diri.melek = Math.min(100, S.diri.melek + 25);
     }
     return {
@@ -607,12 +614,13 @@
     if (K.trip) return 'Selesaikan pelayaran dulu sebelum istirahat di Mess Nahkoda.';
     var jd = infoJadwalHariIni(S);
     if (S.diri) {
-      S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + 45);
+      var maxStMs = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
+      S.diri.stamina = Math.min(maxStMs, (S.diri.stamina || 50) + 45);
       if (typeof S.diri.melek === 'number') S.diri.melek = Math.min(100, S.diri.melek + 45);
     }
-    if (typeof S.menit === 'number') S.menit = Math.min(1430, S.menit + 120);
     return {
       ok: true,
+      menit: 120,
       teks: '🛏️ Istirahat 2 jam di Mess Nahkoda Gratis dekat ' + (jd ? jd.asal.nama : 'pelabuhan') + ' (fasilitas perusahaan)! Stamina & kesegaran pulih tanpa biaya hotel.'
     };
   }
@@ -1644,7 +1652,7 @@
     if (K.trip) {
       var tr = K.trip;
       var sisaKm = Math.max(0, (tr.totalKm || tr.jarakKm || 0) - (tr.kmSelesai || tr.tempuhKm || 0));
-      var spd = Math.max(12, tr.kecepatanKmh || tr.kecepatan || 45);
+      var spd = Math.max(12, tr.sog || tr.kecepatanKmh || tr.kecepatan || 45);
       var sisaMnt = Math.round((sisaKm / spd) * 60);
       var tjTr = (M && M.PELABUHAN && M.PELABUHAN[tr.tujuanId || tr.tujuan]) ? M.PELABUHAN[tr.tujuanId || tr.tujuan].kota : nmTj;
       return {
@@ -1667,7 +1675,7 @@
       return { status: 'libur', segera: false, teks: '🛠️ Kapal Maintenance · Berlayar 27 Jan' };
     }
     var NM_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-    var dowNow = (g.KK_KAL && g.KK_KAL.hariPekan) ? g.KK_KAL.hariPekan(S.hari || 18500) : 1;
+    var dowNow = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari || 18500).dow : 1;
     var Jd = jadwalRute(K, jd.rute);
     var hariAktif = (Jd && Jd.hari && Jd.hari.length) ? Jd.hari : [1, 2, 3, 4, 5];
     var mNow = typeof S.menit === 'number' ? S.menit : 480;
@@ -1736,7 +1744,7 @@
     }
     var Jd = jadwalRute(K, rt);
     var NM_PANJANG = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-    var dowNow = (g.KK_KAL && g.KK_KAL.hariPekan) ? g.KK_KAL.hariPekan(S.hari || 18500) : 1;
+    var dowNow = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari || 18500).dow : 1;
     var nAs = PL[rt.asal] ? PL[rt.asal].kota : rt.asal;
     var nTj = PL[rt.tujuan] ? PL[rt.tujuan].kota : rt.tujuan;
     var urutH = [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return (Jd.hari || [1, 2, 3, 4, 5]).indexOf(d) >= 0; });

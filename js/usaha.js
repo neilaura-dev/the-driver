@@ -297,23 +297,39 @@
       kabar.push('Pembangunan selesai! Kedai sekarang ' + tempat(S).nama.toLowerCase() + ' dengan ' + tempat(S).kursi + ' kursi.');
     }
     if (tB.m !== tL.m) {
-      var t = tempat(S), sewa = sewaBulan(S), lain = (t.listrik === 'numpang' ? t.listrikBulan : 0) + (punya(S, 'wifi') ? ALAT.wifi.harga : 0);
+      var t = tempat(S), sewa = sewaBulan(S), lain = u.berhentiSewa ? 0 : ((t.listrik === 'numpang' ? t.listrikBulan : 0) + (punya(S, 'wifi') ? ALAT.wifi.harga : 0));
       var total = sewa + lain + u.tunggakanSewa;
       if (total > 0) {
         if (bayar(S, total, 'Sewa lahan' + (lain ? ', listrik numpang, wifi' : '') + ' ' + N.namaBulan[tL.m - 1])) { kabar.push('Sewa dan tagihan bulanan ' + rp(total) + ' sudah dibayar.'); u.tunggakanSewa = 0; }
         else { u.tunggakanSewa = total; kabar.push('Saldo kurang untuk sewa ' + rp(total) + '. Pemilik lahan memberi peringatan.'); }
       }
     }
-    if (u.sewaTahunTempo && nBaru === u.sewaTahunTempo) {
+    if (u.sewaTahunTempo && nBaru >= u.sewaTahunTempo) {
       var st = sewaTahun(S);
-      if (bayar(S, st, 'Sewa ruko setahun')) { u.sewaTahunTempo += 365; kabar.push('Sewa ruko setahun ' + rp(st) + ' sudah dibayar.'); }
-      else { u.tunggakanSewa += st; u.sewaTahunTempo += 365; kabar.push('Saldo kurang untuk sewa ruko tahun depan.'); }
+      if (st > 0) {
+        if (bayar(S, st, 'Sewa ruko setahun')) { u.sewaTahunTempo = nBaru + 365; kabar.push('Sewa ruko setahun ' + rp(st) + ' sudah dibayar.'); }
+        else { u.tunggakanSewa += st; u.sewaTahunTempo = nBaru + 365; kabar.push('Saldo kurang untuk sewa ruko tahun depan.'); }
+      } else {
+        u.sewaTahunTempo = 0;
+      }
     }
     u.cabang.forEach(function (c) {
       if (nLama < c.buka) return;
       var h = hasilCabang(S, c, nLama);
       c.riwayat.push({ n: nLama, gelas: h.gelas, omzet: h.omzet, laba: h.laba }); if (c.riwayat.length > 30) c.riwayat.shift();
-      S.bank.saldo += h.omzet - h.hpp - h.biaya; S.bank.mutasi.unshift({ n: nBaru, ket: 'Setoran cabang ' + LOKASI[c.lokasi].nama, jml: h.omzet - h.hpp - h.biaya });
+      var netC = h.omzet - h.hpp - h.biaya;
+      if (netC >= 0) {
+        S.bank.saldo += netC;
+        if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Setoran cabang ' + LOKASI[c.lokasi].nama, netC, nBaru);
+      } else {
+        var rugi = Math.abs(netC);
+        var potong = Math.min(Math.max(0, S.bank.saldo), rugi);
+        if (potong > 0) {
+          S.bank.saldo -= potong;
+          if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Tutup rugi cabang ' + LOKASI[c.lokasi].nama, -potong, nBaru);
+        }
+        if (rugi > potong) c.tunggakan = (c.tunggakan || 0) + (rugi - potong);
+      }
       kabar.push('Cabang ' + LOKASI[c.lokasi].nama + ': ' + h.gelas + ' gelas, laba ' + rp(h.laba) + (h.barista ? '' : ' (tidak ada barista)') + (h.kepala ? '' : ', tanpa kepala toko') + '.');
     });
     return kabar;

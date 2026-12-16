@@ -345,7 +345,13 @@
     var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|sg|eg|ma|dz|tn|ly|sd|mr|ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv|ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw|cd|cg|cm|ga|gq|td|cf|st|ao|za|na|bw|sz|ls)_/);
     return m ? m[1] : 'id';
   }
-  function punyaPaspor(S) { var R = g.KK_REAL && g.KK_REAL.siapkan(S); return !!(R && R.paspor && R.paspor.punya); }
+  function punyaPaspor(S) {
+    var R = g.KK_REAL && g.KK_REAL.siapkan ? g.KK_REAL.siapkan(S) : null;
+    if (R && R.paspor && R.paspor.punya) return true;
+    if (R && R.pasporAsing && R.pasporAsing.punya) return true;
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return true;
+    return false;
+  }
   function lokSekarang(S) { return (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null; }
   function diLN(S) { var l = S && S.ln; return !!(l && l.neg && l.neg !== 'id'); }
   function mataAktif(S) { var i = infoMataUang(S); return i && i.mata !== 'IDR' ? i.mata : null; }
@@ -661,7 +667,7 @@
       if (y < 2023) return false;
       if (m > 4 && m < 10) return true;
       if (m === 4) return d >= hariTerakhirBulan(y, 4, 5);
-      if (m === 10) return d < hariTerakhirBulan(y, 10, 5);
+      if (m === 10) return d <= hariTerakhirBulan(y, 10, 4);
       return false;
     }
     if (neg === 'us' || neg === 'ca') {
@@ -702,6 +708,17 @@
       if (lon == null && g.KK_OJEK && g.KK_OJEK.lokasiSekarang && S) { var lk = g.KK_OJEK.lokasiSekarang(S); if (lk) lon = lk.lon; }
       if (lon == null) return 7;
       return lon >= 131 ? 9 : lon >= 114.4 ? 8 : 7;
+    }
+    if (neg === 'ru') {
+      var lonRu = lonOpt;
+      if (lonRu == null && g.KK_OJEK && g.KK_OJEK.lokasiSekarang && S) { var lkRu = g.KK_OJEK.lokasiSekarang(S); if (lkRu) lonRu = lkRu.lon; }
+      if (lonRu != null) {
+        if (lonRu >= 125) return 10;
+        if (lonRu >= 98) return 8;
+        if (lonRu >= 75) return 7;
+        if (lonRu >= 55) return 5;
+      }
+      return 3;
     }
     var baseTz = TZ_NEGARA[neg] != null ? TZ_NEGARA[neg] : 7;
     return baseTz + (apakahDst(S, neg) ? 1 : 0);
@@ -1195,8 +1212,8 @@
     if (!opsi.bisa) return opsi.alasan || 'Belum bisa melewati pos ini.';
     var p = opsi.pos, ke = opsi.ke;
     if (ke !== 'id') { var tolak = aturanMasukNegara(S, ke); if (tolak) return tolak; }
-    if (p.biayaRp > 0 && opsi.arah !== 'lintas') {
-      var byF = g.KK_UANG.bayarPilihan(S, p.biayaRp, 'Tiket kapal ' + p.nama, S._metodeBayar || 'bank');
+    if (p.biayaRp > 0) {
+      var byF = g.KK_UANG.bayarPilihan(S, p.biayaRp, 'Tiket lintas batas ' + p.nama, S._metodeBayar || 'bank', { tanpaIndeks: true });
       if (byF !== true) return byF;
     }
     if (arah === 'masuk') {
@@ -1227,11 +1244,25 @@
       if (S.ojek) S.ojek.lokasi = g.KK_WILAYAH.titikAwal(p.indo[0], p.indo[1]);
       return { ok: true, menit: 90, teks: '🇮🇩 Kembali ke Indonesia lewat ' + p.nama + '. Pemilih wilayah luar negeri ditutup lagi.' };
     }
-    var Nb = NEGARA[ke];
+    var Nb = NEGARA[ke], ketVoaL = '';
+    var stVL = (g.KK_VISA && g.KK_VISA.statusVisa) ? g.KK_VISA.statusVisa(S, ke) : 'belum';
+    if (Nb && Nb.voaUsd > 0 && stVL !== 'warga' && stVL !== 'siap') {
+      var eUsdL = g.KK_EKO && g.KK_EKO.siapkan ? g.KK_EKO.siapkan(S) : null;
+      if (eUsdL && (eUsdL.tabunganUsd || 0) >= Nb.voaUsd) {
+        eUsdL.tabunganUsd = Math.round((eUsdL.tabunganUsd - Nb.voaUsd) * 100) / 100;
+        ketVoaL = ' Visa on Arrival $' + Nb.voaUsd + ' USD dipotong dari Dompet USD.';
+      } else {
+        var kursVL = (g.KK_EKO && g.KK_EKO.kursLn) ? g.KK_EKO.kursLn(S, 'USD') : 14500;
+        var rpVoaL = Math.round(Nb.voaUsd * kursVL);
+        var byVL = g.KK_UANG.bayarPilihan(S, rpVoaL, 'Visa on Arrival ' + Nb.nama + ' ($' + Nb.voaUsd + ')', S._metodeBayar || 'bank', { tanpaIndeks: true });
+        if (byVL !== true) return 'Butuh $' + Nb.voaUsd + ' USD (atau Rp' + rpVoaL.toLocaleString('id-ID') + ') untuk Visa on Arrival ' + Nb.nama + '.';
+        ketVoaL = ' Visa on Arrival $' + Nb.voaUsd + ' terbayar.';
+      }
+    }
     pindahKe(S, (ke === p.neg ? p.luar : p.luar2)[0], (ke === p.neg ? p.luar : p.luar2)[1]);
     ln.neg = ke; ln.masuk = S.hari; ln.batas = S.hari + Nb.hari;
     setAksesLn(ke);
-    return { ok: true, menit: 60, teks: Nb.bendera + ' Masuk ' + Nb.nama + ' lewat ' + p.nama + '. Bebas visa ' + Nb.hari + ' hari (sampai hari ke-' + ln.batas + ').' };
+    return { ok: true, menit: 60, teks: Nb.bendera + ' Masuk ' + Nb.nama + ' lewat ' + p.nama + '.' + ketVoaL + ' Izin tinggal ' + Nb.hari + ' hari (sampai hari ke-' + ln.batas + ').' };
   }
   function infoNegaraLn(kode) {
     return NEGARA[kode] || { nama: NAMA_NEGARA_ID[kode] || String(kode || 'Luar Negeri').toUpperCase(), hari: 30, bendera: '🌍' };
@@ -1248,7 +1279,8 @@
     var ln = siapkan(S), kabar = [];
     if (!diLN(S)) return kabar;
     var N = infoNegaraLn(ln.neg);
-    var punyaIzinTinggal = rumahDiLN(S) || (g.KK_VISA && ((g.KK_VISA.wargaDi && g.KK_VISA.wargaDi(S, ln.neg)) || (g.KK_VISA.visaAktif && g.KK_VISA.visaAktif(S, ln.neg))));
+    var stVis = (g.KK_VISA && g.KK_VISA.statusVisa) ? g.KK_VISA.statusVisa(S, ln.neg) : 'belum';
+    var punyaIzinTinggal = rumahDiLN(S) || stVis === 'warga' || stVis === 'siap';
     if (punyaIzinTinggal || !ln.batas || ln.batas <= 0) return kabar;
     var sisa = ln.batas - nBaru;
     if (nBaru > ln.batas) { kabar.push(deportasi(S, 'overstay bebas visa ' + N.hari + ' hari', nBaru)); return kabar; }

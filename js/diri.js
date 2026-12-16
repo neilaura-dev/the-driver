@@ -103,7 +103,8 @@
     if (S && S.travel && S.travel.aktif && S.travel.di) return S.travel.di;
     if (fKp && fKp.kabId && fKp.kabId !== S.kota) return fKp.kabId;
     if (S && S.diri && S.diri.posisi === 'kos') return S.kota;
-    if (S && S.hotelAktif && S.hotelAktif.kota && S.hotelAktif.kota !== S.kota) return S.hotelAktif.kota;
+    var hk = S && S.hotelAktif && (S.hotelAktif.kotaId || S.hotelAktif.kota);
+    if (hk && hk !== S.kota) return hk;
     if (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId && S.ojek.lokasi.kabId !== S.kota) return S.ojek.lokasi.kabId;
     if (S && S.travel && S.travel.di && S.travel.di !== S.kota) return S.travel.di;
     if (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) return S.ojek.lokasi.kabId;
@@ -528,7 +529,7 @@
       pool = (N.daftarGadget || []).filter(function (gd) {
         if (gd.jenis !== 'hp' || !merekHpResmi(gd)) return false;
         var thF = +(gd.tahunRilis || gd.tahun || 2019), blF = +(gd.bulanRilis || 1);
-        return thF < thn || (thF === thn && blF <= bln);
+        return thF < thnK || (thF === thnK && blF <= blnK);
       });
     }
     if (!pool.length) return [];
@@ -1039,7 +1040,7 @@
     d.minum = batas(d.minum - TURUN.minum * j);
     /* P86 (Fix #5): Libido / Bar HB natural berbasis fisiologi manusia (ritme sirkadian hormon, kortisol stres/kelelahan menekan libido, bukan kenaikan datar!) */
     var jamLokal = Math.floor((S.menit || 480) % 1440 / 60);
-    var stresNow = (S.stres != null ? S.stres : (S.hidup && S.hidup.stres) || 0);
+    var stresNow = (d.stres != null ? d.stres : (S.stres != null ? S.stres : (S.hidup && S.hidup.stres) || 0));
     var burnoutNow = !!(S.eko && S.eko.burnout);
     var cederaIntim = (d.cederaIntimSampai != null && S.hari <= d.cederaIntimSampai);
     /* P428: Bar HB selalu naik pelan seiring waktu; sakit/cedera menekan. Lelah, lapar, haus, stres hanya memperlambat.
@@ -2885,7 +2886,16 @@
   function istriUrusRumah(S) {
     if (!S || !S.profil || S.profil.gender !== 'cowok') return false;
     var jam = S.hari * 24 + Math.floor((S.menit || 0) / 60);
-    return (S.keluarga || []).some(function (kl) { return kl.peran === 'istri' && !kl.sakit && !(kl.keluar && jam < kl.keluar.sampai); });
+    var nowTot = S.hari * 1440 + Math.floor(S.menit || 0);
+    var kabPem = kabDi(S) || S.kota;
+    return (S.keluarga || []).some(function (kl) {
+      if (!kl || kl.peran !== 'istri' || kl.sakit || kl.phLuar) return false;
+      if (kl.ldr && kl.ldr.aktif) return false;
+      if (apakahPasanganSedangIkut(S, kl)) return false;
+      if (kl.keluar && jam < kl.keluar.sampai) return false;
+      if (kl.sedangSyutingSampai && nowTot < kl.sedangSyutingSampai) return false;
+      return kotaKeluarga(S, kl) === kabPem && S.diri && S.diri.posisi === 'kos';
+    });
   }
   function adalahPasangan(kl) { return kl && (kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan'); }
   function adalahIpar(kl) { return kl && (kl.peran === 'adik_ipar' || kl.peran === 'kakak_ipar'); }
@@ -3170,6 +3180,9 @@
   function kunjungiAnakTerpisah(S, anakId, bawaKado) {
     var ank = (S.anakTerpisah || []).filter(function (a) { return a.id === anakId; })[0];
     if (!ank) return 'Data anak tidak ditemukan.';
+    if (S.kunjunganIstriLn || (g.KK_LN && g.KK_LN.diLuarNegeri && g.KK_LN.diLuarNegeri(S))) return '✈️ Kamu sedang di luar negeri, pulang ke kota asal dulu untuk mengunjungi anak.';
+    if ((S.travel && S.travel.trip) || (S.kapalExpress && S.kapalExpress.trip) || S.transit) return '⏳ Selesaikan perjalananmu dulu sebelum mengunjungi anak.';
+    if (kabDi(S) !== S.kota) return '📍 Kamu sedang berada di luar kota domisili. Kembali ke kota asal dulu untuk menjenguk anak.';
     var biaya = bawaKado ? 150000 : 0;
     if (biaya > 0) {
       var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biaya, 'Jajan & mainan untuk ' + ank.nama, S._metodeBayar || 'dompet') : true;
@@ -3560,6 +3573,13 @@
   function itemApotek(id) { return (N.apotek || []).filter(function (x) { return x.id === id; })[0]; }
   function beliApotek(S, itemId, caraBayar, targetId) {
     var it = itemApotek(itemId); if (!it) return 'Produk apotek tidak ditemukan.';
+    if (it.postinor) {
+      if (!S.profil || S.profil.gender !== 'cewek') return 'Postinor-2 adalah pil kontrasepsi darurat khusus untuk karakter perempuan.';
+      var hHPre = S.diri && S.diri.hamil;
+      if (hHPre && (S.hari - hHPre.mulai) > 3) {
+        return '⚠️ Kehamilan sudah lewat 72 jam (' + (S.hari - hHPre.mulai) + ' hari). Postinor-2 tidak efektif lagi untuk kehamilan yang sudah berkembang.';
+      }
+    }
     var by = bayarBelanja(S, it.harga, 'Apotek K-24: ' + it.nama, caraBayar || 'dompet');
     if (by !== true) return by;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + it.harga;
@@ -4168,7 +4188,7 @@
       var psDiLuar1 = !psSah || (psSah.ldr && psSah.ldr.aktif) || psSah.lokasi === 'kedai' || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(psSah, S));
       if (!denganIzin1 && psSah && !diHotel && !psDiLuar1 && Math.random() < 0.25) {
         var crPsk = ceraiPasangan(S, psSah.id, 'Ketahuan selingkuh / jajan nakal');
-        if (crPsk && crPsk.ok) teksPsk += ' 💔 ' + psSah.nama + ' memergoki perselingkuhanmu di rumah dan langsung menggugat CERAI! (Gono-gini ' + rp(crPsk.gonoGini) + ').';
+        if (crPsk && crPsk.ok) teksPsk += ' 💔 ' + psSah.nama + ' memergoki perselingkuhanmu di rumah dan langsung menggugat CERAI!' + (crPsk.gonoGini != null ? (' (Gono-gini ' + rp(crPsk.gonoGini) + ').') : ' (Proses sidang 14 hari).');
       }
       return { ok: true, denganIzin: denganIzin1, malam: malamSkipSubuh, menit: durasiMenit, bangun: 240, kenaHiv: kenaHivBaru, teks: teksPsk };
     }
@@ -4250,7 +4270,7 @@
         var ps2DiLuar = (psSah2.ldr && psSah2.ldr.aktif) || psSah2.lokasi === 'kedai' || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(psSah2, S));
         if (!diHotel && !ps2DiLuar && Math.random() < 0.25) {
           var crStaf = ceraiPasangan(S, psSah2.id, 'Ketahuan selingkuh dengan karyawan ' + stafTarget.nama);
-          if (crStaf && crStaf.ok) teksStaf += ' 💔 ' + psSah2.nama + ' memergoki perselingkuhanmu di rumah dan resmi MENCERAIKANMU! (Gono-gini ' + rp(crStaf.gonoGini) + ').';
+          if (crStaf && crStaf.ok) teksStaf += ' 💔 ' + psSah2.nama + ' memergoki perselingkuhanmu di rumah dan langsung menggugat CERAI!' + (crStaf.gonoGini != null ? (' (Gono-gini ' + rp(crStaf.gonoGini) + ').') : ' (Proses sidang 14 hari).');
         }
       }
       return { ok: true, denganIzin: denganIzinS, malam: false, menit: 60, bangun: 240, hamilBaru: hamilStaf, teks: teksStaf };
@@ -4300,7 +4320,7 @@
       /* Aman (0% ketahuan) bila sudah diizinkan untuk sesi ini, di hotel, atau saat pasangan di luar */
       if (!denganIzinI && psSah3 && !diHotel && !pasDiLuar && Math.random() < 0.38) {
         var crIpar = ceraiPasangan(S, psSah3.id, 'Ketahuan selingkuh dengan ' + labelPeran(S, p) + ' (' + p.nama + ')');
-        if (crIpar && crIpar.ok) teks += ' 💔 GAWAT! ' + psSah3.nama + ' memergoki kamu selingkuh dengan ' + p.nama + ' dan langsung menuntut CERAI! (Gono-gini ' + rp(crIpar.gonoGini) + ').';
+        if (crIpar && crIpar.ok) teks += ' 💔 GAWAT! ' + psSah3.nama + ' memergoki kamu selingkuh dengan ' + p.nama + ' dan langsung menuntut CERAI!' + (crIpar.gonoGini != null ? (' (Gono-gini ' + rp(crIpar.gonoGini) + ').') : ' (Proses sidang 14 hari).');
       } else if (psSah3 && (denganIzinI || diHotel || pasDiLuar)) {
         teks += ' (' + (denganIzinI ? '✅ Diizinkan resmi ' : 'Aman, tidak diketahui ') + psSah3.nama + ').';
       }
@@ -4636,7 +4656,7 @@
   function aksiPekanPengantin(S, aksiId) {
     var pp = S && S.pekanPengantin;
     if (!pp || !pp.aktif || S.hari > pp.sampaiHari) return 'Masa 7 hari pengantin baru sudah selesai.';
-    var pasCek = pasanganAktif(S);
+    var pasCek = (pp.pasanganId ? (S.keluarga || []).filter(function (k) { return k && k.id === pp.pasanganId; })[0] : null) || pasanganAktif(S);
     if (pasCek) {
       var bkkPp = bisaKetemuKeluarga(S, pasCek, true);
       if (!bkkPp.ok) return bkkPp.alasan;
@@ -4649,7 +4669,7 @@
       if (by !== true) return by;
       S.hariIni.pribadi = (S.hariIni.pribadi || 0) + act.biaya;
     }
-    var pas = pasanganAktif(S);
+    var pas = pasCek;
     if (pas) {
       pas.bahagia = 100;
       pas.perasaan = 100;
@@ -4686,6 +4706,7 @@
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PAKET_DEKOR_ULTAH, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   function rayakanUltahSendiri(S, paketId) {
+    if (!S.diri || S.diri.posisi !== 'kos' || kabDi(S) !== S.kota) return '🏠 Perayaan & dekorasi ulang tahun hanya bisa diadakan saat kamu berada di rumah/kos domisilimu.';
     var pk = PAKET_DEKOR_ULTAH.filter(function (x) { return x.id === paketId; })[0] || PAKET_DEKOR_ULTAH[0];
     var by = g.KK_UANG.bayarPilihan(S, pk.biaya, 'Acara Ulang Tahun: ' + pk.nama, S._metodeBayar || 'bank');
     if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, pk.biaya, 'Acara Ulang Tahun: ' + pk.nama, 'dompet');
@@ -4905,7 +4926,7 @@
   function infoKamarMandi(S) {
     if (!S || !S.rumah) return { mandi: 'centong', wc: 'jongkok', bisaUbah: false };
     var hid = String(S.rumah.hunianId || ''), jns = S.rumah.jenis || 'kos';
-    var isKos = jns === 'kos';
+    var isKos = tempat(S) === 'kos';
     if (isKos) {
       /* Jika kos, fasilitas kamar mandi mengikuti jenis kosnya */
       var eks = /eksklusif|vip|apart/i.test(hid);
@@ -4952,6 +4973,9 @@
         teks: (isJacuzzi ? '🛁 Berendam air hangat Jacuzzi mewah & WC di ' : '🚿 Mandi air hangat & WC di ') + H.nama + '! Kebersihan 100% & lega.'
       };
     }
+    if (S.diri.posisi !== 'kos' || kabDi(S) !== S.kota) {
+      return '🚿 Kamu sedang di luar rumah/kota. Pulang ke rumah atau check-in hotel dulu untuk mandi.';
+    }
     var km = infoKamarMandi(S);
     var mObj = ALAT_MANDI.filter(function (x) { return x.id === km.mandi; })[0] || ALAT_MANDI[0];
     var literMandi = mObj.id === 'bathtub' ? 150 : mObj.id === 'shower' ? 45 : 25;
@@ -4976,6 +5000,12 @@
       S.diri.buangAir = 0;
       S.diri.stamina = batasS(S, (S.diri.stamina || 0) + 3);
       return { ok: true, tipe: 'duduk', nama: 'WC Hotel', menit: 8, teks: '🚽 Selesai buang air di kamar mandi ' + H.nama + '! Perut lega & siap lanjut aktivitas.' };
+    }
+    if (S.diri.posisi !== 'kos' || kabDi(S) !== S.kota) {
+      S.diri.buangAir = 0;
+      S.diri.stamina = batasS(S, (S.diri.stamina || 0) + 2);
+      if (S.kabinMobil) S.kabinMobil.udara = 100;
+      return { ok: true, tipe: 'umum', nama: 'Toilet Umum / SPBU / Rest Area', menit: 8, teks: '🚽 Selesai buang air di toilet umum (SPBU / Rest Area / Masjid)! Perut lega & siap lanjut jalan.' };
     }
     var km = infoKamarMandi(S);
     var wObj = ALAT_WC.filter(function (x) { return x.id === km.wc; })[0] || ALAT_WC[0];
@@ -5121,7 +5151,17 @@
     S.game.konsol = S.game.konsol || {};
     var balik = 0;
     (S.rentalPs.unit || []).forEach(function (u) {
-      if (u && u.konsolId && !S.game.konsol[u.konsolId]) { S.game.konsol[u.konsolId] = true; balik++; }
+      if (u && u.konsolId && (!S.game.konsol[u.konsolId] || typeof S.game.konsol[u.konsolId] !== 'object')) {
+        var kmU = konsolModel(u.konsolId) || { id: u.konsolId, nama: u.nama || u.konsolId.toUpperCase(), merek: 'Sony', harga: u.harga || 3500000 };
+        S.game.konsol[u.konsolId] = {
+          id: kmU.id, nama: kmU.nama, merek: kmU.merek || 'Sony',
+          hargaBeli: kmU.harga || u.harga || 3500000, dibeli: S.hari || 0, pakai: 10,
+          bekas: true, kondisi: 'Ex-Rental Terawat', ketKondisi: 'Unit eks usaha rental PS',
+          tahun: kmU.tahun ? kmU.tahun[0] : 2022, kelengkapan: kmU.kelengkapan || 'Unit + stik + kabel'
+        };
+        if (S.rumah && S.rumah.barang) S.rumah.barang[u.konsolId] = true;
+        balik++;
+      }
     });
     var sisaKas = S.rentalPs.kas || 0;
     if (sisaKas > 0) {
@@ -5631,6 +5671,14 @@
       }
       if (nBaru >= h.lahir) {
         pemilik.hamil = null;
+        if (Array.isArray(S.teman)) {
+          S.teman.forEach(function (tmH) {
+            if (tmH && (tmH.id === pemilik.temanId || (pemilik.nama && tmH.nama === pemilik.nama && tmH.gender === pemilik.gender))) {
+              tmH.hamil = null;
+              tmH.tuntutanHamil = null;
+            }
+          });
+        }
         var gBayi = Math.random() < 0.5 ? 'cewek' : 'cowok';
         var nmBayi = gBayi === 'cewek' ? (N.namaCewek ? N.namaCewek[nBaru % N.namaCewek.length] : 'Ayu') : (N.namaCowok ? N.namaCowok[nBaru % N.namaCowok.length] : 'Rafa');
         S.keluarga.push({
@@ -5686,8 +5734,8 @@
           }
         }
       }
-      /* gaji bulanan pasangan yang bekerja: disesuaikan negara domisili pasangan & tahun berjalan */
-      if (gantiBulan && kl.kerja && kl.kerja.gaji > 0) {
+      /* gaji bulanan pasangan yang bekerja: disesuaikan negara domisili pasangan & tahun berjalan (lewati jika sudah dibayar kontrakKerja di cekLdrHarian) */
+      if (gantiBulan && kl.kerja && kl.kerja.gaji > 0 && !kl.kontrakKerja && !kl.kerja.kontrak) {
         var kabPasG = kotaKeluarga(S, kl);
         var negPasG = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kabPasG) : 'id';
         var kjRefP = (N.kerjaPasangan || []).filter(function (x) { return x.id === kl.kerja.id; })[0];
@@ -5935,6 +5983,8 @@
     var nmKotaDom = _namaKotaLdr(S, S.kota || 'pontianak');
     if (!S.keluarga || !S.keluarga.length) return 'Belum ada anggota keluarga untuk diajak jalan-jalan.';
     var kelDiSini = S.keluarga.filter(function (kl) {
+      if (!kl || kl.sakit || kl.phLuar) return false;
+      if (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(kl, S)) return false;
       var kKl = kotaKeluarga(S, kl);
       return kKl === kotaPem;
     });
@@ -5959,7 +6009,7 @@
     S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), S.diri.stamina + 15);
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
     if (x.bersalah) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - x.bersalah);
-    S.keluarga.forEach(function (kl) {
+    kelDiSini.forEach(function (kl) {
       kl.bahagia = Math.min(100, (kl.bahagia || 80) + x.bahagia);
       if (adalahPasangan(kl)) kl.hb = Math.min(100, (kl.hb || 30) + x.hb);
     });
@@ -6316,6 +6366,7 @@
     }
     var nmOut = H.nama;
     S.hotelAktif = null;
+    if (S.diri) S.diri.diHotelHari = null;
     if (S.hp) S.hp.cas = false;
     return { autoCheckout: true, teks: '🕛 Lewat batas check-out 12.00 siang & saldo tidak cukup untuk perpanjang ' + nmOut + ' (' + fmtH(biayaTambah) + '). Otomatis check-out.' };
   }
@@ -6399,6 +6450,7 @@
     if (!H) return { ok: false, teks: 'Tidak sedang di hotel.' };
     var nmH = H.nama;
     S.hotelAktif = null;
+    if (S.diri) S.diri.diHotelHari = null;
     if (S.hp) S.hp.cas = false;
     return { ok: true, teks: '🧳 Check-out dari ' + nmH + '. Kembali ke perjalanan!' };
   }
@@ -6445,9 +6497,9 @@
       var stokK = (S.kesehatan && S.kesehatan.kondom) || 0;
       if (stokK <= 0) return 'Stok kondom habis! Beli kondom di Apotek dulu atau pilih Tanpa Kondom.';
     }
-    var pasKolab = kolabIstri ? (pasanganIkutTravel(S) || pasanganAktif(S)) : null;
+    var pasKolab = kolabIstri ? pasanganIkutTravel(S) : null;
     if (kolabIstri) {
-      if (!pasKolab) return 'Tidak ada istri/pasangan yang sedang ikut bersamamu di hotel untuk kolab.';
+      if (!pasKolab || pasKolab.sakit || pasKolab.phLuar) return 'Tidak ada istri/pasangan yang sedang ikut bersamamu di hotel untuk kolab.';
       if (!isIstriPornstar(pasKolab)) {
         var izKol = cekIzinSesiAktif(S, pasKolab, 'cewek', cewekObj.nama) || cekIzinSesiAktif(S, pasKolab, 'orang_lain', cewekObj.nama);
         if (!izKol) {
@@ -7090,7 +7142,7 @@
         var dftRmD = (g.KK_PROPERTI && g.KK_PROPERTI.daftarRumah) ? g.KK_PROPERTI.daftarRumah(S) : ((S.properti && S.properti.daftarRumah) || (S.properti && S.properti.rumah ? [S.properti.rumah] : []));
         var rmLainD = dftRmD.filter(function (r) { return r && r.kota && r.kota !== S.kota; })[0];
         var kotaAsalPas = (rmLainD && rmLainD.kota)
-          || ((S.rumahLama && S.rumahLama.kota && S.rumahLama.kota !== S.kota) ? S.rumahLama.kota : null);
+          || ((S.rumahLama && (S.rumahLama.kabId || S.rumahLama.kota) && (S.rumahLama.kabId || S.rumahLama.kota) !== S.kota) ? (S.rumahLama.kabId || S.rumahLama.kota) : null);
         S.keluarga = S.keluarga || [];
         klBaru = {
           id: 'pulih_' + Date.now(),
@@ -7265,6 +7317,7 @@
   }
   function kotaKeluarga(S, kl) {
     if (!S || !kl) return (S && S.kota) || 'pontianak';
+    if (kl.phLuar && !(S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id)) return 'ph_' + (kl.phLuar.negaraId || 'luar');
     if (kl.ikutKapal && S.kapalExpress && S.kapalExpress.aktif) return kabDi(S) || S.kota || 'pontianak';
     if (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) return kl.ldr.kotaId;
     if (kl.rumahSewa && kl.rumahSewa.kabId && (kl.rumahSewa.sampaiHari == null || (S.hari || 0) <= kl.rumahSewa.sampaiHari)) return kl.rumahSewa.kabId;
@@ -7927,9 +7980,10 @@
   function jalanBarengIstri(S, tujuanId, kendaraan) {
     var kotaPem = kabDi(S) || S.kota || 'pontianak';
     var ps = daftarPasangan(S).filter(function (p) {
-      if (p.sakit) return false;
+      if (!p || p.sakit || p.phLuar) return false;
+      if (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(p, S)) return false;
       var kPs = kotaKeluarga(S, p);
-      return kPs === kotaPem;
+      return kPs === kotaPem || apakahPasanganSedangIkut(S, p);
     })[0];
     if (!ps) {
       var psLain = daftarPasangan(S)[0];
@@ -8030,7 +8084,7 @@
       var tmC = (S.teman || []).filter(function (t) { return t && t.gender !== pilihK.gender && KAL.usia(S.hari, t.tglLahir) >= 18; })[0];
       pNpc = tmC
         ? { id: tmC.id, nama: tmC.nama, gender: tmC.gender, tampilan: tmC.tampilan || null }
-        : { id: 'npc_tamu_' + S.hari, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, pilihK.gender === 'cewek' ? 'cowok' : 'cewek') : 'Dimas', gender: pilihK.gender === 'cewek' ? 'cowok' : 'cewek', tampilan: (g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak('cowok') : null };
+        : { id: 'npc_tamu_' + S.hari, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: pilihK.gender === 'cewek' ? 'cowok' : 'cewek' }) : 'Dimas', gender: pilihK.gender === 'cewek' ? 'cowok' : 'cewek', tampilan: (g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak('cowok') : null };
     }
     var opsiLok = ['kasur'];
     var lok = (opsi && opsi.lokasi && opsiLok.indexOf(opsi.lokasi) >= 0) ? opsi.lokasi : 'kasur';
@@ -8969,16 +9023,25 @@
       /* Kehidupan & keuangan mandiri istri: bebas membelanjakan uangnya sesuka hati + kadang beli kebutuhan rumah */
       siapkanKeuanganIstri(kl, S);
       var keuI = kl.keuangan || { dompet: 0, tabungan: 0 };
+      var istriBersamaSkrg = apakahPasanganBersamaPemain(S, kl);
+      var istriIkutJalan = apakahPasanganSedangIkut(S, kl);
+      var istriDiRumahDom = !sedangLdr && !istriIkutJalan && !kl.phLuar && kotaKeluarga(S, kl) === S.kota;
       if ((keuI.dompet + keuI.tabungan) >= 120000 && Math.random() < 0.85) {
         var aktivitasBelanja = [
           { ket: 'Skincare & perawatan wajah klinik', min: 220000, max: 750000, bah: 4, cantikNaik: 1 },
           { ket: 'Belanja fashion, tas & parfum', min: 280000, max: 1100000, bah: 4 },
           { ket: 'Ngopi & hangout bersama sahabat', min: 95000, max: 320000, bah: 3 },
-          { ket: 'Fitness & pilates studio', min: 150000, max: 380000, bah: 3 },
-          { ket: 'Belanja sembako, daging & isi kulkas rumah', min: 165000, max: 480000, bah: 4, rumahSembako: true },
-          { ket: 'Beli galon, LPG, sabun & kebutuhan rumah tangga', min: 110000, max: 260000, bah: 3, rumahStok: true },
-          { ket: 'Beri hadiah & traktir suami', min: 200000, max: 650000, bah: 5, kadoSuami: true }
+          { ket: 'Fitness & pilates studio', min: 150000, max: 380000, bah: 3 }
         ];
+        if (istriDiRumahDom) {
+          aktivitasBelanja.push(
+            { ket: 'Belanja sembako, daging & isi kulkas rumah', min: 165000, max: 480000, bah: 4, rumahSembako: true },
+            { ket: 'Beli galon, LPG, sabun & kebutuhan rumah tangga', min: 110000, max: 260000, bah: 3, rumahStok: true }
+          );
+        }
+        if (istriBersamaSkrg || istriDiRumahDom) {
+          aktivitasBelanja.push({ ket: 'Beri hadiah & traktir suami', min: 200000, max: 650000, bah: 5, kadoSuami: true });
+        }
         var ab = aktivitasBelanja[Math.floor(Math.random() * aktivitasBelanja.length)];
         var nomAb = Math.round((ab.min + Math.random() * (ab.max - ab.min)) / 10000) * 10000;
         if (pakaiUangIstri(kl, nomAb, ab.ket, S)) {
@@ -9068,10 +9131,8 @@
           }
         }
       }
-      var istriBersamaSkrg = apakahPasanganBersamaPemain(S, kl);
-      var istriIkutJalan = apakahPasanganSedangIkut(S, kl);
       /* Sesekali istri inisiatif beli perabotan/kebutuhan kecil rumah yang belum dimiliki jika sedang di rumah & dananya lega */
-      if (!sedangLdr && !istriIkutJalan && !kl.phLuar && (keuI.dompet + keuI.tabungan) >= 4500000 && Math.random() < 0.14 && S.rumah && S.rumah.barang) {
+      if (istriDiRumahDom && (keuI.dompet + keuI.tabungan) >= 4500000 && Math.random() < 0.14 && S.rumah && S.rumah.barang) {
         var kandidatPrb = ['karpet', 'dispenser', 'ricecooker', 'blender', 'rak_sepatu', 'gorden_blackout', 'airpurifier', 'mejarias'].filter(function (pid) { return !S.rumah.barang[pid]; });
         if (kandidatPrb.length) {
           var pidBeli = kandidatPrb[Math.floor(Math.random() * kandidatPrb.length)];
@@ -9087,12 +9148,13 @@
 
       /* 1. P288 + P378 + P665: Jika Bar HB istri penuh (>=95%), VCS/masturbasi HANYA jika sedang BERJAUHAN (bukan di sebelahmu di mobil/hotel/rumah!) */
       if ((kl.hb || 0) >= 95) {
+        var bahKlHb = kl.bahagia == null ? 70 : kl.bahagia;
         if (istriBersamaSkrg) {
           kabar.push('💕 ' + kl.nama + ' berbisik manja di sebelahmu — sepertinya ingin segera beristirahat berdua di kamar/hotel.');
-        } else if ((kl.hubungan || 70) >= 50 && Math.random() < 0.65) {
+        } else if (bahKlHb >= 50 && Math.random() < 0.65) {
           kl.hb = Math.max(0, Math.round((kl.hb || 100) - 20));
           if (S.diri) S.diri.hb = Math.max(0, Math.round((S.diri.hb || 0) - 10));
-          kl.hubungan = Math.min(100, (kl.hubungan || 70) + 1);
+          kl.bahagia = Math.min(100, bahKlHb + 1);
           kabar.push('📹💕 ' + kl.nama + ' mengajakmu VCS untuk melepas rindu! (Bar HB ' + kl.nama + ' −20% → ' + kl.hb + '%).');
         } else {
           var kurHb = 8 + Math.floor(Math.random() * 8); /* 8% - 15% */
@@ -9152,20 +9214,24 @@
           : (S.teman || []).filter(function (x) { return x.id === pd.id; })[0];
         if (objPd && objPd.gender !== kl.gender) daftarTemanSerumah.push({ obj: objPd, nama: objPd.nama, peran: pd.peranLabel || 'Pendamping LDR' });
       }
-      /* Adik / Kakak / Sepupu lawan jenis dewasa yang tinggal serumah dengan pasangan */
-      (S.keluarga || []).forEach(function (sd) {
-        if (!sd || sd.id === kl.id) return;
-        if (['adik', 'kakak', 'sepupu', 'adik_ipar', 'kakak_ipar'].indexOf(sd.peran) < 0) return;
-        if (sd.gender === kl.gender) return;
-        if (KAL.usia(nBaru, sd.tglLahir) < 17) return;
-        if (!daftarTemanSerumah.some(function (u) { return u.obj.id === sd.id; })) {
-          daftarTemanSerumah.push({ obj: sd, nama: sd.nama, peran: labelPeran(S, sd) });
-        }
-      });
+      /* Adik / Kakak / Sepupu lawan jenis dewasa yang tinggal serumah dengan pasangan di kota yang sama */
+      var kotaKlSerumah = kotaKeluarga(S, kl);
+      if (!kl.phLuar) {
+        (S.keluarga || []).forEach(function (sd) {
+          if (!sd || sd.id === kl.id || sd.phLuar) return;
+          if (['adik', 'kakak', 'sepupu', 'adik_ipar', 'kakak_ipar'].indexOf(sd.peran) < 0) return;
+          if (sd.gender === kl.gender) return;
+          if (KAL.usia(nBaru, sd.tglLahir) < 17) return;
+          if (kotaKeluarga(S, sd) !== kotaKlSerumah) return;
+          if (!daftarTemanSerumah.some(function (u) { return u.obj.id === sd.id; })) {
+            daftarTemanSerumah.push({ obj: sd, nama: sd.nama, peran: labelPeran(S, sd) });
+          }
+        });
+      }
       if (!istriBersamaSkrg && daftarTemanSerumah.length && istriBolehHbLuar(S, kl) && (sedangLdr || (S.diri && S.diri.posisi !== 'kos'))) {
         for (var di = 0; di < daftarTemanSerumah.length; di++) {
           var tmS = daftarTemanSerumah[di];
-          var hbPas = kl.hb || 55, hbTm = tmS.obj.hb || 30, hubPas = kl.hubungan || 70;
+          var hbPas = kl.hb || 55, hbTm = tmS.obj.hb || 30, hubPas = kl.bahagia == null ? 70 : kl.bahagia;
           var lamaHbS = nBaru - ((kl.ldr && kl.ldr.hariHbTerakhir) || kl.hariHbTerakhir || nBaru);
           var peluangSlg = adalahPasangan(kl) ? PELUANG_PASANGAN_LUAR : hubPas < 50 ? 0.18 : lamaHbS >= 10 ? 0.15 : 0.03;
           if ((hbPas >= 85 || (hubPas < 50 && hbPas >= 75)) && Math.random() < peluangSlg) {
@@ -9207,7 +9273,7 @@
       /* 4. P645: Aturan ketat >100 hari tanpa HB suami -> pasti terjadi di hari ke-101..199 (acak, <200 hari) */
       var hariHbAkhir = (kl.ldr && kl.ldr.hariHbTerakhir) || kl.hariHbTerakhir || (kl.ldr && kl.ldr.sejakHari) || nBaru;
       var lamaTanpaHb = nBaru - hariHbAkhir;
-      var hubP = kl.hubungan || 70;
+      var hubP = kl.bahagia == null ? 70 : kl.bahagia;
       var lamaTanpaSuami = adalahPasangan(kl) ? hariTanpaHbPemainKl(S, kl) : lamaTanpaHb;
       var tgtSlg = adalahPasangan(kl) ? targetHariSelingkuhIstri(S, kl) : null;
       var paksaSiklus101 = !!(adalahPasangan(kl) && lamaTanpaSuami > 100 && tgtSlg && lamaTanpaSuami >= tgtSlg && kl._sudahHbLuarSiklus !== (kl.terakhirHbPemainHari || 0));

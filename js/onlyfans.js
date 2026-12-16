@@ -903,9 +903,9 @@
     var out = [], seenNama = {};
     /* 1. Pasangan yang sudah setuju jadi partner */
     pasanganPemain(S).forEach(function (ps) {
+      seenNama[String(ps.nama || '').toLowerCase()] = 1;
       var st = statusIzin(S, ps.id);
       if (st.setuju && st.partnerSetuju) {
-        seenNama[String(ps.nama || '').toLowerCase()] = 1;
         out.push({
           id: 'pasangan:' + ps.id,
           rawId: ps.id,
@@ -1628,8 +1628,13 @@
     var ph = siapkanPh(S); if (!ph) return 'Data tidak siap.';
     var usd = Math.round((ph.saldoUsd || 0) * 100) / 100;
     if (usd < 1) return 'Saldo Pornhub belum cukup untuk ditarik (minimal $1.00).';
+    if (!S.bank) return 'Rekening bank belum siap.';
     var rpCair = Math.round(usd * KURS_USD);
-    if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + rpCair;
+    if (g.KK_UANG && g.KK_UANG.tambahBank) {
+      g.KK_UANG.tambahBank(S, rpCair, 'Pencairan Pornhub $' + usd.toFixed(2), { rp: true });
+    } else {
+      S.bank.saldo = (S.bank.saldo || 0) + rpCair;
+    }
     ph.saldoUsd = 0;
     return { ok: true, teks: '💸 Saldo Pornhub $' + usd.toFixed(2) + ' cair ke rekening bank: +Rp' + rpCair.toLocaleString('id-ID') + '!' };
   }

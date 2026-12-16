@@ -791,47 +791,444 @@
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
-/* 3. P665: TEMA GELAP 100% MENYELURUH (Triple-ID #app#app#app — NOL area putih tersisa, 100% teks kontras tinggi!) */
+/* ============================================================================
+   3. P665 + P666: REDESAIN MENYELURUH SELURUH MENU, SETUP, SUB-APK & POP-UP
+   100% Senada dengan HUD (Frosted HUD Glass), Hierarki Tajam & Nyaman Dibaca
+   Mendukung Penuh Mode Gelap (#app.tema-gelap) & Mode Terang (#app.tema-terang)
+   ============================================================================ */
+
+/* --- A. Struktur, Tata Letak, Pop-up Wilayah & Tipografi Nyaman (Kedua Tema) --- */
+#app#app#app .kota-pop-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9100 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 14px !important;
+  background: rgba(2, 6, 23, 0.72) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+  backdrop-filter: blur(10px) saturate(140%) !important;
+  animation: pp-muncul .16s ease both;
+}
+#app#app#app .kota-pop-panel {
+  width: min(780px, 94vw) !important;
+  max-height: 86vh !important;
+  overflow-y: auto !important;
+  border-radius: 22px !important;
+  padding: 14px 16px 16px !important;
+}
+
+/* Scrollbar ramping bergaya HUD agar menu panjang jelas & nyaman digulir */
+#app#app#app .lembar-isi,
+#app#app#app .kartu-form,
+#app#app#app .kota-daftar,
+#app#app#app .popup-pilihan .pp-panel,
+#app#app#app .kota-pop-panel {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(56, 189, 248, 0.42) transparent !important;
+}
+#app#app#app .lembar-isi::-webkit-scrollbar,
+#app#app#app .kartu-form::-webkit-scrollbar,
+#app#app#app .kota-daftar::-webkit-scrollbar,
+#app#app#app .popup-pilihan .pp-panel::-webkit-scrollbar,
+#app#app#app .kota-pop-panel::-webkit-scrollbar {
+  display: block !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+#app#app#app .lembar-isi::-webkit-scrollbar-track,
+#app#app#app .kartu-form::-webkit-scrollbar-track,
+#app#app#app .kota-daftar::-webkit-scrollbar-track,
+#app#app#app .popup-pilihan .pp-panel::-webkit-scrollbar-track,
+#app#app#app .kota-pop-panel::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+#app#app#app .lembar-isi::-webkit-scrollbar-thumb,
+#app#app#app .kartu-form::-webkit-scrollbar-thumb,
+#app#app#app .kota-daftar::-webkit-scrollbar-thumb,
+#app#app#app .popup-pilihan .pp-panel::-webkit-scrollbar-thumb,
+#app#app#app .kota-pop-panel::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.36) !important;
+  border-radius: 999px !important;
+}
+
+@media (orientation: landscape) {
+  #app#app#app .lembar {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 10px !important;
+  }
+  #app#app#app .lembar-isi {
+    width: min(1050px, calc(100vw - 26px)) !important;
+    max-width: min(1050px, calc(100vw - 26px)) !important;
+    max-height: calc(100vh - 22px) !important;
+    padding: 10px 18px 18px !important;
+    border-radius: 22px !important;
+  }
+}
+
+/* Header Pop-up Sticky Bergaya HUD Command Bar */
+#app#app#app .lembar-isi > .kepala-lembar:first-child,
+#app#app#app .lembar-isi > .pegangan + .kepala-lembar {
+  position: sticky !important;
+  top: -10px !important;
+  z-index: 25 !important;
+  margin: 0 -4px 10px !important;
+  padding: 8px 10px 9px !important;
+  border-radius: 15px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+#app#app#app .kepala-lembar h2 {
+  font-size: 18px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.25px !important;
+}
+#app#app#app .kepala-lembar p {
+  font-size: 11.8px !important;
+  line-height: 1.32 !important;
+  font-weight: 700 !important;
+  margin-top: 1px !important;
+}
+#app#app#app .lembar-isi .tutup-x,
+#app#app#app .lembar-isi .panah,
+#app#app#app .popup-pilihan .pp-tutup {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  flex-shrink: 0 !important;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease !important;
+}
+#app#app#app .lembar-isi .tutup-x:active,
+#app#app#app .lembar-isi .panah:active,
+#app#app#app .popup-pilihan .pp-tutup:active {
+  transform: scale(.92) !important;
+}
+
+/* Grid Menu Utama APK — Tile Kaca HUD Rapi & Seimbang */
+#app#app#app .lembar-isi .hp-grid,
+#app#app#app .lembar-isi .hp-grid.hp-grid-4baris {
+  display: grid !important;
+  grid-template-columns: repeat(var(--kolom-apk, 5), minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  padding: 4px 0 8px !important;
+  margin-top: 2px !important;
+}
+#app#app#app .hp-app {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding: 10px 6px 9px !important;
+  border-radius: 16px !important;
+  min-width: 0 !important;
+  transition: transform .13s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease !important;
+}
+#app#app#app .hp-app:active {
+  transform: scale(.95) !important;
+}
+#app#app#app .hp-app i {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 14px !important;
+  flex-shrink: 0 !important;
+}
+#app#app#app .hp-app i svg {
+  width: 25px !important;
+  height: 25px !important;
+}
+#app#app#app .hp-app .hp-lbl,
+#app#app#app .hp-app span:not(.hp-badge) {
+  font-size: 11.8px !important;
+  font-weight: 800 !important;
+  line-height: 1.22 !important;
+  text-align: center !important;
+  max-width: 100% !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+/* Judul Seksi Bergaya HUD Telemetry Accent */
+#app#app#app .subjudul,
+#app#app#app .lembar-isi .subjudul,
+#app#app#app .subapk-grup {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.28 !important;
+  margin: 12px 2px 7px !important;
+  padding: 1px 0 1px 9px !important;
+  border-left: 3px solid #38bdf8 !important;
+  border-radius: 2px !important;
+  letter-spacing: 0.15px !important;
+}
+#app#app#app .subjudul::before {
+  display: none !important;
+}
+
+/* Kartu Hero, Saldo Besar & Banner Sub-APK Senada HUD */
+#app#app#app .kartu-hero,
+#app#app#app .saldo-besar,
+#app#app#app .subapk-banner {
+  border-radius: 16px !important;
+  padding: 11px 14px !important;
+  margin-bottom: 9px !important;
+  border-left: 3.5px solid #38bdf8 !important;
+}
+#app#app#app .kartu-hero b,
+#app#app#app .saldo-besar b {
+  font-size: 18px !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#app#app#app .kartu-hero small,
+#app#app#app .saldo-besar small {
+  font-size: 11.4px !important;
+  line-height: 1.35 !important;
+}
+
+/* Kartu Item, Sub-APK Tile, Daftar, Stat Box & Tipografi Mudah Dibaca */
+#app#app#app .lembar-isi .grid-2 {
+  gap: 8px !important;
+  margin-top: 4px !important;
+}
+#app#app#app .lembar-isi .kartu-item {
+  padding: 9px 12px !important;
+  border-radius: 14px !important;
+  gap: 5px !important;
+}
+#app#app#app .lembar-isi .kartu-item b {
+  font-size: 13px !important;
+  line-height: 1.28 !important;
+  font-weight: 800 !important;
+}
+#app#app#app .lembar-isi .kartu-item small {
+  font-size: 11.3px !important;
+  line-height: 1.38 !important;
+}
+#app#app#app .lembar-isi .kartu-item .ki-harga,
+#app#app#app .harga {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#app#app#app .lembar-isi .kartu-item.kartu-aksi-ramping {
+  min-height: 54px !important;
+  padding: 8px 11px !important;
+  border-radius: 14px !important;
+}
+#app#app#app .lembar-isi .kartu-item.kartu-aksi-ramping b {
+  font-size: 12.8px !important;
+}
+#app#app#app .lembar-isi .kartu-item.kartu-aksi-ramping small {
+  font-size: 10.8px !important;
+  line-height: 1.28 !important;
+}
+#app#app#app .lembar-isi .subapk-grid {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+  gap: 8px !important;
+}
+#app#app#app .lembar-isi .subapk-btn {
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  column-gap: 10px !important;
+  row-gap: 2px !important;
+  align-items: center !important;
+  text-align: left !important;
+  padding: 9px 11px !important;
+  border-radius: 14px !important;
+}
+#app#app#app .lembar-isi .subapk-btn .subapk-ikon {
+  grid-row: 1 / span 2 !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  font-size: 19px !important;
+}
+#app#app#app .lembar-isi .subapk-btn b {
+  grid-column: 2 !important;
+  font-size: 12.8px !important;
+  line-height: 1.22 !important;
+  text-align: left !important;
+}
+#app#app#app .lembar-isi .subapk-btn small {
+  grid-column: 2 !important;
+  font-size: 10.8px !important;
+  line-height: 1.28 !important;
+  text-align: left !important;
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+#app#app#app .lembar-isi .daftar li {
+  padding: 8px 12px !important;
+  border-radius: 12px !important;
+  font-size: 12.6px !important;
+  line-height: 1.38 !important;
+}
+#app#app#app .lembar-isi .atur-baris {
+  padding: 8px 12px !important;
+  border-radius: 13px !important;
+}
+#app#app#app .lembar-isi .atur-baris b {
+  font-size: 12.8px !important;
+}
+#app#app#app .lembar-isi .atur-baris span {
+  font-size: 11.2px !important;
+  line-height: 1.32 !important;
+}
+#app#app#app .lembar-isi .baris-tombol {
+  border-radius: 14px !important;
+  padding: 8px 11px !important;
+}
+#app#app#app .lembar-isi .baris-tombol b {
+  font-size: 12.4px !important;
+}
+#app#app#app .lembar-isi .baris-tombol small {
+  font-size: 10.6px !important;
+  line-height: 1.25 !important;
+}
+#app#app#app .pilih-ringkas {
+  min-height: 46px !important;
+  padding: 7px 12px !important;
+  border-radius: 14px !important;
+  border-left: 3px solid #38bdf8 !important;
+}
+#app#app#app .catatan,
+#app#app#app .lembar-isi .catatan {
+  font-size: 11.6px !important;
+  line-height: 1.44 !important;
+}
+
+/* Kartu Opsi Pembayaran Fintech HUD (Konfirmasi Pembayaran) */
+#app#app#app .bayar-grid-2 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+}
+#app#app#app .bayar-grid-2 .bayar-opsi {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  text-align: left !important;
+  padding: 10px 13px !important;
+  border-radius: 14px !important;
+  font-size: 13.2px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease !important;
+}
+#app#app#app .bayar-grid-2 .bayar-opsi small {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  margin-top: 2px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-tunai { border-left: 3.5px solid #10b981 !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-ewallet { border-left: 3.5px solid #06b6d4 !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-bank { border-left: 3.5px solid #38bdf8 !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-kk { border-left: 3.5px solid #818cf8 !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-pl { border-left: 3.5px solid #c084fc !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi:disabled,
+#app#app#app .aksi:disabled,
+#app#app#app .chip-tombol:disabled {
+  opacity: 0.38 !important;
+  filter: grayscale(0.55) !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+/* --- B. TEMA GELAP HUD GLASS 100% MENYELURUH (#app#app#app.tema-gelap) --- */
 #app#app#app.tema-gelap {
   --tinta: #f8fafc;
   --tinta-pudar: #cbd5e1;
   --tk: #f8fafc;
-  --panel: #0f172a;
-  --panel-garis: rgba(148, 163, 184, 0.22);
+  --panel: #0d1627;
+  --panel-garis: rgba(125, 211, 252, 0.20);
   --one-aksen: #38bdf8;
   --kontainer-tua: #5eead4;
   --merah-libur: #fda4af;
   color-scheme: dark;
 }
-#app#app#app.tema-gelap .lembar {
-  background: rgba(2, 6, 23, 0.72) !important;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+
+/* Layar Setup Awal, Karakter, Pilih Kota, Hunian, QRIS & Bank */
+#app#app#app.tema-gelap #layar-karakter,
+#app#app#app.tema-gelap #layar-kota,
+#app#app#app.tema-gelap #layar-hunian,
+#app#app#app.tema-gelap #layar-lokasi,
+#app#app#app.tema-gelap #layar-qris,
+#app#app#app.tema-gelap #layar-bank {
+  background: radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.16), transparent 52%),
+              linear-gradient(160deg, rgba(6, 11, 22, 0.90) 0%, rgba(11, 19, 35, 0.94) 100%) !important;
+  color: #f8fafc !important;
+}
+#app#app#app.tema-gelap .karakter-preview,
+#app#app#app.tema-gelap .karakter-preview.sticky-prev {
+  background: linear-gradient(135deg, rgba(22, 34, 56, 0.94) 0%, rgba(15, 23, 42, 0.96) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  border-left: 3.5px solid #38bdf8 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.72) !important;
+  color: #f8fafc !important;
+}
+
+/* Backdrop & Cangkang Semua Pop-up / Modal Frosted Dark Glass HUD */
+#app#app#app.tema-gelap .lembar,
+#app#app#app.tema-gelap .popup-pilihan {
+  background: rgba(2, 6, 23, 0.70) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
+  backdrop-filter: blur(8px) saturate(140%) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 #app#app#app.tema-gelap .lembar-isi,
 #app#app#app.tema-gelap .kartu-form,
 #app#app#app.tema-gelap .racik,
-#app#app#app.tema-gelap .popup-pilihan {
-  background: linear-gradient(180deg, #0f172a 0%, #0b1222 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.22) !important;
-  box-shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+#app#app#app.tema-gelap .popup-pilihan .pp-panel,
+#app#app#app.tema-gelap .kota-pop-panel {
+  background: linear-gradient(180deg, rgba(13, 22, 39, 0.94) 0%, rgba(9, 15, 28, 0.96) 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+  backdrop-filter: blur(22px) saturate(155%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.22) !important;
+  box-shadow: 0 28px 72px -18px rgba(0, 0, 0, 0.90), inset 0 1px 0 rgba(186, 230, 253, 0.16) !important;
   color: #f1f5f9 !important;
-  border-radius: 24px !important;
+  border-radius: 22px !important;
 }
 #app#app#app.tema-gelap .pegangan {
-  background: rgba(148, 163, 184, 0.38) !important;
+  background: rgba(148, 163, 184, 0.36) !important;
 }
 #app#app#app.tema-gelap .lembar-isi > .kepala-lembar:first-child,
-#app#app#app.tema-gelap .lembar-isi > .pegangan + .kepala-lembar,
-#app#app#app.tema-gelap .karakter-preview.sticky-prev {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.90)) !important;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+#app#app#app.tema-gelap .lembar-isi > .pegangan + .kepala-lembar {
+  background: linear-gradient(180deg, rgba(15, 25, 45, 0.97) 0%, rgba(13, 21, 38, 0.93) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.18) !important;
+  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.75) !important;
 }
 #app#app#app.tema-gelap .kepala-lembar h2,
 #app#app#app.tema-gelap .lembar-isi h2,
 #app#app#app.tema-gelap .lembar-isi h3,
 #app#app#app.tema-gelap .lembar-isi h4,
 #app#app#app.tema-gelap .popup-pilihan .pp-kepala b,
+#app#app#app.tema-gelap .kota-pop-panel b,
 #app#app#app.tema-gelap .karakter-preview b {
   color: #f8fafc !important;
   -webkit-text-fill-color: #f8fafc !important;
@@ -851,27 +1248,96 @@
   background: rgba(16, 185, 129, 0.18) !important;
   color: #a7f3d0 !important;
   border: 1px solid rgba(52, 211, 153, 0.35) !important;
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
 }
 #app#app#app.tema-gelap .racik-pesan.salah {
   background: rgba(220, 38, 38, 0.22) !important;
   color: #fecaca !important;
   border: 1px solid rgba(248, 113, 113, 0.42) !important;
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
 }
 #app#app#app.tema-gelap .subjudul,
-#app#app#app.tema-gelap .lembar-isi .subjudul {
-  color: #38bdf8 !important;
-  letter-spacing: 0.25px !important;
+#app#app#app.tema-gelap .lembar-isi .subjudul,
+#app#app#app.tema-gelap .subapk-grup {
+  color: #7dd3fc !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  border-left: 3px solid #38bdf8 !important;
 }
 #app#app#app.tema-gelap .lembar-isi .tutup-x,
 #app#app#app.tema-gelap .lembar-isi .panah,
 #app#app#app.tema-gelap .kepala-lembar button:not(.pilih),
 #app#app#app.tema-gelap .popup-pilihan .pp-tutup {
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  background: rgba(56, 189, 248, 0.12) !important;
+  color: #f0f9ff !important;
+  border: 1px solid rgba(125, 211, 252, 0.26) !important;
+}
+#app#app#app.tema-gelap .lembar-isi .tutup-x:hover,
+#app#app#app.tema-gelap .lembar-isi .panah:hover,
+#app#app#app.tema-gelap .popup-pilihan .pp-tutup:hover {
+  background: rgba(56, 189, 248, 0.24) !important;
+  border-color: rgba(56, 189, 248, 0.50) !important;
 }
 
-/* SEMUA Kartu, Baris, Panel, Toko HP, Kalender & Daftar — 100% Gelap Elegan (tidak ada yang putih!) */
+/* Tile Grid APK HP di Tema Gelap */
+#app#app#app.tema-gelap .hp-app {
+  background: rgba(24, 35, 56, 0.68) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  color: #f8fafc !important;
+}
+#app#app#app.tema-gelap .hp-app:hover {
+  background: rgba(30, 45, 72, 0.88) !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  box-shadow: 0 8px 20px -10px rgba(14, 165, 233, 0.40) !important;
+}
+#app#app#app.tema-gelap .hp-app b,
+#app#app#app.tema-gelap .hp-app span:not(.hp-badge) {
+  color: #f8fafc !important;
+}
+#app#app#app.tema-gelap .hp-app i {
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.30) !important;
+}
+
+/* Hero Telemetry, Saldo Besar & Sub-APK Banner di Tema Gelap — 100% Senada HUD Glass */
+#app#app#app.tema-gelap .kartu-hero,
+#app#app#app.tema-gelap .saldo-besar {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.38) 0%, rgba(15, 23, 42, 0.94) 100%) !important;
+}
+#app#app#app.tema-gelap .saldo-ringkas > .saldo-besar:nth-child(2) {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.34) 0%, rgba(15, 23, 42, 0.94) 100%) !important;
+  border-left-color: #818cf8 !important;
+}
+#app#app#app.tema-gelap .kartu-hero[style*="#dc2626"] {
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.48) 0%, rgba(30, 27, 75, 0.92) 100%) !important;
+  border-left-color: #f87171 !important;
+}
+#app#app#app.tema-gelap .subapk-banner {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.36) 0%, rgba(15, 23, 42, 0.94) 100%) !important;
+  border-left-color: #2dd4bf !important;
+}
+#app#app#app.tema-gelap .kartu-hero,
+#app#app#app.tema-gelap .saldo-besar,
+#app#app#app.tema-gelap .subapk-banner {
+  border: 1px solid rgba(56, 189, 248, 0.30) !important;
+  border-left: 3.5px solid #38bdf8 !important;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(186, 230, 253, 0.16) !important;
+  color: #f8fafc !important;
+}
+#app#app#app.tema-gelap .kartu-hero b,
+#app#app#app.tema-gelap .saldo-besar b,
+#app#app#app.tema-gelap .subapk-banner b {
+  color: #ffffff !important;
+}
+#app#app#app.tema-gelap .kartu-hero small,
+#app#app#app.tema-gelap .saldo-besar small,
+#app#app#app.tema-gelap .subapk-banner small {
+  color: #e0f2fe !important;
+}
+
+/* SEMUA Kartu, Baris, Panel, Dropdown Ringkas, Variasi HB, Toko HP & Kalender */
 #app#app#app.tema-gelap .kartu-item,
 #app#app#app.tema-gelap .kartu,
 #app#app#app.tema-gelap .stat-box,
@@ -881,10 +1347,8 @@
 #app#app#app.tema-gelap .daftar li,
 #app#app#app.tema-gelap .atur-baris,
 #app#app#app.tema-gelap .langkah,
-#app#app#app.tema-gelap .bayar-baris,
 #app#app#app.tema-gelap .baris-tombol,
 #app#app#app.tema-gelap .ewallet-card,
-#app#app#app.tema-gelap .subapk-grup,
 #app#app#app.tema-gelap .kartu-subapk,
 #app#app#app.tema-gelap .subapk-btn,
 #app#app#app.tema-gelap .subapk-card,
@@ -896,8 +1360,13 @@
 #app#app#app.tema-gelap .save-slot-kartu,
 #app#app#app.tema-gelap .timeline-item,
 #app#app#app.tema-gelap .pager-bar,
+#app#app#app.tema-gelap .bar-rawat,
+#app#app#app.tema-gelap .tut-kartu,
+#app#app#app.tema-gelap .pilih-ringkas,
 #app#app#app.tema-gelap .kec-wrap > button,
 #app#app#app.tema-gelap .popup-pilihan .pp-opsi:not(.pilih),
+#app#app#app.tema-gelap .lembar-isi[data-lembar*="Hb"] .cat-strip > button:not(.pilih),
+#app#app#app.tema-gelap .lembar-isi[data-lembar*="hb"] .cat-strip > button:not(.pilih),
 #app#app#app.tema-gelap .grid-kal .tg:not(.kosong):not(.pilih),
 #app#app#app.tema-gelap .po-toko,
 #app#app#app.tema-gelap .po-toko.android,
@@ -905,35 +1374,66 @@
 #app#app#app.tema-gelap .po-kartu,
 #app#app#app.tema-gelap .po-item,
 #app#app#app.tema-gelap .bahan-grid button,
+#app#app#app.tema-gelap .menu-kartu,
 #app#app#app.tema-gelap table,
 #app#app#app.tema-gelap td,
 #app#app#app.tema-gelap th {
-  background: #1e293b !important;
-  border-color: rgba(148, 163, 184, 0.20) !important;
+  background: rgba(27, 39, 61, 0.78) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
   color: #f1f5f9 !important;
+  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.62) !important;
 }
+#app#app#app.tema-gelap .bayar-baris {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#app#app#app.tema-gelap .langkah {
+  background: rgba(15, 23, 42, 0.65) !important;
+  padding: 2px 4px !important;
+  border-radius: 11px !important;
+}
+#app#app#app.tema-gelap .langkah button {
+  background: rgba(56, 189, 248, 0.14) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(125, 211, 252, 0.24) !important;
+}
+#app#app#app.tema-gelap .pilih-ringkas {
+  background: linear-gradient(135deg, rgba(24, 38, 62, 0.92), rgba(15, 23, 42, 0.92)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  border-left: 3px solid #38bdf8 !important;
+}
+#app#app#app.tema-gelap .pilih-ringkas .pr-judul { color: #94a3b8 !important; }
+#app#app#app.tema-gelap .pilih-ringkas .pr-nilai { color: #38bdf8 !important; }
+#app#app#app.tema-gelap .pilih-ringkas .pr-panah { color: #7dd3fc !important; }
+
+/* Kartu Opsi Pembayaran di Tema Gelap */
+#app#app#app.tema-gelap .bayar-grid-2 .bayar-opsi {
+  background: linear-gradient(135deg, rgba(26, 39, 64, 0.92), rgba(15, 23, 42, 0.95)) !important;
+  border: 1px solid rgba(125, 211, 252, 0.24) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.72) !important;
+}
+#app#app#app.tema-gelap .bayar-grid-2 .bayar-opsi:not(:disabled):hover {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.42), rgba(22, 36, 61, 0.96)) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+}
+#app#app#app.tema-gelap .bayar-grid-2 .bayar-opsi small {
+  color: #7dd3fc !important;
+}
+
 #app#app#app.tema-gelap .po-toko,
 #app#app#app.tema-gelap .po-toko.android {
   background: #0f172a !important;
-}
-#app#app#app.tema-gelap .kartu-item,
-#app#app#app.tema-gelap .kartu,
-#app#app#app.tema-gelap .stat-box,
-#app#app#app.tema-gelap .baris-tombol,
-#app#app#app.tema-gelap .atur-baris,
-#app#app#app.tema-gelap .save-slot-kartu,
-#app#app#app.tema-gelap .subapk-btn,
-#app#app#app.tema-gelap .kota,
-#app#app#app.tema-gelap .hunian-kartu {
-  border-radius: 16px !important;
-  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.65) !important;
 }
 #app#app#app.tema-gelap .kartu-item.aktif-on,
 #app#app#app.tema-gelap .hunian-kartu.pilih,
 #app#app#app.tema-gelap .kartu-item.pilih,
 #app#app#app.tema-gelap .save-slot-kartu.pilih,
-#app#app#app.tema-gelap .popup-pilihan .pp-opsi.pilih {
-  background: rgba(14, 116, 144, 0.34) !important;
+#app#app#app.tema-gelap .popup-pilihan .pp-opsi.pilih,
+#app#app#app.tema-gelap .lembar-isi[data-lembar*="Hb"] .cat-strip > button.pilih,
+#app#app#app.tema-gelap .lembar-isi[data-lembar*="hb"] .cat-strip > button.pilih {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.42), rgba(12, 74, 110, 0.32)) !important;
   border: 1.5px solid #38bdf8 !important;
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 8px 20px -10px rgba(56, 189, 248, 0.45) !important;
   color: #f0f9ff !important;
@@ -949,6 +1449,10 @@
 #app#app#app.tema-gelap .kota b,
 #app#app#app.tema-gelap .hunian-kartu b,
 #app#app#app.tema-gelap .subapk-btn b,
+#app#app#app.tema-gelap .meet-info b,
+#app#app#app.tema-gelap .michat-info b,
+#app#app#app.tema-gelap .dating-kartu b,
+#app#app#app.tema-gelap .tut-kartu h4,
 #app#app#app.tema-gelap .po-toko b,
 #app#app#app.tema-gelap .lembar-isi strong,
 #app#app#app.tema-gelap .lembar-isi b {
@@ -963,13 +1467,21 @@
 #app#app#app.tema-gelap .baris-tombol small,
 #app#app#app.tema-gelap .kota .ciri,
 #app#app#app.tema-gelap .hunian-kartu small,
+#app#app#app.tema-gelap .hunian-kartu .hk-ket,
 #app#app#app.tema-gelap .subapk-btn small,
+#app#app#app.tema-gelap .meet-info .meet-bio,
+#app#app#app.tema-gelap .michat-info small,
+#app#app#app.tema-gelap .tut-kartu p,
 #app#app#app.tema-gelap .po-toko small {
   color: #cbd5e1 !important;
 }
+#app#app#app.tema-gelap .kota .umk,
+#app#app#app.tema-gelap .hunian-kartu .hk-harga,
+#app#app#app.tema-gelap .meet-info .meet-meta {
+  color: #5eead4 !important;
+}
 #app#app#app.tema-gelap .daftar li > span,
-#app#app#app.tema-gelap .daftar li.ok,
-#app#app#app.tema-gelap .daftar.syarat li.ok {
+#app#app#app.tema-gelap .daftar li.ok {
   color: #f1f5f9 !important;
 }
 #app#app#app.tema-gelap .daftar.syarat li.ok { color: #6ee7b7 !important; }
@@ -983,33 +1495,36 @@
   color: #fbbf24 !important;
 }
 #app#app#app.tema-gelap .ki-tag:not([style*="background"]) {
-  background: rgba(56, 189, 248, 0.22) !important;
+  background: rgba(56, 189, 248, 0.20) !important;
   color: #bae6fd !important;
+  border: 1px solid rgba(56, 189, 248, 0.24) !important;
 }
 #app#app#app.tema-gelap .ki-tag.milik:not([style*="background"]) {
-  background: rgba(16, 185, 129, 0.24) !important;
+  background: rgba(16, 185, 129, 0.22) !important;
   color: #a7f3d0 !important;
+  border: 1px solid rgba(52, 211, 153, 0.28) !important;
 }
 #app#app#app.tema-gelap .ki-tag.promo:not([style*="background"]) {
-  background: rgba(244, 114, 182, 0.24) !important;
+  background: rgba(244, 114, 182, 0.22) !important;
   color: #fbcfe8 !important;
+  border: 1px solid rgba(244, 114, 182, 0.28) !important;
 }
 #app#app#app.tema-gelap .daftar li.total,
 #app#app#app.tema-gelap .daftar.angka li.total {
-  background: rgba(245, 158, 11, 0.20) !important;
-  border-color: rgba(251, 191, 36, 0.42) !important;
+  background: rgba(14, 165, 233, 0.18) !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
 }
 #app#app#app.tema-gelap .isbat {
-  background: rgba(245, 158, 11, 0.16) !important;
+  background: rgba(245, 158, 11, 0.15) !important;
   color: #fef3c7 !important;
-  border-color: rgba(251, 191, 36, 0.36) !important;
-  border-left-color: #f59e0b !important;
+  border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  border-left: 3.5px solid #f59e0b !important;
 }
 #app#app#app.tema-gelap .isbat.peringatan {
-  background: rgba(220, 38, 38, 0.22) !important;
+  background: rgba(220, 38, 38, 0.20) !important;
   color: #fecaca !important;
-  border-color: rgba(248, 113, 113, 0.42) !important;
-  border-left-color: #ef4444 !important;
+  border: 1px solid rgba(248, 113, 113, 0.40) !important;
+  border-left: 3.5px solid #ef4444 !important;
 }
 #app#app#app.tema-gelap .grid-kal .tg.libur {
   background: rgba(220, 38, 38, 0.24) !important;
@@ -1023,26 +1538,32 @@
   box-shadow: inset 0 0 0 2px #38bdf8 !important;
 }
 
-/* Tombol, Tab, Input & Grid Aplikasi HP di Tema Gelap */
+/* Tombol, Tab, Filter & Input Form di Seluruh Layar Tema Gelap */
 #app#app#app.tema-gelap .chip-tombol:not(.pilih):not(.aktif-on):not(.bahaya-kecil):not([style*="background"]),
 #app#app#app.tema-gelap .lembar-isi .chip-tombol:not(.pilih):not(.aktif-on):not(.bahaya-kecil):not([style*="background"]),
+#app#app#app.tema-gelap .kota-filter .chip-tombol:not(.pilih),
 #app#app#app.tema-gelap .tombol-lain:not([style*="background"]),
 #app#app#app.tema-gelap .po-chip:not(.on),
 #app#app#app.tema-gelap .po-btn {
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: #f8fafc !important;
+  background: rgba(30, 41, 59, 0.85) !important;
+  color: #f1f5f9 !important;
   border: 1px solid rgba(148, 163, 184, 0.26) !important;
 }
 #app#app#app.tema-gelap .chip-tombol.bahaya-kecil:not([style*="background"]) {
-  background: rgba(220, 38, 38, 0.26) !important;
+  background: rgba(220, 38, 38, 0.24) !important;
   color: #fecaca !important;
-  border: 1px solid rgba(248, 113, 113, 0.44) !important;
+  border: 1px solid rgba(248, 113, 113, 0.42) !important;
 }
 #app#app#app.tema-gelap .seg-tab,
-#app#app#app.tema-gelap .cat-strip,
+#app#app#app.tema-gelap .cat-strip {
+  background: rgba(11, 18, 33, 0.86) !important;
+  border: 1px solid rgba(125, 211, 252, 0.16) !important;
+  padding: 4px !important;
+  border-radius: 13px !important;
+}
 #app#app#app.tema-gelap .opsi-chip {
-  background: rgba(15, 23, 42, 0.85) !important;
-  border: 1px solid rgba(148, 163, 184, 0.20) !important;
+  background: transparent !important;
+  border: 0 !important;
 }
 #app#app#app.tema-gelap .seg-tab > button:not(.pilih):not(.aktif),
 #app#app#app.tema-gelap .cat-strip > button:not(.pilih) {
@@ -1052,78 +1573,71 @@
 #app#app#app.tema-gelap .seg-tab > button.pilih,
 #app#app#app.tema-gelap .seg-tab > button.aktif,
 #app#app#app.tema-gelap .cat-strip > button.pilih,
+#app#app#app.tema-gelap .kota-filter .chip-tombol.pilih,
 #app#app#app.tema-gelap .chip-tombol.pilih:not([style*="background"]),
 #app#app#app.tema-gelap .lembar-isi .chip-tombol.pilih:not([style*="background"]),
 #app#app#app.tema-gelap .chip-tombol.aktif-on:not([style*="background"]),
 #app#app#app.tema-gelap .po-chip.on,
-#app#app#app.tema-gelap .aksi:not([style*="background"]) {
+#app#app#app.tema-gelap .aksi:not(.bayar-opsi):not([style*="background"]) {
   background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
   color: #ffffff !important;
-  border: 0 !important;
-  box-shadow: 0 6px 16px -6px rgba(14, 165, 233, 0.65) !important;
+  border: 1px solid rgba(186, 230, 253, 0.28) !important;
+  box-shadow: 0 6px 16px -6px rgba(14, 165, 233, 0.62) !important;
 }
 #app#app#app.tema-gelap .input-teks,
-#app#app#app.tema-gelap .lembar-isi input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-#app#app#app.tema-gelap .lembar-isi select,
-#app#app#app.tema-gelap .lembar-isi textarea {
-  background: #0f172a !important;
-  border: 1px solid rgba(148, 163, 184, 0.34) !important;
+#app#app#app.tema-gelap input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+#app#app#app.tema-gelap select,
+#app#app#app.tema-gelap select option,
+#app#app#app.tema-gelap textarea {
+  background: #0b1324 !important;
+  border: 1px solid rgba(125, 211, 252, 0.28) !important;
   color: #f8fafc !important;
 }
 #app#app#app.tema-gelap .input-teks::placeholder,
-#app#app#app.tema-gelap .lembar-isi input::placeholder,
-#app#app#app.tema-gelap .lembar-isi textarea::placeholder {
+#app#app#app.tema-gelap input::placeholder,
+#app#app#app.tema-gelap textarea::placeholder {
   color: #94a3b8 !important;
 }
 #app#app#app.tema-gelap .input-teks:focus,
-#app#app#app.tema-gelap .lembar-isi input:focus,
-#app#app#app.tema-gelap .lembar-isi select:focus,
-#app#app#app.tema-gelap .lembar-isi textarea:focus {
+#app#app#app.tema-gelap input:focus,
+#app#app#app.tema-gelap select:focus,
+#app#app#app.tema-gelap textarea:focus {
   border-color: #38bdf8 !important;
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24) !important;
+  outline: none !important;
 }
-#app#app#app.tema-gelap .hp-app b,
-#app#app#app.tema-gelap .hp-app span {
-  color: #f8fafc !important;
-}
-#app#app#app.tema-gelap .hp-app i {
-  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.32) !important;
-}
-#app#app#app.tema-gelap .saldo-besar:not([style*="background"]) {
-  background: linear-gradient(135deg, #0284c7, #0f766e) !important;
-  box-shadow: 0 12px 28px -10px rgba(14, 165, 233, 0.55) !important;
-}
-#app#app#app.tema-gelap .saldo-besar b,
-#app#app#app.tema-gelap .saldo-besar small { color: #ffffff !important; }
 #app#app#app.tema-gelap .meteran {
-  background: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* Sapu bersih SEMUA latar inline putih/pastel di dalam lembar (kecuali swatch warna!) */
-#app#app#app.tema-gelap .lembar-isi [style*="background:#fff"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background: #fff"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#ffffff"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#f8fafc"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#f1f5f9"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#f2f2f7"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#f0fdf4"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#eff6ff"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#ecfeff"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#fdf2f8"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#fef2f2"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#fff7ed"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#fffbeb"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#fef3c7"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:#fff1f2"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.7"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.8"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.9"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fdf2f8"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fef2f2"]:not(.swatch),
-#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fffbeb"]:not(.swatch) {
-  background: #1e293b !important;
+/* Sapu bersih SEMUA latar inline putih/pastel di seluruh app (kecuali swatch, canvas & ikon aplikasi!) */
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fff"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background: #fff"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#ffffff"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#f8fafc"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#f1f5f9"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#f2f2f7"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#f0fdf4"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#eff6ff"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#ecfeff"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fdf2f8"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fef2f2"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fff7ed"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fffbeb"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fef3c7"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:#fff1f2"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.7"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.8"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="background:rgba(255,255,255,.9"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fdf2f8"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fef2f2"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .lembar-isi [style*="linear-gradient(135deg,#fffbeb"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .kartu-form [style*="background:#fff"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .kartu-form [style*="background:#f8fafc"]:not(.swatch):not(canvas),
+#app#app#app.tema-gelap .kartu-form [style*="background:rgba(255,255,255"]:not(.swatch):not(canvas) {
+  background: rgba(27, 39, 61, 0.86) !important;
   color: #f8fafc !important;
-  border-color: rgba(148, 163, 184, 0.24) !important;
+  border-color: rgba(125, 211, 252, 0.24) !important;
 }
 
 /* Terangkan SEMUA warna teks inline gelap agar kontras 100% terbaca di latar gelap! */
@@ -1135,7 +1649,10 @@
 #app#app#app.tema-gelap .lembar-isi [style*="color:#334155"],
 #app#app#app.tema-gelap .lembar-isi [style*="color:#3f3f46"],
 #app#app#app.tema-gelap .lembar-isi [style*="color:#1d2b33"],
-#app#app#app.tema-gelap .lembar-isi [style*="color:#16323a"] {
+#app#app#app.tema-gelap .lembar-isi [style*="color:#16323a"],
+#app#app#app.tema-gelap .kartu-form [style*="color:#0f172a"],
+#app#app#app.tema-gelap .kartu-form [style*="color:#1e293b"],
+#app#app#app.tema-gelap .kartu-form [style*="color:#334155"] {
   color: #f8fafc !important;
 }
 #app#app#app.tema-gelap .lembar-isi [style*="color:#475569"],
@@ -1143,7 +1660,9 @@
 #app#app#app.tema-gelap .lembar-isi [style*="color:#64748b"],
 #app#app#app.tema-gelap .lembar-isi [style*="color:#52636d"],
 #app#app#app.tema-gelap .lembar-isi [style*="color:#5a7079"],
-#app#app#app.tema-gelap .lembar-isi [style*="color:#4b646d"] {
+#app#app#app.tema-gelap .lembar-isi [style*="color:#4b646d"],
+#app#app#app.tema-gelap .kartu-form [style*="color:#475569"],
+#app#app#app.tema-gelap .kartu-form [style*="color:#64748b"] {
   color: #cbd5e1 !important;
 }
 #app#app#app.tema-gelap .lembar-isi [style*="color:#1e3a8a"],
@@ -1189,16 +1708,70 @@
   color: #d8b4fe !important;
 }
 #app#app#app.tema-gelap .bahaya {
-  background: rgba(220, 38, 38, 0.26) !important;
+  background: rgba(220, 38, 38, 0.24) !important;
   color: #fecaca !important;
-  border: 1px solid rgba(248, 113, 113, 0.45) !important;
+  border: 1px solid rgba(248, 113, 113, 0.44) !important;
 }
-/* 4. Perhalus juga Tema Terang Modern (#app.tema-terang) agar ikut segar & rapi */
-#app#app.tema-terang .lembar-isi {
-  border-radius: 24px !important;
+
+/* --- C. TEMA TERANG HUD GLASS MODERN (#app#app#app.tema-terang) --- */
+#app#app#app.tema-terang .lembar,
+#app#app#app.tema-terang .popup-pilihan {
+  background: rgba(15, 23, 42, 0.46) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
+  backdrop-filter: blur(8px) saturate(140%) !important;
 }
-#app#app.tema-terang .kartu-item,
-#app#app.tema-terang .stat-box,
-#app#app.tema-terang .atur-baris {
-  border-radius: 16px !important;
+#app#app#app.tema-terang .lembar-isi,
+#app#app#app.tema-terang .kartu-form,
+#app#app#app.tema-terang .racik,
+#app#app#app.tema-terang .popup-pilihan .pp-panel,
+#app#app#app.tema-terang .kota-pop-panel {
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.96) 0%, rgba(241, 245, 249, 0.98) 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(14, 116, 144, 0.16) !important;
+  box-shadow: 0 26px 64px -20px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  border-radius: 22px !important;
+  color: #0f172a !important;
 }
+#app#app#app.tema-terang .lembar-isi > .kepala-lembar:first-child,
+#app#app#app.tema-terang .lembar-isi > .pegangan + .kepala-lembar {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 6px 16px -12px rgba(15, 23, 42, 0.20) !important;
+}
+#app#app#app.tema-terang .hp-app {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.22) !important;
+}
+#app#app#app.tema-terang .hp-app:hover {
+  background: #f0f9ff !important;
+  border-color: rgba(2, 132, 199, 0.35) !important;
+}
+#app#app#app.tema-terang .subjudul,
+#app#app#app.tema-terang .lembar-isi .subjudul,
+#app#app#app.tema-terang .subapk-grup {
+  color: #0369a1 !important;
+  border-left: 3px solid #0284c7 !important;
+}
+#app#app#app.tema-terang .kartu-hero:not([style*="background"]),
+#app#app#app.tema-terang .saldo-besar:not([style*="background"]) {
+  background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+}
+#app#app#app.tema-terang .subapk-banner:not([style*="background"]) {
+  background: linear-gradient(135deg, #0284c7, #0d9488) !important;
+}
+#app#app#app.tema-terang .bayar-grid-2 .bayar-opsi {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.18) !important;
+}
+#app#app#app.tema-terang .bayar-grid-2 .bayar-opsi small {
+  color: #0369a1 !important;
+}
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-tunai { border-left: 3.5px solid #10b981 !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-ewallet { border-left: 3.5px solid #06b6d4 !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-bank { border-left: 3.5px solid #38bdf8 !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-kk { border-left: 3.5px solid #818cf8 !important; }
+#app#app#app .bayar-grid-2 .bayar-opsi.bayar-pl { border-left: 3.5px solid #c084fc !important; }

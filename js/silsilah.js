@@ -224,6 +224,17 @@
     if (typeof sl.mertua.kekayaan !== 'number') sl.mertua.kekayaan = KEKAYAAN_MERTUA_DEFAULT;
     if (typeof sl.ortuPemain.utang !== 'number') sl.ortuPemain.utang = 0;
     if (typeof sl.mertua.utang !== 'number') sl.mertua.utang = 0;
+    /* P666: Sinkronisasi status hidup & usia orang tua dengan S.eko.ortu agar tidak split-brain */
+    if (S.eko && S.eko.ortu) {
+      if (S.eko.ortu.ayah) {
+        if (S.eko.ortu.ayah.hidup === false) sl.ortuPemain.ayah.hidup = false;
+        if (S.eko.ortu.ayah.usia > (sl.ortuPemain.ayah.usia || 0)) sl.ortuPemain.ayah.usia = S.eko.ortu.ayah.usia;
+      }
+      if (S.eko.ortu.ibu) {
+        if (S.eko.ortu.ibu.hidup === false) sl.ortuPemain.ibu.hidup = false;
+        if (S.eko.ortu.ibu.usia > (sl.ortuPemain.ibu.usia || 0)) sl.ortuPemain.ibu.usia = S.eko.ortu.ibu.usia;
+      }
+    }
     sl.kerabat.forEach(function (kr) {
       if (!kr) return;
       if (typeof kr.kekayaan !== 'number') kr.kekayaan = taksirKekayaan(kr.pekerjaan, kr.domisili, kr.peran);
@@ -312,7 +323,8 @@
     var KAL = g.KK_KAL, n = S.hari || 0, t = KAL.tgl(n);
     var ags = semuaAgamaKeluarga(S);
     var sl = siapkan(S);
-    var adaTionghoa = (S.profil && S.profil.etnis === 'Tionghoa') || (sl && (sl.ortuPemain.etnis === 'Tionghoa' || sl.mertua.etnis === 'Tionghoa'));
+    var isTionghoa = function (et) { return /tionghoa/i.test(String(et || '')); };
+    var adaTionghoa = (S.profil && isTionghoa(S.profil.etnis)) || (sl && (isTionghoa(sl.ortuPemain.etnis) || isTionghoa(sl.mertua.etnis)));
     var ev = KAL.eventVisual ? KAL.eventVisual(n, S.menit || 600) : {};
 
     /* 1. Idulfitri / Mudik Lebaran (H-7 s/d H+7) */
@@ -330,7 +342,7 @@
       return { kode: 'iduladha_' + t.y, nama: 'Iduladha ' + t.y, ikon: '🕌', tradisi: 'Kurban & Makan Bersama Keluarga', hTeks: 'Hari Raya', bonusHubungan: 16 };
     }
     /* 3. Natal (20 Des – 28 Des) */
-    if ((ags.Kristen || ags.Katolik) && t.m === 12 && t.d >= 20 && t.d <= 28) {
+    if ((ags.Kristen || ags['Kristen Protestan'] || ags['Kristen Ortodoks'] || ags.Katolik) && t.m === 12 && t.d >= 20 && t.d <= 28) {
       var selN = 25 - t.d;
       return {
         kode: 'natal_' + t.y, nama: 'Hari Raya Natal ' + t.y, ikon: '🎄', tradisi: 'Mudik Natal, Tukar Kado & Makan Malam',
@@ -357,8 +369,21 @@
     return null;
   }
 
+  function punyaMertuaAktif(S) {
+    var pasList = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S) : [];
+    return pasList.length > 0 || !!(S && S.profil && S.profil.pernahMenikah);
+  }
+  function pasanganSiapMudik(S, asal) {
+    var daf = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S) : [];
+    return daf.filter(function (p) {
+      if (!p || p.phLuar || p.sakit || (p.ldr && p.ldr.aktif)) return false;
+      var kP = (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, p) : (p.kabId || S.kota);
+      return kP === asal || (g.KK_DIRI && g.KK_DIRI.apakahPasanganSedangIkut && g.KK_DIRI.apakahPasanganSedangIkut(S, p));
+    })[0] || null;
+  }
   function kontakKerabat(S, target, aksi, nominalRp) {
     var sl = siapkan(S); if (!sl) return 'Data belum siap.';
+    if (target === 'mertua' && !punyaMertuaAktif(S)) return 'Kamu belum menikah / belum memiliki mertua.';
     var obj = null, lbl = '';
     if (target === 'ortu') { obj = sl.ortuPemain; lbl = sl.ortuPemain.ayah.nama + ' & ' + sl.ortuPemain.ibu.nama; }
     else if (target === 'mertua') { obj = sl.mertua; lbl = sl.mertua.ayah.nama + ' & ' + sl.mertua.ibu.nama; }
@@ -367,6 +392,9 @@
       if (obj) lbl = obj.nama + ' (' + labelPeran(obj.peran) + ')';
     }
     if (!obj) return 'Anggota silsilah tidak ditemukan.';
+    if ((target === 'ortu' || target === 'mertua') && obj.ayah && obj.ibu && obj.ayah.hidup === false && obj.ibu.hidup === false) {
+      return '🕊️ Kedua orang tua sudah berpulang. Doakan mereka dari rumah.';
+    }
     if (aksi === 'telepon') {
       obj.hubungan = Math.min(100, (obj.hubungan || 70) + 6);
       obj.terakhirKontak = S.hari || 0;
@@ -411,7 +439,7 @@
       var jl = g.KK_RUTE.jalur(asal, tuj);
       km = (jl && jl.km) ? jl.km : 420;
     }
-    var pas = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S)[0] : null;
+    var pas = pasanganSiapMudik(S, asal);
     var jmlOrang = 1 + (pas ? 1 : 0);
     var biayaJalan = sekota ? 35000 : Math.round(Math.min(6500000, Math.max(120000, km * 850 * jmlOrang)) / 10000) * 10000;
     var menitJalan = sekota ? 45 : Math.min(360, Math.max(75, Math.round(km * 0.45)));
@@ -425,9 +453,22 @@
 
   function jalankanMudik(S, target, olehOlehRp) {
     var sl = siapkan(S); if (!sl) return 'Data belum siap.';
+    if (target === 'mertua' && !punyaMertuaAktif(S)) return 'Kamu belum menikah / belum memiliki mertua.';
+    if ((S.travel && S.travel.trip) || (S.kapalExpress && S.kapalExpress.trip) || S.transit) {
+      return '⏳ Selesaikan perjalanan yang sedang berlangsung dulu sebelum mudik / berkunjung.';
+    }
     var est = estimasiMudik(S, target);
     if (!est) return 'Tujuan mudik/kunjungan tidak ditemukan.';
     var obj = target === 'ortu' ? sl.ortuPemain : target === 'mertua' ? sl.mertua : sl.kerabat.filter(function (k) { return k && k.id === target; })[0];
+    if ((target === 'ortu' || target === 'mertua') && obj && obj.ayah && obj.ibu && obj.ayah.hidup === false && obj.ibu.hidup === false) {
+      return '🕊️ Kedua orang tua sudah berpulang.';
+    }
+    var asalM = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : (S.kota || 'jakarta');
+    var negAsalM = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(asalM) : 'id';
+    var negTujM = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(est.domisili) : 'id';
+    if (negAsalM !== negTujM && g.KK_LN && g.KK_LN.punyaPaspor && !g.KK_LN.punyaPaspor(S)) {
+      return '🛂 Perjalanan lintas negara ke ' + est.domisiliNama + ' memerlukan paspor yang aktif!';
+    }
     var oleh = Math.max(0, Math.round(+olehOlehRp || 0));
     var totalBiaya = est.biayaJalan + oleh;
     if (totalBiaya > 0) {
@@ -452,7 +493,7 @@
         if (cocok) kr.hubungan = Math.min(100, (kr.hubungan || 70) + 12);
       });
     }
-    var pas = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S)[0] : null;
+    var pas = pasanganSiapMudik(S, asalM);
     if (pas) { pas.bahagia = Math.min(100, (pas.bahagia || 75) + (raya ? 16 : 10)); pas.perasaan = Math.min(100, (pas.perasaan || 75) + 10); }
     if (S.diri) {
       S.diri.kenyang = 100; S.diri.minum = 100;
@@ -493,9 +534,11 @@
   }
 
   function batasPinjam(S, target) {
+    if (target === 'mertua' && !punyaMertuaAktif(S)) return 0;
     var t = cariTarget(S, target);
     if (!t || !t.obj) return 0;
     var obj = t.obj;
+    if ((target === 'ortu' || target === 'mertua') && obj.ayah && obj.ibu && obj.ayah.hidup === false && obj.ibu.hidup === false) return 0;
     var kaya = Math.max(0, Number(obj.kekayaan) || 0);
     var hub = obj.hubungan == null ? 70 : obj.hubungan;
     var rasio = hub >= 85 ? 0.35 : hub >= 70 ? 0.25 : hub >= 50 ? 0.15 : 0.05;
@@ -504,9 +547,13 @@
   }
 
   function pinjamUang(S, target, nominalRp) {
+    if (target === 'mertua' && !punyaMertuaAktif(S)) return 'Kamu belum menikah / belum memiliki mertua.';
     var t = cariTarget(S, target);
     if (!t || !t.obj) return 'Anggota keluarga tidak ditemukan.';
     var obj = t.obj;
+    if ((target === 'ortu' || target === 'mertua') && obj.ayah && obj.ibu && obj.ayah.hidup === false && obj.ibu.hidup === false) {
+      return '🕊️ Kedua orang tua sudah berpulang.';
+    }
     var nom = Math.round(+nominalRp || 0);
     if (nom < 50000) return 'Minimal pinjam Rp50.000.';
     var maks = batasPinjam(S, target);

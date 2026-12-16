@@ -143,6 +143,7 @@
       if (!o || typeof o !== 'object') return { ok: false, pesan: 'Format save tidak valid.' };
       var aktifData = null, jmlSlot = 0;
       if (o.jenis === 'the-driver-save') {
+        var slotPayload = [];
         if (o.slot && typeof o.slot === 'object') {
           var terbaruWaktu = -1, terbaruData = null;
           for (var i = 1; i <= MAKS_SLOT; i++) {
@@ -150,19 +151,24 @@
             if (sl && sl.data && typeof sl.data === 'object') {
               jalankanMigrasi(sl.data);
               var paketSlot = { meta: sl.meta || buatMeta(sl.data), data: sl.data };
-              localStorage.setItem(kunciSlot(i), JSON.stringify(paketSlot));
-              jmlSlot++;
+              slotPayload.push({ i: i, str: JSON.stringify(paketSlot) });
               var w = (paketSlot.meta && paketSlot.meta.waktu) || 0;
               if (w >= terbaruWaktu) { terbaruWaktu = w; terbaruData = sl.data; }
             }
           }
           if (!o.aktif && terbaruData) o.aktif = terbaruData;
         }
+        var aktifStr = null;
         if (o.aktif && typeof o.aktif === 'object') {
           aktifData = jalankanMigrasi(o.aktif);
-          localStorage.setItem(KUNCI, JSON.stringify(aktifData));
+          aktifStr = JSON.stringify(aktifData);
         }
-        if (!aktifData && jmlSlot === 0) return { ok: false, pesan: 'File backup tidak berisi data game.' };
+        if (!aktifData && slotPayload.length === 0) return { ok: false, pesan: 'File backup tidak berisi data game.' };
+        if (aktifStr) localStorage.setItem(KUNCI, aktifStr);
+        for (var si = 0; si < slotPayload.length; si++) {
+          localStorage.setItem(kunciSlot(slotPayload[si].i), slotPayload[si].str);
+          jmlSlot++;
+        }
         return { ok: true, data: aktifData, jmlSlot: jmlSlot };
       }
       if (typeof o.hari === 'number' && (o.namaPemain || o.uang || o.bank)) {
@@ -172,6 +178,9 @@
       }
       return { ok: false, pesan: 'Bukan file atau kode save The Driver.' };
     } catch (e) {
+      if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+        return { ok: false, pesan: 'Penyimpanan browser penuh (QuotaExceededError). Hapus beberapa slot lama dulu.' };
+      }
       return { ok: false, pesan: 'Kode atau file save rusak / tidak valid.' };
     }
   }

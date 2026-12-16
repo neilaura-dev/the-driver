@@ -1274,7 +1274,7 @@
   function cepatBerhenti(S) {
     var w = minggu(S), m = mnt(S); if (!w || !w.lok) return true;
     if (w.lok.jenis === 'inap') return m >= 21 * 60 || m < 4 * 60;
-    if (w.lok.jenis === 'sa') { var st = stopIni(S); return !st || st.status !== 'belum' || m >= SA_BUKA || m >= SA_TUTUP; }
+    if (w.lok.jenis === 'sa') { var st = stopIni(S); return !st || st.status !== 'belum' || (SA_BUKA > 0 && m >= SA_BUKA) || m >= SA_TUTUP; }
     return m >= 7 * 60 && m < 12 * 60;
   }
   /* ---------- kunci kegiatan lain ---------- */

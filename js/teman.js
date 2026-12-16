@@ -967,9 +967,9 @@
   }
   function sewaRumahKeluarga(S, targetId) {
     if (!S) return 'Data tidak valid.';
-    var klIk = (S && Array.isArray(S.keluarga)) ? S.keluarga.filter(function (k) { return k && (k.id === targetId || k.temanId === targetId); })[0] : null;
-    if (S.kapalExpress.trip) {
-      return '🌊 Kapal sedang berlayar di tengah laut! Tunggu kapal sandar di pelabuhan sebelum menaikkan atau menurunkan penumpang.';
+    var kl = (S && Array.isArray(S.keluarga)) ? S.keluarga.filter(function (k) { return k && (k.id === targetId || k.temanId === targetId); })[0] : null;
+    if (S.kapalExpress && S.kapalExpress.trip) {
+      return '🌊 Kapal sedang berlayar di tengah laut! Tunggu kapal sandar di pelabuhan sebelum menyewa rumah di kota pelabuhan.';
     }
     if (!kl) return 'Penghuni tidak ditemukan.';
     var kotaSkrg = kotaPemainAktif(S) || S.kota || 'pontianak';
@@ -994,6 +994,7 @@
       return '🌊 Kapal sedang berlayar di tengah laut! Tunggu kapal sandar di pelabuhan sebelum menaikkan atau menurunkan penumpang.';
     }
     var kl = klIk;
+    if (!kl) return 'Penghuni tidak ditemukan.';
     var x = kl.temanId ? cari(S, kl.temanId) : null;
     var kotaSkrg = kotaPemainAktif(S) || S.kota || 'pontianak';
     var nmKota = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaSkrg) : kotaSkrg;
@@ -1145,18 +1146,26 @@
           }
         }
       }
-      /* P266: Kedatangan teman/pasangan dari luar kota/provinsi/pulau */
+      /* P266 + P666: Kedatangan teman/pasangan dari luar kota/provinsi/pulau (hanya bila pemain tidak di luar negeri & di kota tujuan) */
       if (x.perjalananTemu && nBaru >= x.perjalananTemu.tibaHari) {
         var pj = x.perjalananTemu;
         x.perjalananTemu = null;
-        S.tamuRumah = {
-          id: x.id, npcId: x.npcId || null, nama: x.nama, gender: x.gender, peran: x.peran,
-          usia: u, hari: nBaru, sampaiJam: (S.menit % 1440) + 240, tampilan: x.tampilan || null,
-          lintasKota: true, dariKota: pj.dariNama || pj.dariKota
-        };
+        var kotaPemTiba = kotaPemainAktif(S);
+        var diLnTiba = !!sedangDiLuarNegeri(S);
+        if (!diLnTiba && (!pj.keKota || kotaPemTiba === pj.keKota)) {
+          S.tamuRumah = {
+            id: x.id, npcId: x.npcId || null, nama: x.nama, gender: x.gender, peran: x.peran,
+            usia: u, hari: nBaru, sampaiJam: (S.menit % 1440) + 240,
+            sampaiTotal: nBaru * 1440 + (S.menit % 1440) + 240,
+            tampilan: x.tampilan || null,
+            lintasKota: true, dariKota: pj.dariNama || pj.dariKota
+          };
+          kabar.unshift('🧳 ' + x.nama + ' akhirnya tiba di kotamu dari ' + (pj.dariNama || pj.dariKota) + ' naik ' + (pj.modaLabel || pj.moda) + '! Tap karakternya di rumah untuk ketemu.');
+        } else {
+          kabar.push('🧳 ' + x.nama + ' sempat tiba dari ' + (pj.dariNama || pj.dariKota) + ', namun kamu sedang berada di luar kota/negeri sehingga ia menginap dulu di penginapan.');
+        }
         x.hubungan = Math.min(100, (x.hubungan || 0) + 6);
         if (x.gender !== ((S.profil && S.profil.gender) || 'cowok')) x.perasaan = Math.min(100, (x.perasaan || 0) + 5);
-        kabar.unshift('🧳 ' + x.nama + ' akhirnya tiba di kotamu dari ' + (pj.dariNama || pj.dariKota) + ' naik ' + (pj.modaLabel || pj.moda) + '! Tap karakternya di rumah untuk ketemu.');
       }
       /* P87 (Ide #7): Cek ulang tahun teman */
       var tlT = String(x.tglLahir || '').split('-');
@@ -1381,6 +1390,7 @@
           /* peluang menikah bagi pasangan pacaran dewasa (usia >= 22) + kirim Undangan Pernikahan ke pemain! */
           if (!x.menikah && u >= 22 && uP >= 22 && Math.random() < 0.025) {
             x.menikah = true; p.menikah = true;
+            x.menikahDenganId = p.id; p.menikahDenganId = x.id;
             x.nikahHari = nBaru; p.nikahHari = nBaru;
             S.undanganNikahTeman = {
               id: x.id,
@@ -1567,7 +1577,7 @@
       var ikutJalan = !!(g.KK_DIRI && g.KK_DIRI.apakahPasanganSedangIkut && g.KK_DIRI.apakahPasanganSedangIkut(S, p));
       var bersamaSkrg = !!(g.KK_DIRI && g.KK_DIRI.apakahPasanganBersamaPemain && g.KK_DIRI.apakahPasanganBersamaPemain(S, p));
       if (ikutJalan) { p.keluar = null; p.tamu = null; return; }
-      if (bersamaSkrg || p.keluar || p.tamu || p.sakit || p.lokasi === 'kedai') return;
+      if (p.phLuar || bersamaSkrg || p.keluar || p.tamu || p.sakit || p.lokasi === 'kedai') return;
       var bahagia = hubunganKl(p), tolak = p.tolak || 0;
       /* bekerja kalau diizinkan */
       if (p.kerja && dow >= 1 && dow <= 5 && h === 8) { p.keluar = { alasan: 'kerja', sampai: jamNo + 8, anak: [] }; return; }
@@ -1597,7 +1607,7 @@
           } else {
             lawan = buatNamaOrangBaru(S, p.gender);
           }
-          var rumah = !dirumah && Math.random() < 0.42;
+          var rumah = !dirumah && !ldrAktif && Math.random() < 0.42;
           var tempatLuar = acak(['hotel', 'apartemen', 'vila']);
           var durasi = 2 + Math.floor(Math.random() * 2);
           var info = { dengan: lawan, tempat: rumah ? 'rumah' : tempatLuar, hari: S.hari, jam: S.menit % 1440 };
@@ -1616,7 +1626,11 @@
       /* keluar biasa */
       if (bahagia < 40 && h >= 10 && h <= 21 && Math.random() < 0.12) { p.keluar = { alasan: 'jalan', sampai: jamNo + 2 + Math.floor(Math.random() * 2), anak: [] }; return; }
       if (bahagia >= 60 && ((h >= 13 && h <= 16) || (h >= 19 && h <= 21)) && Math.random() < 0.05) {
-        var bawa = Math.random() < 0.5 ? anakList(S).filter(function (a) { return !a.sakit && a.lokasi !== 'kedai' && !a.keluar; }).map(function (a) { return a.id; }) : [];
+        var kotaP = (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, p) : (p.kabId || S.kota);
+        var bawa = (!ldrAktif && Math.random() < 0.5) ? anakList(S).filter(function (a) {
+          var kA = (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, a) : (a.kabId || S.kota);
+          return !a.sakit && a.lokasi !== 'kedai' && !a.keluar && kA === kotaP;
+        }).map(function (a) { return a.id; }) : [];
         p.keluar = { alasan: 'nongkrong', sampai: jamNo + 2 + Math.floor(Math.random() * 2), anak: bawa };
         anakList(S).forEach(function (a) { if (bawa.indexOf(a.id) >= 0) a.keluar = { alasan: 'ikut', sampai: p.keluar.sampai }; });
       }
@@ -2263,6 +2277,13 @@
   function hadiriNikahTeman(S, amplopRp) {
     var u = S && S.undanganNikahTeman;
     if (!u) return 'Tidak ada undangan pernikahan teman saat ini.';
+    if (sedangDiLuarNegeri(S)) return '✈️ Kamu sedang di luar negeri, tidak bisa langsung menyetir ke resepsi pernikahan di Indonesia.';
+    if ((S.travel && S.travel.trip) || (S.kapalExpress && S.kapalExpress.trip) || S.transit) return '⏳ Selesaikan perjalanan yang sedang berlangsung dulu sebelum menghadiri resepsi.';
+    var xCek = cari(S, u.id);
+    if (xCek) {
+      var jrkN = infoJarakTeman(S, xCek);
+      if (jrkN && !jrkN.samaKota) return '📍 Resepsi ' + u.nama + ' berada di ' + jrkN.namaNpc + ', sedangkan kamu di ' + jrkN.namaPem + '. Pergi ke ' + jrkN.namaNpc + ' dulu.';
+    }
     var amp = Math.max(50000, Math.round(+amplopRp || 150000));
     var by = g.KK_UANG.bayarPilihan(S, amp, 'Amplop Kondangan ' + u.nama + ' & ' + u.pasanganNama, S._metodeBayar || 'dompet');
     if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, amp, 'Amplop Kondangan ' + u.nama + ' & ' + u.pasanganNama, 'bank');
@@ -2388,11 +2409,13 @@
     var ps = null;
     if (ajakIstri) {
       if (!semuaPasSahK.length) return 'Kamu belum punya pasangan sah untuk diajak berkunjung.';
-      ps = semuaPasSahK.filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] || null;
+      ps = semuaPasSahK.filter(function (p) { return !p.phLuar && !(p.ldr && p.ldr.aktif) && !p.sakit && !sedangKeluar(p, S); })[0] || null;
       if (!ps) {
         var psK0 = semuaPasSahK[0];
+        if (psK0.phLuar) return '✈️ Pasanganmu (' + psK0.nama + ') sedang kontrak di ' + (psK0.phLuar.negaraNama || 'luar negeri') + ', tidak bisa ikut berkunjung sekarang.';
         if (psK0.ldr && psK0.ldr.aktif) return '📍 Pasanganmu (' + psK0.nama + ') sedang LDR di ' + (psK0.ldr.kotaNama || 'kota lain') + ', tidak bisa ikut berkunjung sekarang.';
         if (psK0.sakit) return '🤒 Pasanganmu (' + psK0.nama + ') sedang sakit, tidak bisa ikut berkunjung sekarang.';
+        if (sedangKeluar(psK0, S)) return '⏳ Pasanganmu (' + psK0.nama + ') sedang keluar (' + alasanTeks(psK0) + '), tunggu pulang dulu.';
       }
       if (g.KK_DIRI && g.KK_DIRI.kabDi && g.KK_DIRI.kotaKeluarga) {
         var kotaPemK = g.KK_DIRI.kabDi(S), kotaPsK = g.KK_DIRI.kotaKeluarga(S, ps);
@@ -2440,7 +2463,7 @@
     var semuaPasSah = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S) : [];
     var kotaPemTp = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
     var ps = semuaPasSah.filter(function (p) {
-      if ((p.ldr && p.ldr.aktif) || p.sakit) return false;
+      if (p.phLuar || (p.ldr && p.ldr.aktif) || p.sakit || sedangKeluar(p, S)) return false;
       if (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) return g.KK_DIRI.kotaKeluarga(S, p) === kotaPemTp;
       return true;
     })[0] || null;

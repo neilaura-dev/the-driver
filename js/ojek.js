@@ -316,9 +316,12 @@
     if (S.hp && (S.hp.baterai || 0) <= 0 && !(S.hp.pbPasang && g.KK_DIRI && g.KK_DIRI.pbRingkasan && g.KK_DIRI.pbRingkasan(S).adaDaya)) {
       return 'Baterai HP habis (0%)! Cas HP atau sambungkan Power Bank dulu sebelum mulai online.';
     }
+    var kotaFisikOj = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : (lokasiSekarang(S).kabId || S.kota);
+    var nmKotaOj = function (k) { return (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(k) : k; };
     if (mode === 'pikap') {
       var cp = S.mobil;
       if (!cp || !(g.KK_MOBIL && g.KK_MOBIL.pikap && g.KK_MOBIL.pikap(S))) return 'Belum punya mobil pikap aktif untuk Mode Pick Up.';
+      if (cp.kotaLokasi && kotaFisikOj && cp.kotaLokasi !== kotaFisikOj) return '🚫 Pikapmu terparkir di ' + nmKotaOj(cp.kotaLokasi) + ', bukan di ' + nmKotaOj(kotaFisikOj) + '.';
       if (cp.mogokAir) return 'Pikap sedang mogok kena banjir (Water Hammer)! Kuras mesin dulu di Garasi.';
       if (g.KK_MOBIL && g.KK_MOBIL.disewakan && g.KK_MOBIL.disewakan(S)) return 'Pikap utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau ganti mobil di Garasi.';
       if (!['lalamove', 'deliveree'].some(function (id) { return aktifPikap(S, id); })) return 'Belum terdaftar sebagai mitra Lalamove / Deliveree Pick Up. Daftar dulu di menu Driver.';
@@ -329,6 +332,7 @@
     if (mode === 'mobil') {
       var c = S.mobil;
       if (!c) return 'Belum punya mobil untuk GoCar/GrabCar.';
+      if (c.kotaLokasi && kotaFisikOj && c.kotaLokasi !== kotaFisikOj) return '🚫 Mobilmu (' + c.nama + ') terparkir di ' + nmKotaOj(c.kotaLokasi) + ', bukan di ' + nmKotaOj(kotaFisikOj) + '.';
       if (c.mogokAir) return 'Mobil sedang mogok kena banjir (Water Hammer)! Kuras mesin dulu di Garasi.';
       if (g.KK_MOBIL && g.KK_MOBIL.disewakan && g.KK_MOBIL.disewakan(S)) return 'Mobil utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau ganti mobil utama di Garasi.';
       if (g.KK_MOBIL && g.KK_MOBIL.pikap(S)) return 'Mobil pikap tidak bisa untuk GoCar/GrabCar. Gunakan Mode Pick Up!';
@@ -339,6 +343,7 @@
     }
     var m = S.motor;
     if (!m) return 'Belum punya motor.';
+    if (m.kotaLokasi && kotaFisikOj && m.kotaLokasi !== kotaFisikOj) return '🚫 Motormu (' + m.nama + ') terparkir di ' + nmKotaOj(m.kotaLokasi) + ', bukan di ' + nmKotaOj(kotaFisikOj) + '.';
     if (m.mogokAir) return 'Motor sedang mogok kemasukan air banjir (Water Hammer)! Kuras mesin dulu di Garasi.';
     if (g.KK_MOTOR && g.KK_MOTOR.disewakan && g.KK_MOTOR.disewakan(S)) return 'Motor utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau ganti motor utama di Garasi.';
     if (!O.platform.some(function (p) { return aktif(S, p.id); })) return 'Akun driver belum aktif.';
@@ -703,9 +708,10 @@
     var isCarS = isR4(o.mode);
     var knd = isCarS ? S.mobil : S.motor;
     if (knd) {
-      if ((knd.servisKm || 0) > (isCarS ? 10000 : 4000)) skor -= 0.55;
-      if (!isCarS && (knd.oliKm || 0) > 2500) skor -= 0.4;
-      if ((knd.banKm || 0) > (isCarS ? 40000 : 15000)) skor -= 0.35;
+      var kmNowK = knd.km || 0;
+      if ((kmNowK - (knd.kmServis || 0)) > (isCarS ? 10000 : 4000)) skor -= 0.55;
+      if (!isCarS && knd.bbm !== 'listrik' && (kmNowK - (knd.kmOli || 0)) > 2500) skor -= 0.4;
+      if ((kmNowK - (knd.kmBan || 0)) > (isCarS ? 40000 : 15000)) skor -= 0.35;
       if (knd.suspensi != null && knd.suspensi < 45) skor -= 0.45;
       if (knd.modif && (knd.modif.shock || knd.modif.shockbreaker || knd.modif.suspensi)) {
         skor += 0.25;
@@ -715,8 +721,8 @@
           kabar.push('🛞 Shock upgrade menjaga kestabilan di jalan ' + (x.medan.nama || 'rusak') + ' (+Tip kenyamanan ' + rp(tipShock) + ')!');
         }
       }
-      if ((knd.kotor || 0) >= 65) skor -= 0.45;
-      else if ((knd.kotor || 0) <= 15) skor += 0.15;
+      if ((knd.kotor || 0) >= 6.5) skor -= 0.45;
+      else if ((knd.kotor || 0) <= 1.5) skor += 0.15;
     }
     if (S.diri && S.diri.stamina < 25) skor -= 0.35;
     if (S.ojek.cuciSampai && S.hari <= S.ojek.cuciSampai) skor += 0.2;

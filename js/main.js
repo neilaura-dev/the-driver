@@ -442,8 +442,8 @@
           }).join('') + '</div>';
       }
       if (isiPopK) {
-        popHtml = '<div id="kota-pop-backdrop" style="position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:60;display:flex;align-items:center;justify-content:center;padding:14px">' +
-          '<div style="background:#fff;color:#0f172a;border-radius:16px;padding:12px;width:min(540px,95vw);max-height:80vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.35)">' + isiPopK + '</div></div>';
+        popHtml = '<div id="kota-pop-backdrop" class="kota-pop-backdrop">' +
+          '<div class="kota-pop-panel">' + isiPopK + '</div></div>';
       }
     }
     if ($('kota-filter')) {
@@ -1536,7 +1536,7 @@
       ADEGAN.gambarKarakterPreview(cvFash, (S.profil && S.profil.gender) || 'cewek', tpPrevF, Date.now());
     }
   }
-  function tutupLembar() { if (typeof _stopWinHold === 'function') _stopWinHold(); _ppBuka = null; tutupPopupPilihan(); _navRiwayat = []; lembar = null; lembarKunci = ''; if (S) S._apkAktif = ''; $('lembar').hidden = true; if ($('app')) $('app').classList.remove('ada-lembar'); if (layar === 'main' && S) perbaruiAksi(); }
+  function tutupLembar() { if (typeof _stopWinHold === 'function') _stopWinHold(); _ppBuka = null; konfirmBayarTmp = null; tutupPopupPilihan(); _navRiwayat = []; lembar = null; lembarKunci = ''; if (S) S._apkAktif = ''; $('lembar').hidden = true; if ($('app')) $('app').classList.remove('ada-lembar'); if (layar === 'main' && S) perbaruiAksi(); }
   /* P77 + P78: Intersepsi Tombol Kembali / Swipe Back di HP agar mundur bertahap di dalam App-in-App tanpa keluar game! */
   function kembaliNavigasiInternal() {
     if (lembar === 'gameOver') return true;
@@ -1699,6 +1699,7 @@
   function kapan(lagi) { return lagi === 0 ? 'hari ini' : lagi === 1 ? 'besok' : lagi + ' hari lagi'; }
 
   function bukaLaporan() {
+    if (!S) return;
     var bsk = S.hari + 1, isiHari = KAL.hariIni(S.hari), isiBesok = KAL.hariIni(bsk);
     var raya = KAL.berikutnya(bsk, 4);
     var isbat = '';
@@ -1719,6 +1720,7 @@
   }
 
   function bukaKalender(y, m) {
+    if (!S) return;
     if (y == null) { var t0 = KAL.tgl(S.hari); y = t0.y; m = t0.m; kal.pilih = S.hari; }
     kal.y = y; kal.m = m;
     var awal = KAL.dn(y, m, 1), dowAwal = KAL.tgl(awal).dow, jml = KAL.tgl(KAL.dn(y, m + 1, 1) - 1).d;
@@ -1757,6 +1759,7 @@
   }
 
   function bukaLaporanSementara() {
+    if (!S) return;
     if (S.fase === 'malam') return bukaLaporan();
     bukaLembar('sementara', kepala('Jualan hari ini', 'Sampai pukul ' + jam(S.menit)) + ringkasanJualan());
   }
@@ -1852,6 +1855,7 @@
       renderTransferSaveUI());
   }
   function bukaAtur() {
+    if (!S) return;
     var k = kotaIni();
     var mOn = !SUARA || SUARA.musikOn(), eOn = !SUARA || SUARA.efekOn();
     var pr = S.profil || { gender: 'cewek', tglLahir: '2000-05-15', agama: 'Islam', etnis: 'Jawa' };
@@ -2037,7 +2041,7 @@
     }
     var allowOf = onlyfansTerbuka(S);
     var poolApps = allowOf ? APPS.slice() : APPS.filter(function (a) { return a.id !== 'onlyfans'; });
-    if (FOKUS_GOJEK_GRAB_JAWA) poolApps = poolApps.filter(function (a) { return !!APPS_FOKUS_V1[a.id]; });
+    if (FOKUS_GOJEK_GRAB_JAWA) poolApps = poolApps.filter(function (a) { return !!APPS_FOKUS_V1[a.id] || (a.id === 'onlyfans' && allowOf); });
     var urut = S.hp && S.hp.urutanApp;
     if (!urut || !urut.length) return poolApps;
     var map = {};
@@ -2080,7 +2084,7 @@
     var html;
     if (!S) return;
     S._apkAktif = app.nama || 'beranda';
-    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama] && !(app.nama === 'onlyfans' && onlyfansTerbuka(S))) {
       app.nama = 'beranda';
       toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
     }
@@ -2088,7 +2092,7 @@
       var noHp = (S.hp && S.hp.nomor) || '081256000088';
       html = kepala('Menu · ' + (S.namaPemain || 'Pemilik') + ' (' + noHp + ')', jam(S.menit) + ' · ' + namaTanggal(S.hari, true)) + pesanApp() + (function () { var nApk = susunApps().length; return '<div class="hp-grid hp-grid-4baris" id="hp-grid" style="--kolom-apk:' + Math.max(1, Math.ceil(nApk / 4)) + '">'; })() + susunApps().map(function (a) {
         var bd = a.badge ? a.badge() : '';
-        return '<button type="button" class="hp-app" data-app="' + a.id + '"><i style="background:' + a.warna() + '">' + a.ikon() + (bd ? '<span class="hp-badge">' + esc(bd) + '</span>' : '') + '</i>' + esc(a.nama()) + '</button>';
+        return '<button type="button" class="hp-app" data-app="' + a.id + '"><i style="background:' + a.warna() + '">' + a.ikon() + (bd ? '<span class="hp-badge">' + esc(bd) + '</span>' : '') + '</i><span class="hp-lbl">' + esc(a.nama()) + '</span></button>';
       }).join('') + '</div><p class="catatan">💡 Tahan & seret ikon untuk mengatur posisi APK. Ketuk APK untuk membuka menu di dalamnya.</p>';
     } else if (app.nama === 'otomotif') html = layarOtomotif();
     else if (app.nama === 'kesehatan') html = layarKesehatan();
@@ -2455,7 +2459,9 @@
         '<p class="catatan">Kartu kredit bisa dipakai belanja di Tokopedia, dealer motor & mobil (langsung lunas tanpa leasing), dan Toko Game. Limit maksimal Rp10 Miliar. Tagihan dicetak tiap tanggal 1 dan jatuh tempo tanggal 18.</p>';
       return html;
     }
-    var sisa = UANG.sisaLimitKk(S), totalTagih = (kk.tagihan || 0) + (kk.denda || 0), terpakai = totalTagih + (kk.pakai || 0);
+    var sisa = UANG.sisaLimitKk(S), totalTagih = (kk.tagihan || 0) + (kk.denda || 0);
+    var ccPokok = kk.cicilan ? Math.round(kk.cicilan.pokok * kk.cicilan.sisa / kk.cicilan.n) : 0;
+    var terpakai = totalTagih + (kk.pakai || 0) + ccPokok;
     var dibayar = kk.dibayarBulanIni || 0;
     var kurangMin = Math.max(0, (kk.minBayar || 0) - dibayar);
     html += '<div class="saldo-besar"><small>Sisa limit tersedia</small><b>' + rupiah(sisa) + '</b>' + persenBar(kk.limit ? sisa / kk.limit * 100 : 0) + '</div>' +
@@ -3961,7 +3967,17 @@
     var menit = Math.max(10, Math.round(km / (kend === 'mobil' ? 35 : 32) * 60)), bbmDipakai = 0, bbmTarget = null, ket = 'naik ojek';
     if (kend === 'mobil') { var im0 = S.mobil.isi, rm = MOBIL.jalan(S, km, 1); if (rm && rm.ok) { menit = Math.max(10, rm.menit); bbmDipakai = Math.max(0, im0 - S.mobil.isi); S.mobil.isi = im0; bbmTarget = 'mobil'; ket = 'naik ' + S.mobil.nama; } }
     else if (kend === 'motor') { var evm = S.motor.bbm === 'listrik', imt0 = evm ? S.motor.baterai : S.motor.isi, rmt = MOTOR.jalan(S, km, 1); if (rmt && rmt.ok) { menit = Math.max(10, rmt.menit); bbmDipakai = Math.max(0, imt0 - (evm ? S.motor.baterai : S.motor.isi)); if (evm) S.motor.baterai = imt0; else S.motor.isi = imt0; bbmTarget = evm ? 'motorEv' : 'motor'; ket = 'naik ' + S.motor.nama; } }
-    else { var ong = Math.round((10000 + km * 2500) * (window.KK_SEJARAH ? window.KK_SEJARAH.fh(S) : 1) / 500) * 500; if ((S.uang.dompet || 0) >= ong) S.uang.dompet -= ong; else S.bank.saldo -= ong; ket = 'naik ojek ' + rupiah(ong); }
+    else {
+      var ong = Math.round((10000 + km * 2500) * (window.KK_SEJARAH ? window.KK_SEJARAH.fh(S) : 1) / 500) * 500;
+      var byPos = UANG.bayarPilihan(S, ong, 'Ojek ke POS Distributor', 'dompet');
+      if (byPos === true) {
+        ket = 'naik ojek ' + formatUangAktif(ong);
+      } else {
+        kend = 'kaki';
+        menit = Math.min(180, Math.round(km * 12));
+        ket = 'jalan kaki';
+      }
+    }
     tutupLembar();
     if ($('kerja-btn')) $('kerja-btn').hidden = true;
     S.diri.posisi = 'kedai';
@@ -4529,7 +4545,7 @@
             (lawan && of.aktif ? '<button type="button" class="chip-tombol' + (inCollab ? ' pilih aktif-on' : ' pilih') + '" data-aksi="onlyfans:pilihKolab|ps:' + ps.id + '">' + (inCollab ? '✓ Di Daftar Collab' : '🎥 Ajak Collab') + '</button>' : '') +
             (lawan ? '<button type="button" class="chip-tombol" data-aksi="onlyfans:psAksi|' + ps.id + '|chat">💬 Rayu</button>' +
               '<button type="button" class="chip-tombol" data-aksi="onlyfans:psAksi|' + ps.id + '|hadiah">🎁 $150</button>' +
-              '<button type="button" class="chip-tombol" data-aksi="onlyfans:psAksi|' + ps.id + '|kencan">🍷 $350</button>' +
+              '<button type="button" class="chip-tombol" data-aksi="onlyfans:psAksi|' + ps.id + '|kencan">🍷 ' + (String(ps.negara || '').indexOf('Indonesia') >= 0 ? '$350' : '$650') + '</button>' +
               (rel.status !== 'pacar' ? '<button type="button" class="chip-tombol pilih" data-aksi="onlyfans:psAksi|' + ps.id + '|pacar">💖 Tembak</button>' : '') : '<small style="color:var(--tinta-pudar)">Bintang Internasional</small>') +
             '</div></div></div>';
         }).join('') + '</div>';
@@ -5402,7 +5418,7 @@
       '<small>Permintaan ojol ' + Math.round(f.ojek * 100) + '% · Usaha ' + Math.round(f.usaha * 100) + '%' + (f.masker ? ' · Masker wajib' : '') + (isol ? ' · 🔒 Isolasi sampai ' + namaTanggal(P.isolSampai) : '') + '</small>' +
       '<small>😷 Stok masker ' + (P.masker || 0) + ' pcs · 💉 Vaksin ' + (P.vaksin || []).length + ' dosis</small></div>' +
       '<div class="chip-baris" style="margin:6px 0">' +
-      '<button type="button" class="chip-tombol pilih" data-aksi="beliMasker:1">😷 Masker 50 pcs ' + rupiahPendek(REAL.hargaMasker(S)) + '</button>' +
+      '<button type="button" class="chip-tombol pilih" data-aksi="beliMaskerMedis:1">😷 Masker 50 pcs ' + rupiahPendek(REAL.hargaMasker(S)) + '</button>' +
       (iv.bisa ? '<button type="button" class="chip-tombol pilih" data-aksi="vaksinCovid:1">💉 ' + esc(iv.nama) + ' (gratis)</button>' : '<span class="ki-tag">' + esc(iv.alasan) + '</span>') + '</div>';
     return h;
   }
@@ -5440,8 +5456,10 @@
     return h;
   }
   function bayarPribadi(jml, ket) {
-    if (UANG.bayarDompet && UANG.bayarDompet(S, jml)) { S.hariIni.pribadi = (S.hariIni.pribadi || 0) + jml; return true; }
-    if (S.bank.saldo >= jml) { S.bank.saldo -= jml; S.bank.mutasi.unshift({ n: S.hari, ket: ket, jml: -jml }); S.hariIni.pribadi = (S.hariIni.pribadi || 0) + jml; return true; }
+    if (UANG.bayarPilihan(S, jml, ket || 'Pengeluaran pribadi', S._metodeBayar || 'dompet') === true) {
+      S.hariIni.pribadi = (S.hariIni.pribadi || 0) + jml;
+      return true;
+    }
     return false;
   }
   function layarTeman() {
@@ -6688,6 +6706,8 @@
     if (S.kerjaRun) return toast('Sedang bekerja di kantor sampai pukul ' + (S.kerjaRun.pulang || 17) + '.00.', 2000);
     if (S.transit) return toast('Sedang dalam perjalanan, tunggu sampai tiba dulu.', 2000);
     if (S.travel && S.travel.aktif && S.travel.trip) return toast('Selesaikan perjalanan di jalan dulu sebelum pulang atau cari hunian.', 2400);
+    var kunciDist = (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.kunciPulang) ? window.KK_DISTRIBUTOR.kunciPulang(S) : null;
+    if (kunciDist) return toast(kunciDist, 2600);
     var kAkt = kotaAktifSekarang();
     var diKotaLain = !!(kAkt && S.kota && kAkt !== S.kota);
     if (diKotaLain) {
@@ -7366,7 +7386,7 @@
         '<div class="grid-2">' +
         '<div class="kartu-item"><div><span class="ki-tag">Dokter Umum</span><b>🩺 Medical Check-Up</b><small>Deteksi dini kondisi organ & tambah +15% kesehatan</small><div class="ki-harga">Rp650rb</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="mcu:1">Periksa</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Terapi</span><b>🚭 Program Berhenti Merokok</b><small>Pulihkan paru-paru bertahap (7 hari) agar tidak sesak</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="stopRokok:1">Mulai</button></div></div>' +
-        '<div class="kartu-item"><div><span class="ki-tag">Stok ' + (rAsap.maskerN95 || 0) + ' pcs</span><b>😷 Masker N95 (Isi 5)</b><small>Lindungi paru-paru saat kabut asap / polusi berat</small><div class="ki-harga">Rp25.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliMasker:1">Beli</button></div></div></div>';
+        '<div class="kartu-item"><div><span class="ki-tag">Stok ' + (rAsap.maskerN95 || 0) + ' pcs</span><b>😷 Masker N95 (Isi 5)</b><small>Lindungi paru-paru saat kabut asap / polusi berat</small><div class="ki-harga">Rp25.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliMaskerN95:1">Beli</button></div></div></div>';
     }
 
     if (sub === 'apotek') {
@@ -8232,15 +8252,15 @@
       kepala('Konfirmasi Pembayaran', tanpaKredit ? 'Cash · Dompet Digital · Bank (Tanpa KK/PayLater)' : 'Cash · Dompet Digital · Bank · Kartu Kredit · PayLater') +
       '<div class="saldo-besar"><small>' + esc(ket) + '</small><b>' + rupiah(nom) + '</b></div>' +
       '<div class="bayar-grid-2">' +
-      '<button type="button" class="aksi kecil" data-bayar="dompet"' + (cash < nom ? ' disabled' : '') + '>💵 Cash / Tunai<small>' + rupiahPendek(cash) + '</small></button>' +
-      '<button type="button" class="aksi kecil" style="background:#0097a7;color:#fff;box-shadow:0 3px 0 #006064" data-bayar="ewallet"' + (ewal < nom ? ' disabled' : '') + '>📲 Dompet Digital<small>' + rupiahPendek(ewal) + '</small></button>' +
-      '<button type="button" class="aksi kecil" style="' + (tanpaKredit ? 'grid-column:1/-1;' : '') + 'background:var(--kontainer);color:#fff;box-shadow:0 3px 0 var(--kontainer-tua)" data-bayar="bank"' + (bank < nom ? ' disabled' : '') + '>🏦 ' + esc(nmBank) + '<small>' + rupiahPendek(bank) + '</small></button>' +
+      '<button type="button" class="aksi kecil bayar-opsi bayar-tunai" data-bayar="dompet"' + (cash < nom ? ' disabled' : '') + '>💵 Cash / Tunai<small>Saldo ' + rupiahPendek(cash) + '</small></button>' +
+      '<button type="button" class="aksi kecil bayar-opsi bayar-ewallet" data-bayar="ewallet"' + (ewal < nom ? ' disabled' : '') + '>📲 Dompet Digital<small>Saldo ' + rupiahPendek(ewal) + '</small></button>' +
+      '<button type="button" class="aksi kecil bayar-opsi bayar-bank"' + (tanpaKredit ? ' style="grid-column:1/-1"' : '') + ' data-bayar="bank"' + (bank < nom ? ' disabled' : '') + '>🏦 ' + esc(nmBank) + '<small>Saldo ' + rupiahPendek(bank) + '</small></button>' +
       (tanpaKredit ? '' :
-        '<button type="button" class="aksi kecil" style="background:#1565c0;color:#fff;box-shadow:0 3px 0 #0d47a1" data-bayar="kk"' + (!kkAktif || sisaKk < nom ? ' disabled' : '') + '>💳 Kartu Kredit<small>' + (kkAktif ? 'Limit ' + rupiahPendek(sisaKk) : 'Ajukan di Bank') + '</small></button>' +
-        '<button type="button" class="aksi kecil" style="grid-column:1/-1;background:#7b1fa2;color:#fff;box-shadow:0 3px 0 #4a148c" data-bayar="paylater:' + tnPl + '"' + (!plAktif || sisaPl < nom ? ' disabled' : '') + '>🧾 PayLater ' + tnPl + '× · ' + rupiahPendek(cicPl) + '/bln<small>Sisa Limit ' + rupiahPendek(sisaPl) + '</small></button>') +
+        '<button type="button" class="aksi kecil bayar-opsi bayar-kk" data-bayar="kk"' + (!kkAktif || sisaKk < nom ? ' disabled' : '') + '>💳 Kartu Kredit<small>' + (kkAktif ? 'Sisa Limit ' + rupiahPendek(sisaKk) : 'Belum Aktif · Ajukan di Bank') + '</small></button>' +
+        '<button type="button" class="aksi kecil bayar-opsi bayar-pl" style="grid-column:1/-1" data-bayar="paylater:' + tnPl + '"' + (!plAktif || sisaPl < nom ? ' disabled' : '') + '>🧾 PayLater ' + tnPl + '× · ' + rupiahPendek(cicPl) + '/bln<small>Sisa Limit ' + rupiahPendek(sisaPl) + '</small></button>') +
       '</div>' +
       htmlBankAsingId +
-      (tanpaKredit ? '' : '<div class="cat-strip" style="margin-top:8px">' + [1, 3, 6, 12].map(function (t) {
+      (tanpaKredit ? '' : '<small style="display:block;margin-top:8px">Pilih Tenor Cicilan PayLater:</small><div class="cat-strip" style="margin-top:4px">' + [1, 3, 6, 12].map(function (t) {
         var cT = UANG.cicilanPaylater ? UANG.cicilanPaylater(nom, t) : Math.ceil(nom / t);
         return '<button type="button" class="' + (t === tnPl ? 'pilih' : '') + '" data-pltenor="' + t + '">PayLater ' + t + ' bln (' + rupiahPendek(cT) + ')</button>';
       }).join('') + '</div>') +
@@ -8248,7 +8268,7 @@
       (cash < nom && ewal < nom && bank < nom && !bankAsingId.some(function (x) { return x.cukup; }) && (!kkAktif || sisaKk < nom) && (!plAktif || sisaPl < nom) ? '<p class="racik-pesan salah" style="margin-top:8px">Semua metode pembayaran belum mencukupi untuk transaksi ini.</p>' : ''));
   }
   function infoBayarAksi(nama, nilai) {
-    if (nama === 'gofood' && TEMPAT) { var gpI = String(nilai).split('|'), jI = TEMPAT.jenis(gpI[0]), xI = jI && TEMPAT.menu(S, jI).filter(function (m) { return m.id === gpI[1]; })[0]; if (xI) return { ket: 'GoFood: ' + xI.nama, nominal: TEMPAT.hargaGofood(S, xI), tanpaKredit: true }; }
+    if (nama === 'gofood' && TEMPAT) { var gpI = String(nilai).split('|'), jI = TEMPAT.jenis(gpI[0]), xI = jI && TEMPAT.menu(S, jI).filter(function (m) { return m.id === gpI[1]; })[0]; if (xI) return { ket: 'GoFood: ' + xI.nama, nominal: TEMPAT.hargaGofood(S, xI), tanpaKredit: true, tanpaIndeks: true }; }
     if (nama === 'minumEnergi') { var itEn = (DIRI.ENERGI || []).filter(function (x) { return x.id === nilai; })[0]; if (itEn) return { ket: itEn.nama, nominal: itEn.harga, tanpaKredit: true }; }
     if (nama === 'beliMakan') {
       var bm = nilai.split('-'), itM = (N.makanan || []).concat(N.minuman || []).filter(function (x) { return x.id === bm[0]; })[0];
@@ -8347,7 +8367,7 @@
     } else if (nama === 'imunAnak' && REAL) {
       var pimB = String(nilai).split('|'), klB = (S.keluarga || []).filter(function (x) { return x.id === pimB[0]; })[0], imB = klB ? REAL.infoImun(S, klB) : null;
       if (imB && imB.jatuh.length && pimB[1] === 'dokter') return { ket: 'Imunisasi ' + klB.nama + ': ' + imB.jatuh[0].nama, nominal: window.KK_HARGA ? window.KK_HARGA(S, imB.jatuh[0].harga) : imB.jatuh[0].harga };
-    } else if (nama === 'beliMasker' && REAL) return { ket: 'Masker medis 1 box (50 pcs)', nominal: REAL.hargaMasker(S) };
+    } else if (nama === 'beliMaskerMedis' && REAL) return { ket: 'Masker medis 1 box (50 pcs)', nominal: REAL.hargaMasker(S) };
     else if (nama === 'obatHama' && REAL) {
       var ohB = REAL.OBAT_HAMA.filter(function (x) { return x.id === nilai; })[0];
       if (ohB) return { ket: ohB.nama, nominal: window.KK_HARGA ? window.KK_HARGA(S, ohB.harga) : ohB.harga };
@@ -8371,7 +8391,22 @@
     else if (nama === 'buatPrenup') return { ket: 'Notaris: Akta Perjanjian Pisah Harta (Prenup)', nominal: 4500000 };
     else if (nama === 'buatPaspor') return { ket: 'Imigrasi: E-Paspor RI (10 Tahun)', nominal: 650000 };
     else if (nama === 'sgMasuk' && window.KK_SG) return { ket: 'Tiket pesawat ke Singapura (Changi)', nominal: window.KK_SG.TIKET_SG };
-    else if (nama === 'beliMasker') return { ket: 'Masker N95 Anti Kabut Asap (5 pcs)', nominal: 25000, tanpaKredit: true };
+    else if (nama === 'beliMaskerN95') return { ket: 'Masker N95 Anti Kabut Asap (5 pcs)', nominal: 25000, tanpaKredit: true };
+    else if (nama === 'mallAkt') {
+      var pmaI = String(nilai || '').split('|');
+      var srcMapI = { kuliner: MALL_KULINER, bioskop: MALL_BIOSKOP, arcade: MALL_ARCADE, gym_spa: MALL_GYM_SPA, buku: MALL_BUKU };
+      var itemMI = (srcMapI[pmaI[0]] || []).filter(function (x) { return x.id === pmaI[1]; })[0];
+      if (itemMI && itemMI.harga > 0) return { ket: 'Grand Mall: ' + itemMI.nama, nominal: itemMI.harga };
+    }
+    else if (nama === 'pasifUsd' && window.KK_PASIF_USD) {
+      var PU_I = window.KK_PASIF_USD, ppuI = String(nilai || '').split('|'), cmdPI = ppuI[0], argPI = ppuI[1] || '';
+      if (cmdPI === 'beliServer' && PU_I.SERVER_LIST) { var svI = PU_I.SERVER_LIST.filter(function (x) { return x.id === argPI; })[0]; if (svI) return { ket: 'Investasi ' + svI.nama, nominal: svI.modal, rp: true, tanpaIndeks: true }; }
+      else if (cmdPI === 'beliUps') return { ket: 'Pasang UPS & Cooling Server Cloud', nominal: 18000000, rp: true, tanpaIndeks: true };
+      else if (cmdPI === 'rawatServer') return { ket: 'Maintenance Server Cloud', nominal: 650000, rp: true, tanpaIndeks: true };
+      else if (cmdPI === 'beliStudio' && PU_I.STUDIO_LIST) { var stI = PU_I.STUDIO_LIST.filter(function (x) { return x.id === argPI; })[0]; if (stI) return { ket: 'Investasi ' + stI.nama, nominal: stI.modal, rp: true, tanpaIndeks: true }; }
+      else if (cmdPI === 'rilisKarya' && PU_I.KARYA_LIST) { var krI = PU_I.KARYA_LIST.filter(function (x) { return x.id === argPI; })[0]; if (krI) return { ket: 'Produksi & Rilis: ' + krI.nama, nominal: krI.biaya, rp: true, tanpaIndeks: true }; }
+      else if (cmdPI === 'promoKarya') return { ket: 'Iklan Global ($25)', nominal: Math.round(25 * (PU_I.KURS_USD || 16000)), rp: true, tanpaIndeks: true };
+    }
     else if (nama === 'oliPilihan') {
       var poB = nilai.split('|'), isMblO = poB[0] === 'mobil', isResO = poB[1] === '1';
       return { ket: (isResO ? 'Bengkel Resmi: ' : 'Bengkel Pinggir Jalan: ') + 'Ganti Oli ' + (isMblO ? 'Mobil' : 'Motor'), nominal: isMblO ? (isResO ? 580000 : 340000) : (isResO ? 95000 : 52000) };
@@ -8456,7 +8491,7 @@
         return mintaKonfirmBayar(infoB.ket, infoB.nominal, function (metode) {
           S._metodeBayar = metode;
           try { aksiHP(nama, nilai, true); } finally { delete S._metodeBayar; }
-        }, { tanpaKredit: !!infoB.tanpaKredit });
+        }, { tanpaKredit: !!infoB.tanpaKredit, rp: !!infoB.rp, tanpaIndeks: !!infoB.tanpaIndeks });
       }
     }
     var v = nilai === 'semua' ? Infinity : +nilai;
@@ -8629,14 +8664,12 @@
         }, 2600);
       };
       var negPhAkt = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(kPhAkt) : 'id';
-      if (negPhAkt && negPhAkt !== 'id') {
-        if (window.KK_LN && window.KK_LN.sinkronNegaraLokasi) window.KK_LN.sinkronNegaraLokasi(S, kPhAkt);
-        return mintaKonfirmBayar('Sewa ' + hPhInfo.nama + ' (' + ((RUTE && RUTE.nama) ? RUTE.nama(kPhAkt) : kPhAkt) + ')', hrgPh, function (m) {
-          eksekusiPindahSewa(m);
-        }, { tanpaKredit: true, tanpaIndeks: true });
+      if (negPhAkt && negPhAkt !== 'id' && window.KK_LN && window.KK_LN.sinkronNegaraLokasi) {
+        window.KK_LN.sinkronNegaraLokasi(S, kPhAkt);
       }
-      eksekusiPindahSewa('bank');
-      return;
+      return mintaKonfirmBayar('Sewa ' + hPhInfo.nama + ' (' + ((RUTE && RUTE.nama) ? RUTE.nama(kPhAkt) : kPhAkt) + ')', hrgPh, function (m) {
+        eksekusiPindahSewa(m);
+      }, { tanpaKredit: true, tanpaIndeks: true });
     }
     else if (nama === 'qrisTab') { app.qrisTab = nilai; app.pesan = ''; }
     else if (nama === 'tokoMenu') { app.tokoMenu = nilai; app.hpSub = ''; app.fashionSub = ''; app.secHal = 0; app.halRumah = 0; app.halPb = 0; app.halCharger = 0; app.halTablap = 0; app.halFashion = 0; app.tokoCari = ''; app.cobaFashionId = ''; app.pesan = ''; }
@@ -9002,10 +9035,10 @@
     else if (nama === 'jualMewah' && REAL) { var rjm5 = REAL.jualMewah(S, nilai); hasilAksi(rjm5 && rjm5.ok ? true : rjm5, rjm5 && rjm5.ok ? rjm5.teks : ''); }
     else if (nama === 'buatPrenup' && REAL) { var rpn5 = REAL.buatPrenup(S); hasilAksi(rpn5 && rpn5.ok ? true : rpn5, rpn5 && rpn5.ok ? rpn5.teks : ''); }
     else if (nama === 'toggleAsuransi' && REAL) { var ras5 = REAL.toggleAsuransiSwasta(S); hasilAksi(ras5 && ras5.ok ? true : ras5, ras5 && ras5.ok ? ras5.teks : ''); }
-    else if (nama === 'beliMasker' && REAL) { var rms5 = REAL.beliMaskerN95(S); hasilAksi(rms5 && rms5.ok ? true : rms5, rms5 && rms5.ok ? rms5.teks : ''); }
+    else if (nama === 'beliMaskerN95' && REAL) { var rms5 = REAL.beliMaskerN95(S); hasilAksi(rms5 && rms5.ok ? true : rms5, rms5 && rms5.ok ? rms5.teks : ''); }
     else if (nama === 'pinjamTeman' && REAL) { var rptm = REAL.pinjamkanTeman(S, +nilai); hasilAksi(rptm && rptm.ok ? true : rptm, rptm && rptm.ok ? rptm.teks : ''); }
     else if (nama === 'imunAnak' && REAL) { var pim = String(nilai).split('|'), rim = REAL.imunisasiAnak(S, pim[0], pim[1]); if (rim && rim.ok) { lompatWaktu(rim.menit || 60); hasilAksi(true, rim.teks); } else hasilAksi(rim); }
-    else if (nama === 'beliMasker' && REAL) { var rbm = REAL.beliMasker(S); hasilAksi(rbm && rbm.ok ? true : rbm, rbm && rbm.ok ? rbm.teks : ''); }
+    else if (nama === 'beliMaskerMedis' && REAL) { var rbm = REAL.beliMasker(S); hasilAksi(rbm && rbm.ok ? true : rbm, rbm && rbm.ok ? rbm.teks : ''); }
     else if (nama === 'vaksinCovid' && REAL) { var rvc = REAL.vaksinCovid(S); if (rvc && rvc.ok) { lompatWaktu(rvc.menit || 90); hasilAksi(true, rvc.teks); } else hasilAksi(rvc); }
     else if (nama === 'obatHama' && REAL) { var roh = REAL.pakaiObatHama(S, nilai); if (roh && roh.ok) { lompatWaktu(roh.menit || 5); hasilAksi(true, roh.teks); } else hasilAksi(roh); }
     else if (nama === 'hadiriAcara' && REAL) { var rha = REAL.hadiriAcara(S, nilai); if (rha && rha.ok) { lompatWaktu(rha.menit || 120); hasilAksi(true, rha.teks); } else hasilAksi(rha); }
@@ -9473,19 +9506,17 @@
       var tp = app.tipeRumah || 'subsidi', nmWil = $('in-wil-nama') ? $('in-wil-nama').value : (app.wilNama || '');
       var kotaBr = app.kotaProp || kotaAktifSekarang() || S.kota, dpBr = app.dpRumah || (tp === 'subsidi' ? N.properti.subsidi.dp : N.properti.komersial.dp[0]), tenBr = app.tenorRumah || 20, tunBr = !!app.rumahTunai && tp !== 'subsidi', wilBr = app.wilProp || 'kota';
       var negBr = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(kotaBr) : 'id';
-      if (negBr && negBr !== 'id') {
-        if (window.KK_LN && window.KK_LN.sinkronNegaraLokasi) window.KK_LN.sinkronNegaraLokasi(S, kotaBr);
-        var estBr = PROPERTI.hitung(S, tp, dpBr, tenBr, tunBr, kotaBr, wilBr);
-        return mintaKonfirmBayar((tunBr ? 'Beli Properti ' : 'DP Properti ') + ((RUTE && RUTE.nama) ? RUTE.nama(kotaBr) : kotaBr), estBr.bayarAwal, function (mB) {
-          S._metodeBayar = mB;
-          var brLn = PROPERTI.ajukan(S, tp, dpBr, tenBr, tunBr, kotaBr, wilBr, nmWil);
-          delete S._metodeBayar;
-          hasilAksi(brLn && brLn.ok ? true : brLn, brLn && brLn.ok ? 'Disetujui! Akad dan serah terima kunci ' + namaTanggal(brLn.kunci) + '.' : '');
-          bukaHP('properti');
-        }, { tanpaKredit: true, tanpaIndeks: true });
+      if (negBr && negBr !== 'id' && window.KK_LN && window.KK_LN.sinkronNegaraLokasi) {
+        window.KK_LN.sinkronNegaraLokasi(S, kotaBr);
       }
-      var br = PROPERTI.ajukan(S, tp, dpBr, tenBr, tunBr, kotaBr, wilBr, nmWil);
-      hasilAksi(br && br.ok ? true : br, br && br.ok ? 'Disetujui! Akad dan serah terima kunci ' + namaTanggal(br.kunci) + '.' : '');
+      var estBr = PROPERTI.hitung(S, tp, dpBr, tenBr, tunBr, kotaBr, wilBr);
+      return mintaKonfirmBayar((tunBr ? 'Beli Properti ' : 'DP Properti ') + ((RUTE && RUTE.nama) ? RUTE.nama(kotaBr) : kotaBr), estBr.bayarAwal, function (mB) {
+        S._metodeBayar = mB;
+        var brLn = PROPERTI.ajukan(S, tp, dpBr, tenBr, tunBr, kotaBr, wilBr, nmWil);
+        delete S._metodeBayar;
+        hasilAksi(brLn && brLn.ok ? true : brLn, brLn && brLn.ok ? 'Disetujui! Akad dan serah terima kunci ' + namaTanggal(brLn.kunci) + '.' : '');
+        bukaHP('properti');
+      }, { tanpaKredit: true, tanpaIndeks: true });
     }
     else if (nama === 'pindahRumah') return pindahRumah('rumah', +nilai);
     else if (nama === 'jualRumah') {
@@ -9710,7 +9741,8 @@
             var sblmB = S.bank.saldo;
             if (UANG.tarikMerchant(S, id) === true) totT += Math.max(0, S.bank.saldo - sblmB);
           });
-          hasilAksi(true, '💸 Berhasil menarik ' + rupiah(totT) + ' dari ' + idsT.length + ' dompet digital ke rekening ' + UANG.bankIni(S).nama + '!');
+          if (totT <= 0) hasilAksi('Saldo dompet digital terlalu kecil untuk biaya transfer.');
+          else hasilAksi(true, '💸 Berhasil menarik ' + rupiah(totT) + ' dari ' + idsT.length + ' dompet digital ke rekening ' + UANG.bankIni(S).nama + '!');
         }
       } else {
         hasilAksi(UANG.tarikMerchant(S, nilai), 'Saldo sudah masuk rekening.');
@@ -10751,7 +10783,7 @@
       bukaLembar('roomService', kepala('🍽️ Room Service · ' + esc(S.hotelAktif.nama), pasRs ? ('💑 2× porsi berdua dengan ' + esc(pasRs.nama)) : 'Diantar langsung ke kamar hotel') +
         '<div class="grid-2">' + rsList.map(function (m) {
           var hrgRs = m.harga * (pasRs ? 2 : 1);
-          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag milik">🍽️ +' + m.ky + '%</span><span class="ki-tag">💧 +' + m.mn + '%</span></div><b>' + esc(m.nama) + '</b><small>' + esc(m.ket) + '</small><div class="ki-harga">' + formatUangAktif(hrgRs) + (pasRs ? ' <small>(2×)</small>' : '') + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pesanRoomService:' + m.id + '">Pesan</button></div></div>';
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag milik">🍽️ +' + m.ky + '%</span><span class="ki-tag">💧 +' + m.mn + '%</span></div><b>' + esc(m.nama) + '</b><small>' + esc(m.ket) + '</small><div class="ki-harga">' + formatUangAktif(hrgRs, true) + (pasRs ? ' <small>(2×)</small>' : '') + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pesanRoomService:' + m.id + '">Pesan</button></div></div>';
         }).join('') + '</div>');
       return;
     }
@@ -11507,10 +11539,15 @@
     }
     else {
       var ong = Math.min(250000, OJEK.tarif(S, km));
-      if (UANG.bayarDompet(S, ong)) { S.hariIni.pribadi = (S.hariIni.pribadi || 0) + ong; menit = Math.round(km / (km > 30 ? 55 : 25) * 60) + 8; ket = 'naik transportasi ' + rupiah(ong) + ' (dompet)'; }
-      else if (UANG.bayarQris(S, ong)) { S.hariIni.pribadi = (S.hariIni.pribadi || 0) + ong; menit = Math.round(km / (km > 30 ? 55 : 25) * 60) + 8; ket = 'naik transportasi ' + rupiah(ong) + ' (QRIS)'; }
-      else if (S.bank.saldo >= ong) { S.bank.saldo -= ong; S.hariIni.pribadi = (S.hariIni.pribadi || 0) + ong; menit = Math.round(km / (km > 30 ? 55 : 25) * 60) + 8; ket = 'naik transportasi ' + rupiah(ong) + ' (rekening)'; }
-      else { menit = Math.min(180, Math.round(km * 12)); ket = 'jalan kaki / menumpang'; kend = 'kaki'; }
+      if (UANG.bayarPilihan(S, ong, 'Ongkos transportasi lokal', 'dompet') === true) {
+        S.hariIni.pribadi = (S.hariIni.pribadi || 0) + ong;
+        menit = Math.round(km / (km > 30 ? 55 : 25) * 60) + 8;
+        ket = 'naik transportasi ' + formatUangAktif(ong, true);
+      } else {
+        menit = Math.min(180, Math.round(km * 12));
+        ket = 'jalan kaki / menumpang';
+        kend = 'kaki';
+      }
     }
     var kabarJalan = r && r.kabar && r.kabar.length ? r.kabar : [];
     /* P70: Semua perjalanan (dekat maupun jauh) tampilkan animasi jalan mulus + live HUD tanpa layar hitam gelapSebentar! */
@@ -13449,10 +13486,23 @@
         S._metodeBayar = null;
         if (rTp && rTp.ok) { if (SUARA) SUARA.bunyi(tpP[2] === '1' ? 'beli' : 'makan'); toast(rTp.teks, 3000); simpan(); perbaruiHUD(true); panelKunci = ''; panelOjek(true); cekKondisiKritisPemain(); }
         else toast(rTp || 'Gagal memesan.', 2400);
-      }, { tanpaKredit: true });
+      }, { tanpaKredit: true, tanpaIndeks: true });
     }
     if (nama.indexOf('tempatRokok:') === 0) {
-      var tpR = nama.split(':'), rRk = TEMPAT.beliRokok(S, tpR[1], tpR[2]);
+      var tpR = nama.split(':');
+      var drkT = TEMPAT.daftarRokok ? TEMPAT.daftarRokok(S) : null;
+      var rkT = drkT && (drkT.legal || []).concat(drkT.ilegal || []).filter(function (x) { return x.id === tpR[1]; })[0];
+      var hrgRk = rkT ? (tpR[2] === 'ecer' ? rkT.eceran : rkT.harga) : 0;
+      if (hrgRk > 0) {
+        return mintaKonfirmBayar('Beli ' + rkT.nama + (tpR[2] === 'ecer' ? ' (1 batang)' : ' (1 bungkus)'), hrgRk, function (metodeR) {
+          S._metodeBayar = metodeR;
+          var rRk2 = TEMPAT.beliRokok(S, tpR[1], tpR[2]);
+          S._metodeBayar = null;
+          if (rRk2 && rRk2.ok) { if (SUARA) SUARA.bunyi('beli'); toast(rRk2.teks, 2800); simpan(); perbaruiHUD(true); var scR2 = $('lembar-isi').scrollTop; bukaMenuTempat('rokok'); $('lembar-isi').scrollTop = scR2; }
+          else toast(rRk2 || 'Gagal membeli.', 2400);
+        }, { tanpaKredit: true, tanpaIndeks: true });
+      }
+      var rRk = TEMPAT.beliRokok(S, tpR[1], tpR[2]);
       if (rRk && rRk.ok) { if (SUARA) SUARA.bunyi('beli'); toast(rRk.teks, 2800); simpan(); perbaruiHUD(true); var scR = $('lembar-isi').scrollTop; bukaMenuTempat('rokok'); $('lembar-isi').scrollTop = scR; }
       else toast(rRk || 'Gagal membeli.', 2400);
       return;
@@ -14971,6 +15021,7 @@
   }
 
   function bukaAksiKarakterRumah() {
+    if (!S) return;
     app._diriView = 'menu';
     var ag = (S.profil && S.profil.agama) || 'Islam';
     var ikIb = /katolik|kristen|protestan/i.test(ag) ? '⛪' : /hindu/i.test(ag) ? '🛕' : /buddha|konghucu/i.test(ag) ? '🏯' : '🕌';
@@ -14995,8 +15046,13 @@
       return '<button type="button" class="kartu-item kartu-aksi-ramping' + (aktifOn ? ' aktif-on' : '') + '" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (!aktifOn && primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
         '<div><b>' + ikon + ' ' + esc(judul) + '</b><small>' + esc(sub) + '</small></div></button>';
     };
+    var tpTempatKar = DIRI.tempat(S);
+    var lblTempatKar = diKos
+      ? ('📍 Di ' + (tpTempatKar === 'rumah' ? 'Rumah Pribadi' : tpTempatKar === 'apartemen' ? 'Apartemen' : tpTempatKar === 'kontrakan' ? 'Kontrakan' : 'Kos / Hunian'))
+      : ((S.hotelAktif && S.hotelAktif.sampaiHari >= S.hari) ? ('🏨 Menginap di ' + (S.hotelAktif.nama || 'Hotel')) : '🛣️ Di Luar · Jalanan');
+    var nmKotaKar = (RUTE && RUTE.nama && kAktKar) ? RUTE.nama(kAktKar) : (kAktKar || '');
     bukaLembar('diri',
-      kepala('Menu Karakter', diKos ? DIRI.tempat(S) : 'Di Luar · Jalanan') +
+      kepala('Menu Karakter', lblTempatKar + (nmKotaKar ? ' · ' + nmKotaKar : '')) +
       '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid rgba(40,30,20,.1);margin-bottom:8px">' +
         fotoWajah(srcPemain(), 48, null, S.namaPemain, pr.gender, usia, null, tp, wBaju) +
         '<div style="flex:1;min-width:0"><b style="font-size:14px">' + esc(S.namaPemain || 'Kamu') + '</b>' +
@@ -15072,6 +15128,7 @@
       '</div>');
   }
   function bukaKotakP3kModal() {
+    if (!S) return;
     app._diriView = 'p3k';
     var ks = S.kesehatan || { obat: {}, kondom: 0 };
     var obMap = ks.obat || {};
@@ -16595,7 +16652,7 @@
   function hentikanSemuaAktivitasDarurat() {
     if (!S) return;
     S._apkAktif = app.nama || 'beranda';
-    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama] && !(app.nama === 'onlyfans' && onlyfansTerbuka(S))) {
       app.nama = 'beranda';
       toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
     }
@@ -16695,16 +16752,16 @@
     var bp = S.kesehatan && S.kesehatan.bpjs;
     var bayarTeks = 'Ditanggung Asuransi / BPJS';
     if (biayaRs > 0) {
-      if (S.bank && S.bank.saldo >= biayaRs) {
-        S.bank.saldo -= biayaRs;
-        S.bank.mutasi.unshift({ n: S.hari, ket: 'IGD RS (Pingsan Kelelahan)', jml: -biayaRs });
-        bayarTeks = rupiah(biayaRs) + (bp && bp.aktif ? ' (Subsidi BPJS Kls ' + bp.kelas + ')' : ' (Tarif Umum)');
+      var byIgd = UANG.bayarPilihan(S, biayaRs, 'IGD RS (Pingsan Kelelahan)', 'bank');
+      if (byIgd === true) {
+        bayarTeks = formatUangAktif(biayaRs, true) + (bp && bp.aktif ? ' (Subsidi BPJS Kls ' + bp.kelas + ')' : ' (Tarif Umum)');
+        S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biayaRs;
       } else {
         var potongDompet = Math.min(UANG.dompet(S), biayaRs);
         if (potongDompet > 0) S.uang.dompet -= potongDompet;
         bayarTeks = rupiah(potongDompet) + ' (Darurat IGD)';
+        S.hariIni.pribadi = (S.hariIni.pribadi || 0) + potongDompet;
       }
-      S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biayaRs;
     }
     /* Waktu berjalan 3 jam perawatan di IGD tanpa skip hari ekstra */
     var jamPingsan = Math.floor(S.menit) % 1440;
@@ -17051,8 +17108,8 @@
     var kb = kendBbm(); if (!kb || !(liter > 0)) return;
     var spbuInf = (MOTOR && MOTOR.infoSpbuNegara) ? MOTOR.infoSpbuNegara(S) : { asing: false, ecerNama: 'Warung Madura', label: N.bbm.nama };
     var hm = hargaMadura(S, jenis), biaya = hm * liter;
-    if (!UANG.bayarDompet || !UANG.bayarDompet(S, biaya, 'Bensin eceran ' + (spbuInf.ecerNama || 'Warung'))) {
-      return popupMadura((spbuInf.asing ? 'Saldo dompet ' + spbuInf.mata + ' kurang (' + formatUangAktif(biaya) + ').' : 'Uang tunai di dompet kurang (' + rupiah(biaya) + '). Warung Madura hanya terima tunai.'), true);
+    if (!UANG.bayarPilihan || UANG.bayarPilihan(S, biaya, 'Bensin eceran ' + (spbuInf.ecerNama || 'Warung'), 'dompet', { tanpaIndeks: true }) !== true) {
+      return popupMadura((spbuInf.asing ? 'Saldo ' + spbuInf.mata + ' kurang (' + formatUangAktif(biaya) + ').' : 'Saldo dompet & rekening kurang (' + rupiah(biaya) + ').'), true);
     }
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
     var m = kb.m, tangki = m.tangki || 40;
@@ -18483,6 +18540,7 @@
     $('b-kembali-bank').onclick = function () { tampil(kotaDipilih ? 'qris' : 'awal'); };
     $('b-kembali-qris').onclick = function () { tampil(kotaDipilih ? (modeDriver ? 'hunian' : 'lokasi') : 'awal'); };
     $('b-aksi').onclick = function () {
+      if (!S || !S.diri) return;
       if (S.diri.posisi === 'kos') {
         var bolehTdr = (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok);
         var siapTidur = !!S.usaha.berhentiSewa || (bolehTdr && (S.fase === 'malam' || (S.menit % 1440) >= 1260 || (S.ojek && S.ojek.hariIni && S.ojek.hariIni.trip > 0)));
@@ -18496,11 +18554,6 @@
     };
     if ($('b-home')) $('b-home').onclick = function () {
       if (!S) return;
-      S._apkAktif = app.nama || 'beranda';
-      if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
-        app.nama = 'beranda';
-        toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
-      }
       return aksiTombolPulang(true);
     };
     $('travel-panel').onclick = function (e) {
@@ -18733,7 +18786,7 @@
       if (ch.dataset.chipapp === 'mitraPikapNotif') return bukaModalNotifPikap();
       if (ch.dataset.chipapp === 'tawaranPhLuar') return bukaModalTawaranPhLuar();
       if (ch.dataset.chipapp === 'kunjunganIstriLn') {
-        if (S && S.diri) S.diri.posisi = 'kos';
+        if (S && S.diri && kotaAktifSekarang() === S.kota) S.diri.posisi = 'kos';
         perbaruiHUD(true);
         if (S && S.kunjunganIstriLn && S.kunjunganIstriLn.pasId) bukaAksiPasanganRumah(S.kunjunganIstriLn.pasId);
         return;
@@ -18757,7 +18810,7 @@
     if ($('b-aksi-cepat')) $('b-aksi-cepat').onclick = function () {
       if (!S) return;
     S._apkAktif = app.nama || 'beranda';
-    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama] && !(app.nama === 'onlyfans' && onlyfansTerbuka(S))) {
       app.nama = 'beranda';
       toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
     }

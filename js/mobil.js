@@ -115,6 +115,7 @@
     unit.bekas = { kondisi: u.kondisi, tahun: u.tahun };
     unit.km = u.km; unit.kmServis = u.km - Math.floor(Math.random() * 8000); unit.kmBan = u.km - Math.floor(Math.random() * 25000);
     unit.pajakTempo = S.hari + 30 + Math.floor(Math.random() * 300);
+    unit.kotaLokasi = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
     tambahArmada(S, unit);
     S.pasarMobilBekas.unit.splice(i, 1);
     return true;
@@ -354,7 +355,11 @@
     var LN = g.KK_LN;
     if (LN && LN.infoMataUang) {
       var im = LN.infoMataUang(S);
-      if (im && im.asing) return Math.floor((im.saldo || 0) * (im.kurs || 1));
+      if (im && im.asing) {
+        var bLnR = (S.eko && S.eko.bankLn && S.eko.bankLn[im.neg]) ? (S.eko.bankLn[im.neg].saldo || 0) : 0;
+        var idxH = (LN.indeksHargaNegara) ? (LN.indeksHargaNegara(S, im.neg) || 1) : 1;
+        return Math.floor(((im.saldo || 0) + bLnR) * (im.kurs || 1) / Math.max(0.1, idxH));
+      }
     }
     if (S._metodeBayar === 'dompet') return (S.uang && S.uang.dompet) || 0;
     if (S._metodeBayar === 'ewallet' || S._metodeBayar === 'qris') return g.KK_UANG.tersedia ? g.KK_UANG.tersedia(S) : 0;
@@ -410,7 +415,8 @@
   function servis(S) {
     var m = S.mobil; if (!m) return 'Belum punya mobil.';
     if (danaRawat(S) < R.servis) return 'Saldo Kas Travel & rekening tidak cukup.';
-    bayarRawat(S, R.servis, 'Servis berkala ' + m.nama); m.kmServis = m.km;
+    if (!bayarRawat(S, R.servis, 'Servis berkala ' + m.nama)) return 'Saldo tidak cukup untuk servis berkala ' + m.nama + '.';
+    m.kmServis = m.km;
     S.hariIni.bengkel = (S.hariIni.bengkel || 0) + R.servis; return true;
   }
   function tagihanPajak(S) {
@@ -420,7 +426,8 @@
   function bayarPajak(S) {
     var m = S.mobil, t = tagihanPajak(S); if (!m) return 'Belum punya mobil.'; if (!t) return 'Pajak belum jatuh tempo.';
     if (danaRawat(S) < t) return 'Saldo Kas Travel & rekening tidak cukup.';
-    bayarRawat(S, t, 'Pajak tahunan ' + m.nama + ' (PKB + SWDKLLJ)'); m.pajakTempo += 365; m.dendaPajak = 0; return true;
+    if (!bayarRawat(S, t, 'Pajak tahunan ' + m.nama + ' (PKB + SWDKLLJ)', { tanpaIndeks: true })) return 'Saldo tidak cukup untuk bayar pajak ' + m.nama + '.';
+    m.pajakTempo += 365; m.dendaPajak = 0; return true;
   }
   function telatServis(S) { var m = S.mobil; return m ? Math.max(0, m.km - m.kmServis - R.servisKm) : 0; }
   function telatBan(S) { var m = S.mobil; return m ? Math.max(0, m.km - (m.kmBan || 0) - (R.banKm || 90000)) : 0; }
@@ -432,7 +439,7 @@
     var m = S.mobil; if (!m) return 'Belum punya mobil.';
     var h = hargaBan(m);
     if (danaRawat(S) < h) return 'Saldo Kas Travel & rekening tidak cukup untuk ganti 4 ban (' + rp(h) + ').';
-    bayarRawat(S, h, 'Ganti 4 ban ' + m.nama);
+    if (!bayarRawat(S, h, 'Ganti 4 ban ' + m.nama)) return 'Saldo tidak cukup untuk ganti 4 ban ' + m.nama + '.';
     m.kmBan = m.km; S.hariIni.bengkel = (S.hariIni.bengkel || 0) + h;
     return { ok: true, biaya: h, teks: '4 ban ' + m.nama + ' diganti baru (' + rp(h) + ') dari Kas Travel.' };
   }
@@ -500,7 +507,35 @@
           if (S.bank.saldo >= k.tunggakan + k.denda) { var b = k.tunggakan + k.denda; S.bank.saldo -= b; M().catatBank(S, 'Autodebit tunggakan + denda ' + m.nama, -b, nBaru); k.tunggakan = 0; k.denda = 0; k.bulanTelat = 0; kabar.push('🚗 Tunggakan ' + m.nama + ' & denda ' + rp(b) + ' dibayar otomatis.'); }
           else if (k.bulanTelat >= KR.tarikSetelahBulan) {
             kabar.push(KR.leasing + ' menarik ' + m.nama + ' karena menunggak ' + k.bulanTelat + ' bulan.');
-            armada.splice(i, 1); sinkronAktif(S);
+            if (S.sewaBarang) {
+              var swBaruC = {};
+              Object.keys(S.sewaBarang).forEach(function (ky) {
+                if (ky.indexOf('mobil:') === 0) {
+                  var ixC = +ky.slice(6);
+                  if (ixC < i) swBaruC[ky] = S.sewaBarang[ky];
+                  else if (ixC > i) swBaruC['mobil:' + (ixC - 1)] = S.sewaBarang[ky];
+                } else swBaruC[ky] = S.sewaBarang[ky];
+              });
+              S.sewaBarang = swBaruC;
+            }
+            if (S.travel && Array.isArray(S.travel.supir)) {
+              S.travel.supir.forEach(function (sp) {
+                if (!sp || sp.mobilIdx == null) return;
+                if (sp.mobilIdx === i) { sp.mobilIdx = null; sp.aktif = false; }
+                else if (sp.mobilIdx > i) sp.mobilIdx--;
+              });
+            }
+            if (i === (S.mobilAktif || 0)) {
+              if (S.ojek && S.ojek.online && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')) {
+                S.ojek.online = false; S.ojek.tawaran = null; S.ojek.trip = null;
+              }
+              if (S.travel && S.travel.aktif) {
+                S.travel.aktif = false; S.travel.trip = null; S.travel.antri = [];
+              }
+            }
+            armada.splice(i, 1);
+            if ((S.mobilAktif || 0) >= armada.length) S.mobilAktif = Math.max(0, armada.length - 1);
+            sinkronAktif(S);
             continue;
           }
         }

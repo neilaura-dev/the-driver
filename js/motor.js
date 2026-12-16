@@ -308,6 +308,7 @@
     var m = motorBaru({ id: b.id, nama: b.nama.replace(' (bekas)', '') + ' ' + u.tahun, harga: u.harga, kml: b.kml, bbm: b.bbm, tangki: b.tangki, muat: b.muat, kuat: b.kuat, olisamping: b.olisamping });
     m.dibeli = S.hari; m.bekas = { kondisi: u.kondisi, tahun: u.tahun }; m.km = u.km; m.kmOli = u.km - Math.floor(Math.random() * 2500); m.kmServis = u.km - Math.floor(Math.random() * 5000); m.kmBan = u.km - Math.floor(Math.random() * 15000);
     m.pajakTempo = S.hari + 30 + Math.floor(Math.random() * 300);
+    m.kotaLokasi = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
     tambahArmada(S, m); S.pasarBekas.unit.splice(i, 1);
     return true;
   }
@@ -359,6 +360,7 @@
   }
   function rawat(S, jenis) {
     var m = S.motor; if (!m) return 'Belum punya motor.';
+    if (jenis === 'oli' && m.bbm === 'listrik') return 'Motor listrik (EV) tidak menggunakan oli mesin.';
     var biaya = jenis === 'oli' ? R.oli : R.servis;
     if (!bayarTunaiMotor(S, biaya, (jenis === 'oli' ? 'Ganti oli ' : 'Servis ') + m.nama)) return 'Dana tidak cukup untuk ' + jenis + ' (' + rp(biaya) + ').';
     S.hariIni.bengkel = (S.hariIni.bengkel || 0) + biaya;
@@ -388,7 +390,7 @@
     var m = S.motor; if (!m) return 0;
     return Math.max(m.muat, m.aks.box ? 20 : 0, m.aks.tas ? 12 : 0);
   }
-  function telatOli(S) { var m = S.motor; return m ? Math.max(0, m.km - m.kmOli - R.oliKm) : 0; }
+  function telatOli(S) { var m = S.motor; return (m && m.bbm !== 'listrik') ? Math.max(0, m.km - m.kmOli - R.oliKm) : 0; }
   function servisKmMotor(m) { return m && m.olisamping ? Math.round(R.servisKm * 0.4) : R.servisKm; } /* 2-tak: busi, ring piston, dan kampas kopling lebih cepat habis */
   function telatServis(S) { var m = S.motor; return m ? Math.max(0, m.km - m.kmServis - servisKmMotor(m)) : 0; }
   function peluangMogok(S) {
@@ -528,7 +530,23 @@
           if (bayar >= k.tunggakan + k.denda) { S.bank.saldo -= bayar; catatBank(S, 'Autodebit tunggakan + denda ' + mt.nama, -bayar, nBaru); kabar.push('🏍️ Tunggakan ' + mt.nama + ' & denda ' + rp(bayar) + ' dibayar otomatis.'); k.tunggakan = 0; k.denda = 0; k.bulanTelat = 0; }
           else if (k.bulanTelat >= KR.tarikSetelahBulan) {
             kabar.push(KR.leasing + ' menarik ' + mt.nama + ' karena menunggak ' + k.bulanTelat + ' bulan.');
-            armadaM.splice(mi, 1); sinkronAktif(S);
+            if (S.sewaBarang) {
+              var swBaruM = {};
+              Object.keys(S.sewaBarang).forEach(function (ky) {
+                if (ky.indexOf('motor:') === 0) {
+                  var ixM = +ky.slice(6);
+                  if (ixM < mi) swBaruM[ky] = S.sewaBarang[ky];
+                  else if (ixM > mi) swBaruM['motor:' + (ixM - 1)] = S.sewaBarang[ky];
+                } else swBaruM[ky] = S.sewaBarang[ky];
+              });
+              S.sewaBarang = swBaruM;
+            }
+            if (mi === (S.motorAktif || 0) && S.ojek && S.ojek.online && S.ojek.mode === 'motor') {
+              S.ojek.online = false; S.ojek.tawaran = null; S.ojek.trip = null;
+            }
+            armadaM.splice(mi, 1);
+            if ((S.motorAktif || 0) >= armadaM.length) S.motorAktif = Math.max(0, armadaM.length - 1);
+            sinkronAktif(S);
             continue;
           }
         }
