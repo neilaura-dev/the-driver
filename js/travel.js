@@ -2593,7 +2593,7 @@
     var kbFase = infoKabin(S);
     return { mode: T.status === 'kapal' ? 'kapal' : 'jalan', dari: a, ke: b, u: u, temaA: (R.kota[a] && R.kota[a].tema) || 'kota', temaB: (R.kota[b] && R.kota[b].tema) || 'kota', penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, kmh: v.kmh, gigi: v.gigi, tol: (r.tol || 0) > 0, kondisi: r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'), namaKondisi: kdF.nama, namaJalan: r.jalan || '', lokSekarang: lokKoridor, tujuanNama: tr.tujuanNama || R.nama(tr.ke),
       wajibHenti: !!tr.wajibHenti, sedangDiganti: !!tr.sedangDiganti, supirGantiNama: (tr.supirGanti && tr.supirGanti.nama) || '', menitNyetirTerus: tr.menitNyetirTerus || 0,
-      eventAktif: tr.eventAktif || null, surge: tr.surge || surgeF, rating: T.rating || 4.5,
+      eventAktif: tr.eventAktif || null, macetAktif: (tr.macetSampaiKm || 0) > (tr.kmSelesai || 0), hatiHatiAktif: (tr.hatiHatiSampaiKm || 0) > (tr.kmSelesai || 0), surge: tr.surge || surgeF, rating: T.rating || 4.5,
       kabin: kbFase,
       kemajuan: Math.min(1, tr.kmSelesai / Math.max(0.1, tr.km)), sisaKm: Math.max(0, tr.km - tr.kmSelesai),
       judulA: tr.dariNama || R.nama(tr.dari), judulB: tr.tujuanNama || R.nama(tr.ke),
