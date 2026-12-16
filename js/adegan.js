@@ -953,9 +953,15 @@
     cx.beginPath(); cx.arc(x + 19, dasar - 34, 3, -Math.PI / 2, Math.PI / 2); cx.stroke();
   }
 
-  /* lalu lintas jalan raya: motor (skutik, maxi, sport) & mobil (MPV, hatchback, SUV, pikap, sedan) melintas cepat — P274: kepadatan mengikuti kota (Jakarta jauh lebih padat!) */
+  /* lalu lintas jalan raya: P673 100% mengikuti region/negara aktif (Eropa = mobil keluarga Eropa & Vespa, ASEAN = MPV/motor lokal, dst.) */
   function aturMotor(dt, m, kec, s) {
     var profL = profilKotaVisual(s);
+    var suL = infoSuasanaDunia(s);
+    var ikL = (suL && suL.iklim) || 'asean';
+    if (anim._iklimLalin !== ikL) {
+      anim._iklimLalin = ikL;
+      anim.motor = [];
+    }
     var padatKota = profL ? profL.padat : 1.0;
     var maxPejalan = profL ? profL.maxPejalan : 6;
     var ramai = (m < 300 ? 0.2 : m < 420 ? 0.65 : m < 1260 ? 1.15 : 0.45) * padatKota;
@@ -966,21 +972,26 @@
       var kanan = Math.random() < 0.5;
       var xMasuk = kanan ? -110 : W + 110, terhalang = anim.motor.some(function (o) { return o.jalur === (kanan ? 0 : 1) && Math.abs(o.x - xMasuk) < 300; });
       if (terhalang) { anim.tMotor = 350; break spawnMotor; }
-      var jadiMobil = Math.random() < (profL && profL.metro ? 0.52 : 0.38);
+      var rasioMobilReg = ikL === 'eropa' ? 0.88 : ikL === 'gurun' ? 0.92 : ikL === 'asia_timur' ? 0.84 : ikL === 'afrika' ? 0.78 : (profL && profL.metro ? 0.52 : 0.38);
+      var jadiMobil = Math.random() < rasioMobilReg;
       /* P322: kendaraan arah berlawanan tidak boleh berlimpasan di layar jika salah satunya mobil (hindari tumpang tindih) */
       var jBaru = kanan ? 0 : 1;
       if (anim.motor.some(function (o) { return o.jalur !== jBaru && (jadiMobil || o.jenis === 'mobil'); })) { anim.tMotor = 300; break spawnMotor; }
       if (jadiMobil) {
-        var bentukList = ['mpv', 'hatch', 'suv', 'pikap', 'sedan'];
-        var bentuk = bentukList[Math.floor(Math.random() * bentukList.length)];
+        var daftarReg = TRAFFIC_REGIONAL[ikL] || TRAFFIC_REGIONAL.asean;
+        var pilihReg = daftarReg[Math.floor(Math.random() * daftarReg.length)];
         var warnaMobil = ['#f0ede6', '#2b2f36', '#b8bcc0', '#c83e36', '#2e5c8a', '#7c858e'][Math.floor(Math.random() * 6)];
-        anim.motor.push({ jenis: 'mobil', bentuk: bentuk, x: kanan ? -110 : W + 110, arah: kanan ? 1 : -1, jalur: kanan ? 0 : 1,
+        anim.motor.push({ jenis: 'mobil', bentuk: pilihReg.bentuk, modelId: pilihReg.id, sk: pilihReg.sk || 1, iklim: ikL,
+          x: kanan ? -110 : W + 110, arah: kanan ? 1 : -1, jalur: kanan ? 0 : 1,
           v: 155 + Math.random() * 95, warna: warnaMobil });
       } else {
-        var tipeList = ['skutik', 'skutik', 'maxi', 'sport'];
+        var tipeList = ikL === 'eropa' ? ['vespa', 'vespa', 'maxi', 'sport']
+          : ikL === 'gurun' ? ['sport', 'maxi']
+          : ikL === 'asia_timur' ? ['vespa', 'maxi', 'sport']
+          : ['skutik', 'skutik', 'maxi', 'sport'];
         var tipe = tipeList[Math.floor(Math.random() * tipeList.length)];
         var warna = ['#d9443a', '#2f6fb0', '#23262b', '#e8e4da', '#2f8f5b', '#d48b1c'][Math.floor(Math.random() * 6)];
-        anim.motor.push({ jenis: 'motor', tipe: tipe, x: kanan ? -70 : W + 70, arah: kanan ? 1 : -1, jalur: kanan ? 0 : 1,
+        anim.motor.push({ jenis: 'motor', tipe: tipe, iklim: ikL, x: kanan ? -70 : W + 70, arah: kanan ? 1 : -1, jalur: kanan ? 0 : 1,
           v: 175 + Math.random() * 115, warna: warna, jaket: ['#2e4057', '#1f6f50', '#333', '#6b4a36', '#3d5a80', '#b91c1c', '#d97706', '#7c3aed', '#0e7490', '#be185d', '#4d7c0f', '#64748b'][Math.floor(Math.random() * 12)],
           helm: ['#f2a516', '#f4f4f0', '#1f8a80', '#1d1f23', '#d9443a'][Math.floor(Math.random() * 5)] });
       }
@@ -1017,9 +1028,9 @@
         baju: ['#d9534f', '#2e7d9b', '#3f8f5b', '#e29e2e', '#7c5aa8', '#f0f2f5', '#2c3e50'][Math.floor(Math.random() * 7)],
         celana: ['#2b3540', '#3d4c5c', '#1f2937', '#54433a'][Math.floor(Math.random() * 4)],
         kulit: ['#fff6ef', '#fdf0e4', '#fff2ee', '#f9e3cb', '#f4d8bc'][Math.floor(Math.random() * 5)],
-        rambut: ['#1b1817', '#332620', '#2b2421'][Math.floor(Math.random() * 3)],
+        rambut: (ikL === 'eropa' ? ['#b88a44', '#6d4c3d', '#3b2b23', '#d4a962', '#261e1b'] : ['#1b1817', '#332620', '#2b2421'])[Math.floor(Math.random() * (ikL === 'eropa' ? 5 : 3))],
         payung: ['#1f8a80', '#d9443a', '#2563eb', '#f59e0b', '#7c3aed'][Math.floor(Math.random() * 5)],
-        hijab: Math.random() < 0.38,
+        hijab: Math.random() < (ikL === 'eropa' ? 0.05 : ikL === 'asia_timur' ? 0.03 : ikL === 'gurun' ? 0.55 : 0.38),
         fase: Math.random() * 10
       });
       var pjB = anim.pejalan[anim.pejalan.length - 1];
@@ -1139,21 +1150,18 @@
     /* Lajur kiri Indonesia: ke kanan (arah 1) di lajur atas (jalan+24), ke kiri (arah -1) di lajur bawah (jalan+72) */
     var y = jalan + 24 + mt.jalur * 48, d = mt.arah;
     if (mt.jenis === 'mobil') {
-      /* P80: mobil lalu lintas memakai desain asli Indonesia (foto-sprite PNG & blueprint real) */
+      /* P673: mobil lalu lintas 100% regional (Eropa = Golf 8, Octavia, 208, Clio, Fiat 500e, Leon, Duster, Sprinter, BMW, dll.) */
       var idLalin = mt.modelId;
       if (!idLalin) {
-        var poolLalin = mt.bentuk === 'pikap' ? ['granmax', 'carry', 'l300', 'traga']
-          : mt.bentuk === 'hatch' ? ['brio', 'agya', 'ayla']
-          : mt.bentuk === 'suv' ? ['fortuner', 'pajerosport', 'rush', 'hrv']
-          : mt.bentuk === 'sedan' ? ['civicrs', 'camry']
-          : ['avanza', 'innova', 'xpander', 'calya', 'alphard'];
+        var daftarFb = TRAFFIC_REGIONAL[mt.iklim || anim._iklimLalin || 'asean'] || TRAFFIC_REGIONAL.asean;
         var hsh = 0, sW = String(mt.warna || mt.bentuk || 'a');
         for (var hi = 0; hi < sW.length; hi++) hsh = (hsh * 31 + sW.charCodeAt(hi)) & 1023;
-        idLalin = poolLalin[hsh % poolLalin.length];
+        var pickFb = daftarFb[hsh % daftarFb.length];
+        idLalin = pickFb.id;
         mt.modelId = idLalin;
+        mt.bentuk = pickFb.bentuk;
       }
-      /* P538: mobil lalu lintas pakai skala tunggal skalaMobilPemain + pencahayaan atmosferik eksklusif pada siluet sprite (tanpa kotak source-atop yang bocor ke latar) */
-      var skLalin = skalaMobilPemain(mt);
+      var skLalin = skalaMobilPemain(mt) * (mt.sk || 1);
       cx.save();
       cx.translate(mt.x, y + 10);
       cx.scale(d * skLalin, skLalin);
@@ -1164,9 +1172,16 @@
     if (g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.gambarCanvas) {
       var idMtrL = mt.modelMotorId;
       if (!idMtrL) {
-        var poolM = mt.tipe === 'sport' ? ['cbr150', 'r15', 'ninja250', 'gsxr150', 'zx25r']
-          : mt.tipe === 'maxi' ? ['nmax', 'pcx160', 'aerox', 'adv160', 'xmax250']
-          : ['beat', 'vario160', 'scoopy', 'mio', 'fazzio', 'supra', 'satriafu', 'vespa'];
+        var ikM = mt.iklim || anim._iklimLalin || 'asean';
+        var poolM = ikM === 'eropa'
+          ? (mt.tipe === 'sport' ? ['cbr150', 'ninja250', 'zx25r'] : mt.tipe === 'maxi' ? ['xmax250', 'forza250', 'vespagts'] : ['vespa', 'vespasprint', 'vespagts', 'vespa946', 'vespalx125', 'lambrettav200'])
+          : ikM === 'gurun'
+            ? ['xmax250', 'forza250', 'ninja250', 'zx25r']
+            : ikM === 'asia_timur'
+              ? (mt.tipe === 'sport' ? ['cbr150', 'r15', 'ninja250'] : ['pcx160', 'nmax', 'xmax250', 'forza250', 'vespa'])
+              : (mt.tipe === 'sport' ? ['cbr150', 'r15', 'ninja250', 'gsxr150', 'zx25r']
+                : mt.tipe === 'maxi' ? ['nmax', 'pcx160', 'aerox', 'adv160', 'xmax250']
+                : ['beat', 'vario160', 'scoopy', 'mio', 'fazzio', 'supra', 'satriafu', 'vespa']);
         var hm2 = 0, sw2 = String(mt.warna || mt.jaket || 'm');
         for (var hj = 0; hj < sw2.length; hj++) hm2 = (hm2 * 31 + sw2.charCodeAt(hj)) & 1023;
         idMtrL = poolM[hm2 % poolM.length];
@@ -9308,8 +9323,8 @@
 
     /* P658 (Tahap 4): 4 Musim Hidup (Sakura/Daun Gugur, Salju, Asap Knalpot Dingin, Fatamorgana Gurun) + Speed Feel & Tetesan Hujan Lensa */
     gambarPartikelMusim25D(su, gp, jt, roadH, kmh, t, cfg, bioCur);
-    /* P659 (Tahap 5): Event Lalu Lintas Aktif (Strobo Ambulans/Polisi, NPC Rem/Sein) + Kilap/Kotor Mobil + Wiper & Embun Kaca */
-    gambarLaluLintasDarurat25D(jt, roadH, gp, bioCur, t, kmh, HS);
+    /* P659 + P673: Event Lalu Lintas Aktif (Strobo Ambulans/Polisi Regional!) + Kilap/Kotor Mobil + Embun Kaca */
+    gambarLaluLintasDarurat25D(jt, roadH, gp, bioCur, t, kmh, HS, su);
     gambarKondisiBodiMobil25D(cfg, s, gp, t, bioCur);
     gambarKacaKabin25D(s, lvlHujan, su, gp, t, cfg);
     gambarEfekKecepatan25D(kmh, jt, roadH, t, lvlHujan, cfg);
@@ -9995,30 +10010,51 @@
   var _visualLive = { terowongan: 0, jembatan: 0, strobo: 0 };
   var TRAFFIC_REGIONAL = {
     eropa: [
-      { id: 'bmw330i', bentuk: 'sedan' }, { id: 'mercg63', bentuk: 'suv' }, { id: 'porsche911', bentuk: 'sport' },
-      { id: 'model3', bentuk: 'sedan' }, { id: 'audir8_19', bentuk: 'sport' }, { id: 'civicrs', bentuk: 'sedan' },
-      { id: 'ioniq5', bentuk: 'suv' }, { id: 'bus_pariwisata', bentuk: 'bus', sk: 1.08 }
+      /* P673: 100% Lalu lintas Eropa asli — didominasi mobil keluarga Eropa + eksekutif Eropa (tanpa mobil Jepang/bus lokal Indo!) */
+      { id: 'vw_golf8', bentuk: 'hatch', asli: true }, { id: 'skoda_octavia', bentuk: 'sedan', asli: true },
+      { id: 'peugeot_208', bentuk: 'hatch', asli: true }, { id: 'renault_clio', bentuk: 'hatch', asli: true },
+      { id: 'fiat_500e', bentuk: 'hatch', asli: true }, { id: 'seat_leon', bentuk: 'hatch', asli: true },
+      { id: 'dacia_duster', bentuk: 'suv', asli: true }, { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 },
+      { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'mercg63', bentuk: 'suv', asli: true },
+      { id: 'porsche911', bentuk: 'sport', asli: true }, { id: 'model3', bentuk: 'sedan', asli: true },
+      { id: 'vw_golf8', bentuk: 'hatch', asli: true }, { id: 'skoda_octavia', bentuk: 'sedan', asli: true }
     ],
     gurun: [
-      { id: 'landcruiser', bentuk: 'suv' }, { id: 'phantom19', bentuk: 'sedan' }, { id: 'aventadorsvj', bentuk: 'sport' },
-      { id: 'ferrarif8', bentuk: 'sport' }, { id: 'mercg63', bentuk: 'suv' }, { id: 'lexuslm', bentuk: 'mpv' },
-      { id: 'camry', bentuk: 'sedan' }, { id: 'fortuner28', bentuk: 'suv' }
+      { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'phantom19', bentuk: 'sedan', asli: true },
+      { id: 'aventadorsvj', bentuk: 'sport', asli: true }, { id: 'ferrarif8', bentuk: 'sport', asli: true },
+      { id: 'mercg63', bentuk: 'suv', asli: true }, { id: 'lexuslm', bentuk: 'mpv', asli: true },
+      { id: 'camry', bentuk: 'sedan', asli: true }, { id: 'fortuner28', bentuk: 'suv', asli: true },
+      { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 }
     ],
     asia_timur: [
-      { id: 'alphard', bentuk: 'mpv' }, { id: 'vellfire', bentuk: 'mpv' }, { id: 'gr86', bentuk: 'sport' },
-      { id: 'mazda3', bentuk: 'hatch' }, { id: 'ioniq5', bentuk: 'suv' }, { id: 'hiace', bentuk: 'mpv' },
-      { id: 'bydseal', bentuk: 'sedan' }, { id: 'civicrs', bentuk: 'sedan' }
+      { id: 'alphard', bentuk: 'mpv', asli: true }, { id: 'vellfire', bentuk: 'mpv', asli: true },
+      { id: 'gr86', bentuk: 'sport', asli: true }, { id: 'mazda3', bentuk: 'hatch', asli: true },
+      { id: 'ioniq5', bentuk: 'suv', asli: true }, { id: 'hiace', bentuk: 'mpv', asli: true },
+      { id: 'bydseal', bentuk: 'sedan', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true }
     ],
     afrika: [
-      { id: 'hiluxdc', bentuk: 'pikap' }, { id: 'fortuner', bentuk: 'suv' }, { id: 'landcruiser', bentuk: 'suv' },
-      { id: 'ranger_xl', bentuk: 'pikap' }, { id: 'bmw330i', bentuk: 'sedan' }, { id: 'hiace', bentuk: 'mpv' },
-      { id: 'avanza', bentuk: 'mpv' }
+      { id: 'hiluxdc', bentuk: 'pikap', asli: true }, { id: 'fortuner', bentuk: 'suv', asli: true },
+      { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'ranger_xl', bentuk: 'pikap', asli: true },
+      { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'dacia_duster', bentuk: 'suv', asli: true },
+      { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 }, { id: 'hiace', bentuk: 'mpv', asli: true }
+    ],
+    asia_tengah: [
+      { id: 'camry', bentuk: 'sedan', asli: true }, { id: 'landcruiser', bentuk: 'suv', asli: true },
+      { id: 'skoda_octavia', bentuk: 'sedan', asli: true }, { id: 'dacia_duster', bentuk: 'suv', asli: true },
+      { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 }, { id: 'bmw330i', bentuk: 'sedan', asli: true },
+      { id: 'vw_golf8', bentuk: 'hatch', asli: true }
+    ],
+    india: [
+      { id: 'ertiga', bentuk: 'mpv', asli: true }, { id: 'creta', bentuk: 'suv', asli: true },
+      { id: 'innova', bentuk: 'mpv', asli: true }, { id: 'fortuner', bentuk: 'suv', asli: true },
+      { id: 'tatasuperace', bentuk: 'pikap', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true },
+      { id: 'renault_clio', bentuk: 'hatch', asli: true }
     ],
     asean: [
-      { id: 'avanza', bentuk: 'mpv' }, { id: 'innova', bentuk: 'mpv' }, { id: 'brio', bentuk: 'hatch' },
+      { id: 'avanza', bentuk: 'mpv' }, { id: 'innova', bentuk: 'mpv' }, { id: 'brio', bentuk: 'hatch', asli: true },
       { id: 'fortuner', bentuk: 'suv' }, { id: 'pajerosport', bentuk: 'suv' }, { id: 'xpander', bentuk: 'mpv' },
-      { id: 'hrv', bentuk: 'suv' }, { id: 'granmax', bentuk: 'pikap' }, { id: 'bus_damri', bentuk: 'bus', sk: 1.08 },
-      { id: 'hino_idf', bentuk: 'truk', sk: 1.06 }
+      { id: 'hrv', bentuk: 'suv' }, { id: 'granmax', bentuk: 'pikap' }, { id: 'bus_damri', bentuk: 'bus', sk: 1.08, asli: true },
+      { id: 'hino_idf', bentuk: 'truk', sk: 1.06, asli: true }
     ]
   };
   var TRAFFIC_CAT = ['#f8fafc', '#1e293b', '#94a3b8', '#b91c1c', '#1d4ed8', '#334155', '#0f766e', '#d97706', '#e2e8f0'];
@@ -10028,7 +10064,7 @@
     var daftar = TRAFFIC_REGIONAL[ik] || TRAFFIC_REGIONAL.asean;
     var idx = ((Math.floor(siklus || 0) % daftar.length) + daftar.length) % daftar.length;
     var item = daftar[idx];
-    var noTint = (item.bentuk === 'bus' || item.bentuk === 'truk');
+    var noTint = !!(item.asli || item.bentuk === 'bus' || item.bentuk === 'truk');
     var cat = noTint ? null : TRAFFIC_CAT[(idx * 3 + (su ? su.seedKota : 0)) % TRAFFIC_CAT.length];
     return { id: item.id, bentuk: item.bentuk, sk: item.sk || 1, cat: cat };
   }
@@ -10108,8 +10144,8 @@
     }
     cx.restore();
   }
-  function gambarLaluLintasDarurat25D(jt, roadH, gp, bio, t, kmh, offX) {
-    /* P661: Kendaraan darurat (Ambulans/Polisi) memakai sprite mobil realistis gambarMobil + strobo merah-biru (bukan kotak vektor kartun!) */
+  function gambarLaluLintasDarurat25D(jt, roadH, gp, bio, t, kmh, offX, su) {
+    /* P661 + P673: Kendaraan darurat (Ambulans/Polisi) 100% regional (Eropa = BMW/Octavia Polisi & Mercedes Sprinter Ambulans!) */
     _visualLive.strobo = 0;
     if (!bio || (bio.kota < 0.22 && bio.tol < 0.22)) return;
     var tm = t || 0;
@@ -10119,15 +10155,22 @@
       _visualLive.strobo = 1;
       var u = ph / 0.18;
       var isPolisi = (Math.floor(tm / cyc) % 2 === 0);
+      var ikD = (su && su.iklim) || 'asean';
+      var idDarurat = isPolisi
+        ? (ikD === 'eropa' ? 'bmw330i' : ikD === 'gurun' ? 'mercg63' : ikD === 'asia_timur' ? 'camry' : 'fortuner')
+        : (ikD === 'eropa' || ikD === 'gurun' ? 'sprinter_van' : 'hiace');
+      var btkDarurat = isPolisi
+        ? (ikD === 'eropa' || ikD === 'asia_timur' ? 'sedan' : 'suv')
+        : (ikD === 'eropa' || ikD === 'gurun' ? 'van' : 'mpv');
       var ex = W + 110 - u * (W + 260);
       var ey = jt + 14;
       var stroboMerah = (Math.floor(tm / 140) % 2 === 0);
-      var colStr = stroboMerah ? '239,68,68' : '59,130,246';
+      var colStr = (ikD === 'eropa' && isPolisi) ? '59,130,246' : (stroboMerah ? '239,68,68' : '59,130,246');
       cx.save();
       cx.translate(ex, ey);
       cx.scale(0.56, 0.56);
-      gambarMobil(0, 0, isPolisi ? 'suv' : 'mpv', isPolisi ? 'fortuner' : 'hiace', true, tm * 0.03, gp, false, {
-        warnaCat: isPolisi ? '#1e293b' : '#f8fafc', adaSupir: true, baju: '#1e293b'
+      gambarMobil(0, 0, btkDarurat, idDarurat, true, tm * 0.03, gp, false, {
+        warnaCat: isPolisi ? (ikD === 'eropa' ? '#1e3a8a' : '#1e293b') : '#f8fafc', adaSupir: true, baju: '#1e293b'
       });
       cx.restore();
       /* Strobo merah-biru di atas atap + pantulan di aspal basah */

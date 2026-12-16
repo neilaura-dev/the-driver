@@ -1686,7 +1686,16 @@
     fortunergr:      { src: 'img/mobil/fortuner28.webp?v=1',      dx: 10, dy: 13.9, dw: 180, dh: 68.9, wb: 48.6, wf: 153.4, wy: 67.8, wr: 15.0, head: [176, 50, 15, 7] },
     pajeroexceed:    { src: 'img/mobil/pajerosport.webp?v=1',     dx: 10, dy: 13.6, dw: 180, dh: 69.2, wb: 50.4, wf: 156.9, wy: 67.4, wr: 15.4, head: [176, 50, 15, 7] },
     pajerodakar4x4:  { src: 'img/mobil/pajerosport.webp?v=1',     dx: 10, dy: 13.6, dw: 180, dh: 69.2, wb: 50.4, wf: 156.9, wy: 67.4, wr: 15.4, head: [176, 50, 15, 7] },
-    airevlr:         { src: 'img/mobil/airev.webp?v=1',           dx: 34, dy: 10.0, dw: 132, dh: 72.8, wb: 52.4, wf: 144.8, wy: 70.5, wr: 12.3, head: [154, 48, 15, 7] }
+    airevlr:         { src: 'img/mobil/airev.webp?v=1',           dx: 34, dy: 10.0, dw: 132, dh: 72.8, wb: 52.4, wf: 144.8, wy: 70.5, wr: 12.3, head: [154, 48, 15, 7] },
+    /* P673: Batch Mobil Keluarga Eropa 3D Photorealistic Sprites */
+    vw_golf8:        { src: 'img/mobil/vw_golf8.webp?v=1',        dx: 11, dy: 18.9, dw: 178, dh: 63.9, wb: 41.5, wf: 154.8, wy: 66.8, wr: 16.0, head: [175, 55, 15, 7] },
+    sprinter_van:    { src: 'img/mobil/sprinter_van.webp?v=1',    dx: 7,  dy: 9.7,  dw: 186, dh: 73.1, wb: 45.2, wf: 161.8, wy: 66.8, wr: 16.0, head: [179, 51, 15, 7] },
+    skoda_octavia:   { src: 'img/mobil/skoda_octavia.webp?v=1',   dx: 8,  dy: 23.0, dw: 184, dh: 59.8, wb: 48.1, wf: 158.7, wy: 66.8, wr: 16.0, head: [178, 56, 15, 7] },
+    peugeot_208:     { src: 'img/mobil/peugeot_208.webp?v=1',     dx: 13, dy: 18.5, dw: 174, dh: 64.3, wb: 40.5, wf: 153.4, wy: 66.8, wr: 16.0, head: [173, 55, 15, 7] },
+    renault_clio:    { src: 'img/mobil/renault_clio.webp?v=1',    dx: 13, dy: 18.8, dw: 174, dh: 64.0, wb: 39.7, wf: 151.9, wy: 67.5, wr: 15.3, head: [173, 55, 15, 7] },
+    fiat_500e:       { src: 'img/mobil/fiat_500e.webp?v=1',       dx: 20, dy: 15.1, dw: 160, dh: 67.7, wb: 44.7, wf: 148.4, wy: 67.5, wr: 15.3, head: [166, 53, 15, 7] },
+    seat_leon:       { src: 'img/mobil/seat_leon.webp?v=1',       dx: 11, dy: 21.8, dw: 178, dh: 61.0, wb: 41.2, wf: 155.0, wy: 66.8, wr: 16.0, head: [175, 56, 15, 7] },
+    dacia_duster:    { src: 'img/mobil/dacia_duster.webp?v=1',    dx: 10, dy: 11.4, dw: 180, dh: 71.4, wb: 43.1, wf: 156.3, wy: 67.3, wr: 15.5, head: [176, 51, 15, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
