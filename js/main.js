@@ -13441,6 +13441,25 @@
     var bbmT = T.kend === 'mobil' ? bbmRingkas(true) : T.kend === 'motor' ? bbmRingkas(false) : '';
     var infoStr = info.ikonKondisi + ' ' + info.namaKondisi + ' · Sisa ' + info.sisaKm.toFixed(1).replace('.', ',') + ' km' + (bbmT ? ' · ' + bbmT : '');
     if (ki && infoStr !== _trnCache.info) { _trnCache.info = infoStr; ki.textContent = infoStr; }
+    var btTrn = $('trn-batas');
+    if (btTrn) {
+      var nAsalT = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab((T.asalTitik && T.asalTitik.kabId) || S.kota) : 'id';
+      var nTujT = (window.KK_LN && window.KK_LN.negaraKab && T.tujuanTitik && T.tujuanTitik.kabId) ? window.KK_LN.negaraKab(T.tujuanTitik.kabId) : nAsalT;
+      var trnBatasStr = (nTujT !== nAsalT && info.sisaKm <= 100 && info.sisaKm > 0)
+        ? ('<span class="trv-batas-teks">' + (info.sisaKm <= 25 ? '⚠️ ' : '🛂 ') + Math.max(1, Math.round(info.sisaKm)) + ' km lagi masuk <b>' + esc(labelNegaraPeta(nTujT)) + '</b></span>')
+        : '';
+      if (trnBatasStr !== _trnCache.batas) {
+        _trnCache.batas = trnBatasStr;
+        if (trnBatasStr) {
+          btTrn.className = 'trv-batas-bar' + (info.sisaKm <= 25 ? ' mendesak' : '');
+          btTrn.innerHTML = trnBatasStr;
+          btTrn.hidden = false;
+        } else {
+          btTrn.hidden = true;
+          btTrn.innerHTML = '';
+        }
+      }
+    }
   }
   var _hbDockBuka = false, _hbDockKey = '';
   function ubahGayaHbLive(gayaBaru) {
@@ -13524,8 +13543,8 @@
     var k = T.ke + '|' + (T.tujuanNama || '') + '|' + T.kend + '|' + T.km;
     if (!paksa && k === transitKunci) return transitLive();
     transitKunci = k;
-    _trnCache = { lok: '', info: '', kmh: '', w: '' };
-    el.innerHTML = '<div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trn-lok"></div><div class="trip-hud-sub" id="trn-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trn-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="meteran"><i id="trn-maju"></i></div></div>';
+    _trnCache = { lok: '', info: '', kmh: '', w: '', batas: '' };
+    el.innerHTML = '<div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trn-lok"></div><div class="trip-hud-sub" id="trn-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trn-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="trv-batas-bar" id="trn-batas" hidden></div><div class="meteran"><i id="trn-maju"></i></div></div>';
     transitLive();
   }
   function panelOjek(paksa) {
@@ -14132,6 +14151,47 @@
       var kbStr = kb.suhu + '°' + (kb.basah >= 10 ? ('\n💦' + kb.basah + '%') : '');
       if (kbStr !== _trvCache.kabin) { _trvCache.kabin = kbStr; kbEl.textContent = kbStr; }
     }
+    var btEl = $('trv-batas');
+    if (btEl) {
+      var bn = f.batasNegara;
+      var bnKey = bn ? (bn.dariNeg + '>' + bn.keNeg + '|' + Math.round(bn.sisaKm) + '|' + bn.bbmStatus + '|' + (bn.mendesak ? 1 : 0)) : '';
+      if (bnKey !== _trvCache.batas) {
+        _trvCache.batas = bnKey;
+        if (bn) {
+          var kmB = Math.max(1, Math.round(bn.sisaKm));
+          var nmNegB = labelNegaraPeta(bn.keNeg);
+          var ikB = bn.mendesak ? '⚠️' : (bn.lewatKapal ? '⛴️' : '🛂');
+          var bbmTip = bn.bbmStatus === 'lebih_mahal'
+            ? (' · ⛽ BBM +' + Math.abs(bn.pctBbm) + '% lebih mahal — isi dulu!')
+            : bn.bbmStatus === 'lebih_murah'
+              ? (' · ⛽ BBM ' + Math.abs(bn.pctBbm) + '% lebih murah di sana')
+              : bn.bbmStatus === 'ev'
+                ? ' · ⚡ Siapkan baterai EV'
+                : ' · ⛽ Harga BBM setara';
+          var arahTeks = bn.lewatKapal ? (kmB + ' km ke pelabuhan → ') : (kmB + ' km lagi masuk ');
+          btEl.className = 'trv-batas-bar ' + (bn.bbmStatus === 'lebih_mahal' ? 'mahal' : bn.bbmStatus === 'lebih_murah' ? 'murah' : 'netral') + (bn.mendesak ? ' mendesak' : '');
+          btEl.innerHTML = '<span class="trv-batas-teks">' + ikB + ' <b>' + arahTeks + esc(nmNegB) + '</b>' + esc(bbmTip) + '</span>' +
+            '<button type="button" class="trv-batas-spbu" data-trv="henti">⛽ SPBU</button>';
+          btEl.hidden = false;
+          /* Notifikasi toast 1x saat masuk 100 km dan 1x pengingat akhir saat <= 25 km */
+          var tTag100 = bn.dariNeg + '>' + bn.keNeg + ':100';
+          var tTag25 = bn.dariNeg + '>' + bn.keNeg + ':25';
+          if (T.trip) {
+            T.trip._batasNotif = T.trip._batasNotif || {};
+            if (bn.mendesak && !T.trip._batasNotif[tTag25]) {
+              T.trip._batasNotif[tTag25] = 1;
+              toast('⚠️ ' + kmB + ' km lagi masuk ' + nmNegB + (bn.bbmStatus === 'lebih_mahal' ? ' (BBM +' + Math.abs(bn.pctBbm) + '% lebih mahal — isi sebelum batas!)' : bn.bbmStatus === 'lebih_murah' ? ' (BBM lebih murah di sana!)' : ''), 4200);
+            } else if (!T.trip._batasNotif[tTag100]) {
+              T.trip._batasNotif[tTag100] = 1;
+              toast('🛂 ' + kmB + ' km lagi masuk ' + nmNegB + (bn.bbmStatus === 'lebih_mahal' ? ' · BBM di sana +' + Math.abs(bn.pctBbm) + '% lebih mahal!' : bn.bbmStatus === 'lebih_murah' ? ' · BBM di sana ' + Math.abs(bn.pctBbm) + '% lebih murah!' : ''), 3800);
+            }
+          }
+        } else {
+          btEl.hidden = true;
+          btEl.innerHTML = '';
+        }
+      }
+    }
     panelKabinDock(false);
     if (lembar === 'travelKabin' && f.kabin) {
       var kSu = $('kb-suhu'), kUd = $('kb-udara'), kSh = $('kb-sehat'), kBs = $('kb-basah');
@@ -14343,8 +14403,8 @@
       } else if (f.supirGantiNama) {
         gr += '<div class="ojek-kartu travel kecil trv-mini" style="margin-top:5px"><b>' + (f.sedangDiganti ? ('🔄 Kemudi: ' + esc(f.supirGantiNama) + ' (Kamu istirahat)') : ('🛞 Kemudi: Kamu · Cadangan: ' + esc(f.supirGantiNama))) + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="gantiSupir">' + (f.sedangDiganti ? '🛞 Ambil Alih' : '🔄 Ganti Supir') + '</button></div></div>';
       }
-      _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '', kabin: '' };
-      html = '<div class="ojek-bare"><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span><button type="button" class="trv-pit-btn" data-trv="henti" title="Pit Stop: Hotel, BBM, Makan, Istirahat">⚡ Aksi</button></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
+      _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '', kabin: '', batas: '' };
+      html = '<div class="ojek-bare"><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span><button type="button" class="trv-pit-btn" data-trv="henti" title="Pit Stop: Hotel, BBM, Makan, Istirahat">⚡ Aksi</button></div></div><div class="trv-batas-bar" id="trv-batas" hidden></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
     }
     el.innerHTML = html; panelKabinDock(false); if (f.mode !== 'kota') trvLive(f);
   }
@@ -20333,7 +20393,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=130').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=131').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }

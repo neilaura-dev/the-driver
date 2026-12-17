@@ -2147,3 +2147,87 @@
     transition: none !important;
   }
 }
+
+/* P690: Banner Peringatan Batas Negara (<= 100 km sebelum masuk negara lain + info harga BBM & tombol cepat SPBU) */
+.trv-batas-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 3px 0 4px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  font-weight: 700;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 116, 144, 0.28);
+  color: #e0f2fe;
+}
+.trv-batas-bar[hidden] { display: none !important; }
+.trv-batas-bar.mahal {
+  border-color: rgba(251, 191, 36, 0.62);
+  background: rgba(180, 83, 9, 0.38);
+  color: #fef3c7;
+}
+.trv-batas-bar.murah {
+  border-color: rgba(52, 211, 153, 0.58);
+  background: rgba(6, 95, 70, 0.38);
+  color: #d1fae5;
+}
+.trv-batas-bar.mendesak {
+  border-color: rgba(248, 113, 113, 0.85);
+  background: rgba(153, 27, 27, 0.52);
+  color: #fee2e2;
+  box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25);
+}
+.trv-batas-bar.murah.mendesak {
+  border-color: rgba(52, 211, 153, 0.85);
+  background: rgba(6, 95, 70, 0.58);
+  color: #ecfdf5;
+}
+.trv-batas-teks {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trv-batas-spbu {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.trv-batas-spbu:active { transform: scale(0.95); }
+#app:not(.mode-landscape):not(.tema-gelap) .trv-batas-bar {
+  background: #e0f2fe;
+  color: #0c4a6e;
+  border-color: #7dd3fc;
+}
+#app:not(.mode-landscape):not(.tema-gelap) .trv-batas-bar.mahal {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+#app:not(.mode-landscape):not(.tema-gelap) .trv-batas-bar.murah {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #10b981;
+}
+#app:not(.mode-landscape):not(.tema-gelap) .trv-batas-bar.mendesak {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #ef4444;
+}
+#app:not(.mode-landscape):not(.tema-gelap) .trv-batas-spbu {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}

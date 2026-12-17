@@ -2992,6 +2992,65 @@
     var nm = R.nama(kotaId);
     return { kabId: kotaId, kabNama: nm, kecId: kotaId + '_0', kecNama: nm, desa: nm, lat: null, lon: null };
   }
+  function hargaBbmBandingRp(S, neg, jenis) {
+    var j = jenis || 'pertalite';
+    if (j === 'listrik') return 1700;
+    var LN = g.KK_LN, SJ = g.KK_SEJARAH;
+    if (neg && neg !== 'id' && SJ && SJ.bbmNegara) {
+      var im = (LN && LN.infoMataUang) ? LN.infoMataUang(S, neg) : null;
+      var ra = SJ.bbmNegara(S && S.hari, j, neg, null, im ? im.kurs : null);
+      if (ra && ra.hargaRp > 0) return ra.hargaRp;
+    }
+    if (SJ && SJ.bbm) {
+      var hs = SJ.bbm(S && S.hari, j, 'jawa');
+      if (hs > 0) return hs;
+    }
+    if (j === 'solar') return (N && N.solar) || 6800;
+    return (N && N.bbm && N.bbm.jawa && N.bbm.jawa[j]) || 10000;
+  }
+  function infoBatasNegara(S) {
+    var T = S && S.travel, tr = T && T.trip;
+    if (!T || !T.aktif || !tr || T.status !== 'jalan' || !tr.ruas || !tr.simpul) return null;
+    var LN = g.KK_LN;
+    if (!LN || !LN.negaraKab) return null;
+    var negNow = LN.negaraKab(tr.simpul[tr.idx] || T.di || S.kota) || 'id';
+    var kmAkum = 0, keNeg = null, lewatKapal = false, batasKm = -1;
+    for (var i = tr.idx; i < tr.ruas.length; i++) {
+      var rr = tr.ruas[i];
+      if (!rr) continue;
+      var sisaSeg = (i === tr.idx) ? Math.max(0, (rr.km || 0) - (tr.kmRuas || 0)) : (rr.km || 0);
+      var negB = LN.negaraKab(tr.simpul[i + 1]) || 'id';
+      if (negB !== negNow) {
+        keNeg = negB;
+        lewatKapal = !!rr.laut;
+        batasKm = lewatKapal ? kmAkum : (kmAkum + sisaSeg);
+        break;
+      }
+      if (rr.laut) break; /* berhenti pada feri domestik jika sebelumnya belum lintas negara */
+      kmAkum += sisaSeg;
+      if (kmAkum > 100.5) return null;
+    }
+    if (!keNeg || batasKm < 0 || batasKm > 100) return null;
+    var m = S.mobil;
+    var jenisBbm = (m && (m.bbmJenisAktif || m.bbm)) || 'pertalite';
+    var isEv = jenisBbm === 'listrik';
+    var hNow = hargaBbmBandingRp(S, negNow, jenisBbm);
+    var hNext = hargaBbmBandingRp(S, keNeg, jenisBbm);
+    var pct = isEv ? 0 : Math.round(((hNext - hNow) / Math.max(1, hNow)) * 100);
+    var bbmStatus = isEv ? 'ev' : pct >= 8 ? 'lebih_mahal' : pct <= -8 ? 'lebih_murah' : 'setara';
+    return {
+      dariNeg: negNow,
+      keNeg: keNeg,
+      sisaKm: Math.round(batasKm * 10) / 10,
+      lewatKapal: lewatKapal,
+      jenisBbm: jenisBbm,
+      hargaNowRp: Math.round(hNow),
+      hargaNextRp: Math.round(hNext),
+      pctBbm: pct,
+      bbmStatus: bbmStatus,
+      mendesak: batasKm <= 25
+    };
+  }
   function fase(S) {
     var T = S.travel; if (!T || !T.aktif) return null;
     var di = R.kota[T.di] || R.kota[S.kota] || { tema: 'kota', nama: T.di || S.kota };
@@ -3021,6 +3080,7 @@
       wajibHenti: !!tr.wajibHenti, sedangDiganti: !!tr.sedangDiganti, supirGantiNama: (tr.supirGanti && tr.supirGanti.nama) || '', menitNyetirTerus: tr.menitNyetirTerus || 0,
       eventAktif: tr.eventAktif || null, macetAktif: (tr.macetSampaiKm || 0) > (tr.kmSelesai || 0), hatiHatiAktif: (tr.hatiHatiSampaiKm || 0) > (tr.kmSelesai || 0), surge: tr.surge || surgeF, rating: T.rating || 4.5,
       kabin: kbFase,
+      batasNegara: T.status === 'jalan' ? infoBatasNegara(S) : null,
       kemajuan: Math.min(1, tr.kmSelesai / Math.max(0.1, tr.km)), sisaKm: Math.max(0, tr.km - tr.kmSelesai),
       judulA: tr.dariNama || R.nama(tr.dari), judulB: tr.tujuanNama || R.nama(tr.ke),
       namaAwal: (tr.idx === 0 && tr.dariNama) ? tr.dariNama : '', namaAkhir: (tr.idx === tr.ruas.length - 1 && tr.tujuanNama) ? tr.tujuanNama : '' };
@@ -3053,6 +3113,7 @@
     POOL_TIER: POOL_TIER, infoPool: infoPool, ubahNamaPO: ubahNamaPO, upgradePool: upgradePool,
     estimasiRawatMassal: estimasiRawatMassal, rawatMassalArmada: rawatMassalArmada, ringkasanArmada: ringkasanArmada,
     maksEkstraSepaket: maksEkstraSepaket, ekstraSepaketAktif: ekstraSepaketAktif, bisaTerimaSepaket: bisaTerimaSepaket, terimaRombonganSepaket: terimaRombonganSepaket,
+    infoBatasNegara: infoBatasNegara,
     KAS_MIN: KAS_MIN, infoNegaraKota: infoNegaraKota, infoNegaraSupir: infoNegaraSupir, fmtLok: fmtLok, rekomendasiGajiSupir: rekomendasiGajiSupir, saldoQrisSupir: saldoQrisSupir, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, prosesSupirSiang: prosesSupirSiang, gantiHari: gantiHari,
     dana: dana, CEPAT_JALAN: CEPAT_JALAN, MULT_MIN: MULT_MIN, MULT_MAKS: MULT_MAKS, JEMPUT_MAKS: JEMPUT_MAKS, MAKS_SUPIR: MAKS_SUPIR,
