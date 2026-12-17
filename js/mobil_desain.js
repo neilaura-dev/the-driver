@@ -1707,7 +1707,19 @@
     bmwx1_19:        { src: 'img/mobil/bmwx1_19.webp?v=1',        dx: 10, dy: 15.0, dw: 180, dh: 67.8, wb: 45.5, wf: 157.3, wy: 65.4, wr: 17.4, head: [176, 49.6, 14, 7] },
     audi_a4:         { src: 'img/mobil/audi_a4.webp?v=1',         dx: 9,  dy: 25.9, dw: 182, dh: 56.9, wb: 48.2, wf: 158.0, wy: 68.3, wr: 14.5, head: [177, 56.1, 14, 7] },
     audiq5_19:       { src: 'img/mobil/audiq5_19.webp?v=1',       dx: 9,  dy: 15.5, dw: 182, dh: 67.3, wb: 42.9, wf: 158.2, wy: 65.6, wr: 17.2, head: [177, 49.8, 14, 7] },
-    minicooper19:    { src: 'img/mobil/minicooper19.webp?v=1',    dx: 17, dy: 9.0,  dw: 166, dh: 73.8, wb: 43.2, wf: 155.2, wy: 67.2, wr: 15.6, head: [169, 48.1, 14, 7] }
+    minicooper19:    { src: 'img/mobil/minicooper19.webp?v=1',    dx: 17, dy: 9.0,  dw: 166, dh: 73.8, wb: 43.2, wf: 155.2, wy: 67.2, wr: 15.6, head: [169, 48.1, 14, 7] },
+    /* P686: Tuntaskan Mewah Eropa (3/3) + Batch 1 Sultan/Supercar Eropa (8 Model) */
+    bmw530i:         { src: 'img/mobil/bmw530i.webp?v=1',         dx: 7,  dy: 23.7, dw: 186, dh: 59.1, wb: 45.8, wf: 163.3, wy: 67.6, wr: 15.2, head: [179, 55.6, 14, 7] },
+    alfa_giulia:     { src: 'img/mobil/alfa_giulia.webp?v=1',     dx: 9,  dy: 23.6, dw: 182, dh: 59.2, wb: 46.6, wf: 159.2, wy: 67.8, wr: 15.0, head: [177, 56.2, 14, 7] },
+    volvo_xc60:      { src: 'img/mobil/volvo_xc60.webp?v=1',      dx: 9,  dy: 16.2, dw: 182, dh: 66.6, wb: 46.7, wf: 156.3, wy: 66.0, wr: 16.8, head: [177, 46.8, 14, 7] },
+    bmwz4_19:        { src: 'img/mobil/bmwz4_19.webp?v=1',        dx: 13, dy: 29.0, dw: 174, dh: 53.8, wb: 50.5, wf: 152.5, wy: 68.4, wr: 14.4, head: [173, 59.1, 14, 7] },
+    macans19:        { src: 'img/mobil/macans19.webp?v=1',        dx: 9,  dy: 17.5, dw: 182, dh: 65.3, wb: 43.4, wf: 157.3, wy: 66.3, wr: 16.5, head: [177, 50.2, 14, 7] },
+    cayman718:       { src: 'img/mobil/cayman718.webp?v=1',       dx: 13, dy: 29.0, dw: 174, dh: 53.8, wb: 46.4, wf: 149.0, wy: 68.2, wr: 14.6, head: [173, 59.1, 14, 7] },
+    bmwm4_19:        { src: 'img/mobil/bmwm4_19.webp?v=1',        dx: 9,  dy: 24.3, dw: 182, dh: 58.5, wb: 47.0, wf: 162.1, wy: 67.5, wr: 15.3, head: [177, 55.9, 14, 7] },
+    mercs450:        { src: 'img/mobil/mercs450.webp?v=1',        dx: 5,  dy: 26.8, dw: 190, dh: 56.0, wb: 45.5, wf: 165.2, wy: 68.5, wr: 14.3, head: [181, 57.6, 14, 7] },
+    panamera19:      { src: 'img/mobil/panamera19.webp?v=1',      dx: 6,  dy: 27.1, dw: 188, dh: 55.7, wb: 44.5, wf: 161.3, wy: 68.2, wr: 14.6, head: [180, 57.2, 14, 7] },
+    bmwi8_19:        { src: 'img/mobil/bmwi8_19.webp?v=1',        dx: 9,  dy: 28.5, dw: 182, dh: 54.3, wb: 43.0, wf: 157.0, wy: 68.2, wr: 14.6, head: [177, 58.9, 14, 7] },
+    taycan20:        { src: 'img/mobil/taycan20.webp?v=1',        dx: 7,  dy: 29.3, dw: 186, dh: 53.5, wb: 44.7, wf: 158.0, wy: 68.6, wr: 14.2, head: [179, 58.2, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];

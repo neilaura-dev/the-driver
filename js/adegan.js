@@ -10460,7 +10460,7 @@
   var _visualLive = { terowongan: 0, jembatan: 0, strobo: 0 };
   var TRAFFIC_REGIONAL = {
     eropa: [
-      /* P673 + P681: 100% Lalu lintas Eropa asli — keluarga & eksekutif Eropa (VW, Skoda, Peugeot, Renault, Fiat, SEAT, Dacia, Mercedes, BMW, Audi, MINI) */
+      /* P673 + P681 + P686: 100% Lalu lintas Eropa asli — keluarga, eksekutif & sultan Eropa */
       { id: 'vw_golf8', bentuk: 'hatch', asli: true }, { id: 'skoda_octavia', bentuk: 'sedan', asli: true },
       { id: 'vw_passat', bentuk: 'sedan', asli: true }, { id: 'vw_id4', bentuk: 'suv', asli: true },
       { id: 'peugeot_208', bentuk: 'hatch', asli: true }, { id: 'renault_clio', bentuk: 'hatch', asli: true },
@@ -10470,11 +10470,19 @@
       { id: 'dacia_duster', bentuk: 'suv', asli: true }, { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 },
       { id: 'bmwx1_19', bentuk: 'suv', asli: true }, { id: 'audi_a4', bentuk: 'sedan', asli: true },
       { id: 'audiq5_19', bentuk: 'suv', asli: true }, { id: 'minicooper19', bentuk: 'hatch', asli: true },
+      { id: 'bmw530i', bentuk: 'sedan', asli: true }, { id: 'alfa_giulia', bentuk: 'sedan', asli: true },
+      { id: 'volvo_xc60', bentuk: 'suv', asli: true }, { id: 'macans19', bentuk: 'suv', asli: true },
+      { id: 'mercs450', bentuk: 'sedan', asli: true }, { id: 'panamera19', bentuk: 'sedan', asli: true },
+      { id: 'taycan20', bentuk: 'sport', asli: true }, { id: 'bmwm4_19', bentuk: 'sport', asli: true },
+      { id: 'bmwz4_19', bentuk: 'sport', asli: true }, { id: 'cayman718', bentuk: 'sport', asli: true },
+      { id: 'bmwi8_19', bentuk: 'sport', asli: true },
       { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'mercc300', bentuk: 'sedan', asli: true },
       { id: 'porsche911', bentuk: 'sport', asli: true }, { id: 'model3', bentuk: 'sedan', asli: true }
     ],
     gurun: [
       { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'phantom19', bentuk: 'sedan', asli: true },
+      { id: 'mercs450', bentuk: 'sedan', asli: true }, { id: 'panamera19', bentuk: 'sedan', asli: true },
+      { id: 'taycan20', bentuk: 'sport', asli: true }, { id: 'bmwi8_19', bentuk: 'sport', asli: true },
       { id: 'aventadorsvj', bentuk: 'sport', asli: true }, { id: 'ferrarif8', bentuk: 'sport', asli: true },
       { id: 'mercg63', bentuk: 'suv', asli: true }, { id: 'lexuslm', bentuk: 'mpv', asli: true },
       { id: 'camry', bentuk: 'sedan', asli: true }, { id: 'fortuner28', bentuk: 'suv', asli: true },
