@@ -301,7 +301,7 @@
     tr_elazig: 591000, tr_zonguldak: 591000, tr_canakkale: 570000, tr_sirnak: 570000, tr_osmaniye: 557000,
     tr_corum: 528000, tr_kutahya: 575000, tr_agri: 511000, tr_giresun: 461000, tr_isparta: 449000,
     tr_aksaray: 438000, tr_yozgat: 420000, tr_edirne: 419000, tr_duzce: 409000, tr_mus: 399000,
-    tr_kastamonu: 388000, tr_kirklareli: 377000, tr_nigde: 377000, tr_uskudar: 377000, tr_usak: 377000,
+    tr_kastamonu: 388000, tr_kirklareli: 377000, tr_nigde: 377000, tr_usak: 377000,
     tr_bitlis: 359000, tr_rize: 350000, tr_amasya: 339000, tr_siirt: 347000, tr_bolu: 324000,
     tr_nevsehir: 315000, tr_yalova: 304000, tr_hakkari: 287000, tr_bingol: 285000, tr_kirikkale: 285000,
     tr_kars: 278000, tr_burdur: 277000, tr_karaman: 263000, tr_karabuk: 255000, tr_kirsehir: 247000,

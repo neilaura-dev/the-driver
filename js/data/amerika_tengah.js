@@ -45,7 +45,7 @@
       cr_sanjose: bangun('Kosta Rika', 'San José, Alajuela, Gunung Arenal, Tamarindo & Limón', [
         ['cr_sjo_kota', 'San José, Alajuela, La Fortuna (Arenal), Puntarenas & Paso Canoas', 9.9281, -84.0907, 'hutan', 'San José Centro & Escazú|Alajuela & Bandara SJO|Heredia & Cartago|La Fortuna & Gunung Arenal|Hutan Awan Monteverde|Taman Nasional Manuel Antonio|Tamarindo (Guanacaste)|Puerto Limón|Paso Canoas Border (↔ Panama)']
       ])
-    }, { cr_sjo_kota: 5250000 }, { cr_sjo_kota: ['Mezquita de Omar San José', 'Catedral Metropolitana de San José'] }],
+    }, { cr_sanjose: 5250000 }, { cr_sjo_kota: ['Mezquita de Omar San José', 'Catedral Metropolitana de San José'] }],
 
     ['pa_wilayah', 'Panama (Panama City–Terusan Panama–Colón ↔ Kosta Rika & Feri Kolombia)', 'pa', {
       pa_panama: bangun('Panama', 'Panama City, Terusan Panama, Colón, David & Bocas del Toro', [

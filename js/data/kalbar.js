@@ -5,16 +5,24 @@
 
   /* Profil medan jalan Kalimantan Barat: memengaruhi aus suspensi/ban, kecepatan, & konsumsi BBM secara realistis */
   var MEDAN_INFO = {
+    tol: { kode: 'tol', nama: 'Jalan Tol / Bebas Hambatan', ikon: '🛣️', aus: 0.65, kec: 1.15, bbm: 0.94 },
     kota: { kode: 'kota', nama: 'Jalan Kota (Aspal Mulus)', ikon: '🏙️', aus: 0.75, kec: 1.0, bbm: 1.0 },
     mulus: { kode: 'mulus', nama: 'Jalan Nasional / Aspal Mulus', ikon: '🛣️', aus: 0.9, kec: 1.0, bbm: 1.0 },
+    pelabuhan: { kode: 'pelabuhan', nama: 'Kawasan Pelabuhan & Logistik', ikon: '⚓', aus: 1.0, kec: 0.92, bbm: 1.03 },
+    danau: { kode: 'danau', nama: 'Jalan Tepi Danau & Lembah', ikon: '🏞️', aus: 1.0, kec: 0.92, bbm: 1.04 },
     pesisir: { kode: 'pesisir', nama: 'Jalan Pesisir / Aspal Pantai', ikon: '🌊', aus: 1.05, kec: 0.95, bbm: 1.02 },
+    pantai: { kode: 'pantai', nama: 'Jalan Pantai / Pesisir Laut', ikon: '🏖️', aus: 1.05, kec: 0.94, bbm: 1.03 },
     bergelombang: { kode: 'bergelombang', nama: 'Aspal Bergelombang / Tambalan', ikon: '〰️', aus: 1.45, kec: 0.84, bbm: 1.08 },
+    bukit: { kode: 'bukit', nama: 'Jalan Perbukitan Berkelok', ikon: '⛰️', aus: 1.50, kec: 0.80, bbm: 1.14 },
     perbukitan: { kode: 'perbukitan', nama: 'Jalan Perbukitan Berkelok', ikon: '⛰️', aus: 1.55, kec: 0.78, bbm: 1.15 },
+    gunung: { kode: 'gunung', nama: 'Jalan Pegunungan Curam', ikon: '🏔️', aus: 1.75, kec: 0.72, bbm: 1.22 },
+    hutan: { kode: 'hutan', nama: 'Jalan Hutan Tropis / Pedalaman', ikon: '🌴', aus: 1.95, kec: 0.68, bbm: 1.20 },
+    gurun: { kode: 'gurun', nama: 'Jalan Gurun Pasir / Kering', ikon: '🏜️', aus: 1.65, kec: 0.82, bbm: 1.16 },
     rusak: { kode: 'rusak', nama: 'Jalan Rusak / Berlubang Pedalaman', ikon: '⚠️', aus: 2.15, kec: 0.65, bbm: 1.22 },
     tanah: { kode: 'tanah', nama: 'Jalan Tanah / Laterit Pedalaman', ikon: '🪵', aus: 2.75, kec: 0.52, bbm: 1.32 },
     pulau: { kode: 'pulau', nama: 'Kepulauan / Penyeberangan Kapal', ikon: '⛵', aus: 1.1, kec: 0.6, bbm: 1.0 }
   };
-  var MEDAN_BERAT = { kota: 0, mulus: 1, pesisir: 2, bergelombang: 3, perbukitan: 4, rusak: 5, tanah: 6, pulau: 7 };
+  var MEDAN_BERAT = { tol: 0, kota: 0, mulus: 1, pelabuhan: 1, danau: 2, pesisir: 2, pantai: 2, bergelombang: 3, bukit: 4, perbukitan: 4, gurun: 4, gunung: 5, hutan: 5, rusak: 6, tanah: 7, pulau: 8 };
 
   /* 14 Kabupaten/Kota & SELURUH 174 Kecamatan Resmi Provinsi Kalimantan Barat (BPS/Kemendagri) */
   var KALBAR = {
@@ -378,9 +386,9 @@
         }
       }
     }
-    /* Faktor kelokan realistis sesuai medan (kota/mulus 1.26, pesisir/bergelombang 1.30, perbukitan/rusak/tanah 1.38) */
+    /* Faktor kelokan realistis sesuai medan (tol/kota/mulus 1.26, pesisir/pantai/bergelombang 1.30, perbukitan/bukit/gunung/hutan/rusak/tanah 1.38) */
     var md = medanJalan(a, b);
-    var faktor = (md.kode === 'kota' || md.kode === 'mulus') ? 1.26 : (md.kode === 'rusak' || md.kode === 'tanah' || md.kode === 'perbukitan') ? 1.38 : 1.30;
+    var faktor = (md.kode === 'tol' || md.kode === 'kota' || md.kode === 'mulus') ? 1.26 : (md.kode === 'rusak' || md.kode === 'tanah' || md.kode === 'perbukitan' || md.kode === 'bukit' || md.kode === 'gunung' || md.kode === 'hutan') ? 1.38 : 1.30;
     return Math.round(lurus * faktor * 10) / 10;
   }
 

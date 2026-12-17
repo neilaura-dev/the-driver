@@ -7,6 +7,7 @@
   'use strict';
   var BAN_HARI = 30;
   var NEGARA = {
+    sg: { id: 'sg', nama: 'Singapura', bendera: '🇸🇬', hari: 30, mata: 'SGD', simbol: 'S$', tarifKm: 0.55, tarifMin: 3.5 },
     my: { id: 'my', nama: 'Malaysia', bendera: '🇲🇾', hari: 30, mata: 'MYR', simbol: 'RM', tarifKm: 0.30, tarifMin: 1.5 },
     bn: { id: 'bn', nama: 'Brunei Darussalam', bendera: '🇧🇳', hari: 14, mata: 'BND', simbol: 'B$', tarifKm: 0.22, tarifMin: 1.0 },
     tl: { id: 'tl', nama: 'Timor-Leste', bendera: '🇹🇱', hari: 30, mata: 'USD', simbol: '$', tarifKm: 0.25, tarifMin: 1.0, voaUsd: 30 },
