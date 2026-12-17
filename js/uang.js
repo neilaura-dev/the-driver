@@ -402,23 +402,25 @@
     var b = bankIni(S), T = b.tunai, tempat = T ? T.tempat : 'ATM / Teller';
     if (!bolehKeAtm(S)) return 'Kedai sedang buka tanpa karyawan. Tutup sementara dulu atau rekrut karyawan agar bisa ke ' + tempat + '.';
     var dariDompet = sumber === 'dompet' || (S.usaha && S.usaha.berhentiSewa);
-    var stok = dariDompet ? dompet(S) : (S.uang.besar + S.uang.kecil);
-    jml = (jml === 'semua' || jml === Infinity) ? stok : Math.min(+jml || 0, stok);
-    jml = Math.floor(jml);
+    var stok = Math.max(0, Math.floor(dariDompet ? dompet(S) : (S.uang.besar + S.uang.kecil)));
+    if (jml !== 'semua' && jml !== Infinity && (!isFinite(+jml) || +jml <= 0)) return 'Nominal setor tidak valid.';
+    jml = (jml === 'semua' || jml === Infinity) ? stok : Math.min(Math.floor(+jml || 0), stok);
     if (jml <= 0) return dariDompet ? 'Dompet kosong.' : 'Laci kosong.';
     var kenaIndomaret = !!(T && jml <= T.maks);
     if (kenaIndomaret && jml < T.min) return 'Setor di ' + tempat + ' minimal ' + rp(T.min) + '.';
     var biaya = kenaIndomaret ? T.biaya : 0;
     if (S.bank.saldo + jml < biaya) return 'Saldo tidak cukup untuk biaya ' + rp(biaya) + '.';
-    if (dariDompet) { S.uang.dompet -= jml; }
+    if (dariDompet) { S.uang.dompet = Math.max(0, Math.round((S.uang.dompet || 0) - jml)); }
     else { var dariBesar = Math.min(jml, S.uang.besar); S.uang.besar -= dariBesar; S.uang.kecil -= jml - dariBesar; }
     S.bank.saldo += jml; catat(S, 'Setor tunai ' + (kenaIndomaret ? tempat : 'Teller') + (dariDompet ? ' (dari dompet)' : ''), jml);
     if (biaya > 0) { S.bank.saldo -= biaya; catat(S, 'Biaya setor tunai ' + tempat, -biaya); }
+    sinkronRekeningIndo(S);
     return true;
   }
   function tarik(S, jml, tujuan) {
     var b = bankIni(S), T = b.tunai, tempat = T ? T.tempat : 'ATM / Teller';
     if (!bolehKeAtm(S)) return 'Kedai sedang buka tanpa karyawan. Tutup sementara dulu atau rekrut karyawan agar bisa ke ' + tempat + '.';
+    if (!isFinite(+jml) || +jml <= 0) return 'Nominal tarik tidak valid.';
     jml = Math.floor(+jml || 0);
     if (jml <= 0) return 'Nominal tarik tidak valid.';
     var kenaIndomaret = !!(T && jml <= T.maks);
@@ -429,6 +431,7 @@
     else S.uang.besar += jml;
     S.bank.tarikHariIni += jml;
     catat(S, 'Tarik tunai ' + (kenaIndomaret ? tempat : 'Teller') + (tujuan === 'dompet' ? ' (ke dompet)' : '') + (biaya ? ' (biaya ' + rp(biaya) + ')' : ''), -(jml + biaya));
+    sinkronRekeningIndo(S);
     return true;
   }
   function tukarReceh(S, jml) {

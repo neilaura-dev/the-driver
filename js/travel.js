@@ -22,6 +22,7 @@
   function siapkan(S) {
     if (!S.travel) S.travel = { aktif: false, di: null, status: 'tunggu', tujuan: null, mult: 1, gigi: 4, antri: [], jemput: 0, rating: 4.5, berikut: 0, trip: null, lompat: 0, laporan: null,
       hariIni: { trip: 0, bersih: 0 }, total: { trip: 0, bersih: 0, km: 0 } };
+    if (!S.travel.total) S.travel.total = { trip: 0, bersih: 0, km: 0 };
     if (!S.travel.total.km) S.travel.total.km = 0;
     /* P666: Dihapus blok P540 auto-teleport mobil kembali ke S.kota agar mobil tetap di kota parkir aslinya! */
     if (!S.travel.supir) S.travel.supir = [];
@@ -2356,7 +2357,17 @@
       return [];
     }
     if (!T.trip) { T.status = 'tunggu'; return []; }
-    return T.status === 'kapal' ? langkahKapal(S, dMenit) : langkahJalan(S, dMenit);
+    var resJ = T.status === 'kapal' ? langkahKapal(S, dMenit) : langkahJalan(S, dMenit);
+    /* P677: Selalu sinkronkan kotaLokasi mobil aktif dengan kota koridor perjalanan saat ini agar Cuci Steam/Bengkel/SPBU tidak pernah mengira mobil tertinggal di kota sebelumnya! */
+    if (T.aktif && T.trip && S.mobil) {
+      var fNowT = fase(S);
+      var kNowT = (fNowT && fNowT.lokSekarang && fNowT.lokSekarang.kabId) || T.di;
+      if (kNowT) {
+        S.mobil.kotaLokasi = kNowT;
+        if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kNowT;
+      }
+    }
+    return resJ;
   }
 
   /* ---------- istirahat ---------- */
