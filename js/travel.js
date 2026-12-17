@@ -45,7 +45,6 @@
       if (!Array.isArray(sp.qrisRiwayat)) sp.qrisRiwayat = [];
       if (!sp.qrisKode) sp.qrisKode = 'QRIS-TRV-' + String(sp.id || '01').replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase();
     });
-    if (!S.travel.pelamar || !S.travel.pelamar.length) S.travel.pelamar = buatPelamarSupir(S);
     /* jika tidak sedang aktif travel, sinkronkan kota asal pool tanpa menimpa lokasi fisik di luar kota domisili (anti-teleport) */
     var fKpT = (S.kapalExpress && S.kapalExpress.aktif && g.KK_KAPAL && g.KK_KAPAL.lokasiSekarang) ? g.KK_KAPAL.lokasiSekarang(S) : null;
     var kabOjT = (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || null;
@@ -60,6 +59,11 @@
             ? kabOjT
             : (S.travel.di || kabOjT || S.kota))));
     if (!S.travel.di || diRumahT || (!S.travel.aktif && !S.travel.trip && kotaFisikT !== S.kota)) S.travel.di = kotaFisikT;
+    var negPelTrv = (g.KK_LN && g.KK_LN.negaraKab && S.travel.di) ? g.KK_LN.negaraKab(S.travel.di) : ((g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id');
+    if (!S.travel.pelamar || !S.travel.pelamar.length || (S.travel.pelamarNegara || 'id') !== negPelTrv) {
+      S.travel.pelamar = buatPelamarSupir(S, negPelTrv);
+      S.travel.pelamarNegara = negPelTrv;
+    }
     sinkronMobilSupir(S);
     return S.travel;
   }
@@ -292,12 +296,14 @@
     }
     return null;
   }
-  function buatPelamarSupir(S) {
+  function buatPelamarSupir(S, negOpt) {
     var sudah = [];
     ((S && S.travel && S.travel.supir) || []).forEach(function (sp) { sudah.push(sp.nama); });
+    var kotaPel = (S && S.travel && S.travel.di) || (S && S.kota) || 'pontianak';
+    var negPel = negOpt || ((g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kotaPel) : null) || ((g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id');
     var hasil = [];
     for (var i = 0; i < 4; i++) {
-      var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok', hindari: sudah }) : ('Supir ' + ((S.hari || 0) + i + 1));
+      var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok', kotaId: kotaPel, negara: negPel, hindari: sudah }) : ('Supir ' + ((S.hari || 0) + i + 1));
       sudah.push(nm);
       hasil.push({
         id: 'sp-' + ((S.hari || 0) + 1) + '-' + i + '-' + Math.floor(Math.random() * 999),

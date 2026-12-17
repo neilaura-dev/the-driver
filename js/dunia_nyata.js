@@ -2172,11 +2172,14 @@
     var lawan = ((S.profil && S.profil.gender) === 'cewek') ? 'cowok' : 'cewek';
     var sisaList = (R.dating.kandidat || []).filter(function (x) { return !x.swiped; });
     var butuhBaru = R.dating.hariAcak !== S.hari || R.dating.targetGender !== lawan || (!sisaList.length && inf.sisa > 0) || (tambahStok && sisaList.length < inf.sisa);
-    if (butuhBaru) {
-      var resetHari = R.dating.hariAcak !== S.hari || R.dating.targetGender !== lawan;
+    var negAktDt = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    var pindahNegDt = R.dating.negaraAcak !== negAktDt;
+    if (butuhBaru || pindahNegDt) {
+      var resetHari = R.dating.hariAcak !== S.hari || R.dating.targetGender !== lawan || pindahNegDt;
       R.dating.hariAcak = S.hari;
       R.dating.targetGender = lawan;
-      if (resetHari) R.dating.kandidat = [];
+      R.dating.negaraAcak = negAktDt;
+      if (resetHari) { R.dating.kandidat = []; sisaList = []; }
       var targetJml = Math.min(inf.sisa, inf.plusAktif ? 60 : 10);
       var perlu = Math.max(0, targetJml - sisaList.length);
       if (perlu > 0) {
@@ -2185,7 +2188,7 @@
           var hindari = {};
           (S.teman || []).forEach(function (t) { if (t.npcId) hindari[t.npcId] = true; if (t.nama) hindari[t.nama.toLowerCase()] = true; });
           (R.dating.kandidat || []).forEach(function (k) { if (k.npcId) hindari[k.npcId] = true; if (k.nama) hindari[k.nama.toLowerCase()] = true; });
-          var samp = g.KK_NPC_POOL.ambilSampel(lawan, perlu, (S.hari || 0) * 23 + 17 + (R.dating.kandidat.length * 7), hindari);
+          var samp = g.KK_NPC_POOL.ambilSampel(lawan, perlu, (S.hari || 0) * 23 + 17 + (R.dating.kandidat.length * 7), hindari, S);
           list = samp.map(function (c, i) {
             return {
               id: 'dt_' + c.id + '_' + (S.hari || 0),

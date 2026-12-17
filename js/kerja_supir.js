@@ -87,8 +87,25 @@
     return null;
   }
   var NAMA_KERNET = ['Udin', 'Tono', 'Bayu', 'Rudi', 'Joko', 'Anto', 'Dedi', 'Maman', 'Ucok', 'Dani', 'Agus', 'Hendra'];
-  function bentukKru(n) { var p = NAMA_KERNET.slice(), r = []; while (r.length < n) r.push(p.splice(acak(0, p.length - 1), 1)[0]); return r; }
-  function kruHari(S, n) { var k = K(S); if (!k.kru || k.kru.length < 3) k.kru = bentukKru(3); return k.kru.slice(0, n || 3); }
+  function bentukKru(n, S) {
+    var negK = (S && g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    if (negK && negK !== 'id' && g.KK_NAMA && g.KK_NAMA.acak) {
+      var rL = [], sudahL = [];
+      for (var i = 0; i < n; i++) {
+        var nmL = g.KK_NAMA.acak(S, { gender: 'cowok', negara: negK, hindari: sudahL });
+        sudahL.push(nmL);
+        rL.push(nmL.split(' ')[0]);
+      }
+      return rL;
+    }
+    var p = NAMA_KERNET.slice(), r = []; while (r.length < n) r.push(p.splice(acak(0, p.length - 1), 1)[0]); return r;
+  }
+  function kruHari(S, n) {
+    var k = K(S);
+    var negK = (S && g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    if (!k.kru || k.kru.length < 3 || (k.kruNegara || 'id') !== negK) { k.kru = bentukKru(3, S); k.kruNegara = negK; }
+    return k.kru.slice(0, n || 3);
+  }
   function cekMasuk(S) {
     var k = K(S);
     if (!k.aktif) return 'Kamu belum bekerja sebagai supir ekspedisi.';

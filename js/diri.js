@@ -3279,7 +3279,7 @@
       if (!t || t.gender === ((S.profil && S.profil.gender) || 'cowok')) return;
       if (t.mantanIstriPemain || (t.peran === 'mantan' && t.pernahMenikah)) {
         if (!t.menikah && Math.random() < 0.65) {
-          var sBaru = nmSuamiBaru[Math.floor(Math.random() * nmSuamiBaru.length)];
+          var sBaru = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok' }) : nmSuamiBaru[Math.floor(Math.random() * nmSuamiBaru.length)];
           t.menikah = true; t.menikahDenganNama = sBaru; t.pacarNama = sBaru; t.statusNikah = 'menikah';
           var punyaBayi = Math.random() < 0.55;
           if (punyaBayi) {

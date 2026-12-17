@@ -556,8 +556,10 @@
     S.meet = S.meet || { hari: -1, kandidat: [] };
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var targetGender = gPem === 'cowok' ? 'cewek' : 'cowok';
+    var negAktM = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
     var cocokGender = !!(S.meet.kandidat && S.meet.kandidat.length && S.meet.targetGender === targetGender);
-    if (!paksaAcak && S.meet.hari === S.hari && cocokGender && S.meet.vKerjaUsia === 2) {
+    var cocokNeg = (S.meet.negara || 'id') === negAktM;
+    if (!paksaAcak && S.meet.hari === S.hari && cocokGender && cocokNeg && S.meet.vKerjaUsia === 2) {
       /* sinkronkan status sudah berteman jika ada perubahan */
       var adaUid = {}, adaNama = {};
       (S.teman || []).forEach(function (t) {
@@ -578,7 +580,7 @@
     if (g.KK_NPC_POOL && g.KK_NPC_POOL.ambilSampel) {
       /* P83 (Fase B): 100% lawan jenis dari pool 1.000 cowok / 1.000 cewek unik dengan foto = avatar identik */
       var seedM = (S.hari || 0) * 19 + seri * 31 + (targetGender === 'cewek' ? 7 : 53);
-      var samp = g.KK_NPC_POOL.ambilSampel(targetGender, 18, seedM, dipakai);
+      var samp = g.KK_NPC_POOL.ambilSampel(targetGender, 18, seedM, dipakai, S);
       list = samp.map(function (c, i) {
         return {
           uid: 'meet_' + c.id,
@@ -629,7 +631,7 @@
         });
       }
     }
-    S.meet = { hari: S.hari, seri: seri, targetGender: targetGender, vKerjaUsia: 2, kandidat: list };
+    S.meet = { hari: S.hari, seri: seri, targetGender: targetGender, negara: negAktM, vKerjaUsia: 2, kandidat: list };
     return list;
   }
 
@@ -1050,14 +1052,13 @@
     if (pil) return { ref: pil, id: pil.id, nama: pil.nama, gender: pil.gender };
     /* 2. Fallback: NPC lawan jenis dari KK_NPC_POOL atau nama acak (strictly lawan jenis) */
     if (g.KK_NPC_POOL && g.KK_NPC_POOL.ambilSampel) {
-      var smp = g.KK_NPC_POOL.ambilSampel(targetG, 4, (nBaru || 1) * 17 + hashStr(x.id || x.nama), {});
+      var smp = g.KK_NPC_POOL.ambilSampel(targetG, 4, (nBaru || 1) * 17 + hashStr(x.id || x.nama), {}, S);
       if (smp && smp.length) {
         var c = smp[Math.floor(Math.random() * smp.length)];
         return { ref: null, id: c.id, nama: c.nama, gender: c.gender };
       }
     }
-    var nmDep = targetG === 'cowok' ? acak(NAMA_L) : acak(NAMA_P);
-    var nmFull = rapiNama(nmDep + ' ' + String(acak(MARGA_POOL)).replace(/^\s+/, ''), targetG);
+    var nmFull = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: targetG }) : rapiNama((targetG === 'cowok' ? acak(NAMA_L) : acak(NAMA_P)) + ' ' + String(acak(MARGA_POOL)).replace(/^\s+/, ''), targetG);
     return { ref: null, id: 'ext_' + hashStr(nmFull), nama: nmFull, gender: targetG };
   }
 
@@ -1198,7 +1199,7 @@
           if (!x.ambangHbPacar) x.ambangHbPacar = 3 + Math.floor(Math.random() * 5); /* 3 - 7 hari */
           var hariTanpaHbPcr = nBaru - x.hariHbTerakhir;
           if (hariTanpaHbPcr >= x.ambangHbPacar && (x.hb || 0) >= 75) {
-            var nmLainPcr = x.gender === 'cewek' ? acak(NAMA_L) : acak(NAMA_P);
+            var nmLainPcr = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: x.gender === 'cewek' ? 'cowok' : 'cewek' }) : (x.gender === 'cewek' ? acak(NAMA_L) : acak(NAMA_P));
             x.hb = 10;
             x.hariHbTerakhir = nBaru;
             x.ambangHbPacar = 3 + Math.floor(Math.random() * 5);

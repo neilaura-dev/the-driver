@@ -255,17 +255,31 @@
     return (thn - (npc.usia || 23)) + '-' + (b < 10 ? '0' : '') + b + '-' + (d < 10 ? '0' : '') + d;
   }
 
-  function ambilSampel(gender, jumlah, seed, hindariMap) {
+  function ambilSampel(gender, jumlah, seed, hindariMap, S) {
     var out = [], used = {};
     var s = Math.abs(Math.floor(seed || 1)) % JUMLAH_PER_GENDER;
     var stride = 73; /* coprime with 1000 */
+    var negAkt = (S && g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    var lokNowS = (S && g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null;
+    var kotaAktS = (S && S.travel && S.travel.aktif && S.travel.trip && S.travel.trip.simpul && S.travel.trip.simpul[S.travel.trip.idx]) || (S && S.travel && S.travel.aktif && S.travel.di) || (lokNowS && lokNowS.kabId) || (S && S.kota) || null;
+    var namaPakai = [];
     for (var k = 0; k < JUMLAH_PER_GENDER && out.length < jumlah; k++) {
       var idx = (s + k * stride) % JUMLAH_PER_GENDER;
       var c = buatKarakter(gender, idx);
       var nmLow = c.nama.toLowerCase();
       if (used[c.id] || (hindariMap && (hindariMap[c.id] || hindariMap[nmLow]))) continue;
       used[c.id] = true;
-      out.push(c);
+      if (S && negAkt && negAkt !== 'id' && g.KK_NAMA && g.KK_NAMA.acak) {
+        var nmLokal = g.KK_NAMA.acak(S, { gender: c.gender, negara: negAkt, kotaId: kotaAktS, hindari: namaPakai });
+        namaPakai.push(nmLokal);
+        var salin = {};
+        for (var kk in c) salin[kk] = c[kk];
+        salin.nama = nmLokal;
+        salin.negara = negAkt;
+        out.push(salin);
+      } else {
+        out.push(c);
+      }
     }
     return out;
   }
@@ -882,7 +896,7 @@
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var lawan = gPem === 'cowok' ? 'cewek' : 'cowok';
     var seedR = (S.hari || 0) * 43 + sa.fotoSeq * 11 + (S.sosmedFeed || []).length * 7;
-    var komentator = ambilSampel(lawan, 3, seedR).concat(ambilSampel(gPem, 1, seedR + 17));
+    var komentator = ambilSampel(lawan, 3, seedR, null, S).concat(ambilSampel(gPem, 1, seedR + 17, null, S));
     var reaksi = komentator.map(function (c, ix) {
       return {
         npcId: c.id,
@@ -1016,7 +1030,7 @@
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var lawan = gPem === 'cowok' ? 'cewek' : 'cowok';
     var seedMc = (S.hari || 0) * 31 + (mc.totalOrder || 0) * 17 + 9;
-    var klien = ambilSampel(lawan, 1, seedMc)[0];
+    var klien = ambilSampel(lawan, 1, seedMc, null, S)[0];
     var lokasi = ['Hotel Bintang 3', 'Apartemen Pusat Kota', 'Hotel Bintang 5', 'Penginapan Privat'][Math.floor(Math.random() * 4)];
     mc.orderMasuk = {
       id: 'mco_' + seedMc + '_' + klien.id,
@@ -1045,7 +1059,7 @@
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var lawan = gPem === 'cowok' ? 'cewek' : 'cowok';
     var seed = (S.hari || 0) * 17 + 9;
-    var list = ambilSampel(lawan, 8, seed);
+    var list = ambilSampel(lawan, 8, seed, null, S);
     var tarifSet = [250000, 350000, 400000, 500000, 650000, 850000, 1200000, 1500000];
     return list.map(function (c, i) {
       return {

@@ -635,7 +635,7 @@
     var thn = (S && S.hari && KAL && KAL.tgl) ? KAL.tgl(S.hari).y : 2020;
     var refNpc = null;
     if (g.KK_NPC_POOL && g.KK_NPC_POOL.ambilSampel) {
-      var smp = g.KK_NPC_POOL.ambilSampel(gd, 6, (S && S.hari ? S.hari : 1) * 23 + (seed || Math.floor(Math.random() * 997)), {});
+      var smp = g.KK_NPC_POOL.ambilSampel(gd, 6, (S && S.hari ? S.hari : 1) * 23 + (seed || Math.floor(Math.random() * 997)), {}, S);
       if (smp && smp.length) refNpc = smp[Math.floor(Math.random() * smp.length)];
     }
     var nama = refNpc ? refNpc.nama : ((g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: gd }) : acak(gd === 'cewek' ? (N.namaCewek || N.namaOrang) : (N.namaCowok || N.namaOrang)));
@@ -692,7 +692,8 @@
   function daftarPelamarBisnis(S, tempat, paksa) {
     S._pelamarBisnis = S._pelamarBisnis || {};
     var cur = S._pelamarBisnis[tempat];
-    if (!paksa && cur && cur.hari === (S.hari || 0) && cur.list && cur.list.length) return cur.list;
+    var negK = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    if (!paksa && cur && cur.hari === (S.hari || 0) && (cur.negara || 'id') === negK && cur.list && cur.list.length) return cur.list;
     var list = [];
     for (var i = 0; i < 6; i++) {
       var gd = i % 2 === 0 ? 'cowok' : 'cewek';
@@ -700,7 +701,7 @@
       var emp = buatNpcKaryawan(S, gd, tempat, 1200000 + (i % 4) * 150000, sh, (S.hari || 1) * 19 + i * 37 + (paksa ? Math.floor(Math.random() * 500) : 0));
       list.push(emp);
     }
-    S._pelamarBisnis[tempat] = { hari: S.hari || 0, list: list };
+    S._pelamarBisnis[tempat] = { hari: S.hari || 0, negara: negK, list: list };
     return list;
   }
 

@@ -281,11 +281,18 @@
      Upah supir per rit: premi persen dari upah muatan + uang makan per hari (lazim di angkutan barang).
      Pindah pangkalan = supir menyetir pikap ke kota itu (biaya jalan dan waktu nyata, tidak teleport). */
   var MAKS_SUPIR_EKS = 5;
-  function T(S) { var e = E(S); if (!e.supir) e.supir = []; if (!e.pelamar || !e.pelamar.length) e.pelamar = buatPelamar(S); return e; }
-  function buatPelamar(S) {
+  function T(S) {
+    var e = E(S);
+    if (!e.supir) e.supir = [];
+    var negE = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    if (!e.pelamar || !e.pelamar.length || (e.pelamarNegara || 'id') !== negE) { e.pelamar = buatPelamar(S, negE); e.pelamarNegara = negE; }
+    return e;
+  }
+  function buatPelamar(S, negOpt) {
     var out = [], sudah = (E(S).supir || []).map(function (x) { return x.nama; });
+    var negE = negOpt || ((g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id');
     for (var i = 0; i < 3; i++) {
-      var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok', hindari: sudah }) : ('Supir ' + (i + 1)); sudah.push(nm);
+      var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok', negara: negE, hindari: sudah }) : ('Supir ' + (i + 1)); sudah.push(nm);
       out.push({ id: 'se-' + S.hari + '-' + i + '-' + Math.floor(Math.random() * 999), nama: nm, pengalaman: acak(1, 15), jujur: Math.round((0.35 + Math.random() * 0.65) * 100) / 100 });
     }
     return out;

@@ -82,11 +82,14 @@
   ];
   var AKHIR_USAHA = ['Makmur', 'Abadi', 'Sentosa', 'Mandiri', 'Utama', 'Nusantara', 'Sejahtera', 'Bersama'];
 
-  function ambilUsahaByIdx(idx) {
+  function ambilUsahaByIdx(idx, S) {
     var sec = SEKTOR_USAHA[Math.abs(idx) % SEKTOR_USAHA.length];
     var aw = sec.awalan[Math.floor(Math.abs(idx) / SEKTOR_USAHA.length) % sec.awalan.length];
     var ak = AKHIR_USAHA[Math.floor(Math.abs(idx) / 7) % AKHIR_USAHA.length];
-    var boss = sec.boss[Math.abs(idx * 3 + 1) % sec.boss.length];
+    var negJ = (S && g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    var boss = (negJ && negJ !== 'id' && g.KK_NAMA && g.KK_NAMA.acak)
+      ? g.KK_NAMA.acak(S, { gender: (Math.abs(idx) % 4 === 0 ? 'cewek' : 'cowok'), negara: negJ })
+      : sec.boss[Math.abs(idx * 3 + 1) % sec.boss.length];
     return { id: 'u_' + (idx % 120), nama: aw + ' ' + ak, jenis: sec.jenis, boss: boss };
   }
 
@@ -168,14 +171,27 @@
 
   function kernetList(S) {
     var st = state(S);
+    var negJ = (S && g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    if (negJ && negJ !== 'id' && g.KK_NAMA && g.KK_NAMA.acak) {
+      if (!st.kernetNamaNeg || st.kernetNamaNeg.neg !== negJ) {
+        var mapN = {}, sudahK = [];
+        KANDIDAT_KERNET.forEach(function (k) {
+          var nmK = g.KK_NAMA.acak(S, { gender: 'cowok', negara: negJ, hindari: sudahK });
+          sudahK.push(nmK);
+          mapN[k.id] = nmK;
+        });
+        st.kernetNamaNeg = { neg: negJ, map: mapN };
+      }
+    }
     return KANDIDAT_KERNET.map(function (k) {
       var std = upahStandarKernet(S, k.status);
       var minTerima = bulat(std * (k.status === 'sangat_butuh' ? 0.62 : k.status === 'standar' ? 0.80 : 0.88), 5000);
       var gaji = st.kernetGaji[k.id] != null ? st.kernetGaji[k.id] : std;
       var rasio = gaji / Math.max(1, std);
       var moral = Math.max(0.75, Math.min(1.30, 0.72 + rasio * 0.30));
+      var nmKernet = (negJ && negJ !== 'id' && st.kernetNamaNeg && st.kernetNamaNeg.map && st.kernetNamaNeg.map[k.id]) ? st.kernetNamaNeg.map[k.id] : k.nama;
       return {
-        id: k.id, nama: k.nama, usia: k.usia, status: k.status, sifat: k.sifat,
+        id: k.id, nama: nmKernet, usia: k.usia, status: k.status, sifat: k.sifat,
         standar: std, minTerima: minTerima, gaji: gaji, bonusCepat: k.bonusCepat,
         moral: moral, terpilih: st.kernetDipilih.indexOf(k.id) !== -1
       };
@@ -292,7 +308,7 @@
   function buatOrderObj(S, opts) {
     var m = S.mobil, sp = spekPikap(m), st = state(S);
     var jns = JENIS_MUATAN[opts.jenis] || JENIS_MUATAN.dus;
-    var ush = opts.usaha || ambilUsahaByIdx(acak(0, 119));
+    var ush = opts.usaha || ambilUsahaByIdx(acak(0, 119), S);
     var dalamKota = opts.asal === opts.tujuan;
     var km = opts.km || (dalamKota ? acak(8, 26) : null);
     var rute = dalamKota ? null : R.jalur(opts.asal, opts.tujuan);
@@ -371,14 +387,14 @@
     var daftar = [];
     /* Selalu hadirkan minimal 2 order Air Galon (bisa 3-5x ret sehari) + material + kargo antarprovinsi */
     for (var gI = 0; gI < 2; gI++) {
-      var uG = ambilUsahaByIdx(acak(0, 15) * 1);
+      var uG = ambilUsahaByIdx(acak(0, 15) * 1, S);
       var oG = buatOrderObj(S, { jenis: 'galon', asal: asal, tujuan: asal, usaha: { id: 'ug_' + gI, nama: uG.nama, jenis: 'galon', boss: uG.boss }, km: acak(7, 19) });
       if (oG) daftar.push(oG);
     }
     /* Order dalam kota & tetangga */
     ['pasir', 'semen', 'kayu', 'dus'].forEach(function (jn) {
       var ke = Math.random() < 0.55 ? asal : kotaTetanggaAtauJauh(asal, 18, 130);
-      var uS = ambilUsahaByIdx(acak(0, 119));
+      var uS = ambilUsahaByIdx(acak(0, 119), S);
       var oo = buatOrderObj(S, { jenis: jn, asal: asal, tujuan: ke, usaha: { id: uS.id, nama: uS.nama, jenis: jn, boss: uS.boss } });
       if (oo) daftar.push(oo);
     });
@@ -386,7 +402,7 @@
     ['drum', 'mesin', 'elektronik', 'dus'].forEach(function (jn) {
       var keJ = kotaTetanggaAtauJauh(asal, 160, 950);
       if (keJ !== asal) {
-        var uJ = ambilUsahaByIdx(acak(0, 119));
+        var uJ = ambilUsahaByIdx(acak(0, 119), S);
         var oj = buatOrderObj(S, { jenis: jn, asal: asal, tujuan: keJ, usaha: { id: uJ.id, nama: uJ.nama, jenis: jn, boss: uJ.boss } });
         if (oj) daftar.push(oj);
       }
@@ -405,7 +421,7 @@
     for (var i = 0; i < 4; i++) {
       var jn = jenisList[acak(0, jenisList.length - 1)];
       var ke = i < 2 ? S.kota : kotaTetanggaAtauJauh(pos, 80, 450);
-      var uB = ambilUsahaByIdx(acak(0, 119));
+      var uB = ambilUsahaByIdx(acak(0, 119), S);
       var ob = buatOrderObj(S, { jenis: jn, asal: pos, tujuan: ke, usaha: { id: uB.id, nama: uB.nama, jenis: jn, boss: uB.boss } });
       if (ob) daftar.push(ob);
     }
@@ -498,7 +514,7 @@
     } else {
       tuj = kotaTetanggaAtauJauh(asal, 50, 750);
     }
-    var uN = ambilUsahaByIdx(acak(0, 119));
+    var uN = ambilUsahaByIdx(acak(0, 119), S);
     var ord = buatOrderObj(S, { jenis: jn, asal: asal, tujuan: tuj, usaha: { id: uN.id, nama: uN.nama, jenis: jn, boss: uN.boss } });
     if (!ord) return null;
     var panggil = namaSingkatPemain(S);
