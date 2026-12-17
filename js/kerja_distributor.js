@@ -856,7 +856,7 @@
   }
   function selesaiCuciTruk(S) {
     var d = D(S), f = d.fase, w = minggu(S); d.fase = null;
-    if (d.truk) { d.truk.kotor = 0; d.truk.jenisKotor = ''; }
+    if (d.truk) { d.truk.kotor = 0; d.truk.jenisKotor = ''; d.truk.lunturHujan = 0; }
     if (w) w.sudahCuci = true;
     var c = (f && f.cuci) || { ramai: false, menit: 90 };
     var jamStr = (Math.round((c.menit || 90) / 6) / 10).toString().replace('.', ',') + ' jam';

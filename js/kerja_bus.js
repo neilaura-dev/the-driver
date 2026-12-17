@@ -370,6 +370,7 @@
     if (f.jenis === 'cuciBus') {
       kb.bus.kotor = 0;
       kb.bus.jenisKotor = '';
+      kb.bus.lunturHujan = 0;
       return '✨ Bus selesai dicuci kinclong di Pool! Penumpang makin nyaman & rating tetap tinggi.';
     }
     if (f.jenis === 'boarding') {

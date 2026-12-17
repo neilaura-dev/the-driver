@@ -381,6 +381,7 @@
     if (S.ojek) S.ojek.cuciSampai = Math.max(S.ojek.cuciSampai || 0, S.hari + 1);
     knd.kotor = 0;
     knd.jenisKotor = '';
+    knd.lunturHujan = 0;
     return { ok: true, menit: isCar ? 50 : 30, teks: '🧽 ' + (knd.nama || (isCar ? 'Mobil' : 'Motor')) + ' selesai dicuci sendiri (sabun & shampo ' + rp(biayaSabun) + '). Kotoran ' + Math.ceil(kotorSebelum) + '/10 bersih. Stamina berkurang ' + (isCar ? 10 : 6) + '%.' };
   }
 
@@ -401,6 +402,7 @@
     S.hariIni.bengkel = (S.hariIni.bengkel || 0) + biaya;
     knd.kotor = 0;
     knd.jenisKotor = '';
+    knd.lunturHujan = 0;
     return { ok: true, menit: 25, teks: '🚿 ' + (knd.nama || 'Kendaraan') + ' dicuci steam kinclong (' + rp(biaya) + ')! ' + (kotorSebelum > 0 ? 'Kotoran ' + Math.ceil(kotorSebelum) + '/10 bersih total kembali. ' : '') + 'Rating penumpang lebih mantap selama 3 hari.' };
   }
 

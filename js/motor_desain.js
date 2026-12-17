@@ -1468,13 +1468,15 @@
     var seed = Math.round(B * 5 + F * 11 + R * 3);
     function pr(n) { var x = Math.sin(seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); }
 
-    /* 1. Lumpur & cipratan: debu & lumpur ringan cukup di area bawah (ban/spakbor bawah); lv >= 8 baru naik ke panel atas */
+    var lunturM = Math.max(0, Math.min(1, Number(opt.lunturHujan) || 0));
+    /* 1. Lumpur & cipratan: saat luntur hujan, bodi/fairing atas terbilas bersih, menyisakan bagian bawah dek & spakbor ban */
     (clips || []).forEach(function (d, ci) {
       if (!d) return;
       cx.save();
       parsePath(cx, d);
       cx.clip();
-      var tinggi = lv >= 8 ? (12 + lv * 2.2) : (3 + lv * 0.9);
+      var tinggiRaw = lv >= 8 ? (12 + lv * 2.2) : (3 + lv * 0.9);
+      var tinggi = lunturM > 0 ? Math.max(4.5, tinggiRaw * (1 - lunturM * 0.58)) : tinggiRaw;
       var gr = cx.createLinearGradient(0, Y + 8, 0, Y - tinggi - 8);
       gr.addColorStop(0, cDark);
       gr.addColorStop(0.48, cMid);
@@ -1484,12 +1486,12 @@
       cx.fillStyle = gr;
       cx.fillRect(0, Y - tinggi - 10, 150, tinggi + 20);
 
-      /* Bercak cipratan organik — di bawah saja kecuali lv >= 8 */
-      var nSp = lv >= 8 ? Math.min(18, 4 + lv * 2) : Math.min(8, 2 + lv);
+      /* Bercak cipratan organik — di bawah saja saat luntur hujan */
+      var nSp = Math.max(4, Math.round((lv >= 8 ? Math.min(18, 4 + lv * 2) : Math.min(8, 2 + lv)) * (1 - lunturM * 0.45)));
       for (var s = 0; s < nSp; s++) {
         var r1 = pr(ci * 50 + s * 3 + 1), r2 = pr(ci * 50 + s * 3 + 2), r3 = pr(ci * 50 + s * 3 + 3);
         var sx = (B - R) + r1 * (F - B + R * 2);
-        var sy = Y + 2 - r2 * (lv >= 8 ? (12 + lv * 2.6) : (4 + lv * 0.8));
+        var sy = Y + 2 - r2 * (lunturM > 0 ? (4 + lv * 0.65) : (lv >= 8 ? (12 + lv * 2.6) : (4 + lv * 0.8)));
         cx.globalAlpha = (isLumpur ? Math.min(0.85, 0.28 + lv * 0.05) : 0.25) * (0.6 + r3 * 0.4);
         cx.fillStyle = s % 3 === 0 ? cDark : s % 3 === 1 ? cMid : cDry;
         cx.beginPath(); cx.ellipse(sx, sy, 1.2 + r3 * (1.4 + lv * 0.18), 0.75 + r1 * 0.9, -0.28, 0, Math.PI * 2); cx.fill();
@@ -1575,7 +1577,8 @@
     var qS = Math.min(1.5, Math.max(1, (window.KK_ADEGAN && window.KK_ADEGAN.skalaPiksel ? window.KK_ADEGAN.skalaPiksel() : 1)));
     qS = Math.round(qS * 2) / 2;
     var mcM = modeCahayaMotor(opt);
-    var key = id + '|' + w + '|' + rotStep + '|' + lvKotor + '|' + (lvKotor ? (opt.jenisKotor || '') : '') + '|' + qS + '|' + mcM;
+    var lunturStep = lvKotor > 0 ? Math.round(Math.max(0, Math.min(1, Number(opt.lunturHujan) || 0)) * 4) : 0;
+    var key = id + '|' + w + '|' + rotStep + '|' + lvKotor + '|' + (lvKotor ? (opt.jenisKotor || '') : '') + '|' + lunturStep + '|' + qS + '|' + mcM;
     if (_motorSpriteCache[key]) return _motorSpriteCache[key];
     if (hanyaCache) return null;
     if (typeof document === 'undefined' || !document.createElement) return null;
@@ -1589,7 +1592,7 @@
     gS.translate(10, 10);
     var ops = rakitMotor(sp, w, ang);
     lukisCanvas(gS, ops);
-    if (lvKotor > 0) lukisLumpurMotorCanvas(gS, sp, ops._mudClips, ang, { jalan: false, kotor: opt.kotor, jenisKotor: opt.jenisKotor });
+    if (lvKotor > 0) lukisLumpurMotorCanvas(gS, sp, ops._mudClips, ang, { jalan: false, kotor: opt.kotor, jenisKotor: opt.jenisKotor, lunturHujan: lunturStep / 4 });
     gS.restore();
     /* P538 + P674: Integrasi light-wrap langit & AO aspal bawah (source-atop di offscreen) agar motor 100% menyatu dengan latar */
     gS.save();

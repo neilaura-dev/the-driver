@@ -1487,7 +1487,7 @@
     }
     est.target.forEach(function (t) {
       var m = t.mobil;
-      if (jenis === 'cuci') { m.kotor = 0; m.jenisKotor = ''; }
+      if (jenis === 'cuci') { m.kotor = 0; m.jenisKotor = ''; m.lunturHujan = 0; }
       else if (jenis === 'servis') { m.kmServis = m.km || 0; m.ngelitik = false; }
       else if (jenis === 'bbm') { m.isi = 1; }
       else if (jenis === 'pajak') { m.pajakTempo = (m.pajakTempo || S.hari) + 365; m.dendaPajak = 0; }
