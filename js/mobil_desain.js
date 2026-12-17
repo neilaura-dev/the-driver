@@ -1722,7 +1722,18 @@
     taycan20:        { src: 'img/mobil/taycan20.webp?v=1',        dx: 7,  dy: 29.3, dw: 186, dh: 53.5, wb: 44.7, wf: 158.0, wy: 68.6, wr: 14.2, head: [179, 58.2, 14, 7] },
     /* P689: Batch 2 Sultan Eropa (Range Rover Autobiography LWB & Bentley Continental GT W12) */
     rangerover19:    { src: 'img/mobil/rangerover19.webp?v=1',    dx: 6,  dy: 12.6, dw: 188, dh: 70.2, wb: 47.2, wf: 164.5, wy: 66.4, wr: 16.4, head: [180, 43.5, 14, 7] },
-    bentleymul:      { src: 'img/mobil/bentleymul.webp?v=1',      dx: 7,  dy: 25.3, dw: 186, dh: 57.5, wb: 46.0, wf: 162.4, wy: 67.7, wr: 15.1, head: [179, 53.0, 14, 7] }
+    bentleymul:      { src: 'img/mobil/bentleymul.webp?v=1',      dx: 7,  dy: 25.3, dw: 186, dh: 57.5, wb: 46.0, wf: 162.4, wy: 67.7, wr: 15.1, head: [179, 53.0, 14, 7] },
+    /* P691: Tuntaskan Sultan Eropa 100% (29/29) + 3 Flagship Mewah Asia/Global */
+    astonvantage:    { src: 'img/mobil/astonvantage.webp?v=1',    dx: 11, dy: 27.2, dw: 178, dh: 55.6, wb: 43.4, wf: 157.4, wy: 67.8, wr: 15.0, head: [175, 57.2, 14, 7] },
+    amggtr:          { src: 'img/mobil/amggtr.webp?v=1',          dx: 10, dy: 26.9, dw: 180, dh: 55.9, wb: 47.0, wf: 158.1, wy: 67.8, wr: 15.0, head: [176, 53.7, 14, 7] },
+    urus19:          { src: 'img/mobil/urus19.webp?v=1',          dx: 6,  dy: 19.0, dw: 188, dh: 63.8, wb: 41.3, wf: 158.6, wy: 66.3, wr: 16.5, head: [180, 48.3, 14, 7] },
+    portofino19:     { src: 'img/mobil/portofino19.webp?v=1',     dx: 10, dy: 27.5, dw: 180, dh: 55.3, wb: 46.1, wf: 155.7, wy: 68.0, wr: 14.8, head: [176, 54.0, 14, 7] },
+    mclaren720s:     { src: 'img/mobil/mclaren720s.webp?v=1',     dx: 10, dy: 32.3, dw: 180, dh: 50.5, wb: 40.6, wf: 151.3, wy: 68.9, wr: 13.9, head: [176, 60.6, 14, 7] },
+    cullinan19:      { src: 'img/mobil/cullinan19.webp?v=1',      dx: 4,  dy: 13.2, dw: 192, dh: 69.6, wb: 41.6, wf: 166.6, wy: 66.5, wr: 16.3, head: [182, 43.8, 14, 7] },
+    landrover_def:   { src: 'img/mobil/landrover_def.webp?v=1',   dx: 8,  dy: 9.2,  dw: 184, dh: 73.6, wb: 48.1, wf: 163.1, wy: 66.2, wr: 16.6, head: [178, 42.3, 14, 7] },
+    toyota_crown:    { src: 'img/mobil/toyota_crown.webp?v=1',    dx: 7,  dy: 22.7, dw: 186, dh: 60.1, wb: 46.5, wf: 156.6, wy: 67.4, wr: 15.4, head: [179, 47.9, 14, 7] },
+    kia_carnival:    { src: 'img/mobil/kia_carnival.webp?v=1',    dx: 4,  dy: 3.6,  dw: 192, dh: 79.2, wb: 42.5, wf: 162.6, wy: 67.1, wr: 15.7, head: [182, 43.2, 14, 7] },
+    lexusux19:       { src: 'img/mobil/lexusux19.webp?v=1',       dx: 11, dy: 19.9, dw: 178, dh: 62.9, wb: 44.3, wf: 153.6, wy: 67.6, wr: 15.2, head: [175, 48.2, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];

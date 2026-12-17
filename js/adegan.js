@@ -10476,13 +10476,20 @@
       { id: 'taycan20', bentuk: 'sport', asli: true }, { id: 'bmwm4_19', bentuk: 'sport', asli: true },
       { id: 'bmwz4_19', bentuk: 'sport', asli: true }, { id: 'cayman718', bentuk: 'sport', asli: true },
       { id: 'bmwi8_19', bentuk: 'sport', asli: true }, { id: 'rangerover19', bentuk: 'suv', asli: true },
-      { id: 'bentleymul', bentuk: 'sport', asli: true },
+      { id: 'bentleymul', bentuk: 'sport', asli: true }, { id: 'astonvantage', bentuk: 'sport', asli: true },
+      { id: 'amggtr', bentuk: 'sport', asli: true }, { id: 'urus19', bentuk: 'suv', asli: true },
+      { id: 'portofino19', bentuk: 'sport', asli: true }, { id: 'mclaren720s', bentuk: 'sport', asli: true },
+      { id: 'cullinan19', bentuk: 'suv', asli: true }, { id: 'landrover_def', bentuk: 'suv', asli: true },
       { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'mercc300', bentuk: 'sedan', asli: true },
       { id: 'porsche911', bentuk: 'sport', asli: true }, { id: 'model3', bentuk: 'sedan', asli: true }
     ],
     gurun: [
       { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'phantom19', bentuk: 'sedan', asli: true },
       { id: 'rangerover19', bentuk: 'suv', asli: true }, { id: 'bentleymul', bentuk: 'sport', asli: true },
+      { id: 'cullinan19', bentuk: 'suv', asli: true }, { id: 'urus19', bentuk: 'suv', asli: true },
+      { id: 'landrover_def', bentuk: 'suv', asli: true }, { id: 'mclaren720s', bentuk: 'sport', asli: true },
+      { id: 'astonvantage', bentuk: 'sport', asli: true }, { id: 'amggtr', bentuk: 'sport', asli: true },
+      { id: 'portofino19', bentuk: 'sport', asli: true },
       { id: 'mercs450', bentuk: 'sedan', asli: true }, { id: 'panamera19', bentuk: 'sedan', asli: true },
       { id: 'taycan20', bentuk: 'sport', asli: true }, { id: 'bmwi8_19', bentuk: 'sport', asli: true },
       { id: 'aventadorsvj', bentuk: 'sport', asli: true }, { id: 'ferrarif8', bentuk: 'sport', asli: true },
@@ -10492,19 +10499,24 @@
     ],
     asia_timur: [
       { id: 'alphard', bentuk: 'mpv', asli: true }, { id: 'vellfire', bentuk: 'mpv', asli: true },
+      { id: 'toyota_crown', bentuk: 'sedan', asli: true }, { id: 'kia_carnival', bentuk: 'mpv', asli: true },
+      { id: 'lexusux19', bentuk: 'suv', asli: true },
       { id: 'gr86', bentuk: 'sport', asli: true }, { id: 'mazda3', bentuk: 'hatch', asli: true },
       { id: 'ioniq5', bentuk: 'suv', asli: true }, { id: 'hiace', bentuk: 'mpv', asli: true },
       { id: 'bydseal', bentuk: 'sedan', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true }
     ],
     afrika: [
       { id: 'hiluxdc', bentuk: 'pikap', asli: true }, { id: 'fortuner', bentuk: 'suv', asli: true },
-      { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'ranger_xl', bentuk: 'pikap', asli: true },
+      { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'landrover_def', bentuk: 'suv', asli: true },
+      { id: 'ranger_xl', bentuk: 'pikap', asli: true },
       { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'dacia_duster', bentuk: 'suv', asli: true },
       { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 }, { id: 'hiace', bentuk: 'mpv', asli: true }
     ],
     amerika: [
       { id: 'model3', bentuk: 'sedan', asli: true }, { id: 'ranger_xl', bentuk: 'pikap', asli: true },
       { id: 'camry', bentuk: 'sedan', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true },
+      { id: 'toyota_crown', bentuk: 'sedan', asli: true }, { id: 'kia_carnival', bentuk: 'mpv', asli: true },
+      { id: 'lexusux19', bentuk: 'suv', asli: true }, { id: 'landrover_def', bentuk: 'suv', asli: true },
       { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'tiguan19', bentuk: 'suv', asli: true },
       { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'merc_c200', bentuk: 'sedan', asli: true },
       { id: 'audiq5_19', bentuk: 'suv', asli: true }, { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 },
