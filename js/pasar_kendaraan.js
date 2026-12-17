@@ -33,7 +33,9 @@
     in: 'sa', pk: 'sa', bd: 'sa', lk: 'sa', np: 'sa', bt: 'sa', mv: 'sa',
     ae: 'me', sa: 'me', qa: 'me', kw: 'me', bh: 'me', om: 'me', jo: 'me', lb: 'me', iq: 'me', ir: 'me', sy: 'me', ye: 'me', ps: 'me',
     kz: 'ca', uz: 'ca', kg: 'ca', tj: 'ca', tm: 'ca', af: 'ca', az: 'ca', ge: 'ca', am: 'ca',
-    us: 'us'
+    us: 'us', ca: 'us', mx: 'us', gt: 'us', bz: 'us', sv: 'us', hn: 'us', ni: 'us', cr: 'us', pa: 'us',
+    cu: 'us', jm: 'us', ht: 'us', do: 'us', bs: 'us', tt: 'us', bb: 'us', lc: 'us', vc: 'us', gd: 'us', ag: 'us', dm: 'us', kn: 'us',
+    co: 'us', ve: 'us', gy: 'us', sr: 'us', ec: 'us', pe: 'us', br: 'us', bo: 'us', py: 'us', cl: 'us', ar: 'us', uy: 'us'
   };
 
   function wilayahNegara(neg) {

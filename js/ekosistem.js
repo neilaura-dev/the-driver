@@ -872,9 +872,37 @@
     NAD: { kunci: 'tabunganNad', simbol: 'N$', nama: 'Dolar Namibia', kurs: 'kursNad' },
     BWP: { kunci: 'tabunganBwp', simbol: 'P ', nama: 'Pula Botswana', kurs: 'kursBwp' },
     SZL: { kunci: 'tabunganSzl', simbol: 'E ', nama: 'Lilangeni Eswatini', kurs: 'kursSzl' },
-    LSL: { kunci: 'tabunganLsl', simbol: 'L ', nama: 'Loti Lesotho', kurs: 'kursLsl' }
+    LSL: { kunci: 'tabunganLsl', simbol: 'L ', nama: 'Loti Lesotho', kurs: 'kursLsl' },
+    /* Mata uang Benua Amerika (27 mata uang baru; USD sudah terdaftar) */
+    CAD: { kunci: 'tabunganCad', simbol: 'C$', nama: 'Dolar Kanada', kurs: 'kursCad' },
+    MXN: { kunci: 'tabunganMxn', simbol: 'MX$', nama: 'Peso Meksiko', kurs: 'kursMxn' },
+    GTQ: { kunci: 'tabunganGtq', simbol: 'Q', nama: 'Quetzal Guatemala', kurs: 'kursGtq' },
+    BZD: { kunci: 'tabunganBzd', simbol: 'BZ$', nama: 'Dolar Belize', kurs: 'kursBzd' },
+    HNL: { kunci: 'tabunganHnl', simbol: 'L ', nama: 'Lempira Honduras', kurs: 'kursHnl' },
+    NIO: { kunci: 'tabunganNio', simbol: 'C$', nama: 'Córdoba Nikaragua', kurs: 'kursNio' },
+    CRC: { kunci: 'tabunganCrc', simbol: '₡', nama: 'Colón Kosta Rika', kurs: 'kursCrc', minTukar: 1000 },
+    PAB: { kunci: 'tabunganPab', simbol: 'B/.', nama: 'Balboa Panama', kurs: 'kursPab' },
+    CUP: { kunci: 'tabunganCup', simbol: '₱', nama: 'Peso Kuba', kurs: 'kursCup' },
+    JMD: { kunci: 'tabunganJmd', simbol: 'J$', nama: 'Dolar Jamaika', kurs: 'kursJmd', minTukar: 200 },
+    HTG: { kunci: 'tabunganHtg', simbol: 'G ', nama: 'Gourde Haiti', kurs: 'kursHtg', minTukar: 200 },
+    DOP: { kunci: 'tabunganDop', simbol: 'RD$', nama: 'Peso Dominika', kurs: 'kursDop', minTukar: 100 },
+    BSD: { kunci: 'tabunganBsd', simbol: 'B$', nama: 'Dolar Bahama', kurs: 'kursBsd' },
+    TTD: { kunci: 'tabunganTtd', simbol: 'TT$', nama: 'Dolar Trinidad & Tobago', kurs: 'kursTtd' },
+    BBD: { kunci: 'tabunganBbd', simbol: 'Bds$', nama: 'Dolar Barbados', kurs: 'kursBbd' },
+    XCD: { kunci: 'tabunganXcd', simbol: 'EC$', nama: 'Dolar Karibia Timur', kurs: 'kursXcd' },
+    COP: { kunci: 'tabunganCop', simbol: 'COL$', nama: 'Peso Kolombia', kurs: 'kursCop', minTukar: 5000 },
+    VES: { kunci: 'tabunganVes', simbol: 'Bs.', nama: 'Bolívar Venezuela', kurs: 'kursVes' },
+    GYD: { kunci: 'tabunganGyd', simbol: 'GY$', nama: 'Dolar Guyana', kurs: 'kursGyd', minTukar: 500 },
+    SRD: { kunci: 'tabunganSrd', simbol: 'SR$', nama: 'Dolar Suriname', kurs: 'kursSrd' },
+    PEN: { kunci: 'tabunganPen', simbol: 'S/', nama: 'Sol Peru', kurs: 'kursPen' },
+    BRL: { kunci: 'tabunganBrl', simbol: 'R$', nama: 'Real Brasil', kurs: 'kursBrl' },
+    BOB: { kunci: 'tabunganBob', simbol: 'Bs ', nama: 'Boliviano Bolivia', kurs: 'kursBob' },
+    PYG: { kunci: 'tabunganPyg', simbol: '₲', nama: 'Guaraní Paraguay', kurs: 'kursPyg', minTukar: 10000 },
+    CLP: { kunci: 'tabunganClp', simbol: 'CLP$', nama: 'Peso Chili', kurs: 'kursClp', minTukar: 1000 },
+    ARS: { kunci: 'tabunganArs', simbol: 'AR$', nama: 'Peso Argentina', kurs: 'kursArs', minTukar: 1000 },
+    UYU: { kunci: 'tabunganUyu', simbol: '$U', nama: 'Peso Uruguay', kurs: 'kursUyu' }
   };
-  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410, NGN: 10.8, GHS: 1050, XOF: 26.7, GNF: 1.88, SLE: 710, LRD: 84, GMD: 235, CVE: 159, KES: 125, TZS: 6.2, UGX: 4.4, ETB: 130, RWF: 11.8, BIF: 5.5, SOS: 28, DJF: 91, ERN: 1080, SSP: 4.5, MGA: 3.5, MUR: 350, KMF: 35.5, SCR: 1160, MWK: 9.3, MZN: 254, ZMW: 615, CDF: 5.7, XAF: 26.7, STN: 714, AOA: 17.8, ZAR: 880, NAD: 880, BWP: 1190, SZL: 880, LSL: 880 };
+  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410, NGN: 10.8, GHS: 1050, XOF: 26.7, GNF: 1.88, SLE: 710, LRD: 84, GMD: 235, CVE: 159, KES: 125, TZS: 6.2, UGX: 4.4, ETB: 130, RWF: 11.8, BIF: 5.5, SOS: 28, DJF: 91, ERN: 1080, SSP: 4.5, MGA: 3.5, MUR: 350, KMF: 35.5, SCR: 1160, MWK: 9.3, MZN: 254, ZMW: 615, CDF: 5.7, XAF: 26.7, STN: 714, AOA: 17.8, ZAR: 880, NAD: 880, BWP: 1190, SZL: 880, LSL: 880, CAD: 11800, MXN: 820, GTQ: 2100, BZD: 8100, HNL: 645, NIO: 440, CRC: 31.5, PAB: 16200, CUP: 675, JMD: 104, HTG: 123, DOP: 268, BSD: 16200, TTD: 2390, BBD: 8100, XCD: 6000, COP: 3.85, VES: 350, GYD: 77.5, SRD: 455, PEN: 4320, BRL: 2850, BOB: 2340, PYG: 2.1, CLP: 16.8, ARS: 15.5, UYU: 385 };
   function kursLn(S, mata) {
     var e = siapkan(S);
     if (S && g.KK_SEJARAH && g.KK_SEJARAH.kursAsing) {

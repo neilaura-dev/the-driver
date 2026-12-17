@@ -472,6 +472,8 @@
     else if (/^(jp|kr|kp|cn|tw|hk|mo|mn)$/.test(neg)) iklim = 'asia_timur';
     else if (/^(in|pk|bd|lk|np|bt|mv)$/.test(neg)) iklim = 'india';
     else if (/^(kz|kg|uz|tm|tj|af|ir|az|ge|am|sy|lb|ps)$/.test(neg)) iklim = 'asia_tengah';
+    else if (/^(us|ca|cl|ar|uy)$/.test(neg)) iklim = 'amerika';
+    else if (/^(mx|gt|bz|sv|hn|ni|cr|pa|cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|co|ve|gy|sr|ec|pe|br|bo|py)$/.test(neg)) iklim = 'latam';
 
     var si = s && s.suhuInfo;
     var mStr = String((si && si.musim) || '').toLowerCase();
@@ -1090,7 +1092,7 @@
       var kanan = Math.random() < 0.5;
       var xMasuk = kanan ? -110 : W + 110, terhalang = anim.motor.some(function (o) { return o.jalur === (kanan ? 0 : 1) && Math.abs(o.x - xMasuk) < 300; });
       if (terhalang) { anim.tMotor = 350; break spawnMotor; }
-      var rasioMobilReg = ikL === 'eropa' ? 0.88 : ikL === 'gurun' ? 0.92 : ikL === 'asia_timur' ? 0.84 : ikL === 'afrika' ? 0.78 : (profL && profL.metro ? 0.52 : 0.38);
+      var rasioMobilReg = (ikL === 'eropa' || ikL === 'amerika') ? 0.90 : ikL === 'gurun' ? 0.92 : ikL === 'asia_timur' ? 0.84 : (ikL === 'afrika' || ikL === 'latam') ? 0.80 : (profL && profL.metro ? 0.52 : 0.38);
       var jadiMobil = Math.random() < rasioMobilReg;
       /* P322: kendaraan arah berlawanan tidak boleh berlimpasan di layar jika salah satunya mobil (hindari tumpang tindih) */
       var jBaru = kanan ? 0 : 1;
@@ -8116,6 +8118,9 @@
     if (su.iklim === 'gurun') return { id: 'timur_tengah', label: 'Timur Tengah / Afrika Utara', padat: 1.6, maxPejalan: 7, metro: true, neg: neg, iklim: 'gurun', seed: sd };
     if (neg === 'za') return { id: 'afrika_capetown', label: 'Afrika Selatan', padat: 1.6, maxPejalan: 8, metro: true, neg: neg, iklim: 'afrika', seed: sd };
     if (su.iklim === 'afrika') return { id: 'afrika_umum', label: 'Afrika', padat: 1.45, maxPejalan: 8, metro: false, neg: neg, iklim: 'afrika', seed: sd };
+    if (neg === 'us' || neg === 'ca') return { id: 'amerika_utara', label: neg === 'us' ? 'Amerika Serikat' : 'Kanada', padat: 1.85, maxPejalan: 9, metro: true, neg: neg, iklim: 'amerika', seed: sd };
+    if (su.iklim === 'amerika') return { id: 'amerika_selatan_s', label: 'Amerika Selatan', padat: 1.65, maxPejalan: 8, metro: true, neg: neg, iklim: 'amerika', seed: sd };
+    if (su.iklim === 'latam') return { id: 'amerika_latin', label: 'Amerika Latin & Karibia', padat: 1.65, maxPejalan: 9, metro: /^(mx|br|co|pe|pa|do)$/.test(neg), neg: neg, iklim: 'latam', seed: sd };
     if (su.iklim === 'india') return { id: 'india', label: 'Asia Selatan', padat: 1.9, maxPejalan: 10, metro: true, neg: neg, iklim: 'india', seed: sd };
     if (/^(th|kh|la|mm)$/.test(neg)) return { id: 'thailand', label: 'Indochina', padat: 1.65, maxPejalan: 9, metro: true, neg: neg, iklim: 'asean', seed: sd };
     if (neg === 'vn' || neg === 'ph') return { id: 'vietnam', label: 'ASEAN', padat: 1.75, maxPejalan: 9, metro: true, neg: neg, iklim: 'asean', seed: sd };
@@ -8590,7 +8595,11 @@
           ? ['gedung_timteng', 'gedung_timteng_kaca', '__taman__', 'gedung_timteng', 'gedung_kantor_kaca', 'gedung_timteng_kaca', 'gedung_timteng', '__taman__']
           : iklim === 'afrika'
             ? ['gedung_afrika', 'gedung_afrika_koral', '__taman__', 'gedung_afrika', 'rumah_warga', 'gedung_afrika_koral', 'gedung_kota', '__taman__']
-            : ['gedung_timteng', 'ruko_indo_modern', '__taman__', 'gedung_afrika_koral', 'gedung_kota', 'ruko_indo', 'rumah_warga', 'gedung_timteng'];
+            : iklim === 'amerika'
+              ? ['gedung_kantor_kaca', 'gedung_kota', '__taman__', 'gedung_eropa_klasik', 'gedung_kantor_kaca', 'gedung_eropa', 'gedung_kota', '__taman__']
+              : iklim === 'latam'
+                ? ['gedung_eropa_hangat', 'gedung_afrika_koral', '__taman__', 'gedung_kota', 'gedung_eropa_hangat', 'rumah_warga', 'gedung_kantor_kaca', '__taman__']
+                : ['gedung_timteng', 'ruko_indo_modern', '__taman__', 'gedung_afrika_koral', 'gedung_kota', 'ruko_indo', 'rumah_warga', 'gedung_timteng'];
     var idReg = poolReg[tipe % poolReg.length];
     if (idReg === '__taman__') {
       pohonKota(x + 22, y + 2, 0.86 + (idx % 2) * 0.14, gp, su);
@@ -8686,6 +8695,8 @@
       gambarPanoramaGunungRegional(dasar + 2, gp, su, 0);
       bukitLatar(dasar - 12, 42, gp > 0.4 ? '#2d3f4d' : '#8aa8a0', 0, 120, 4);
       var idKb = su.iklim === 'eropa' ? 'desa_eropa'
+        : su.iklim === 'amerika' ? 'gedung_eropa_klasik'
+        : su.iklim === 'latam' ? 'gedung_eropa_hangat'
         : su.iklim === 'afrika' ? 'gedung_afrika'
         : su.iklim === 'gurun' ? 'gedung_timteng'
         : su.iklim === 'asia_timur' ? 'gedung_asia_timur'
@@ -8813,10 +8824,10 @@
     cx.fillStyle = 'rgba(0,0,0,0.25)'; cx.beginPath(); cx.ellipse(0, 1, 14, 3, 0, 0, Math.PI * 2); cx.fill();
     var idPk = iklim === 'gurun' ? 'pohon_kurma'
       : iklim === 'afrika' ? 'pohon_sabana'
-      : (salju || (musim === 'dingin' && (iklim === 'eropa' || iklim === 'asia_timur'))) ? 'pohon_salju'
-      : (musim === 'gugur' && (iklim === 'eropa' || iklim === 'asia_timur')) ? 'pohon_gugur'
+      : (salju || (musim === 'dingin' && (iklim === 'eropa' || iklim === 'asia_timur' || iklim === 'amerika'))) ? 'pohon_salju'
+      : (musim === 'gugur' && (iklim === 'eropa' || iklim === 'asia_timur' || iklim === 'amerika')) ? 'pohon_gugur'
       : (iklim === 'asia_timur' && musim === 'semi') ? 'pohon_sakura'
-      : iklim === 'eropa' ? 'hutan_pinus'
+      : (iklim === 'eropa' || iklim === 'amerika') ? 'hutan_pinus'
       : 'pohon_tropis';
     var pwPk = idPk === 'pohon_sabana' ? 62 : (idPk === 'hutan_pinus' || idPk === 'pohon_salju') ? 56 : idPk === 'pohon_kurma' ? 40 : 48;
     var phPk = idPk === 'pohon_kurma' ? 68 : idPk === 'pohon_sabana' ? 42 : 56;
@@ -9549,7 +9560,7 @@
     /* P252 + P671: Marka & Patok Pinggir Jalan Autentik Per Kawasan Dunia (ID / Eropa / Asia Timur / Timteng / Afrika) */
     if (bioCur.mud < 0.80) {
       cx.save(); cx.globalAlpha = Math.max(0, (1 - bioCur.mud * 1.25) * (1 - bioCur.holes * 0.52));
-      var markaTengah = (bioCur.tol > 0.4 || su.iklim === 'asia_timur') ? '#fde047' : '#f1f5f9';
+      var markaTengah = (bioCur.tol > 0.4 || su.iklim === 'asia_timur' || su.iklim === 'amerika' || su.iklim === 'latam') ? '#fde047' : '#f1f5f9';
       cx.fillStyle = markaTengah;
       var mOff = pmod(HS * 1.75, 66);
       for (var mx = -66; mx < W + 66; mx += 66) cx.fillRect(mx - mOff, jt + 48, 32, 3);
@@ -10427,10 +10438,10 @@
   }
   function gambarPanoramaGunungRegional(horY, gp, su, offX) {
     var iklim = (su && su.iklim) || 'asean';
-    var idG = iklim === 'eropa' ? 'gunung_alpen'
+    var idG = (iklim === 'eropa' || iklim === 'amerika') ? 'gunung_alpen'
       : iklim === 'asia_timur' ? 'gunung_fuji'
       : iklim === 'afrika' ? 'gunung_table'
-      : (iklim === 'asean' || iklim === 'india') ? 'gunung_tropis'
+      : (iklim === 'asean' || iklim === 'india' || iklim === 'latam') ? 'gunung_tropis'
       : null;
     if (!idG) return false;
     var sprG = ambilSpriteLingkungan(idG);
@@ -10480,6 +10491,21 @@
       { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'dacia_duster', bentuk: 'suv', asli: true },
       { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 }, { id: 'hiace', bentuk: 'mpv', asli: true }
     ],
+    amerika: [
+      { id: 'model3', bentuk: 'sedan', asli: true }, { id: 'ranger_xl', bentuk: 'pikap', asli: true },
+      { id: 'camry', bentuk: 'sedan', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true },
+      { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'tiguan19', bentuk: 'suv', asli: true },
+      { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'merc_c200', bentuk: 'sedan', asli: true },
+      { id: 'audiq5_19', bentuk: 'suv', asli: true }, { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 },
+      { id: 'porsche911', bentuk: 'sport', asli: true }, { id: 'hiluxdc', bentuk: 'pikap', asli: true }
+    ],
+    latam: [
+      { id: 'hiluxdc', bentuk: 'pikap', asli: true }, { id: 'ranger_xl', bentuk: 'pikap', asli: true },
+      { id: 'civicrs', bentuk: 'sedan', asli: true }, { id: 'camry', bentuk: 'sedan', asli: true },
+      { id: 'vw_golf8', bentuk: 'hatch', asli: true }, { id: 'renault_clio', bentuk: 'hatch', asli: true },
+      { id: 'fiat_500e', bentuk: 'hatch', asli: true }, { id: 'dacia_duster', bentuk: 'suv', asli: true },
+      { id: 'fortuner', bentuk: 'suv', asli: true }, { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 }
+    ],
     asia_tengah: [
       { id: 'camry', bentuk: 'sedan', asli: true }, { id: 'landcruiser', bentuk: 'suv', asli: true },
       { id: 'skoda_octavia', bentuk: 'sedan', asli: true }, { id: 'dacia_duster', bentuk: 'suv', asli: true },
@@ -10519,9 +10545,9 @@
     var ik = su.iklim || 'asean';
     var malam = gp > 0.38;
     var nmKota = String((s && s.travel && (s.travel.judulB || s.travel.ke)) || (s && s.kota) || 'KOTA').replace(/\(.*?\)/g, '').trim().slice(0, 14).toUpperCase();
-    var kode = ik === 'eropa' ? 'A9' : ik === 'gurun' ? 'E11' : ik === 'asia_timur' ? 'E1' : ik === 'afrika' ? 'N1' : 'TOL';
-    var bgCol = ik === 'eropa' ? '#1d4ed8' : ik === 'gurun' ? '#0f766e' : ik === 'asia_timur' ? '#047857' : ik === 'afrika' ? '#15803d' : '#065f46';
-    var badgeCol = ik === 'eropa' ? '#2563eb' : ik === 'afrika' ? '#eab308' : '#0284c7';
+    var kode = ik === 'eropa' ? 'A9' : ik === 'amerika' ? ((su.neg === 'us' || su.neg === 'ca') ? 'I-95' : 'RN7') : ik === 'latam' ? 'PAN' : ik === 'gurun' ? 'E11' : ik === 'asia_timur' ? 'E1' : ik === 'afrika' ? 'N1' : 'TOL';
+    var bgCol = ik === 'eropa' ? '#1d4ed8' : (ik === 'amerika' || ik === 'latam') ? '#065f46' : ik === 'gurun' ? '#0f766e' : ik === 'asia_timur' ? '#047857' : ik === 'afrika' ? '#15803d' : '#065f46';
+    var badgeCol = ik === 'eropa' ? '#2563eb' : ik === 'amerika' ? '#1d4ed8' : ik === 'latam' ? '#16a34a' : ik === 'afrika' ? '#eab308' : '#0284c7';
     var sxR = posR, syR = jt - 56, swR = 112, shR = 24;
     cx.save();
     /* Tiang besi ganda */

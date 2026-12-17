@@ -316,6 +316,30 @@
       nama: { warkop: 'Rooibos & Rusks Café', coffeeshop: 'Cape Town Espresso Roastery', nasgor: 'Cape Malay Curry House', bakso: 'Potjiekos & Pap Kitchen', padang: 'Braai & Shisa Nyama', warteg: 'Bunny Chow & Gatsby Corner', soto: 'Oxtail & Chakalaka Bowl', sate: 'Boerewors & Kapana Grill', geprek: 'Peri-Peri & Shisa Nyama', khas: 'Kuliner Khas Afrika Selatan' },
       ket: { warkop: 'Teh Rooibos, Flat White, Rusks & Vetkoek hangat', warteg: 'Bunny Chow Durban, Gatsby & Pap Chakalaka', padang: 'Braai Shisa Nyama, Bobotie Cape Malay & Seswaa' },
       menu: { kopi: 'Cape Town Flat White', kopisusu: 'Red Espresso Rooibos Latte', tehpanas: 'South African Rooibos Tea', esteh: 'Iced Rooibos Peach Tea', gorengan: 'Vetkoek & Biltong Chips', mierebus: 'Potjiekos (Semur Panci Besi)', miegoreng: 'Gatsby Sandwich Cape Town', rotibakar: 'Boerewors Roll & Chakalaka', nasgor: 'Durban Bunny Chow (Kari Roti)', nasgorspesial: 'Cape Malay Bobotie & Nasi Kuning', rendang: 'Seswaa (Daging Sapi Suwir Botswana)', ayampop: 'Peri-Peri Flame-Grilled Chicken', bakso: 'Pap & Braai Beef Stew', baksourat: 'Maluti Lamb Potjie (Lesotho)', sotoayam: 'Cape Malay Bredie Soup', sateayam: 'Shisa Nyama & Kapana Grill Namibia', geprek: 'Braai Lamb Chops & Sosaties' }
+    },
+    amerika_utara: {
+      mm: ['7-Eleven / Walmart Express', 'Circle K / Costco Market'],
+      nama: { warkop: 'Classic American Diner 24H', coffeeshop: 'Third-Wave Espresso & Tims', nasgor: 'Cajun Jambalaya & Grill', bakso: 'Clam Chowder & Chili Bowl', padang: 'Texas Smokehouse BBQ', warteg: 'Deli & Burger Joint', soto: 'Chicken Noodle & Gumbo', sate: 'Ribeye Steakhouse & Ribs', geprek: 'Nashville Hot Chicken', khas: 'Kuliner Khas Amerika Utara' },
+      ket: { warkop: 'Drip Coffee, Pancakes, Bagel & Maple Bacon 24 jam', warteg: 'Smash Burger, Philly Cheesesteak & Canadian Poutine', padang: 'Brisket Asap Texas, Ribeye Steak & Cajun Jambalaya' },
+      menu: { kopi: 'Americano / Diner Drip Coffee', kopisusu: 'Iced Caramel Macchiato', tehpanas: 'Earl Grey & Honey Lemon Tea', esteh: 'Southern Sweet Iced Tea', gorengan: 'Onion Rings & Buffalo Wings', mierebus: 'New England Clam Chowder', miegoreng: 'Mac & Cheese Truffle Bake', rotibakar: 'Philly Cheesesteak & Montreal Bagel', nasgor: 'New Orleans Cajun Jambalaya', nasgorspesial: 'Canadian Poutine & Smoked Meat', rendang: 'Texas Smoked Beef Brisket', ayampop: 'Southern Buttermilk Fried Chicken', bakso: 'Chili Con Carne & Cornbread', baksourat: 'Slow-Braised Short Ribs', sotoayam: 'Louisiana Seafood Gumbo', sateayam: 'Prime Ribeye Steak & BBQ Ribs', geprek: 'Nashville Hot Crispy Chicken' }
+    },
+    amerika_latin: {
+      mm: ['OXXO / 7-Eleven', 'Supermercados Express'],
+      nama: { warkop: 'Café de Olla & Panadería', coffeeshop: 'Antigua & Tarrazú Coffee Bar', nasgor: 'Taquería & Gallo Pinto', bakso: 'Pozole & Sopa Azteca', padang: 'Asador & Cocina Latina', warteg: 'Antojitos & Pupusería', soto: 'Caldo Tlalpeño & Tortilla Soup', sate: 'Carne Asada & Tacos al Pastor', geprek: 'Pollo Campero & Mole Poblano', khas: 'Kuliner Khas Meksiko & Amerika Tengah' },
+      ket: { warkop: 'Café de Olla kayu manis, Churros & Tamales hangat', warteg: 'Tacos al Pastor, Pupusas, Burrito & Gallo Pinto', padang: 'Carne Asada, Mole Poblano & Quesabirria autentik' },
+      menu: { kopi: 'Café de Olla / Kosta Rika Tarrazú', kopisusu: 'Horchata Espresso Latte', tehpanas: 'Té de Manzanilla & Hibiscus', esteh: 'Agua Fresca de Jamaica', gorengan: 'Nachos Guacamole & Empanadas', mierebus: 'Pozole Rojo Tradisional', miegoreng: 'Chilaquiles Verdes & Telur', rotibakar: 'Torta Cubana & Quesadilla', nasgor: 'Gallo Pinto & Plátanos Maduros', nasgorspesial: 'Tacos al Pastor & Quesabirria', rendang: 'Mole Poblano & Birria de Res', ayampop: 'Pollo Asado Jeruk Nipis', bakso: 'Sopa de Tortilla Azteca', baksourat: 'Sancocho Panameño', sotoayam: 'Caldo Tlalpeño Pedas', sateayam: 'Carne Asada & Fajitas Sapi', geprek: 'Pupusas El Salvador & Salsa Roja' }
+    },
+    karibia: {
+      mm: ['Hi-Lo / Massy Stores', 'SuperValu Island Market'],
+      nama: { warkop: 'Blue Mountain Coffee Shack', coffeeshop: 'Havana Cortadito Café', nasgor: 'Rice & Peas Island Kitchen', bakso: 'Callaloo & Pepperpot Bowl', padang: 'Jerk Pit & Creole Grill', warteg: 'Roti Shop & Island Street Food', soto: 'Conch Chowder & Fish Broth', sate: 'Jamaican Jerk & Rum Glaze Grill', geprek: 'Crispy Conch & Spicy Jerk', khas: 'Kuliner Khas Kepulauan Karibia' },
+      ket: { warkop: 'Kopi Blue Mountain Jamaika, Cortadito Kuba & Patty hangat', warteg: 'Trinidad Doubles, Roti Kari, Mofongo & Rice and Peas', padang: 'Jerk Chicken Asap Pimento, Ropa Vieja Kuba & Flying Fish' },
+      menu: { kopi: 'Jamaica Blue Mountain Coffee', kopisusu: 'Havana Cortadito Susu Kental', tehpanas: 'Sorrel & Ginger Spiced Tea', esteh: 'Fresh Coconut Water & Limeade', gorengan: 'Jamaican Beef Patty & Doubles', mierebus: 'Caribbean Callaloo Soup', miegoreng: 'Mofongo Bawang Putih & Udang', rotibakar: 'Cuban Sandwich (Cubano) Panggang', nasgor: 'Ackee & Saltfish + Rice & Peas', nasgorspesial: 'Ropa Vieja Kuba & Congrí', rendang: 'Oxtail Stew & Butter Beans', ayampop: 'Barbados Flying Fish & Cou-Cou', bakso: 'Trinidad Roti Kari Kambing', baksourat: 'Haitian Griot & Pikliz', sotoayam: 'Bahamian Conch Chowder', sateayam: 'Smoked Jamaican Jerk Chicken', geprek: 'Spicy Creole Snapper Grill' }
+    },
+    amerika_selatan: {
+      mm: ['OXXO / Carrefour Express', 'Lojas Americanas / Día'],
+      nama: { warkop: 'Café Colombiano & Panadería', coffeeshop: 'Andes Specialty Coffee', nasgor: 'Cevichería & Lomo Saltado', bakso: 'Feijoada & Locro Kitchen', padang: 'Churrascaria & Parrilla Asado', warteg: 'Empanadas & Arepas Corner', soto: 'Ajiaco Bogotá & Chupe', sate: 'Picanha Brasil & Asado Argentina', geprek: 'Milanesa & Pollo a la Brasa', khas: 'Kuliner Khas Amerika Selatan' },
+      ket: { warkop: 'Kopi Arabika Kolombia, Yerba Mate, Pão de Queijo & Alfajores', warteg: 'Arepas, Empanadas Argentina, Coxinha & Ceviche segar', padang: 'Picanha Churrascaria Brasil, Steak Asado & Feijoada' },
+      menu: { kopi: 'Colombian Supremo Espresso', kopisusu: 'Café con Leche & Dulce de Leche', tehpanas: 'Yerba Mate Argentina / Uruguay', esteh: 'Chicha Morada & Guaraná', gorengan: 'Pão de Queijo & Empanadas Sapi', mierebus: 'Ajiaco Santafereño Bogotá', miegoreng: 'Lomo Saltado Peru', rotibakar: 'Chivito Uruguay & Arepa Reina', nasgor: 'Bandeja Paisa Kolombia', nasgorspesial: 'Ceviche Clásico Lima Peru', rendang: 'Feijoada Completa Brasil', ayampop: 'Pollo a la Brasa Peru', bakso: 'Locro Criollo Andes', baksourat: 'Moqueca Ikan Bahia', sotoayam: 'Chupe de Camarones Arequipa', sateayam: 'Churrasco Picanha & Asado Parrilla', geprek: 'Milanesa Napolitana & Chimichurri' }
     }
   };
   function profilKuliner(neg) {
@@ -341,6 +365,10 @@
     if (/^(ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw)$/.test(neg)) return PROFIL_LN.afrika_timur;
     if (/^(cd|cg|cm|ga|gq|td|cf|st|ao)$/.test(neg)) return PROFIL_LN.afrika_tengah;
     if (/^(za|na|bw|sz|ls)$/.test(neg)) return PROFIL_LN.afrika_selatan;
+    if (/^(us|ca)$/.test(neg)) return PROFIL_LN.amerika_utara;
+    if (/^(mx|gt|bz|sv|hn|ni|cr|pa)$/.test(neg)) return PROFIL_LN.amerika_latin;
+    if (/^(cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn)$/.test(neg)) return PROFIL_LN.karibia;
+    if (/^(co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy)$/.test(neg)) return PROFIL_LN.amerika_selatan;
     return PROFIL_LN.eropa_timur;
   }
 

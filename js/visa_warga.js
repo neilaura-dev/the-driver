@@ -10,7 +10,8 @@
   var MAJU = {
     jp: 1, kr: 1, tw: 1, hk: 1, mo: 1, sg: 1, de: 1, ch: 1, li: 1, it: 1, nl: 1, be: 1, lu: 1, fr: 1, es: 1, pt: 1,
     gb: 1, ie: 1, at: 1, cz: 1, pl: 1, hu: 1, si: 1, hr: 1, se: 1, no: 1, fi: 1, dk: 1, is: 1, ee: 1, lv: 1, lt: 1,
-    mt: 1, cy: 1, gr: 1, sm: 1, ad: 1, mc: 1, va: 1, ae: 1, qa: 1, bh: 1, kw: 1, om: 1, sa: 1
+    mt: 1, cy: 1, gr: 1, sm: 1, ad: 1, mc: 1, va: 1, ae: 1, qa: 1, bh: 1, kw: 1, om: 1, sa: 1,
+    us: 1, ca: 1, bs: 1, bb: 1, uy: 1, cl: 1, pa: 1, tt: 1, ag: 1, kn: 1
   };
   /* biaya dalam Rupiah (nilai game), tunggu dalam hari */
   var BIAYA = {
@@ -198,7 +199,17 @@
     /* Afrika Tengah */
     cd: 'cd_kinshasa', cg: 'cg_brazzaville', cm: 'cm_yaounde', ga: 'ga_libreville', gq: 'gq_malabo', td: 'td_ndjamena', cf: 'cf_bangui', st: 'st_saotome', ao: 'ao_luanda',
     /* Afrika Selatan */
-    za: 'za_pretoria', na: 'na_windhoek', bw: 'bw_gaborone', sz: 'sz_mbabane', ls: 'ls_maseru'
+    za: 'za_pretoria', na: 'na_windhoek', bw: 'bw_gaborone', sz: 'sz_mbabane', ls: 'ls_maseru',
+    /* Amerika Utara */
+    us: 'us_washington', ca: 'ca_toronto', mx: 'mx_cdmx',
+    /* Amerika Tengah */
+    gt: 'gt_guatemala', bz: 'bz_belmopan', sv: 'sv_sansalvador', hn: 'hn_tegucigalpa', ni: 'ni_managua', cr: 'cr_sanjose', pa: 'pa_panama',
+    /* Karibia */
+    cu: 'cu_havana', jm: 'jm_kingston', ht: 'ht_portauprince', do: 'do_santodomingo', bs: 'bs_nassau', tt: 'tt_portofspain', bb: 'bb_bridgetown',
+    lc: 'lc_castries', vc: 'vc_kingstown', gd: 'gd_stgeorges', ag: 'ag_stjohns', dm: 'dm_roseau', kn: 'kn_basseterre',
+    /* Amerika Selatan */
+    co: 'co_bogota', ve: 've_caracas', gy: 'gy_georgetown', sr: 'sr_paramaribo', ec: 'ec_quito', pe: 'pe_lima',
+    br: 'br_brasilia', bo: 'bo_lapaz', py: 'py_asuncion', cl: 'cl_santiago', ar: 'ar_buenosaires', uy: 'uy_montevideo'
   };
   var EKO_KHUSUS = {
     sg: { umk: 26000000, kos: 6500000, makan: 75000 },
@@ -257,6 +268,7 @@
         negara: nk,
         benua: /^(tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)$/.test(nk) ? 'Eropa'
           : /^(eg|ma|dz|tn|ly|sd|mr|ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv|ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw|cd|cg|cm|ga|gq|td|cf|st|ao|za|na|bw|sz|ls)$/.test(nk) ? 'Afrika'
+          : /^(us|ca|mx|gt|bz|sv|hn|ni|cr|pa|cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy)$/.test(nk) ? 'Amerika'
           : 'Asia',
         umk: ek.umk, umrLokal: ek.umrLokal, formatUmr: ek.formatUmr, mata: ek.mata, kos: ek.kos, makan: ek.makan, zona: 2
       };
