@@ -900,9 +900,24 @@
     PYG: { kunci: 'tabunganPyg', simbol: '₲', nama: 'Guaraní Paraguay', kurs: 'kursPyg', minTukar: 10000 },
     CLP: { kunci: 'tabunganClp', simbol: 'CLP$', nama: 'Peso Chili', kurs: 'kursClp', minTukar: 1000 },
     ARS: { kunci: 'tabunganArs', simbol: 'AR$', nama: 'Peso Argentina', kurs: 'kursArs', minTukar: 1000 },
-    UYU: { kunci: 'tabunganUyu', simbol: '$U', nama: 'Peso Uruguay', kurs: 'kursUyu' }
+    UYU: { kunci: 'tabunganUyu', simbol: '$U', nama: 'Peso Uruguay', kurs: 'kursUyu' },
+    /* Mata uang Oseania, Pasifik & Kepulauan Dunia (14 mata uang baru) */
+    NZD: { kunci: 'tabunganNzd', simbol: 'NZ$', nama: 'Dolar Selandia Baru', kurs: 'kursNzd' },
+    PGK: { kunci: 'tabunganPgk', simbol: 'K ', nama: 'Kina Papua Nugini', kurs: 'kursPgk' },
+    FJD: { kunci: 'tabunganFjd', simbol: 'FJ$', nama: 'Dolar Fiji', kurs: 'kursFjd' },
+    SBD: { kunci: 'tabunganSbd', simbol: 'SI$', nama: 'Dolar Kepulauan Solomon', kurs: 'kursSbd' },
+    VUV: { kunci: 'tabunganVuv', simbol: 'VT ', nama: 'Vatu Vanuatu', kurs: 'kursVuv', minTukar: 500 },
+    XPF: { kunci: 'tabunganXpf', simbol: 'CFP ', nama: 'Franc CFP Pasifik', kurs: 'kursXpf', minTukar: 500 },
+    WST: { kunci: 'tabunganWst', simbol: 'WS$', nama: 'Tala Samoa', kurs: 'kursWst' },
+    TOP: { kunci: 'tabunganTop', simbol: 'T$', nama: 'Paʻanga Tonga', kurs: 'kursTop' },
+    GIP: { kunci: 'tabunganGip', simbol: '£', nama: 'Pound Gibraltar', kurs: 'kursGip' },
+    BMD: { kunci: 'tabunganBmd', simbol: 'BD$', nama: 'Dolar Bermuda', kurs: 'kursBmd' },
+    KYD: { kunci: 'tabunganKyd', simbol: 'CI$', nama: 'Dolar Kepulauan Cayman', kurs: 'kursKyd' },
+    AWG: { kunci: 'tabunganAwg', simbol: 'Afl ', nama: 'Florin Aruba', kurs: 'kursAwg' },
+    ANG: { kunci: 'tabunganAng', simbol: 'NAƒ ', nama: 'Gulden Curaçao', kurs: 'kursAng' },
+    FKP: { kunci: 'tabunganFkp', simbol: 'FK£', nama: 'Pound Kepulauan Falkland', kurs: 'kursFkp' }
   };
-  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410, NGN: 10.8, GHS: 1050, XOF: 26.7, GNF: 1.88, SLE: 710, LRD: 84, GMD: 235, CVE: 159, KES: 125, TZS: 6.2, UGX: 4.4, ETB: 130, RWF: 11.8, BIF: 5.5, SOS: 28, DJF: 91, ERN: 1080, SSP: 4.5, MGA: 3.5, MUR: 350, KMF: 35.5, SCR: 1160, MWK: 9.3, MZN: 254, ZMW: 615, CDF: 5.7, XAF: 26.7, STN: 714, AOA: 17.8, ZAR: 880, NAD: 880, BWP: 1190, SZL: 880, LSL: 880, CAD: 11800, MXN: 820, GTQ: 2100, BZD: 8100, HNL: 645, NIO: 440, CRC: 31.5, PAB: 16200, CUP: 675, JMD: 104, HTG: 123, DOP: 268, BSD: 16200, TTD: 2390, BBD: 8100, XCD: 6000, COP: 3.85, VES: 350, GYD: 77.5, SRD: 455, PEN: 4320, BRL: 2850, BOB: 2340, PYG: 2.1, CLP: 16.8, ARS: 15.5, UYU: 385 };
+  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410, NGN: 10.8, GHS: 1050, XOF: 26.7, GNF: 1.88, SLE: 710, LRD: 84, GMD: 235, CVE: 159, KES: 125, TZS: 6.2, UGX: 4.4, ETB: 130, RWF: 11.8, BIF: 5.5, SOS: 28, DJF: 91, ERN: 1080, SSP: 4.5, MGA: 3.5, MUR: 350, KMF: 35.5, SCR: 1160, MWK: 9.3, MZN: 254, ZMW: 615, CDF: 5.7, XAF: 26.7, STN: 714, AOA: 17.8, ZAR: 880, NAD: 880, BWP: 1190, SZL: 880, LSL: 880, CAD: 11800, MXN: 820, GTQ: 2100, BZD: 8100, HNL: 645, NIO: 440, CRC: 31.5, PAB: 16200, CUP: 675, JMD: 104, HTG: 123, DOP: 268, BSD: 16200, TTD: 2390, BBD: 8100, XCD: 6000, COP: 3.85, VES: 350, GYD: 77.5, SRD: 455, PEN: 4320, BRL: 2850, BOB: 2340, PYG: 2.1, CLP: 16.8, ARS: 15.5, UYU: 385, NZD: 9550, PGK: 4120, FJD: 7150, SBD: 1940, VUV: 135, XPF: 146, WST: 5850, TOP: 6850, GIP: 20650, BMD: 16200, KYD: 19450, AWG: 9000, ANG: 9000, FKP: 20650 };
   function kursLn(S, mata) {
     var e = siapkan(S);
     if (S && g.KK_SEJARAH && g.KK_SEJARAH.kursAsing) {

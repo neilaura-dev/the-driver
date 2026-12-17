@@ -340,6 +340,18 @@
       nama: { warkop: 'Café Colombiano & Panadería', coffeeshop: 'Andes Specialty Coffee', nasgor: 'Cevichería & Lomo Saltado', bakso: 'Feijoada & Locro Kitchen', padang: 'Churrascaria & Parrilla Asado', warteg: 'Empanadas & Arepas Corner', soto: 'Ajiaco Bogotá & Chupe', sate: 'Picanha Brasil & Asado Argentina', geprek: 'Milanesa & Pollo a la Brasa', khas: 'Kuliner Khas Amerika Selatan' },
       ket: { warkop: 'Kopi Arabika Kolombia, Yerba Mate, Pão de Queijo & Alfajores', warteg: 'Arepas, Empanadas Argentina, Coxinha & Ceviche segar', padang: 'Picanha Churrascaria Brasil, Steak Asado & Feijoada' },
       menu: { kopi: 'Colombian Supremo Espresso', kopisusu: 'Café con Leche & Dulce de Leche', tehpanas: 'Yerba Mate Argentina / Uruguay', esteh: 'Chicha Morada & Guaraná', gorengan: 'Pão de Queijo & Empanadas Sapi', mierebus: 'Ajiaco Santafereño Bogotá', miegoreng: 'Lomo Saltado Peru', rotibakar: 'Chivito Uruguay & Arepa Reina', nasgor: 'Bandeja Paisa Kolombia', nasgorspesial: 'Ceviche Clásico Lima Peru', rendang: 'Feijoada Completa Brasil', ayampop: 'Pollo a la Brasa Peru', bakso: 'Locro Criollo Andes', baksourat: 'Moqueca Ikan Bahia', sotoayam: 'Chupe de Camarones Arequipa', sateayam: 'Churrasco Picanha & Asado Parrilla', geprek: 'Milanesa Napolitana & Chimichurri' }
+    },
+    oseania_anz: {
+      mm: ['Woolworths Metro / Coles', '7-Eleven / Countdown NZ'],
+      nama: { warkop: 'Aussie Espresso & Bakery', coffeeshop: 'Melbourne Specialty Flat White', nasgor: 'Fish & Chips Wharf', bakso: 'Meat Pie & Mash Corner', padang: 'Outback Grill & Steakhouse', warteg: 'Brunch & Avocado Toast Café', soto: 'Seafood Chowder & Laksa', sate: 'Aussie Barbie & Lamb Rack', geprek: 'Chicken Parmigiana Pub', khas: 'Kuliner Khas Australia & Selandia Baru' },
+      ket: { warkop: 'Flat White Melbourne, Meat Pie hangat, Tim Tam & Lamington', warteg: 'Smashed Avo Toast, Fish & Chips & Vegemite Sourdough', padang: 'Aussie BBQ Lamb Chops, Barramundi Panggang & Māori Hāngī' },
+      menu: { kopi: 'Melbourne Long Black', kopisusu: 'Aussie Flat White / Magic Coffee', tehpanas: 'Billy Tea & Manuka Honey Lemon', esteh: 'Iced Bundaberg Ginger Beer', gorengan: 'Aussie Meat Pie & Sausage Roll', mierebus: 'NZ Green-Lipped Mussel Chowder', miegoreng: 'Smashed Avocado Sourdough & Poached Egg', rotibakar: 'Vegemite Toast & Pavlova', nasgor: 'Crispy Barramundi Fish & Chips', nasgorspesial: 'Māori Hāngī (Panggang Batu Panas NZ)', rendang: 'Slow-Roasted Tasmanian Lamb Shank', ayampop: 'Aussie Chicken Parmigiana (Parmi)', bakso: 'Wagyu Burger & Beetroot', baksourat: 'Kangaroo / Beef Pie Gravy', sotoayam: 'Darwin Laksa Seafood', sateayam: 'Outback Barbie Steak & Prawns', geprek: 'Crispy Salt & Pepper Calamari' }
+    },
+    pasifik: {
+      mm: ['Island General Store', 'Pacific Fresh Market'],
+      nama: { warkop: 'Coconut & Island Café', coffeeshop: 'PNG Highlands Coffee Bar', nasgor: 'Kokoda & Poisson Cru Shack', bakso: 'Palusami & Taro Kitchen', padang: 'Lovo & Umu Island Feast', warteg: 'Lagoon Grill & Bento', soto: 'Island Fish Broth & Coconut', sate: 'Grilled Mahi-Mahi & Tuna', geprek: 'Crispy Reef Fish & Breadfruit', khas: 'Kuliner Khas Kepulauan Pasifik' },
+      ket: { warkop: 'Kopi Dataran Tinggi PNG, Kelapa Muda & Kue Pisang', warteg: 'Poisson Cru Tahiti, Kokoda Fiji & Ubi Taro Santan', padang: 'Lovo Fiji, Umu Samoa & Tuna Bakar Segar Pasifik' },
+      menu: { kopi: 'PNG Highlands Arabica Coffee', kopisusu: 'Tahitian Vanilla Coconut Latte', tehpanas: 'Fijian Lemongrass Ginger Tea', esteh: 'Fresh Pacific Young Coconut', gorengan: 'Breadfruit Chips & Cassava Fries', mierebus: 'Fijian Kokoda (Ikan Santan Jeruk)', miegoreng: 'Tahitian Poisson Cru au Lait de Coco', rotibakar: 'Samoan Pani Popo (Roti Santan)', nasgor: 'Guam Red Rice & Kelaguen Ayam', nasgorspesial: 'Fijian Lovo / Samoan Umu Feast', rendang: 'Palusami Daun Talas Santan', ayampop: 'Tahitian Poulet Fafa', bakso: 'Vanuatu Laplap Singkong Panggang', baksourat: 'New Caledonia Bougna Tradisional', sotoayam: 'Tongan Ota Ika Segar', sateayam: 'Chargrilled Yellowfin Tuna & Mahi-Mahi', geprek: 'Crispy Reef Snapper & Sambal Jeruk' }
     }
   };
   function profilKuliner(neg) {
@@ -365,10 +377,17 @@
     if (/^(ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw)$/.test(neg)) return PROFIL_LN.afrika_timur;
     if (/^(cd|cg|cm|ga|gq|td|cf|st|ao)$/.test(neg)) return PROFIL_LN.afrika_tengah;
     if (/^(za|na|bw|sz|ls)$/.test(neg)) return PROFIL_LN.afrika_selatan;
-    if (/^(us|ca)$/.test(neg)) return PROFIL_LN.amerika_utara;
+    if (/^(us|ca|bm)$/.test(neg)) return PROFIL_LN.amerika_utara;
     if (/^(mx|gt|bz|sv|hn|ni|cr|pa)$/.test(neg)) return PROFIL_LN.amerika_latin;
-    if (/^(cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn)$/.test(neg)) return PROFIL_LN.karibia;
-    if (/^(co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy)$/.test(neg)) return PROFIL_LN.amerika_selatan;
+    if (/^(cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|pr|ky|aw|cw|gp)$/.test(neg)) return PROFIL_LN.karibia;
+    if (/^(co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy|gf)$/.test(neg)) return PROFIL_LN.amerika_selatan;
+    if (/^(au|nz|fk|aq)$/.test(neg)) return PROFIL_LN.oseania_anz;
+    if (/^(pg|fj|sb|vu|nc|ws|to|tv|pf|ck|nu|as|pw|fm|mh|ki|nr|gu|mp)$/.test(neg)) return PROFIL_LN.pasifik;
+    if (neg === 'il') return PROFIL_LN.timteng_tr;
+    if (/^(fo|sj|gl)$/.test(neg)) return PROFIL_LN.nordik;
+    if (neg === 'gi') return PROFIL_LN.eropa_barat_en;
+    if (neg === 're') return PROFIL_LN.eropa_fr;
+    if (neg === 'eh') return PROFIL_LN.afrika_utara_maghreb;
     return PROFIL_LN.eropa_timur;
   }
 

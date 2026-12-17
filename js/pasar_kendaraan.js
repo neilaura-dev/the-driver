@@ -35,7 +35,9 @@
     kz: 'ca', uz: 'ca', kg: 'ca', tj: 'ca', tm: 'ca', af: 'ca', az: 'ca', ge: 'ca', am: 'ca',
     us: 'us', ca: 'us', mx: 'us', gt: 'us', bz: 'us', sv: 'us', hn: 'us', ni: 'us', cr: 'us', pa: 'us',
     cu: 'us', jm: 'us', ht: 'us', do: 'us', bs: 'us', tt: 'us', bb: 'us', lc: 'us', vc: 'us', gd: 'us', ag: 'us', dm: 'us', kn: 'us',
-    co: 'us', ve: 'us', gy: 'us', sr: 'us', ec: 'us', pe: 'us', br: 'us', bo: 'us', py: 'us', cl: 'us', ar: 'us', uy: 'us'
+    co: 'us', ve: 'us', gy: 'us', sr: 'us', ec: 'us', pe: 'us', br: 'us', bo: 'us', py: 'us', cl: 'us', ar: 'us', uy: 'us',
+    au: 'jp', nz: 'jp', pg: 'asean', fj: 'jp', sb: 'jp', vu: 'jp', nc: 'eu', ws: 'jp', to: 'jp', tv: 'jp', pf: 'eu', ck: 'jp', nu: 'jp', 'as': 'us', pw: 'jp', fm: 'jp', mh: 'jp', ki: 'jp', nr: 'jp', gu: 'us', mp: 'us',
+    il: 'eu', xk: 'eu', fo: 'eu', gi: 'gb', sj: 'eu', gl: 'eu', bm: 'us', pr: 'us', ky: 'us', aw: 'us', cw: 'us', gp: 'eu', gf: 'eu', fk: 'gb', re: 'eu', eh: 'me', aq: 'us'
   };
 
   function wilayahNegara(neg) {

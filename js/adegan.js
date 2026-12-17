@@ -466,14 +466,14 @@
       neg = mPref ? mPref[1] : (raw === 'singapura' || raw === 'sg' ? 'sg' : raw.indexOf('kuala_lumpur') >= 0 ? 'my' : 'id');
     }
     var iklim = 'asean';
-    if (/^(ae|sa|qa|kw|bh|om|iq|ye|jo|eg|ma|dz|tn|ly|sd|mr|dj|so)$/.test(neg)) iklim = 'gurun';
+    if (/^(ae|sa|qa|kw|bh|om|iq|ye|jo|eg|ma|dz|tn|ly|sd|mr|dj|so|il|eh)$/.test(neg)) iklim = 'gurun';
     else if (/^(za|na|bw|sz|ls|ng|gh|sn|ci|ke|tz|ug|et|rw|bi|cm|ao|mz|zm|zw|mw|cd|cg|mg|mu|sc|km|er|ss|ml|ne|bf|gm|gw|gn|sl|lr|tg|bj|cv|ga|gq|td|cf|st)$/.test(neg)) iklim = 'afrika';
-    else if (/^(de|fr|it|nl|be|lu|es|pt|gb|uk|ie|ch|at|li|pl|cz|sk|hu|ro|bg|gr|hr|si|rs|ba|me|mk|al|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|tr|cy|mt|va|sm|mc|ad)$/.test(neg)) iklim = 'eropa';
+    else if (/^(de|fr|it|nl|be|lu|es|pt|gb|uk|ie|ch|at|li|pl|cz|sk|hu|ro|bg|gr|hr|si|rs|ba|me|mk|al|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|tr|cy|mt|va|sm|mc|ad|xk|fo|gi|sj|gl|fk|aq)$/.test(neg)) iklim = 'eropa';
     else if (/^(jp|kr|kp|cn|tw|hk|mo|mn)$/.test(neg)) iklim = 'asia_timur';
     else if (/^(in|pk|bd|lk|np|bt|mv)$/.test(neg)) iklim = 'india';
     else if (/^(kz|kg|uz|tm|tj|af|ir|az|ge|am|sy|lb|ps)$/.test(neg)) iklim = 'asia_tengah';
-    else if (/^(us|ca|cl|ar|uy)$/.test(neg)) iklim = 'amerika';
-    else if (/^(mx|gt|bz|sv|hn|ni|cr|pa|cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|co|ve|gy|sr|ec|pe|br|bo|py)$/.test(neg)) iklim = 'latam';
+    else if (/^(us|ca|cl|ar|uy|au|nz|bm)$/.test(neg)) iklim = 'amerika';
+    else if (/^(mx|gt|bz|sv|hn|ni|cr|pa|cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|co|ve|gy|sr|ec|pe|br|bo|py|pg|fj|sb|vu|nc|ws|to|tv|pf|ck|nu|as|pw|fm|mh|ki|nr|gu|mp|pr|ky|aw|cw|gp|gf|re)$/.test(neg)) iklim = 'latam';
 
     var si = s && s.suhuInfo;
     var mStr = String((si && si.musim) || '').toLowerCase();
@@ -8119,6 +8119,7 @@
     if (neg === 'za') return { id: 'afrika_capetown', label: 'Afrika Selatan', padat: 1.6, maxPejalan: 8, metro: true, neg: neg, iklim: 'afrika', seed: sd };
     if (su.iklim === 'afrika') return { id: 'afrika_umum', label: 'Afrika', padat: 1.45, maxPejalan: 8, metro: false, neg: neg, iklim: 'afrika', seed: sd };
     if (neg === 'us' || neg === 'ca') return { id: 'amerika_utara', label: neg === 'us' ? 'Amerika Serikat' : 'Kanada', padat: 1.85, maxPejalan: 9, metro: true, neg: neg, iklim: 'amerika', seed: sd };
+    if (neg === 'au' || neg === 'nz') return { id: 'oseania_anz', label: neg === 'au' ? 'Australia' : 'Selandia Baru', padat: 1.75, maxPejalan: 8, metro: true, neg: neg, iklim: 'amerika', seed: sd };
     if (su.iklim === 'amerika') return { id: 'amerika_selatan_s', label: 'Amerika Selatan', padat: 1.65, maxPejalan: 8, metro: true, neg: neg, iklim: 'amerika', seed: sd };
     if (su.iklim === 'latam') return { id: 'amerika_latin', label: 'Amerika Latin & Karibia', padat: 1.65, maxPejalan: 9, metro: /^(mx|br|co|pe|pa|do)$/.test(neg), neg: neg, iklim: 'latam', seed: sd };
     if (su.iklim === 'india') return { id: 'india', label: 'Asia Selatan', padat: 1.9, maxPejalan: 10, metro: true, neg: neg, iklim: 'india', seed: sd };
@@ -10545,7 +10546,7 @@
     var ik = su.iklim || 'asean';
     var malam = gp > 0.38;
     var nmKota = String((s && s.travel && (s.travel.judulB || s.travel.ke)) || (s && s.kota) || 'KOTA').replace(/\(.*?\)/g, '').trim().slice(0, 14).toUpperCase();
-    var kode = ik === 'eropa' ? 'A9' : ik === 'amerika' ? ((su.neg === 'us' || su.neg === 'ca') ? 'I-95' : 'RN7') : ik === 'latam' ? 'PAN' : ik === 'gurun' ? 'E11' : ik === 'asia_timur' ? 'E1' : ik === 'afrika' ? 'N1' : 'TOL';
+    var kode = ik === 'eropa' ? 'A9' : ik === 'amerika' ? ((su.neg === 'au') ? 'M1' : (su.neg === 'nz') ? 'SH1' : (su.neg === 'us' || su.neg === 'ca') ? 'I-95' : 'RN7') : ik === 'latam' ? 'PAN' : ik === 'gurun' ? 'E11' : ik === 'asia_timur' ? 'E1' : ik === 'afrika' ? 'N1' : 'TOL';
     var bgCol = ik === 'eropa' ? '#1d4ed8' : (ik === 'amerika' || ik === 'latam') ? '#065f46' : ik === 'gurun' ? '#0f766e' : ik === 'asia_timur' ? '#047857' : ik === 'afrika' ? '#15803d' : '#065f46';
     var badgeCol = ik === 'eropa' ? '#2563eb' : ik === 'amerika' ? '#1d4ed8' : ik === 'latam' ? '#16a34a' : ik === 'afrika' ? '#eab308' : '#0284c7';
     var sxR = posR, syR = jt - 56, swR = 112, shR = 24;

@@ -198,7 +198,47 @@
     py: { id: 'py', nama: 'Paraguay', bendera: '🇵🇾', hari: 30, mata: 'PYG', simbol: '₲', tarifKm: 650, tarifMin: 4500 },
     cl: { id: 'cl', nama: 'Chili', bendera: '🇨🇱', hari: 90, mata: 'CLP', simbol: 'CLP$', tarifKm: 110, tarifMin: 850 },
     ar: { id: 'ar', nama: 'Argentina', bendera: '🇦🇷', hari: 90, mata: 'ARS', simbol: 'AR$', tarifKm: 130, tarifMin: 950 },
-    uy: { id: 'uy', nama: 'Uruguay', bendera: '🇺🇾', hari: 90, mata: 'UYU', simbol: '$U', tarifKm: 5.5, tarifMin: 45 }
+    uy: { id: 'uy', nama: 'Uruguay', bendera: '🇺🇾', hari: 90, mata: 'UYU', simbol: '$U', tarifKm: 5.5, tarifMin: 45 },
+    /* Oseania: Australia, Selandia Baru, Melanesia, Polinesia & Mikronesia (21) */
+    au: { id: 'au', nama: 'Australia', bendera: '🇦🇺', hari: 90, mata: 'AUD', simbol: 'A$', tarifKm: 0.38, tarifMin: 3.5, voaUsd: 20 },
+    nz: { id: 'nz', nama: 'Selandia Baru', bendera: '🇳🇿', hari: 90, mata: 'NZD', simbol: 'NZ$', tarifKm: 0.42, tarifMin: 3.8, voaUsd: 20 },
+    pg: { id: 'pg', nama: 'Papua Nugini', bendera: '🇵🇬', hari: 60, mata: 'PGK', simbol: 'K ', tarifKm: 0.55, tarifMin: 4.0, voaUsd: 50 },
+    fj: { id: 'fj', nama: 'Fiji', bendera: '🇫🇯', hari: 120, mata: 'FJD', simbol: 'FJ$', tarifKm: 0.28, tarifMin: 2.0 },
+    sb: { id: 'sb', nama: 'Kepulauan Solomon', bendera: '🇸🇧', hari: 90, mata: 'SBD', simbol: 'SI$', tarifKm: 1.2, tarifMin: 8.0 },
+    vu: { id: 'vu', nama: 'Vanuatu', bendera: '🇻🇺', hari: 30, mata: 'VUV', simbol: 'VT ', tarifKm: 20, tarifMin: 150 },
+    nc: { id: 'nc', nama: 'Kaledonia Baru', bendera: '🇳🇨', hari: 90, mata: 'XPF', simbol: 'CFP ', tarifKm: 28, tarifMin: 220, voaUsd: 25 },
+    ws: { id: 'ws', nama: 'Samoa', bendera: '🇼🇸', hari: 90, mata: 'WST', simbol: 'WS$', tarifKm: 0.45, tarifMin: 3.0 },
+    to: { id: 'to', nama: 'Tonga', bendera: '🇹🇴', hari: 31, mata: 'TOP', simbol: 'T$', tarifKm: 0.40, tarifMin: 3.0 },
+    tv: { id: 'tv', nama: 'Tuvalu', bendera: '🇹🇻', hari: 30, mata: 'AUD', simbol: 'A$', tarifKm: 0.25, tarifMin: 2.0 },
+    pf: { id: 'pf', nama: 'Polinesia Prancis', bendera: '🇵🇫', hari: 90, mata: 'XPF', simbol: 'CFP ', tarifKm: 32, tarifMin: 250, voaUsd: 25 },
+    ck: { id: 'ck', nama: 'Kepulauan Cook', bendera: '🇨🇰', hari: 31, mata: 'NZD', simbol: 'NZ$', tarifKm: 0.45, tarifMin: 4.0 },
+    nu: { id: 'nu', nama: 'Niue', bendera: '🇳🇺', hari: 30, mata: 'NZD', simbol: 'NZ$', tarifKm: 0.40, tarifMin: 3.5 },
+    'as': { id: 'as', nama: 'Samoa Amerika', bendera: '🇦🇸', hari: 30, mata: 'USD', simbol: '$', tarifKm: 0.25, tarifMin: 2.0, voaUsd: 20 },
+    pw: { id: 'pw', nama: 'Palau', bendera: '🇵🇼', hari: 30, mata: 'USD', simbol: '$', tarifKm: 0.25, tarifMin: 2.0 },
+    fm: { id: 'fm', nama: 'Mikronesia', bendera: '🇫🇲', hari: 30, mata: 'USD', simbol: '$', tarifKm: 0.22, tarifMin: 1.8 },
+    mh: { id: 'mh', nama: 'Kepulauan Marshall', bendera: '🇲🇭', hari: 90, mata: 'USD', simbol: '$', tarifKm: 0.24, tarifMin: 2.0 },
+    ki: { id: 'ki', nama: 'Kiribati', bendera: '🇰🇮', hari: 30, mata: 'AUD', simbol: 'A$', tarifKm: 0.28, tarifMin: 2.0 },
+    nr: { id: 'nr', nama: 'Nauru', bendera: '🇳🇷', hari: 30, mata: 'AUD', simbol: 'A$', tarifKm: 0.28, tarifMin: 2.0, voaUsd: 35 },
+    gu: { id: 'gu', nama: 'Guam', bendera: '🇬🇺', hari: 45, mata: 'USD', simbol: '$', tarifKm: 0.28, tarifMin: 2.5, voaUsd: 21 },
+    mp: { id: 'mp', nama: 'Kep. Mariana Utara', bendera: '🇲🇵', hari: 45, mata: 'USD', simbol: '$', tarifKm: 0.26, tarifMin: 2.5, voaUsd: 21 },
+    /* Pelengkap 195/195 PBB, Kepulauan Dunia & Antartika (17) */
+    il: { id: 'il', nama: 'Israel', bendera: '🇮🇱', hari: 90, mata: 'ILS', simbol: '₪', tarifKm: 0.85, tarifMin: 6.5, voaUsd: 25 },
+    xk: { id: 'xk', nama: 'Kosovo', bendera: '🇽🇰', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.14, tarifMin: 1.0 },
+    fo: { id: 'fo', nama: 'Kepulauan Faroe', bendera: '🇫🇴', hari: 90, mata: 'DKK', simbol: 'kr', tarifKm: 2.2, tarifMin: 20, voaUsd: 25 },
+    gi: { id: 'gi', nama: 'Gibraltar', bendera: '🇬🇮', hari: 90, mata: 'GIP', simbol: '£', tarifKm: 0.24, tarifMin: 2.2, voaUsd: 25 },
+    sj: { id: 'sj', nama: 'Svalbard', bendera: '🇸🇯', hari: 90, mata: 'NOK', simbol: 'kr', tarifKm: 3.5, tarifMin: 35 },
+    gl: { id: 'gl', nama: 'Greenland', bendera: '🇬🇱', hari: 90, mata: 'DKK', simbol: 'kr', tarifKm: 2.6, tarifMin: 24, voaUsd: 25 },
+    bm: { id: 'bm', nama: 'Bermuda', bendera: '🇧🇲', hari: 90, mata: 'BMD', simbol: 'BD$', tarifKm: 0.42, tarifMin: 4.0 },
+    pr: { id: 'pr', nama: 'Puerto Riko', bendera: '🇵🇷', hari: 90, mata: 'USD', simbol: '$', tarifKm: 0.24, tarifMin: 2.2, voaUsd: 21 },
+    ky: { id: 'ky', nama: 'Kepulauan Cayman', bendera: '🇰🇾', hari: 30, mata: 'KYD', simbol: 'CI$', tarifKm: 0.35, tarifMin: 3.0 },
+    aw: { id: 'aw', nama: 'Aruba', bendera: '🇦🇼', hari: 30, mata: 'AWG', simbol: 'Afl ', tarifKm: 0.45, tarifMin: 4.0 },
+    cw: { id: 'cw', nama: 'Curaçao', bendera: '🇨🇼', hari: 30, mata: 'ANG', simbol: 'NAƒ ', tarifKm: 0.45, tarifMin: 4.0 },
+    gp: { id: 'gp', nama: 'Antillen Prancis', bendera: '🇬🇵', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.24, tarifMin: 2.2, voaUsd: 25 },
+    gf: { id: 'gf', nama: 'Guyana Prancis', bendera: '🇬🇫', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.24, tarifMin: 2.2, voaUsd: 25 },
+    fk: { id: 'fk', nama: 'Kepulauan Falkland', bendera: '🇫🇰', hari: 30, mata: 'FKP', simbol: 'FK£', tarifKm: 0.28, tarifMin: 2.5 },
+    re: { id: 're', nama: 'Réunion', bendera: '🇷🇪', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.22, tarifMin: 2.0, voaUsd: 25 },
+    eh: { id: 'eh', nama: 'Sahara Barat', bendera: '🇪🇭', hari: 90, mata: 'MAD', simbol: 'DH ', tarifKm: 1.0, tarifMin: 8 },
+    aq: { id: 'aq', nama: 'Antartika', bendera: '🇦🇶', hari: 90, mata: 'USD', simbol: '$', tarifKm: 0.50, tarifMin: 5.0 }
   };
   var KODE_LN = Object.keys(NEGARA);
   function setAksesLn(aktif) {
@@ -381,7 +421,7 @@
     return S.ln;
   }
   function negaraKab(kabId) {
-    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|sg|eg|ma|dz|tn|ly|sd|mr|ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv|ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw|cd|cg|cm|ga|gq|td|cf|st|ao|za|na|bw|sz|ls|us|ca|mx|gt|bz|sv|hn|ni|cr|pa|cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy)_/);
+    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|sg|eg|ma|dz|tn|ly|sd|mr|ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv|ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw|cd|cg|cm|ga|gq|td|cf|st|ao|za|na|bw|sz|ls|us|ca|mx|gt|bz|sv|hn|ni|cr|pa|cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy|au|nz|pg|fj|sb|vu|nc|ws|to|tv|pf|ck|nu|as|pw|fm|mh|ki|nr|gu|mp|il|xk|fo|gi|sj|gl|bm|pr|ky|aw|cw|gp|gf|fk|re|eh|aq)_/);
     return m ? m[1] : 'id';
   }
   function punyaPaspor(S) {
@@ -431,9 +471,11 @@
     za: 'Afrika Selatan', na: 'Namibia', bw: 'Botswana', sz: 'Eswatini', ls: 'Lesotho',
     mx: 'Meksiko', gt: 'Guatemala', bz: 'Belize', sv: 'El Salvador', hn: 'Honduras', ni: 'Nikaragua', cr: 'Kosta Rika', pa: 'Panama',
     cu: 'Kuba', jm: 'Jamaika', ht: 'Haiti', do: 'Republik Dominika', bs: 'Bahama', tt: 'Trinidad & Tobago', bb: 'Barbados', lc: 'Saint Lucia', vc: 'Saint Vincent & Grenadines', gd: 'Grenada', ag: 'Antigua & Barbuda', dm: 'Dominika', kn: 'Saint Kitts & Nevis',
-    ve: 'Venezuela', gy: 'Guyana', sr: 'Suriname', ec: 'Ekuador', pe: 'Peru', bo: 'Bolivia', py: 'Paraguay', cl: 'Chili', ar: 'Argentina', uy: 'Uruguay'
+    ve: 'Venezuela', gy: 'Guyana', sr: 'Suriname', ec: 'Ekuador', pe: 'Peru', bo: 'Bolivia', py: 'Paraguay', cl: 'Chili', ar: 'Argentina', uy: 'Uruguay',
+    nz: 'Selandia Baru', pg: 'Papua Nugini', fj: 'Fiji', sb: 'Kepulauan Solomon', vu: 'Vanuatu', nc: 'Kaledonia Baru', ws: 'Samoa', to: 'Tonga', tv: 'Tuvalu', pf: 'Polinesia Prancis', ck: 'Kepulauan Cook', nu: 'Niue', 'as': 'Samoa Amerika', pw: 'Palau', fm: 'Mikronesia', mh: 'Kepulauan Marshall', ki: 'Kiribati', nr: 'Nauru', gu: 'Guam', mp: 'Kepulauan Mariana Utara',
+    il: 'Israel', xk: 'Kosovo', fo: 'Kepulauan Faroe', gi: 'Gibraltar', sj: 'Svalbard', gl: 'Greenland', bm: 'Bermuda', pr: 'Puerto Riko', ky: 'Kepulauan Cayman', aw: 'Aruba', cw: 'Curaçao', gp: 'Antillen Prancis', gf: 'Guyana Prancis', fk: 'Kepulauan Falkland', re: 'Réunion', eh: 'Sahara Barat', aq: 'Antartika'
   };
-  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410, NGN: 10.8, GHS: 1050, XOF: 26.7, GNF: 1.88, SLE: 710, LRD: 84, GMD: 235, CVE: 159, KES: 125, TZS: 6.2, UGX: 4.4, ETB: 130, RWF: 11.8, BIF: 5.5, SOS: 28, DJF: 91, ERN: 1080, SSP: 4.5, MGA: 3.5, MUR: 350, KMF: 35.5, SCR: 1160, MWK: 9.3, MZN: 254, ZMW: 615, CDF: 5.7, XAF: 26.7, STN: 714, AOA: 17.8, ZAR: 880, NAD: 880, BWP: 1190, SZL: 880, LSL: 880, CAD: 11800, MXN: 820, GTQ: 2100, BZD: 8100, HNL: 645, NIO: 440, CRC: 31.5, PAB: 16200, CUP: 675, JMD: 104, HTG: 123, DOP: 268, BSD: 16200, TTD: 2390, BBD: 8100, XCD: 6000, COP: 3.85, VES: 350, GYD: 77.5, SRD: 455, PEN: 4320, BRL: 2850, BOB: 2340, PYG: 2.1, CLP: 16.8, ARS: 15.5, UYU: 385 };
+  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, GBP: 20650, DKK: 2345, SEK: 1540, NOK: 1480, ISK: 116, UAH: 395, MDL: 910, BYN: 4950, RUB: 168, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200, EGP: 330, MAD: 1630, DZD: 120, TND: 5250, LYD: 3350, SDG: 27, MRU: 410, NGN: 10.8, GHS: 1050, XOF: 26.7, GNF: 1.88, SLE: 710, LRD: 84, GMD: 235, CVE: 159, KES: 125, TZS: 6.2, UGX: 4.4, ETB: 130, RWF: 11.8, BIF: 5.5, SOS: 28, DJF: 91, ERN: 1080, SSP: 4.5, MGA: 3.5, MUR: 350, KMF: 35.5, SCR: 1160, MWK: 9.3, MZN: 254, ZMW: 615, CDF: 5.7, XAF: 26.7, STN: 714, AOA: 17.8, ZAR: 880, NAD: 880, BWP: 1190, SZL: 880, LSL: 880, CAD: 11800, MXN: 820, GTQ: 2100, BZD: 8100, HNL: 645, NIO: 440, CRC: 31.5, PAB: 16200, CUP: 675, JMD: 104, HTG: 123, DOP: 268, BSD: 16200, TTD: 2390, BBD: 8100, XCD: 6000, COP: 3.85, VES: 350, GYD: 77.5, SRD: 455, PEN: 4320, BRL: 2850, BOB: 2340, PYG: 2.1, CLP: 16.8, ARS: 15.5, UYU: 385, NZD: 9550, PGK: 4120, FJD: 7150, SBD: 1940, VUV: 135, XPF: 146, WST: 5850, TOP: 6850, GIP: 20650, BMD: 16200, KYD: 19450, AWG: 9000, ANG: 9000, FKP: 20650 };
   var MATA_NEGARA_KHUSUS = {
     id: { mata: 'IDR', simbol: 'Rp', nama: 'Rupiah', des: 0 },
     sg: { mata: 'SGD', simbol: 'S$', nama: 'Dolar Singapura', des: 2 },
@@ -624,7 +666,47 @@
     py: { mata: 'PYG', simbol: '₲', nama: 'Guaraní Paraguay', des: 0 },
     cl: { mata: 'CLP', simbol: 'CLP$', nama: 'Peso Chili', des: 0 },
     ar: { mata: 'ARS', simbol: 'AR$', nama: 'Peso Argentina', des: 0 },
-    uy: { mata: 'UYU', simbol: '$U', nama: 'Peso Uruguay', des: 2 }
+    uy: { mata: 'UYU', simbol: '$U', nama: 'Peso Uruguay', des: 2 },
+    /* Oseania & Pasifik (21) */
+    au: { mata: 'AUD', simbol: 'A$', nama: 'Dolar Australia', des: 2 },
+    nz: { mata: 'NZD', simbol: 'NZ$', nama: 'Dolar Selandia Baru', des: 2 },
+    pg: { mata: 'PGK', simbol: 'K ', nama: 'Kina Papua Nugini', des: 2 },
+    fj: { mata: 'FJD', simbol: 'FJ$', nama: 'Dolar Fiji', des: 2 },
+    sb: { mata: 'SBD', simbol: 'SI$', nama: 'Dolar Kepulauan Solomon', des: 2 },
+    vu: { mata: 'VUV', simbol: 'VT ', nama: 'Vatu Vanuatu', des: 0 },
+    nc: { mata: 'XPF', simbol: 'CFP ', nama: 'Franc CFP (Kaledonia Baru)', des: 0 },
+    ws: { mata: 'WST', simbol: 'WS$', nama: 'Tala Samoa', des: 2 },
+    to: { mata: 'TOP', simbol: 'T$', nama: 'Paʻanga Tonga', des: 2 },
+    tv: { mata: 'AUD', simbol: 'A$', nama: 'Dolar Australia (Tuvalu)', des: 2 },
+    pf: { mata: 'XPF', simbol: 'CFP ', nama: 'Franc CFP (Polinesia Prancis)', des: 0 },
+    ck: { mata: 'NZD', simbol: 'NZ$', nama: 'Dolar Selandia Baru (Kep. Cook)', des: 2 },
+    nu: { mata: 'NZD', simbol: 'NZ$', nama: 'Dolar Selandia Baru (Niue)', des: 2 },
+    'as': { mata: 'USD', simbol: '$', nama: 'Dolar AS (Samoa Amerika)', des: 2 },
+    pw: { mata: 'USD', simbol: '$', nama: 'Dolar AS (Palau)', des: 2 },
+    fm: { mata: 'USD', simbol: '$', nama: 'Dolar AS (Mikronesia)', des: 2 },
+    mh: { mata: 'USD', simbol: '$', nama: 'Dolar AS (Kep. Marshall)', des: 2 },
+    ki: { mata: 'AUD', simbol: 'A$', nama: 'Dolar Australia (Kiribati)', des: 2 },
+    nr: { mata: 'AUD', simbol: 'A$', nama: 'Dolar Australia (Nauru)', des: 2 },
+    gu: { mata: 'USD', simbol: '$', nama: 'Dolar AS (Guam)', des: 2 },
+    mp: { mata: 'USD', simbol: '$', nama: 'Dolar AS (Mariana Utara)', des: 2 },
+    /* Pelengkap 195/195 PBB, Kepulauan Dunia & Antartika (17) */
+    il: { mata: 'ILS', simbol: '₪', nama: 'Shekel Baru Israel', des: 2 },
+    xk: { mata: 'EUR', simbol: '€', nama: 'Euro (Kosovo)', des: 2 },
+    fo: { mata: 'DKK', simbol: 'kr', nama: 'Krone Faroe (DKK)', des: 2 },
+    gi: { mata: 'GIP', simbol: '£', nama: 'Pound Gibraltar', des: 2 },
+    sj: { mata: 'NOK', simbol: 'kr', nama: 'Krone Norwegia (Svalbard)', des: 2 },
+    gl: { mata: 'DKK', simbol: 'kr', nama: 'Krone Denmark (Greenland)', des: 2 },
+    bm: { mata: 'BMD', simbol: 'BD$', nama: 'Dolar Bermuda', des: 2 },
+    pr: { mata: 'USD', simbol: '$', nama: 'Dolar AS (Puerto Riko)', des: 2 },
+    ky: { mata: 'KYD', simbol: 'CI$', nama: 'Dolar Kepulauan Cayman', des: 2 },
+    aw: { mata: 'AWG', simbol: 'Afl ', nama: 'Florin Aruba', des: 2 },
+    cw: { mata: 'ANG', simbol: 'NAƒ ', nama: 'Gulden Curaçao', des: 2 },
+    gp: { mata: 'EUR', simbol: '€', nama: 'Euro (Antillen Prancis)', des: 2 },
+    gf: { mata: 'EUR', simbol: '€', nama: 'Euro (Guyana Prancis)', des: 2 },
+    fk: { mata: 'FKP', simbol: 'FK£', nama: 'Pound Kepulauan Falkland', des: 2 },
+    re: { mata: 'EUR', simbol: '€', nama: 'Euro (Réunion)', des: 2 },
+    eh: { mata: 'MAD', simbol: 'DH', nama: 'Dirham Maroko (Sahara Barat)', des: 2 },
+    aq: { mata: 'USD', simbol: '$', nama: 'Dolar AS (Antartika)', des: 2 }
   };
   function kursMata(S, mata) {
     if (!mata || mata === 'IDR') return 1;
@@ -634,7 +716,7 @@
     }
     if (mata === 'SGD') return (S && S.eko && S.eko.kursSgd) || KURS_DEF.SGD;
     if (g.KK_EKO && g.KK_EKO.kursLn && S) {
-      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, AED: 1, QAR: 1, BHD: 1, OMR: 1, YER: 1, CNY: 1, HKD: 1, MOP: 1, TWD: 1, KRW: 1, JPY: 1, KZT: 1, KGS: 1, UZS: 1, TMT: 1, TJS: 1, AFN: 1, NPR: 1, BTN: 1, LKR: 1, MVR: 1, SYP: 1, LBP: 1, ILS: 1, AZN: 1, GEL: 1, AMD: 1, MNT: 1, KPW: 1, AUD: 1, TRY: 1, EUR: 1, BGN: 1, RON: 1, RSD: 1, MKD: 1, ALL: 1, BAM: 1, HUF: 1, CZK: 1, PLN: 1, CHF: 1, GBP: 1, DKK: 1, SEK: 1, NOK: 1, ISK: 1, UAH: 1, MDL: 1, BYN: 1, RUB: 1, LAK: 1, KHR: 1, VND: 1, PHP: 1, USD: 1, EGP: 1, MAD: 1, DZD: 1, TND: 1, LYD: 1, SDG: 1, MRU: 1, NGN: 1, GHS: 1, XOF: 1, GNF: 1, SLE: 1, LRD: 1, GMD: 1, CVE: 1, KES: 1, TZS: 1, UGX: 1, ETB: 1, RWF: 1, BIF: 1, SOS: 1, DJF: 1, ERN: 1, SSP: 1, MGA: 1, MUR: 1, KMF: 1, SCR: 1, MWK: 1, MZN: 1, ZMW: 1, CDF: 1, XAF: 1, STN: 1, AOA: 1, ZAR: 1, NAD: 1, BWP: 1, SZL: 1, LSL: 1, CAD: 1, MXN: 1, GTQ: 1, BZD: 1, HNL: 1, NIO: 1, CRC: 1, PAB: 1, CUP: 1, JMD: 1, HTG: 1, DOP: 1, BSD: 1, TTD: 1, BBD: 1, XCD: 1, COP: 1, VES: 1, GYD: 1, SRD: 1, PEN: 1, BRL: 1, BOB: 1, PYG: 1, CLP: 1, ARS: 1, UYU: 1 };
+      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, AED: 1, QAR: 1, BHD: 1, OMR: 1, YER: 1, CNY: 1, HKD: 1, MOP: 1, TWD: 1, KRW: 1, JPY: 1, KZT: 1, KGS: 1, UZS: 1, TMT: 1, TJS: 1, AFN: 1, NPR: 1, BTN: 1, LKR: 1, MVR: 1, SYP: 1, LBP: 1, ILS: 1, AZN: 1, GEL: 1, AMD: 1, MNT: 1, KPW: 1, AUD: 1, TRY: 1, EUR: 1, BGN: 1, RON: 1, RSD: 1, MKD: 1, ALL: 1, BAM: 1, HUF: 1, CZK: 1, PLN: 1, CHF: 1, GBP: 1, DKK: 1, SEK: 1, NOK: 1, ISK: 1, UAH: 1, MDL: 1, BYN: 1, RUB: 1, LAK: 1, KHR: 1, VND: 1, PHP: 1, USD: 1, EGP: 1, MAD: 1, DZD: 1, TND: 1, LYD: 1, SDG: 1, MRU: 1, NGN: 1, GHS: 1, XOF: 1, GNF: 1, SLE: 1, LRD: 1, GMD: 1, CVE: 1, KES: 1, TZS: 1, UGX: 1, ETB: 1, RWF: 1, BIF: 1, SOS: 1, DJF: 1, ERN: 1, SSP: 1, MGA: 1, MUR: 1, KMF: 1, SCR: 1, MWK: 1, MZN: 1, ZMW: 1, CDF: 1, XAF: 1, STN: 1, AOA: 1, ZAR: 1, NAD: 1, BWP: 1, SZL: 1, LSL: 1, CAD: 1, MXN: 1, GTQ: 1, BZD: 1, HNL: 1, NIO: 1, CRC: 1, PAB: 1, CUP: 1, JMD: 1, HTG: 1, DOP: 1, BSD: 1, TTD: 1, BBD: 1, XCD: 1, COP: 1, VES: 1, GYD: 1, SRD: 1, PEN: 1, BRL: 1, BOB: 1, PYG: 1, CLP: 1, ARS: 1, UYU: 1, NZD: 1, PGK: 1, FJD: 1, SBD: 1, VUV: 1, XPF: 1, WST: 1, TOP: 1, GIP: 1, BMD: 1, KYD: 1, AWG: 1, ANG: 1, FKP: 1 };
       if (M_EKO[mata]) return g.KK_EKO.kursLn(S, mata);
     }
     return KURS_DEF[mata] || KURS_DEF.USD;
@@ -645,7 +727,7 @@
     var meta = MATA_NEGARA_KHUSUS[neg] || { mata: 'USD', simbol: '$', nama: 'Dolar AS (Internasional)', des: 2 };
     var k = kursMata(S, meta.mata);
     var e = (S && S.eko) || {};
-    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', AED: 'tabunganAed', QAR: 'tabunganQar', BHD: 'tabunganBhd', OMR: 'tabunganOmr', YER: 'tabunganYer', CNY: 'tabunganCny', HKD: 'tabunganHkd', MOP: 'tabunganMop', TWD: 'tabunganTwd', KRW: 'tabunganKrw', JPY: 'tabunganJpy', KZT: 'tabunganKzt', KGS: 'tabunganKgs', UZS: 'tabunganUzs', TMT: 'tabunganTmt', TJS: 'tabunganTjs', AFN: 'tabunganAfn', NPR: 'tabunganNpr', BTN: 'tabunganBtn', LKR: 'tabunganLkr', MVR: 'tabunganMvr', SYP: 'tabunganSyp', LBP: 'tabunganLbp', ILS: 'tabunganIls', AZN: 'tabunganAzn', GEL: 'tabunganGel', AMD: 'tabunganAmd', MNT: 'tabunganMnt', KPW: 'tabunganKpw', AUD: 'tabunganAud', TRY: 'tabunganTry', EUR: 'tabunganEur', BGN: 'tabunganBgn', RON: 'tabunganRon', RSD: 'tabunganRsd', MKD: 'tabunganMkd', ALL: 'tabunganAll', BAM: 'tabunganBam', HUF: 'tabunganHuf', CZK: 'tabunganCzk', PLN: 'tabunganPln', CHF: 'tabunganChf', GBP: 'tabunganGbp', DKK: 'tabunganDkk', SEK: 'tabunganSek', NOK: 'tabunganNok', ISK: 'tabunganIsk', UAH: 'tabunganUah', MDL: 'tabunganMdl', BYN: 'tabunganByn', RUB: 'tabunganRub', LAK: 'tabunganLak', KHR: 'tabunganKhr', VND: 'tabunganVnd', PHP: 'tabunganPhp', USD: 'tabunganUsd', EGP: 'tabunganEgp', MAD: 'tabunganMad', DZD: 'tabunganDzd', TND: 'tabunganTnd', LYD: 'tabunganLyd', SDG: 'tabunganSdg', MRU: 'tabunganMru', NGN: 'tabunganNgn', GHS: 'tabunganGhs', XOF: 'tabunganXof', GNF: 'tabunganGnf', SLE: 'tabunganSle', LRD: 'tabunganLrd', GMD: 'tabunganGmd', CVE: 'tabunganCve', KES: 'tabunganKes', TZS: 'tabunganTzs', UGX: 'tabunganUgx', ETB: 'tabunganEtb', RWF: 'tabunganRwf', BIF: 'tabunganBif', SOS: 'tabunganSos', DJF: 'tabunganDjf', ERN: 'tabunganErn', SSP: 'tabunganSsp', MGA: 'tabunganMga', MUR: 'tabunganMur', KMF: 'tabunganKmf', SCR: 'tabunganScr', MWK: 'tabunganMwk', MZN: 'tabunganMzn', ZMW: 'tabunganZmw', CDF: 'tabunganCdf', XAF: 'tabunganXaf', STN: 'tabunganStn', AOA: 'tabunganAoa', ZAR: 'tabunganZar', NAD: 'tabunganNad', BWP: 'tabunganBwp', SZL: 'tabunganSzl', LSL: 'tabunganLsl', CAD: 'tabunganCad', MXN: 'tabunganMxn', GTQ: 'tabunganGtq', BZD: 'tabunganBzd', HNL: 'tabunganHnl', NIO: 'tabunganNio', CRC: 'tabunganCrc', PAB: 'tabunganPab', CUP: 'tabunganCup', JMD: 'tabunganJmd', HTG: 'tabunganHtg', DOP: 'tabunganDop', BSD: 'tabunganBsd', TTD: 'tabunganTtd', BBD: 'tabunganBbd', XCD: 'tabunganXcd', COP: 'tabunganCop', VES: 'tabunganVes', GYD: 'tabunganGyd', SRD: 'tabunganSrd', PEN: 'tabunganPen', BRL: 'tabunganBrl', BOB: 'tabunganBob', PYG: 'tabunganPyg', CLP: 'tabunganClp', ARS: 'tabunganArs', UYU: 'tabunganUyu' };
+    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', AED: 'tabunganAed', QAR: 'tabunganQar', BHD: 'tabunganBhd', OMR: 'tabunganOmr', YER: 'tabunganYer', CNY: 'tabunganCny', HKD: 'tabunganHkd', MOP: 'tabunganMop', TWD: 'tabunganTwd', KRW: 'tabunganKrw', JPY: 'tabunganJpy', KZT: 'tabunganKzt', KGS: 'tabunganKgs', UZS: 'tabunganUzs', TMT: 'tabunganTmt', TJS: 'tabunganTjs', AFN: 'tabunganAfn', NPR: 'tabunganNpr', BTN: 'tabunganBtn', LKR: 'tabunganLkr', MVR: 'tabunganMvr', SYP: 'tabunganSyp', LBP: 'tabunganLbp', ILS: 'tabunganIls', AZN: 'tabunganAzn', GEL: 'tabunganGel', AMD: 'tabunganAmd', MNT: 'tabunganMnt', KPW: 'tabunganKpw', AUD: 'tabunganAud', TRY: 'tabunganTry', EUR: 'tabunganEur', BGN: 'tabunganBgn', RON: 'tabunganRon', RSD: 'tabunganRsd', MKD: 'tabunganMkd', ALL: 'tabunganAll', BAM: 'tabunganBam', HUF: 'tabunganHuf', CZK: 'tabunganCzk', PLN: 'tabunganPln', CHF: 'tabunganChf', GBP: 'tabunganGbp', DKK: 'tabunganDkk', SEK: 'tabunganSek', NOK: 'tabunganNok', ISK: 'tabunganIsk', UAH: 'tabunganUah', MDL: 'tabunganMdl', BYN: 'tabunganByn', RUB: 'tabunganRub', LAK: 'tabunganLak', KHR: 'tabunganKhr', VND: 'tabunganVnd', PHP: 'tabunganPhp', USD: 'tabunganUsd', EGP: 'tabunganEgp', MAD: 'tabunganMad', DZD: 'tabunganDzd', TND: 'tabunganTnd', LYD: 'tabunganLyd', SDG: 'tabunganSdg', MRU: 'tabunganMru', NGN: 'tabunganNgn', GHS: 'tabunganGhs', XOF: 'tabunganXof', GNF: 'tabunganGnf', SLE: 'tabunganSle', LRD: 'tabunganLrd', GMD: 'tabunganGmd', CVE: 'tabunganCve', KES: 'tabunganKes', TZS: 'tabunganTzs', UGX: 'tabunganUgx', ETB: 'tabunganEtb', RWF: 'tabunganRwf', BIF: 'tabunganBif', SOS: 'tabunganSos', DJF: 'tabunganDjf', ERN: 'tabunganErn', SSP: 'tabunganSsp', MGA: 'tabunganMga', MUR: 'tabunganMur', KMF: 'tabunganKmf', SCR: 'tabunganScr', MWK: 'tabunganMwk', MZN: 'tabunganMzn', ZMW: 'tabunganZmw', CDF: 'tabunganCdf', XAF: 'tabunganXaf', STN: 'tabunganStn', AOA: 'tabunganAoa', ZAR: 'tabunganZar', NAD: 'tabunganNad', BWP: 'tabunganBwp', SZL: 'tabunganSzl', LSL: 'tabunganLsl', CAD: 'tabunganCad', MXN: 'tabunganMxn', GTQ: 'tabunganGtq', BZD: 'tabunganBzd', HNL: 'tabunganHnl', NIO: 'tabunganNio', CRC: 'tabunganCrc', PAB: 'tabunganPab', CUP: 'tabunganCup', JMD: 'tabunganJmd', HTG: 'tabunganHtg', DOP: 'tabunganDop', BSD: 'tabunganBsd', TTD: 'tabunganTtd', BBD: 'tabunganBbd', XCD: 'tabunganXcd', COP: 'tabunganCop', VES: 'tabunganVes', GYD: 'tabunganGyd', SRD: 'tabunganSrd', PEN: 'tabunganPen', BRL: 'tabunganBrl', BOB: 'tabunganBob', PYG: 'tabunganPyg', CLP: 'tabunganClp', ARS: 'tabunganArs', UYU: 'tabunganUyu', NZD: 'tabunganNzd', PGK: 'tabunganPgk', FJD: 'tabunganFjd', SBD: 'tabunganSbd', VUV: 'tabunganVuv', XPF: 'tabunganXpf', WST: 'tabunganWst', TOP: 'tabunganTop', GIP: 'tabunganGip', BMD: 'tabunganBmd', KYD: 'tabunganKyd', AWG: 'tabunganAwg', ANG: 'tabunganAng', FKP: 'tabunganFkp' };
     var kunci = kunciMap[meta.mata] || ('tabungan' + meta.mata.charAt(0) + meta.mata.slice(1).toLowerCase());
     return {
       neg: neg, mata: meta.mata, simbol: meta.simbol, nama: meta.nama,
@@ -689,7 +771,9 @@
     au: 10, us: -5, ca: -5, br: -3, co: -5,
     mx: -6, gt: -6, bz: -6, sv: -6, hn: -6, ni: -6, cr: -6, pa: -5,
     cu: -5, jm: -5, ht: -5, bs: -5, do: -4, tt: -4, bb: -4, lc: -4, vc: -4, gd: -4, ag: -4, dm: -4, kn: -4,
-    ve: -4, gy: -4, sr: -3, ec: -5, pe: -5, bo: -4, py: -3, cl: -4, ar: -3, uy: -3
+    ve: -4, gy: -4, sr: -3, ec: -5, pe: -5, bo: -4, py: -3, cl: -4, ar: -3, uy: -3,
+    nz: 12, pg: 10, fj: 12, sb: 11, vu: 11, nc: 11, ws: 13, to: 13, tv: 12, pf: -10, ck: -10, nu: -11, 'as': -11, pw: 9, fm: 11, mh: 12, ki: 12, nr: 12, gu: 10, mp: 10,
+    il: 2, xk: 1, fo: 0, gi: 1, sj: 1, gl: -2, bm: -4, pr: -4, ky: -5, aw: -4, cw: -4, gp: -4, gf: -3, fk: -3, re: 4, eh: 1, aq: 12
   };
   var TZ_SINGKAT = {
     jp: 'JST', kr: 'KST', kp: 'KST', tl: 'TLT', cn: 'CST', tw: 'CST', hk: 'HKT', mo: 'CST', mn: 'ULAT', sg: 'SGT', my: 'MYT', bn: 'BNT', ph: 'PHT',
@@ -706,7 +790,9 @@
     za: 'SAST', sz: 'SAST', ls: 'SAST', na: 'CAT', bw: 'CAT',
     mx: 'CST', gt: 'CST', bz: 'CST', sv: 'CST', hn: 'CST', ni: 'CST', cr: 'CST', pa: 'EST',
     cu: 'CST', jm: 'EST', ht: 'EST', bs: 'EST', do: 'AST', tt: 'AST', bb: 'AST', lc: 'AST', vc: 'AST', gd: 'AST', ag: 'AST', dm: 'AST', kn: 'AST',
-    ve: 'VET', gy: 'GYT', sr: 'SRT', ec: 'ECT', pe: 'PET', bo: 'BOT', py: 'PYT', cl: 'CLT', ar: 'ART', uy: 'UYT'
+    ve: 'VET', gy: 'GYT', sr: 'SRT', ec: 'ECT', pe: 'PET', bo: 'BOT', py: 'PYT', cl: 'CLT', ar: 'ART', uy: 'UYT',
+    nz: 'NZST', pg: 'PGT', fj: 'FJT', sb: 'SBT', vu: 'VUT', nc: 'NCT', ws: 'WST', to: 'TOT', tv: 'TVT', pf: 'TAHT', ck: 'CKT', nu: 'NUT', 'as': 'SST', pw: 'PWT', fm: 'PONT', mh: 'MHT', ki: 'GILT', nr: 'NRT', gu: 'ChST', mp: 'ChST',
+    il: 'IST', xk: 'CET', fo: 'WET', gi: 'CET', sj: 'CET', gl: 'WGT', bm: 'AST', pr: 'AST', ky: 'EST', aw: 'AST', cw: 'AST', gp: 'AST', gf: 'GFT', fk: 'FKST', re: 'RET', eh: 'WAT', aq: 'NZST'
   };
   /* Aturan Daylight Saving Time (DST) dunia nyata:
      - Eropa (EU/UK/CH/NO/Balkan/UA/MD/LB/PS): Minggu terakhir Maret s/d sebelum Minggu terakhir Oktober (+1 jam). Islandia (is), Rusia (ru), Belarus (by), Turki (tr) tidak memakai DST.
@@ -723,7 +809,7 @@
     gb: 'BST', ie: 'IST', pt: 'WEST',
     de: 'CEST', fr: 'CEST', it: 'CEST', es: 'CEST', nl: 'CEST', ch: 'CEST', at: 'CEST', be: 'CEST', pl: 'CEST', cz: 'CEST', sk: 'CEST', hu: 'CEST', hr: 'CEST', si: 'CEST', rs: 'CEST', ba: 'CEST', me: 'CEST', al: 'CEST', mk: 'CEST', dk: 'CEST', no: 'CEST', se: 'CEST', li: 'CEST', lu: 'CEST', mc: 'CEST', sm: 'CEST', va: 'CEST', mt: 'CEST', ad: 'CEST',
     gr: 'EEST', cy: 'EEST', bg: 'EEST', ro: 'EEST', fi: 'EEST', ee: 'EEST', lv: 'EEST', lt: 'EEST', ua: 'EEST', md: 'EEST', lb: 'EEST', ps: 'EEST', eg: 'EEST',
-    us: 'EDT', ca: 'EDT', au: 'AEDT', ir: 'IRDT', bs: 'EDT', cu: 'CDT', cl: 'CLST'
+    us: 'EDT', ca: 'EDT', au: 'AEDT', ir: 'IRDT', bs: 'EDT', cu: 'CDT', cl: 'CLST', nz: 'NZDT', il: 'IDT', xk: 'CEST', fo: 'WEST', gi: 'CEST', sj: 'CEST', gl: 'WGST', bm: 'ADT'
   };
   function hariTerakhirBulan(y, m, dowTarget) {
     var dt = new Date(Date.UTC(y, m, 0));
@@ -770,6 +856,24 @@
       if (m > 10 || m < 4) return true;
       if (m === 10) return d >= hariKeNBulan(y, 10, 0, 1);
       if (m === 4) return d < hariKeNBulan(y, 4, 0, 1);
+      return false;
+    }
+    if (neg === 'nz') {
+      if (m > 9 || m < 4) return true;
+      if (m === 9) return d >= hariTerakhirBulan(y, 9, 0);
+      if (m === 4) return d < hariKeNBulan(y, 4, 0, 1);
+      return false;
+    }
+    if (neg === 'il' || neg === 'xk' || neg === 'fo' || neg === 'gi' || neg === 'sj' || neg === 'gl') {
+      if (m > 3 && m < 10) return true;
+      if (m === 3) return d >= hariTerakhirBulan(y, 3, 0);
+      if (m === 10) return d < hariTerakhirBulan(y, 10, 0);
+      return false;
+    }
+    if (neg === 'bm') {
+      if (m > 3 && m < 11) return true;
+      if (m === 3) return d >= hariKeNBulan(y, 3, 0, 2);
+      if (m === 11) return d < hariKeNBulan(y, 11, 0, 1);
       return false;
     }
     if (neg === 'ir') {
@@ -838,6 +942,16 @@
       if (lonBr != null && lonBr <= -56) return -4; /* Manaus / Amazon */
       return -3;
     }
+    if (neg === 'au') {
+      var lonAu = lonOpt;
+      if (lonAu == null && g.KK_OJEK && g.KK_OJEK.lokasiSekarang && S) { var lkAu = g.KK_OJEK.lokasiSekarang(S); if (lkAu) lonAu = lkAu.lon; }
+      if (lonAu != null) {
+        if (lonAu <= 129) return 8; /* Perth / WA (AWST, tanpa DST) */
+        var dstAu = apakahDst(S, 'au') ? 1 : 0;
+        if (lonAu <= 141) return 9.5 + (lonAu > 136 ? dstAu : 0); /* Adelaide ACST/ACDT vs Darwin/Alice ACST */
+        return 10 + dstAu; /* Sydney/Melbourne/Hobart/Brisbane AEST/AEDT */
+      }
+    }
     var baseTz = TZ_NEGARA[neg] != null ? TZ_NEGARA[neg] : 7;
     return baseTz + (apakahDst(S, neg) ? 1 : 0);
   }
@@ -869,7 +983,9 @@
     za: 1.35, na: 1.28, bw: 1.22, sz: 1.05, ls: 1.00,
     us: 4.55, ca: 3.95, mx: 1.65, gt: 1.35, bz: 1.75, sv: 1.45, hn: 1.25, ni: 1.15, cr: 2.05, pa: 2.15,
     cu: 1.20, jm: 1.85, ht: 1.05, do: 1.55, bs: 3.65, tt: 2.05, bb: 3.25, lc: 2.45, vc: 2.10, gd: 2.25, ag: 2.75, dm: 2.15, kn: 2.65,
-    co: 1.35, ve: 1.10, gy: 1.55, sr: 1.25, ec: 1.45, pe: 1.40, br: 1.70, bo: 1.10, py: 1.15, cl: 2.15, ar: 1.55, uy: 2.55
+    co: 1.35, ve: 1.10, gy: 1.55, sr: 1.25, ec: 1.45, pe: 1.40, br: 1.70, bo: 1.10, py: 1.15, cl: 2.15, ar: 1.55, uy: 2.55,
+    au: 4.35, nz: 3.95, pg: 1.55, fj: 1.75, sb: 1.55, vu: 1.95, nc: 3.65, ws: 1.65, to: 1.70, tv: 1.85, pf: 4.10, ck: 2.85, nu: 2.60, 'as': 2.50, pw: 2.45, fm: 1.80, mh: 1.90, ki: 1.75, nr: 2.10, gu: 3.45, mp: 2.95,
+    il: 4.20, xk: 1.55, fo: 4.65, gi: 4.25, sj: 5.25, gl: 4.85, bm: 5.95, pr: 3.15, ky: 4.95, aw: 3.25, cw: 2.95, gp: 3.45, gf: 3.35, fk: 3.85, re: 3.35, eh: 1.20, aq: 5.50
   };
   function indeksHargaNegara(S, negOpt) {
     var neg = negOpt || negaraAktif(S) || 'id';
@@ -1080,7 +1196,46 @@
     cl: [320500, 337000, 400000, 460000, 500000, 529000, 555000],
     ar: [16875, 28080, 47850, 118000, 268056, 317800, 385000],
     uy: [16300, 17930, 19364, 21107, 22268, 23604, 24800],
-    au: [3265, 3348, 3521, 3826, 3969, 4120, 4260]
+    au: [3265, 3348, 3521, 3826, 3969, 4120, 4260],
+    /* Oseania & Pasifik (2020–2026) */
+    nz: [3276, 3466, 3674, 3934, 4012, 4100, 4220],
+    pg: [600, 610, 620, 640, 660, 690, 720],
+    fj: [470, 500, 580, 695, 780, 865, 920],
+    sb: [1400, 1450, 1500, 1560, 1620, 1700, 1780],
+    vu: [38000, 38000, 42000, 52000, 54000, 56000, 58500],
+    nc: [152000, 155000, 162000, 168000, 172000, 176000, 181000],
+    ws: [520, 530, 560, 620, 680, 720, 760],
+    to: [620, 640, 670, 700, 740, 780, 820],
+    tv: [520, 540, 560, 580, 610, 640, 670],
+    pf: [153000, 156000, 163000, 169000, 173000, 178000, 183000],
+    ck: [1380, 1420, 1480, 1560, 1640, 1720, 1800],
+    nu: [1200, 1250, 1300, 1360, 1420, 1480, 1540],
+    'as': [980, 1020, 1060, 1100, 1150, 1200, 1250],
+    pw: [600, 620, 650, 680, 720, 760, 800],
+    fm: [460, 480, 500, 520, 550, 580, 610],
+    mh: [520, 540, 560, 590, 620, 650, 680],
+    ki: [450, 470, 490, 520, 550, 580, 610],
+    nr: [680, 700, 740, 780, 820, 860, 900],
+    gu: [1510, 1560, 1600, 1640, 1690, 1740, 1800],
+    mp: [1250, 1280, 1310, 1350, 1390, 1430, 1480],
+    /* Pelengkap 195/195 PBB, Kepulauan Dunia & Antartika */
+    il: [5300, 5300, 5300, 5572, 5880, 6248, 6500],
+    xk: [170, 170, 250, 264, 350, 380, 410],
+    fo: [18500, 19000, 19600, 20400, 21200, 22000, 22800],
+    gi: [1320, 1380, 1450, 1540, 1640, 1720, 1800],
+    sj: [31500, 32400, 33800, 35500, 37200, 38600, 40000],
+    gl: [17500, 18000, 18600, 19400, 20200, 21000, 21800],
+    bm: [2600, 2700, 2800, 2840, 2900, 2980, 3080],
+    pr: [1260, 1320, 1470, 1640, 1820, 1880, 1950],
+    ky: [1040, 1080, 1120, 1180, 1240, 1300, 1360],
+    aw: [1815, 1815, 1815, 1893, 1986, 2050, 2120],
+    cw: [1667, 1667, 1667, 1742, 1848, 1920, 1990],
+    gp: [1539, 1555, 1646, 1747, 1767, 1802, 1850],
+    gf: [1539, 1555, 1646, 1747, 1767, 1802, 1850],
+    fk: [1450, 1500, 1560, 1650, 1750, 1840, 1920],
+    re: [1539, 1555, 1646, 1747, 1767, 1802, 1850],
+    eh: [2828, 2828, 2970, 3111, 3111, 3266, 3380],
+    aq: [2600, 2700, 2850, 3000, 3150, 3300, 3450]
   };
   var UMR_ID_REF_2026 = 3800000; /* rata-rata nasional UMK Indonesia basis 2026 (dikalikan fu(S) untuk tahun berjalan) */
   var INFLASI_GLOB_2026 = [0.85, 0.87, 0.91, 0.95, 0.97, 0.99, 1.00]; /* faktor harga historis relatif 2026 */
@@ -1196,7 +1351,17 @@
     us: [0.20, 9.5, 16.0, 42.0], ca: [0.24, 11.0, 18.0, 48.0], mx: [1.35, 42, 78, 220],
     gt: [0.55, 18, 32, 95], bz: [0.18, 6.0, 11, 32], sv: [0.09, 3.0, 5.5, 16], hn: [1.75, 55, 100, 290], ni: [2.4, 75, 140, 390], cr: [48, 1550, 2850, 7800], pa: [0.11, 3.8, 7.0, 24],
     cu: [2.2, 70, 130, 450], jm: [14, 450, 820, 2800], ht: [10, 320, 600, 1950], do: [4.8, 155, 290, 980], bs: [0.22, 8.0, 15, 52], tt: [0.70, 24, 44, 150], bb: [0.26, 9.0, 17, 58], lc: [0.34, 11, 21, 72], vc: [0.32, 10.5, 20, 68], gd: [0.32, 10.5, 20, 68], ag: [0.36, 12, 22, 76], dm: [0.32, 10.5, 20, 68], kn: [0.35, 11.5, 21, 74],
-    co: [310, 9800, 18500, 54000], ve: [2.6, 85, 160, 480], gy: [18, 580, 1050, 3200], sr: [3.2, 105, 195, 620], ec: [0.085, 2.8, 5.2, 16], pe: [0.30, 9.5, 18, 52], br: [0.48, 16, 30, 88], bo: [0.52, 17, 32, 95], py: [480, 15500, 28500, 82000], cl: [82, 2650, 4900, 14500], ar: [95, 3100, 5800, 16800], uy: [4.2, 135, 250, 740]
+    co: [310, 9800, 18500, 54000], ve: [2.6, 85, 160, 480], gy: [18, 580, 1050, 3200], sr: [3.2, 105, 195, 620], ec: [0.085, 2.8, 5.2, 16], pe: [0.30, 9.5, 18, 52], br: [0.48, 16, 30, 88], bo: [0.52, 17, 32, 95], py: [480, 15500, 28500, 82000], cl: [82, 2650, 4900, 14500], ar: [95, 3100, 5800, 16800], uy: [4.2, 135, 250, 740],
+    /* Oseania, Pasifik, Kepulauan Dunia & Antartika */
+    au: [0.28, 12.0, 20.0, 54.0], nz: [0.30, 13.0, 22.0, 58.0], pg: [0.40, 13.0, 24.0, 72.0], fj: [0.22, 7.5, 14.0, 45.0],
+    sb: [0.90, 28, 52, 160], vu: [16, 520, 950, 3200], nc: [22, 720, 1350, 4200], ws: [0.34, 11, 20, 64], to: [0.30, 10, 18, 58],
+    tv: [0.20, 7.0, 13, 42], pf: [24, 780, 1450, 4800], ck: [0.34, 12, 22, 68], nu: [0.30, 10, 19, 60], 'as': [0.20, 7.0, 13, 40],
+    pw: [0.20, 7.0, 13, 42], fm: [0.18, 6.0, 11, 36], mh: [0.19, 6.5, 12, 38], ki: [0.22, 7.5, 14, 45], nr: [0.22, 7.5, 14, 45],
+    gu: [0.22, 8.0, 15, 48], mp: [0.20, 7.5, 14, 45],
+    il: [0.65, 22, 40, 110], xk: [0.11, 3.8, 7.0, 22], fo: [1.8, 62, 115, 360], gi: [0.19, 6.5, 12, 36], sj: [2.8, 95, 180, 560],
+    gl: [2.1, 72, 135, 440], bm: [0.32, 12, 22, 72], pr: [0.18, 6.5, 12, 38], ky: [0.26, 9.0, 17, 56], aw: [0.34, 11.5, 22, 72],
+    cw: [0.34, 11.5, 22, 72], gp: [0.18, 6.5, 12, 40], gf: [0.19, 6.8, 12.5, 42], fk: [0.22, 8.0, 15, 50], re: [0.17, 6.0, 11, 38],
+    eh: [0.75, 24, 44, 120], aq: [0.40, 16.0, 32.0, 120.0]
   };
 
   function tahunGame(S) {
@@ -1680,7 +1845,46 @@
     py: [['itau_py', 'Banco Itaú Paraguay', 'Itaú PY'], ['continental_py', 'Banco Continental Paraguay', 'Continental'], ['bnf_py', 'Banco Nacional de Fomento', 'BNF PY'], ['sudameris', 'Sudameris Bank Paraguay', 'Sudameris'], ['familiar_py', 'Banco Familiar', 'Familiar']],
     cl: [['santander_cl', 'Banco Santander Chile', 'Santander CL'], ['bchile', 'Banco de Chile', 'Banco Chile'], ['bci_cl', 'BCI (Banco de Crédito e Inv.)', 'BCI Chile'], ['bestado', 'BancoEstado Chile', 'BancoEstado'], ['scotia_cl', 'Scotiabank Chile', 'Scotia CL']],
     ar: [['bna_ar', 'Banco de la Nación Argentina', 'BNA AR'], ['galicia', 'Banco Galicia Argentina', 'Galicia'], ['santander_ar', 'Santander Argentina', 'Santander AR'], ['bbva_ar', 'BBVA Argentina', 'BBVA AR'], ['macro_ar', 'Banco Macro Argentina', 'Macro AR']],
-    uy: [['brou', 'Banco República (BROU)', 'BROU'], ['santander_uy', 'Santander Uruguay', 'Santander UY'], ['itau_uy', 'Itaú Uruguay', 'Itaú UY'], ['bbva_uy', 'BBVA Uruguay', 'BBVA UY'], ['scotia_uy', 'Scotiabank Uruguay', 'Scotia UY']]
+    uy: [['brou', 'Banco República (BROU)', 'BROU'], ['santander_uy', 'Santander Uruguay', 'Santander UY'], ['itau_uy', 'Itaú Uruguay', 'Itaú UY'], ['bbva_uy', 'BBVA Uruguay', 'BBVA UY'], ['scotia_uy', 'Scotiabank Uruguay', 'Scotia UY']],
+    /* Oseania & Pasifik (Australia sudah terdaftar di atas) */
+    nz: [['anz_nz', 'ANZ Bank New Zealand', 'ANZ NZ'], ['asb_nz', 'ASB Bank', 'ASB'], ['bnz_nz', 'Bank of New Zealand (BNZ)', 'BNZ'], ['westpac_nz', 'Westpac New Zealand', 'Westpac NZ'], ['kiwibank', 'Kiwibank', 'Kiwibank']],
+    pg: [['bsp_pg', 'Bank South Pacific (BSP)', 'BSP PNG'], ['kina_pg', 'Kina Bank PNG', 'Kina Bank'], ['westpac_pg', 'Westpac PNG', 'Westpac PG'], ['anz_pg', 'ANZ Papua New Guinea', 'ANZ PNG'], ['ndb_pg', 'National Development Bank PNG', 'NDB PNG']],
+    fj: [['bsp_fj', 'BSP Bank Fiji', 'BSP Fiji'], ['anz_fj', 'ANZ Fiji', 'ANZ Fiji'], ['westpac_fj', 'Westpac Fiji', 'Westpac FJ'], ['bred_fj', 'BRED Bank Fiji', 'BRED Fiji'], ['hfc_fj', 'HFC Bank Fiji', 'HFC Fiji']],
+    sb: [['bsp_sb', 'BSP Solomon Islands', 'BSP SB'], ['anz_sb', 'ANZ Solomon Islands', 'ANZ SB'], ['bred_sb', 'BRED Bank Solomon', 'BRED SB'], ['pob_sb', 'Pan Oceanic Bank', 'POB SB'], ['dbsi', 'Development Bank of Solomon Islands', 'DBSI']],
+    vu: [['nbv_vu', 'National Bank of Vanuatu', 'NBV'], ['bred_vu', 'BRED Bank Vanuatu', 'BRED VU'], ['bsp_vu', 'BSP Vanuatu', 'BSP VU'], ['anz_vu', 'ANZ Vanuatu', 'ANZ VU'], ['wanfuteng', 'Wanfuteng Bank Vanuatu', 'Wanfuteng']],
+    nc: [['bci_nc', 'Banque Calédonienne d\'Inv. (BCI)', 'BCI NC'], ['sg_nc', 'Société Générale Calédonienne', 'SGCB'], ['bnc_nc', 'Banque de Nouvelle-Calédonie', 'BNC'], ['ce_nc', 'Caisse d\'Épargne NC', 'CE NC'], ['opt_nc', 'OPT Nouvelle-Calédonie', 'OPT NC']],
+    ws: [['bsp_ws', 'BSP Samoa', 'BSP WS'], ['nbs_ws', 'National Bank of Samoa', 'NBS'], ['anz_ws', 'ANZ Samoa', 'ANZ WS'], ['scb_ws', 'Samoa Commercial Bank', 'SCB WS'], ['dbs_ws', 'Development Bank of Samoa', 'DBS WS']],
+    to: [['bsp_to', 'BSP Tonga', 'BSP TO'], ['mb_to', 'MBf Bank Tonga', 'MBf Tonga'], ['anz_to', 'ANZ Tonga', 'ANZ TO'], ['tdb_to', 'Tonga Development Bank', 'TDB TO'], ['pnb_to', 'Pacific National Bank Tonga', 'PNB TO']],
+    tv: [['nbt_tv', 'National Bank of Tuvalu (NBT)', 'NBT'], ['dbt_tv', 'Development Bank of Tuvalu', 'DBT'], ['bsp_tv', 'BSP Pacific Tuvalu', 'BSP TV'], ['anz_tv', 'ANZ Pacific Tuvalu', 'ANZ TV'], ['comm_tv', 'Commonwealth Pacific AUD', 'Comm TV']],
+    pf: [['socredo', 'Banque Socredo Tahiti', 'Socredo'], ['bdt_pf', 'Banque de Tahiti', 'B. Tahiti'], ['bdp_pf', 'Banque de Polynésie', 'B. Polynésie'], ['opt_pf', 'OPT Polynésie Française', 'OPT PF'], ['bnp_pf', 'BNP Paribas Pacifique', 'BNP PF']],
+    ck: [['bsp_ck', 'BSP Cook Islands', 'BSP CK'], ['anz_ck', 'ANZ Cook Islands', 'ANZ CK'], ['bci_ck', 'Bank of the Cook Islands (BCI)', 'BCI CK'], ['cap_ck', 'Capital Security Bank', 'CSB CK'], ['kiwi_ck', 'Kiwibank Pacific NZD', 'Kiwi CK']],
+    nu: [['kiwi_nu', 'Kiwibank Niue', 'Kiwibank NU'], ['ndb_nu', 'Niue Development Bank', 'NDB NU'], ['anz_nu', 'ANZ Pacific Niue', 'ANZ NU'], ['bnz_nu', 'BNZ Pacific Niue', 'BNZ NU'], ['asb_nu', 'ASB Pacific Niue', 'ASB NU']],
+    'as': [['tb_as', 'Territorial Bank of American Samoa', 'TBAS'], ['anz_as', 'ANZ Amerika Samoa Bank', 'ANZ AS'], ['boh_as', 'Bank of Hawaii Pacific', 'BoH AS'], ['fhb_as', 'First Hawaiian Bank Pacific', 'FHB AS'], ['db_as', 'Development Bank of American Samoa', 'DBAS']],
+    pw: [['boh_pw', 'Bank of Hawaii Palau', 'BoH PW'], ['bop_pw', 'Bank of the Pacific Palau', 'BoP PW'], ['ndbp_pw', 'National Development Bank of Palau', 'NDBP'], ['apcb_pw', 'Asia Pacific Commercial Bank', 'APCB PW'], ['bog_pw', 'Bank of Guam Palau', 'BoG PW']],
+    fm: [['bofsm', 'Bank of the Federated States of Micronesia', 'BoFSM'], ['bog_fm', 'Bank of Guam Micronesia', 'BoG FM'], ['fsm_db', 'FSM Development Bank', 'FSMDB'], ['boh_fm', 'Bank of Hawaii Micronesia', 'BoH FM'], ['fhb_fm', 'First Hawaiian Pacific', 'FHB FM']],
+    mh: [['bomi', 'Bank of Marshall Islands (BOMI)', 'BOMI'], ['bog_mh', 'Bank of Guam Majuro', 'BoG MH'], ['midb', 'Marshall Islands Development Bank', 'MIDB'], ['boh_mh', 'Bank of Hawaii Pacific', 'BoH MH'], ['fhb_mh', 'First Hawaiian Pacific', 'FHB MH']],
+    ki: [['anz_ki', 'ANZ Kiribati', 'ANZ KI'], ['dbk_ki', 'Development Bank of Kiribati', 'DBK'], ['bsp_ki', 'BSP Pacific Kiribati', 'BSP KI'], ['westpac_ki', 'Westpac Pacific AUD', 'Westpac KI'], ['comm_ki', 'Commonwealth Pacific AUD', 'Comm KI']],
+    nr: [['bendigo_nr', 'Bendigo Bank Nauru', 'Bendigo NR'], ['cba_nr', 'Commonwealth Pacific Nauru', 'Comm NR'], ['anz_nr', 'ANZ Pacific Nauru', 'ANZ NR'], ['bsp_nr', 'BSP Pacific Nauru', 'BSP NR'], ['ndb_nr', 'Nauru Commercial Banking', 'NCB NR']],
+    gu: [['bog_gu', 'Bank of Guam', 'Bank Guam'], ['fhb_gu', 'First Hawaiian Bank Guam', 'FHB GU'], ['boh_gu', 'Bank of Hawaii Guam', 'BoH GU'], ['bop_gu', 'BankPacific Guam', 'BankPacific'], ['cbg_gu', 'Coast360 / Community First Guam', 'Coast360']],
+    mp: [['bog_mp', 'Bank of Guam Saipan', 'BoG MP'], ['fhb_mp', 'First Hawaiian Bank Saipan', 'FHB MP'], ['boh_mp', 'Bank of Hawaii Saipan', 'BoH MP'], ['bosaipan', 'Bank of Saipan', 'Bank Saipan'], ['bop_mp', 'BankPacific Saipan', 'BankPacific']],
+    /* Pelengkap 195/195 PBB, Kepulauan Dunia & Antartika */
+    il: [['leumi', 'Bank Leumi', 'Leumi'], ['hapoalim', 'Bank Hapoalim', 'Hapoalim'], ['mizrahi', 'Mizrahi-Tefahot Bank', 'Mizrahi'], ['discount_il', 'Israel Discount Bank', 'Discount'], ['fibi_il', 'First International Bank (FIBI)', 'FIBI']],
+    xk: [['raiffeisen_xk', 'Raiffeisen Bank Kosovo', 'Raiffeisen'], ['procredit_xk', 'ProCredit Bank Kosovo', 'ProCredit'], ['nlb_xk', 'NLB Banka Prishtina', 'NLB XK'], ['teb_xk', 'TEB Bank Kosovo', 'TEB XK'], ['bkt_xk', 'BKT Kosova', 'BKT XK']],
+    fo: [['betri', 'Betri Banki Faroe', 'Betri'], ['banknordik', 'Føroya Banki (BankNordik)', 'Føroya'], ['nor_fo', 'Norðoya Sparikassi', 'Norðoya'], ['sud_fo', 'Suðuroyar Sparikassi', 'Suðuroyar'], ['danske_fo', 'Danske Bank Nordik', 'Danske FO']],
+    gi: [['gib_int', 'Gibraltar International Bank', 'GIB'], ['natwest_gi', 'NatWest International Gibraltar', 'NatWest GI'], ['jyske_gi', 'Trusted Novus Bank', 'Novus GI'], ['turicum', 'Turicum Private Bank', 'Turicum'], ['barclays_gi', 'Barclays Gibraltar', 'Barclays GI']],
+    sj: [['sparebank1_sj', 'SpareBank 1 Nord-Norge (Svalbard)', 'SB1 Nord'], ['dnb_sj', 'DNB Bank Norway Arctic', 'DNB SJ'], ['nordea_sj', 'Nordea Norge', 'Nordea SJ'], ['sbanken_sj', 'Sbanken Norge', 'Sbanken SJ'], ['handels_sj', 'Handelsbanken Norge', 'Handelsb.']],
+    gl: [['gronlandsb', 'GrønlandsBANKEN (Bank of Greenland)', 'GrønlandsB.'], ['banknordik_gl', 'BankNordik Greenland', 'BankNordik'], ['danske_gl', 'Danske Bank Greenland', 'Danske GL'], ['jyske_gl', 'Jyske Bank Nordik', 'Jyske GL'], ['nordea_gl', 'Nordea Danmark', 'Nordea GL']],
+    bm: [['butterfield', 'Bank of N.T. Butterfield', 'Butterfield'], ['hsbc_bm', 'HSBC Bank Bermuda', 'HSBC BM'], ['clarien', 'Clarien Bank Bermuda', 'Clarien'], ['bcb_bm', 'Bermuda Commercial Bank', 'BCB'], ['rbc_bm', 'RBC Wealth Bermuda', 'RBC BM']],
+    pr: [['popular_pr', 'Banco Popular de Puerto Rico', 'Popular PR'], ['firstbank_pr', 'FirstBank Puerto Rico', 'FirstBank'], ['oriental_pr', 'Oriental Bank Puerto Rico', 'Oriental'], ['citibank_pr', 'Citibank Puerto Rico', 'Citi PR'], ['chase_pr', 'JPMorgan Chase PR', 'Chase PR']],
+    ky: [['butterfield_ky', 'Butterfield Bank Cayman', 'Butterfield'], ['cayman_nat', 'Cayman National Bank', 'Cayman Nat'], ['cibc_ky', 'CIBC Caribbean Cayman', 'CIBC KY'], ['scotia_ky', 'Scotiabank Cayman Islands', 'Scotia KY'], ['rbc_ky', 'RBC Royal Bank Cayman', 'RBC KY']],
+    aw: [['arubabank', 'Aruba Bank', 'Aruba Bank'], ['cmb_aw', 'Caribbean Mercantile Bank (CMB)', 'CMB Aruba'], ['rbc_aw', 'RBC Royal Bank Aruba', 'RBC AW'], ['cibc_aw', 'CIBC Caribbean Aruba', 'CIBC AW'], ['bdv_aw', 'Banco di Caribe Aruba', 'BdC AW']],
+    cw: [['mcb_cw', 'Maduro & Curiel\'s Bank (MCB)', 'MCB CW'], ['orcobank', 'Orco Bank Curaçao', 'Orco Bank'], ['bdc_cw', 'Banco di Caribe Curaçao', 'BdC CW'], ['rbc_cw', 'RBC Royal Bank Curaçao', 'RBC CW'], ['vidanova', 'Vidanova Bank Curaçao', 'Vidanova']],
+    gp: [['bnp_gp', 'BNP Paribas Antilles-Guyane', 'BNP GP'], ['ca_gp', 'Crédit Agricole Guadeloupe/Martinique', 'CA GP'], ['bred_gp', 'BRED Banque Populaire Antilles', 'BRED GP'], ['sg_gp', 'SG Banque des Antilles', 'SG GP'], ['cm_gp', 'Crédit Mutuel Antilles', 'CM GP']],
+    gf: [['bnp_gf', 'BNP Paribas Guyane', 'BNP GF'], ['ca_gf', 'Crédit Agricole Martinique-Guyane', 'CA GF'], ['bred_gf', 'BRED Guyane', 'BRED GF'], ['ce_gf', 'Caisse d\'Épargne CEPAC Guyane', 'CEPAC GF'], ['lp_gf', 'La Banque Postale Guyane', 'Postale GF']],
+    fk: [['sc_fk', 'Standard Chartered Falkland Islands', 'StanChart FK'], ['barclays_fk', 'Barclays South Atlantic', 'Barclays FK'], ['lloyds_fk', 'Lloyds International GBP', 'Lloyds FK'], ['hsbc_fk', 'HSBC UK Overseas', 'HSBC FK'], ['natwest_fk', 'NatWest Offshore', 'NatWest FK']],
+    re: [['bdr_re', 'Banque de La Réunion (CEPAC)', 'CEPAC RE'], ['ca_re', 'Crédit Agricole de La Réunion', 'CA RE'], ['bnp_re', 'BNP Paribas Réunion', 'BNP RE'], ['bred_re', 'BRED Banque Populaire Réunion', 'BRED RE'], ['bfcoi', 'BFCOI Société Générale Réunion', 'BFCOI']],
+    eh: [['awb_eh', 'Attijariwafa Bank Laâyoune', 'Attijariwafa'], ['bcp_eh', 'Banque Populaire Sahara', 'BCP EH'], ['boa_eh', 'Bank of Africa Dakhla', 'BoA EH'], ['cih_eh', 'CIH Bank Laâyoune', 'CIH EH'], ['sg_eh', 'Société Générale Laâyoune', 'SG EH']],
+    aq: [['wellsfargo_aq', 'Wells Fargo McMurdo ATM (USD)', 'Wells Fargo'], ['anz_aq', 'ANZ Scott Base Research Fund', 'ANZ AQ'], ['cba_aq', 'CommBank Antarctic Division', 'CommBank AQ'], ['bna_aq', 'BNA Base Esperanza Polar', 'BNA AQ'], ['chase_aq', 'Chase Expedition USD', 'Chase AQ']]
   };
   function daftarBankNegara(neg) {
     var list = BANK_DUNIA[neg] || [

@@ -307,22 +307,27 @@
     if (/^(jp|kr|cn|tw|hk|mo|mn|kp)$/.test(nk)) return 'asia_timur';
     if (/^(in|pk|bd|lk|np|bt|mv|af)$/.test(nk)) return 'asia_selatan';
     if (/^(kz|uz|kg|tj|tm)$/.test(nk)) return 'asia_tengah';
-    if (/^(sa|ae|qa|kw|bh|om|ye|ir|iq|jo|sy|lb|ps)$/.test(nk)) return 'asia_barat';
+    if (/^(sa|ae|qa|kw|bh|om|ye|ir|iq|jo|sy|lb|ps|il)$/.test(nk)) return 'asia_barat';
     if (/^(az|ge|am|cx|cc)$/.test(nk)) return 'kaukasus_teritori';
-    if (/^(nl|be|lu|fr|mc|ad|gb|ie|es|pt)$/.test(nk)) return 'eropa_barat';
+    if (/^(nl|be|lu|fr|mc|ad|gb|ie|es|pt|gi)$/.test(nk)) return 'eropa_barat';
     if (/^(de|ch|li|at|pl|cz|sk|hu)$/.test(nk)) return 'eropa_tengah';
-    if (/^(it|va|sm|mt|gr|cy|rs|hr|si|ba|me|mk|al)$/.test(nk)) return 'eropa_selatan';
-    if (/^(dk|se|no|fi|is|lt|lv|ee)$/.test(nk)) return 'eropa_utara';
+    if (/^(it|va|sm|mt|gr|cy|rs|hr|si|ba|me|mk|al|xk)$/.test(nk)) return 'eropa_selatan';
+    if (/^(dk|se|no|fi|is|lt|lv|ee|fo|sj)$/.test(nk)) return 'eropa_utara';
     if (/^(tr|bg|ro|ua|md|by|ru)$/.test(nk)) return 'eropa_timur';
-    if (/^(eg|ma|dz|tn|ly|sd|mr)$/.test(nk)) return 'afrika_utara';
+    if (/^(eg|ma|dz|tn|ly|sd|mr|eh)$/.test(nk)) return 'afrika_utara';
     if (/^(ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv)$/.test(nk)) return 'afrika_barat';
-    if (/^(ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw)$/.test(nk)) return 'afrika_timur';
+    if (/^(ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw|re)$/.test(nk)) return 'afrika_timur';
     if (/^(cd|cg|cm|ga|gq|td|cf|st|ao)$/.test(nk)) return 'afrika_tengah';
     if (/^(za|na|bw|sz|ls)$/.test(nk)) return 'afrika_selatan';
-    if (/^(us|ca|mx)$/.test(nk)) return 'amerika_utara';
+    if (/^(us|ca|mx|gl|bm)$/.test(nk)) return 'amerika_utara';
     if (/^(gt|bz|sv|hn|ni|cr|pa)$/.test(nk)) return 'amerika_tengah';
-    if (/^(cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn)$/.test(nk)) return 'karibia';
-    if (/^(co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy)$/.test(nk)) return 'amerika_selatan';
+    if (/^(cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|pr|ky|aw|cw|gp)$/.test(nk)) return 'karibia';
+    if (/^(co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy|gf|fk)$/.test(nk)) return 'amerika_selatan';
+    if (/^(au|nz)$/.test(nk)) return 'oseania_anz';
+    if (/^(pg|fj|sb|vu|nc)$/.test(nk)) return 'oseania_melanesia';
+    if (/^(ws|to|tv|pf|ck|nu|as)$/.test(nk)) return 'oseania_polinesia';
+    if (/^(pw|fm|mh|ki|nr|gu|mp)$/.test(nk)) return 'oseania_mikronesia';
+    if (nk === 'aq') return 'antartika';
     return 'eropa_timur';
   }
   var BENUA_PETA = [
@@ -338,7 +343,7 @@
       { id: 'eropa_barat', nama: '🏰 Eropa Barat' },
       { id: 'eropa_tengah', nama: '🏔️ Eropa Tengah' },
       { id: 'eropa_selatan', nama: '🏛️ Eropa Selatan' },
-      { id: 'eropa_utara', nama: '❄️ Eropa Utara (Nordik & Baltik)' },
+      { id: 'eropa_utara', nama: '❄️ Eropa Utara (Nordik, Baltik & Arktik)' },
       { id: 'eropa_timur', nama: '🏛️ Eropa Timur' }
     ] },
     { id: 'afrika', nama: '🌍 Afrika', sub: [
@@ -349,10 +354,17 @@
       { id: 'afrika_selatan', nama: '🦁 Afrika Selatan' }
     ] },
     { id: 'amerika', nama: '🌎 Amerika', sub: [
-      { id: 'amerika_utara', nama: '🗽 Amerika Utara' },
+      { id: 'amerika_utara', nama: '🗽 Amerika Utara & Atlantik' },
       { id: 'amerika_tengah', nama: '🌋 Amerika Tengah' },
       { id: 'karibia', nama: '🏝️ Kepulauan Karibia' },
-      { id: 'amerika_selatan', nama: '🏔️ Amerika Selatan' }
+      { id: 'amerika_selatan', nama: '🏔️ Amerika Selatan & Falkland' }
+    ] },
+    { id: 'oseania', nama: '🦘 Oseania & Antartika', sub: [
+      { id: 'oseania_anz', nama: '🦘 Australia & Selandia Baru' },
+      { id: 'oseania_melanesia', nama: '🌴 Melanesia' },
+      { id: 'oseania_polinesia', nama: '🌺 Polinesia' },
+      { id: 'oseania_mikronesia', nama: '🐚 Mikronesia' },
+      { id: 'antartika', nama: '🐧 Antartika (Benua Es)' }
     ] }
   ];
   var ID_PULAU_TRV_LIST = [
@@ -403,11 +415,11 @@
     }) : [];
     var semua = semuaId.concat(semuaLn);
     var flt = kotaPulauFilter || 'Semua';
-    if (flt !== 'Semua' && flt !== 'Asia' && flt !== 'Eropa' && flt !== 'Afrika' && flt !== 'Amerika') flt = 'Semua';
+    if (flt !== 'Semua' && flt !== 'Asia' && flt !== 'Eropa' && flt !== 'Afrika' && flt !== 'Amerika' && flt !== 'Oseania') flt = 'Semua';
     var daftar = flt === 'Semua' ? semua : semua.filter(function (k) { return k.benua === flt; });
     var rFlt = kotaRegionFilter || 'Semua', nFlt = kotaNegaraFilter || 'Semua', ipFlt = kotaIdPulauFilter || 'Semua';
     var popHtml = '';
-    if (flt === 'Asia' || flt === 'Eropa' || flt === 'Afrika' || flt === 'Amerika') {
+    if (flt === 'Asia' || flt === 'Eropa' || flt === 'Afrika' || flt === 'Amerika' || flt === 'Oseania') {
       var bObj = BENUA_PETA.filter(function (b) { return b.id === flt.toLowerCase(); })[0];
       if (bObj) {
         if (rFlt !== 'Semua' && !bObj.sub.some(function (s) { return s.id === rFlt; })) rFlt = 'Semua';
@@ -426,8 +438,9 @@
           '<button type="button" class="kartu-item" data-pulau="Asia"><b>🌏 Asia (' + semua.filter(function (x) { return x.benua === 'Asia'; }).length + ')</b><small>Termasuk Indonesia, ASEAN, Timur Tengah</small></button>' +
           '<button type="button" class="kartu-item" data-pulau="Eropa"><b>🌍 Eropa (' + semua.filter(function (x) { return x.benua === 'Eropa'; }).length + ')</b><small>Eropa Barat, Tengah, Utara, Selatan, Timur</small></button>' +
           '<button type="button" class="kartu-item" data-pulau="Afrika"><b>🌍 Afrika (' + semua.filter(function (x) { return x.benua === 'Afrika'; }).length + ')</b><small>Afrika Utara, Barat, Timur, Tengah, Selatan</small></button>' +
-          '<button type="button" class="kartu-item" data-pulau="Amerika"><b>🌎 Amerika (' + semua.filter(function (x) { return x.benua === 'Amerika'; }).length + ')</b><small>Amerika Utara, Tengah, Karibia &amp; Selatan</small></button></div>';
-      } else if (kotaPopStep === 'region' && (flt === 'Asia' || flt === 'Eropa' || flt === 'Afrika' || flt === 'Amerika')) {
+          '<button type="button" class="kartu-item" data-pulau="Amerika"><b>🌎 Amerika (' + semua.filter(function (x) { return x.benua === 'Amerika'; }).length + ')</b><small>Amerika Utara, Tengah, Karibia &amp; Selatan</small></button>' +
+          '<button type="button" class="kartu-item" data-pulau="Oseania"><b>🦘 Oseania &amp; Antartika (' + semua.filter(function (x) { return x.benua === 'Oseania'; }).length + ')</b><small>Australia, NZ, Pasifik &amp; Antartika</small></button></div>';
+      } else if (kotaPopStep === 'region' && (flt === 'Asia' || flt === 'Eropa' || flt === 'Afrika' || flt === 'Amerika' || flt === 'Oseania')) {
         var bPop = BENUA_PETA.filter(function (b) { return b.id === flt.toLowerCase(); })[0];
         isiPopK = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>' + esc(bPop.nama) + ' › Sub-Wilayah</b><div><button type="button" class="chip-tombol" data-kpop="benua">‹ Benua</button> <button type="button" class="chip-tombol" data-kpop="tutup">✕</button></div></div>' +
           '<div class="grid-2">' + '<button type="button" class="kartu-item" data-region="Semua"><b>Semua ' + flt + '</b></button>' +
@@ -2257,12 +2270,14 @@
       var jmlEur = semuaKeys.filter(function (k) { return /^eropa_/.test(regionDariNegara(k)); }).length;
       var jmlAfr = semuaKeys.filter(function (k) { return /^afrika_/.test(regionDariNegara(k)); }).length;
       var jmlAm = semuaKeys.filter(function (k) { return /^(amerika_|karibia$)/.test(regionDariNegara(k)); }).length;
+      var jmlOs = semuaKeys.filter(function (k) { return /^(oseania_|antartika$)/.test(regionDariNegara(k)); }).length;
       bukaLembar('valasPop', kepala('🌍 Valas & Bank Dunia', 'Pilih benua untuk melihat daftar negara & 5 bank asli', '', '<button type="button" class="chip-tombol" data-app="bank">‹ Bank</button>') +
         '<div class="grid-2">' +
         '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:asia"><div><span class="ki-tag milik">' + jmlAsia + ' negara</span><b>🌏 Asia &amp; Timur Tengah</b></div></button>' +
         '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:eropa"><div><span class="ki-tag milik">' + jmlEur + ' negara</span><b>🌍 Eropa</b></div></button>' +
         '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:afrika"><div><span class="ki-tag milik">' + jmlAfr + ' negara</span><b>🌍 Afrika</b></div></button>' +
-        '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:amerika"><div><span class="ki-tag milik">' + jmlAm + ' negara</span><b>🌎 Amerika</b></div></button></div>');
+        '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:amerika"><div><span class="ki-tag milik">' + jmlAm + ' negara</span><b>🌎 Amerika</b></div></button>' +
+        '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="valasPopRegList:oseania"><div><span class="ki-tag milik">' + jmlOs + ' negara</span><b>🦘 Oseania &amp; Antartika</b></div></button></div>');
       return;
     }
     if (step === 'region') {
@@ -5339,7 +5354,7 @@
     html += '<div class="isbat" style="margin:6px 0">📅 <b>Harga Pasar Properti Tahun ' + infoThnP.tahun + (isPropAsing ? ' (' + esc(labelNegaraPeta(negPropPilih)) + ')' : '') + '</b> — menyesuaikan harga dunia nyata di negara &amp; tahun berjalan.</div>' +
       '<div class="form-grid-2"><label class="form-lbl">Pilih Kota (' + semuaKota.length + ')<select id="in-prop-kota" class="input-teks">' +
       (function () {
-        var grpId = [], grpAsia = [], grpEropa = [], grpAfrika = [], grpAmerika = [];
+        var grpId = [], grpAsia = [], grpEropa = [], grpAfrika = [], grpAmerika = [], grpOseania = [];
         semuaKota.forEach(function (kt) {
           var nk = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(kt.id) : 'id';
           var opt = '<option value="' + kt.id + '"' + (kt.id === kotaPilih ? ' selected' : '') + '>' + esc(kt.nama) + (nk !== 'id' ? ' (' + esc(labelNegaraPeta(nk)) + ')' : '') + '</option>';
@@ -5348,13 +5363,15 @@
           else if (/^eropa_/.test(rgK)) grpEropa.push(opt);
           else if (/^afrika_/.test(rgK)) grpAfrika.push(opt);
           else if (/^(amerika_|karibia$)/.test(rgK)) grpAmerika.push(opt);
+          else if (/^(oseania_|antartika$)/.test(rgK)) grpOseania.push(opt);
           else grpAsia.push(opt);
         });
         return '<optgroup label="🇮🇩 Indonesia">' + grpId.join('') + '</optgroup>' +
           (grpAsia.length ? '<optgroup label="🌏 Asia">' + grpAsia.join('') + '</optgroup>' : '') +
           (grpEropa.length ? '<optgroup label="🌍 Eropa">' + grpEropa.join('') + '</optgroup>' : '') +
           (grpAfrika.length ? '<optgroup label="🌍 Afrika">' + grpAfrika.join('') + '</optgroup>' : '') +
-          (grpAmerika.length ? '<optgroup label="🌎 Amerika">' + grpAmerika.join('') + '</optgroup>' : '');
+          (grpAmerika.length ? '<optgroup label="🌎 Amerika">' + grpAmerika.join('') + '</optgroup>' : '') +
+          (grpOseania.length ? '<optgroup label="🦘 Oseania &amp; Antartika">' + grpOseania.join('') + '</optgroup>' : '');
       })() + '</select></label>' +
       '<label class="form-lbl">Kawasan / Desa (opsional)<input id="in-wil-nama" class="input-teks" type="text" maxlength="32" placeholder="Mis. Kec. Baru" value="' + esc(app.wilNama || '') + '"></label></div>' +
       segTab('wilProp', [['kota', 'Pusat Kota'], ['kecamatan', 'Kecamatan −20%'], ['desa', 'Desa −40%']], wilP) +
@@ -14461,6 +14478,7 @@
     ['Eropa', '🌍 Eropa'],
     ['Afrika', '🌍 Afrika'],
     ['Amerika', '🌎 Amerika'],
+    ['Oseania', '🦘 Oseania & Antartika'],
     ['semua', '🌐 Semua']
   ];
   function pulauKeyTrv(k, id) {
@@ -14471,6 +14489,7 @@
       if (/^eropa_/.test(rg)) return 'Eropa';
       if (/^afrika_/.test(rg)) return 'Afrika';
       if (/^(amerika_|karibia$)/.test(rg)) return 'Amerika';
+      if (/^(oseania_|antartika$)/.test(rg)) return 'Oseania';
       return 'Asia';
     }
     return 'Asia';
@@ -14529,7 +14548,7 @@
     var belumInit = !app.trvPulau;
     var pulauAkt = (app.trvPulau && PULAU_TRV_LIST.some(function (x) { return x[0] === app.trvPulau; })) ? app.trvPulau : pDef;
     var regList = [], regAkt = 'semua', negList = [], negAkt = 'semua', idPulauList = [], idPulauAkt = 'semua';
-    if (pulauAkt === 'Asia' || pulauAkt === 'Eropa' || pulauAkt === 'Afrika' || pulauAkt === 'Amerika') {
+    if (pulauAkt === 'Asia' || pulauAkt === 'Eropa' || pulauAkt === 'Afrika' || pulauAkt === 'Amerika' || pulauAkt === 'Oseania') {
       var bTrv = BENUA_PETA.filter(function (b) { return b.id === pulauAkt.toLowerCase(); })[0];
       if (bTrv) {
         regList = [['semua', 'Semua ' + pulauAkt]];
@@ -17715,7 +17734,13 @@
     cu: '🇨🇺 Kuba', jm: '🇯🇲 Jamaika', ht: '🇭🇹 Haiti', do: '🇩🇴 Rep. Dominika', bs: '🇧🇸 Bahama', tt: '🇹🇹 Trinidad & Tobago', bb: '🇧🇧 Barbados',
     lc: '🇱🇨 Saint Lucia', vc: '🇻🇨 St. Vincent', gd: '🇬🇩 Grenada', ag: '🇦🇬 Antigua & Barbuda', dm: '🇩🇲 Dominika', kn: '🇰🇳 St. Kitts & Nevis',
     co: '🇨🇴 Kolombia', ve: '🇻🇪 Venezuela', gy: '🇬🇾 Guyana', sr: '🇸🇷 Suriname', ec: '🇪🇨 Ekuador', pe: '🇵🇪 Peru',
-    br: '🇧🇷 Brasil', bo: '🇧🇴 Bolivia', py: '🇵🇾 Paraguay', cl: '🇨🇱 Chili', ar: '🇦🇷 Argentina', uy: '🇺🇾 Uruguay'
+    br: '🇧🇷 Brasil', bo: '🇧🇴 Bolivia', py: '🇵🇾 Paraguay', cl: '🇨🇱 Chili', ar: '🇦🇷 Argentina', uy: '🇺🇾 Uruguay',
+    au: '🇦🇺 Australia', nz: '🇳🇿 Selandia Baru', pg: '🇵🇬 Papua Nugini', fj: '🇫🇯 Fiji', sb: '🇸🇧 Kep. Solomon', vu: '🇻🇺 Vanuatu', nc: '🇳🇨 Kaledonia Baru',
+    ws: '🇼🇸 Samoa', to: '🇹🇴 Tonga', tv: '🇹🇻 Tuvalu', pf: '🇵🇫 Polinesia Prancis', ck: '🇨🇰 Kep. Cook', nu: '🇳🇺 Niue', 'as': '🇦🇸 Samoa Amerika',
+    pw: '🇵🇼 Palau', fm: '🇫🇲 Mikronesia', mh: '🇲🇭 Kep. Marshall', ki: '🇰🇮 Kiribati', nr: '🇳🇷 Nauru', gu: '🇬🇺 Guam', mp: '🇲🇵 Mariana Utara',
+    il: '🇮🇱 Israel', xk: '🇽🇰 Kosovo', fo: '🇫🇴 Kep. Faroe', gi: '🇬🇮 Gibraltar', sj: '🇸🇯 Svalbard', gl: '🇬🇱 Greenland', bm: '🇧🇲 Bermuda',
+    pr: '🇵🇷 Puerto Riko', ky: '🇰🇾 Kep. Cayman', aw: '🇦🇼 Aruba', cw: '🇨🇼 Curaçao', gp: '🇬🇵 Antillen Prancis', gf: '🇬🇫 Guyana Prancis', fk: '🇫🇰 Kep. Falkland',
+    re: '🇷🇪 Réunion', eh: '🇪🇭 Sahara Barat', aq: '🇦🇶 Antartika'
   };
   var NEGARA_URUT_PETA = Object.keys(NEGARA_LABEL_PETA);
   window.KK_NEGARA_LABEL = function (nk) { return labelNegaraPeta(nk); };
@@ -20308,7 +20333,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=123').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=124').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }

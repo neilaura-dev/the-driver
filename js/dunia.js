@@ -52,7 +52,7 @@
   /* P560: iklim negara luar negeri. Tropis (Asia Tenggara, Sri Lanka, Maladewa): hanya Musim hujan / kemarau.
      Subtropis & sedang (Jepang, Korea, Eropa, Rusia, Amerika Asia, dst): 4 musim per bulan + suhu rata-rata & amplitudo tahunan (perkiraan).
      Suhu bulanan = rata-rata + amplitudo × kurva tahunan (puncak Juli, belahan utara). */
-  var IKLIM_TROPIS = { my: 27, bn: 27, tl: 26, th: 28, mm: 27, bd: 26, la: 26, kh: 28, vn: 26, ph: 27, sg: 27, mv: 28, cc: 27, cx: 27, lk: 27, ng: 28, gh: 28, ci: 27, sn: 27, gn: 27, gw: 27, sl: 27, lr: 27, tg: 28, bj: 28, gm: 28, cv: 25, ke: 22, tz: 26, ug: 24, rw: 21, bi: 22, ss: 29, mg: 24, mu: 25, km: 27, sc: 28, mw: 23, mz: 26, zm: 23, zw: 22, cd: 26, cg: 26, cm: 26, ga: 26, gq: 26, cf: 26, st: 26, ao: 25, gt: 22, bz: 27, sv: 26, hn: 25, ni: 28, cr: 24, pa: 28, cu: 26, jm: 27, ht: 28, do: 27, bs: 26, tt: 27, bb: 27, lc: 27, vc: 27, gd: 27, ag: 27, dm: 26, kn: 27, co: 22, ve: 27, gy: 27, sr: 27, ec: 22, pe: 21, br: 26, py: 25 };
+  var IKLIM_TROPIS = { my: 27, bn: 27, tl: 26, th: 28, mm: 27, bd: 26, la: 26, kh: 28, vn: 26, ph: 27, sg: 27, mv: 28, cc: 27, cx: 27, lk: 27, ng: 28, gh: 28, ci: 27, sn: 27, gn: 27, gw: 27, sl: 27, lr: 27, tg: 28, bj: 28, gm: 28, cv: 25, ke: 22, tz: 26, ug: 24, rw: 21, bi: 22, ss: 29, mg: 24, mu: 25, km: 27, sc: 28, mw: 23, mz: 26, zm: 23, zw: 22, cd: 26, cg: 26, cm: 26, ga: 26, gq: 26, cf: 26, st: 26, ao: 25, gt: 22, bz: 27, sv: 26, hn: 25, ni: 28, cr: 24, pa: 28, cu: 26, jm: 27, ht: 28, do: 27, bs: 26, tt: 27, bb: 27, lc: 27, vc: 27, gd: 27, ag: 27, dm: 26, kn: 27, co: 22, ve: 27, gy: 27, sr: 27, ec: 22, pe: 21, br: 26, py: 25, pg: 27, fj: 26, sb: 27, vu: 25, nc: 23, ws: 27, to: 24, tv: 28, pf: 26, ck: 24, nu: 25, 'as': 27, pw: 28, fm: 27, mh: 28, ki: 28, nr: 28, gu: 27, mp: 27, pr: 27, ky: 27, aw: 28, cw: 28, gp: 27, gf: 27, re: 24 };
   var IKLIM_SEDANG = { jp: [15, 12], kr: [13, 12], kp: [9, 15], cn: [12, 14], hk: [23, 8], mo: [23, 8], tw: [23, 7], mn: [0, 22], kz: [8, 18], kg: [8, 16], uz: [14, 16], tm: [16, 16], tj: [14, 16], af: [14, 16], np: [15, 10], bt: [13, 8],
     tr: [15, 12], cy: [20, 9], gr: [18, 10], bg: [11, 11], ro: [11, 12], rs: [12, 12], mk: [13, 12], al: [15, 9], me: [13, 10], ba: [11, 11], hr: [13, 10], si: [11, 11], hu: [11, 12], at: [9, 12], cz: [9, 12], sk: [9, 12], pl: [8, 12], de: [10, 11], ch: [9, 11], li: [9, 11], it: [15, 11], va: [15, 11], sm: [15, 11], mt: [19, 7], nl: [10, 8], be: [10, 8], lu: [9, 9], fr: [12, 9], mc: [15, 8], ad: [9, 10], es: [16, 9], pt: [16, 7], gb: [10, 6], ie: [10, 5], dk: [9, 7], se: [6, 12], no: [6, 10], fi: [4, 13], is: [4, 7], lt: [7, 12], lv: [7, 12], ee: [6, 12], ua: [9, 12], md: [10, 12], by: [7, 12], ru: [0, 16], ge: [13, 12], am: [12, 13], az: [14, 13],
     sa: [28, 9], ae: [30, 8], qa: [29, 8.5], kw: [28, 11], bh: [29, 8], om: [30, 7.5], ye: [29, 6], jo: [20, 10], iq: [25, 13], ir: [18, 13], ps: [20, 8], sy: [19, 10], lb: [18, 8],
@@ -65,9 +65,11 @@
     /* Afrika Selatan (Belahan Bumi Selatan: Des–Feb Musim Panas, Jun–Agu Musim Dingin) */
     za: [18, 6], na: [20, 7], bw: [21, 7], sz: [19, 5], ls: [12, 8],
     /* Benua Amerika (Utara 4 Musim & Kerucut Selatan Belahan Bumi Selatan) */
-    us: [13, 13], ca: [4, 16], mx: [21, 5], bo: [12, 4], cl: [14, 7], ar: [16, 8], uy: [17, 7] };
+    us: [13, 13], ca: [4, 16], mx: [21, 5], bo: [12, 4], cl: [14, 7], ar: [16, 8], uy: [17, 7],
+    /* Oseania, Kepulauan Atlantik/Arktik & Antartika */
+    au: [20, 7], nz: [13, 6], il: [21, 8], xk: [11, 12], fo: [6.5, 4], gi: [18, 6], sj: [-4, 10], gl: [-2, 10], bm: [22, 5], fk: [6, 5], eh: [22, 5], aq: [-18, 12] };
   /* P562: negara dengan pegunungan Alpen/tinggi (salju musim dingin lebih sering) */
-  var ALPEN_NEG = { de: 1, at: 1, ch: 1, it: 1, si: 1, li: 1, fr: 1, jp: 1, cn: 1, kz: 1, kg: 1, np: 1, tr: 1, ge: 1, am: 1, az: 1, ir: 1, af: 1, pl: 1, cz: 1, sk: 1, ro: 1, bg: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, gr: 1, hu: 1, kr: 1, ls: 1, za: 1, us: 1, ca: 1, cl: 1, ar: 1, pe: 1, bo: 1, ec: 1, co: 1 };
+  var ALPEN_NEG = { de: 1, at: 1, ch: 1, it: 1, si: 1, li: 1, fr: 1, jp: 1, cn: 1, kz: 1, kg: 1, np: 1, tr: 1, ge: 1, am: 1, az: 1, ir: 1, af: 1, pl: 1, cz: 1, sk: 1, ro: 1, bg: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, gr: 1, hu: 1, kr: 1, ls: 1, za: 1, us: 1, ca: 1, cl: 1, ar: 1, pe: 1, bo: 1, ec: 1, co: 1, nz: 1, au: 1, xk: 1, fo: 1, sj: 1, gl: 1, fk: 1, aq: 1 };
   function musimTropisLabel(m) { return (m >= 11 || m <= 3) ? 'Musim hujan' : (m >= 6 && m <= 9) ? 'Musim kemarau' : 'Pancaroba'; }
   function musimEmpatLabel(m, belSel) {
     if (belSel) {

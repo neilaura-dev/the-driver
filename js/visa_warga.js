@@ -11,7 +11,8 @@
     jp: 1, kr: 1, tw: 1, hk: 1, mo: 1, sg: 1, de: 1, ch: 1, li: 1, it: 1, nl: 1, be: 1, lu: 1, fr: 1, es: 1, pt: 1,
     gb: 1, ie: 1, at: 1, cz: 1, pl: 1, hu: 1, si: 1, hr: 1, se: 1, no: 1, fi: 1, dk: 1, is: 1, ee: 1, lv: 1, lt: 1,
     mt: 1, cy: 1, gr: 1, sm: 1, ad: 1, mc: 1, va: 1, ae: 1, qa: 1, bh: 1, kw: 1, om: 1, sa: 1,
-    us: 1, ca: 1, bs: 1, bb: 1, uy: 1, cl: 1, pa: 1, tt: 1, ag: 1, kn: 1
+    us: 1, ca: 1, bs: 1, bb: 1, uy: 1, cl: 1, pa: 1, tt: 1, ag: 1, kn: 1,
+    au: 1, nz: 1, nc: 1, pf: 1, gu: 1, il: 1, fo: 1, gi: 1, sj: 1, gl: 1, bm: 1, pr: 1, ky: 1, aw: 1, cw: 1, gp: 1, gf: 1, fk: 1, re: 1, aq: 1
   };
   /* biaya dalam Rupiah (nilai game), tunggu dalam hari */
   var BIAYA = {
@@ -209,7 +210,15 @@
     lc: 'lc_castries', vc: 'vc_kingstown', gd: 'gd_stgeorges', ag: 'ag_stjohns', dm: 'dm_roseau', kn: 'kn_basseterre',
     /* Amerika Selatan */
     co: 'co_bogota', ve: 've_caracas', gy: 'gy_georgetown', sr: 'sr_paramaribo', ec: 'ec_quito', pe: 'pe_lima',
-    br: 'br_brasilia', bo: 'bo_lapaz', py: 'py_asuncion', cl: 'cl_santiago', ar: 'ar_buenosaires', uy: 'uy_montevideo'
+    br: 'br_brasilia', bo: 'bo_lapaz', py: 'py_asuncion', cl: 'cl_santiago', ar: 'ar_buenosaires', uy: 'uy_montevideo',
+    /* Oseania & Pasifik */
+    au: 'au_sydney', nz: 'nz_wellington', pg: 'pg_portmoresby', fj: 'fj_suva', sb: 'sb_honiara', vu: 'vu_portvila', nc: 'nc_noumea',
+    ws: 'ws_apia', to: 'to_nukualofa', tv: 'tv_funafuti', pf: 'pf_papeete', ck: 'ck_avarua', nu: 'nu_alofi', 'as': 'as_pagopago',
+    pw: 'pw_ngerulmud', fm: 'fm_palikir', mh: 'mh_majuro', ki: 'ki_tarawa', nr: 'nr_yaren', gu: 'gu_hagatna', mp: 'mp_saipan',
+    /* Pelengkap 195/195 PBB, Kepulauan Dunia & Antartika */
+    il: 'il_telaviv', xk: 'xk_pristina', fo: 'fo_torshavn', gi: 'gi_gibraltar', sj: 'sj_longyearbyen', gl: 'gl_nuuk', bm: 'bm_hamilton',
+    pr: 'pr_sanjuan', ky: 'ky_georgetown', aw: 'aw_oranjestad', cw: 'cw_willemstad', gp: 'gp_pointeapitre', gf: 'gf_cayenne', fk: 'fk_stanley',
+    re: 're_saintdenis', eh: 'eh_laayoune', aq: 'aq_mcmurdo'
   };
   var EKO_KHUSUS = {
     sg: { umk: 26000000, kos: 6500000, makan: 75000 },
@@ -266,9 +275,10 @@
         nama: (rk && rk.nama) ? rk.nama : ((W.semuaKab[kabId] && W.semuaKab[kabId].nama) || kabId),
         provinsi: namaNeg(nk),
         negara: nk,
-        benua: /^(tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)$/.test(nk) ? 'Eropa'
-          : /^(eg|ma|dz|tn|ly|sd|mr|ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv|ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw|cd|cg|cm|ga|gq|td|cf|st|ao|za|na|bw|sz|ls)$/.test(nk) ? 'Afrika'
-          : /^(us|ca|mx|gt|bz|sv|hn|ni|cr|pa|cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy)$/.test(nk) ? 'Amerika'
+        benua: /^(tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru|xk|fo|gi|sj)$/.test(nk) ? 'Eropa'
+          : /^(eg|ma|dz|tn|ly|sd|mr|ng|gh|ci|sn|ml|bf|ne|gn|gw|sl|lr|tg|bj|gm|cv|ke|tz|ug|et|rw|bi|so|dj|er|ss|mg|mu|km|sc|mw|mz|zm|zw|cd|cg|cm|ga|gq|td|cf|st|ao|za|na|bw|sz|ls|re|eh)$/.test(nk) ? 'Afrika'
+          : /^(us|ca|mx|gt|bz|sv|hn|ni|cr|pa|cu|jm|ht|do|bs|tt|bb|lc|vc|gd|ag|dm|kn|co|ve|gy|sr|ec|pe|br|bo|py|cl|ar|uy|gl|bm|pr|ky|aw|cw|gp|gf|fk)$/.test(nk) ? 'Amerika'
+          : /^(au|nz|pg|fj|sb|vu|nc|ws|to|tv|pf|ck|nu|as|pw|fm|mh|ki|nr|gu|mp|aq)$/.test(nk) ? 'Oseania'
           : 'Asia',
         umk: ek.umk, umrLokal: ek.umrLokal, formatUmr: ek.formatUmr, mata: ek.mata, kos: ek.kos, makan: ek.makan, zona: 2
       };
