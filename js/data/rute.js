@@ -5851,10 +5851,12 @@
       var c = S && S.mobil;
       var dasar = (c && VMAX_MOBIL[c.id]) || VMAX[(c && c.bentuk) || 'mpv'] || 170;
       var bonusMesin = (c && c.upg && c.upg.mesin) ? c.upg.mesin * 12 : 0;
-      return dasar + bonusMesin;
+      var bonusMod = (c && c.modif) ? ((c.modif.cvt_boreup ? 10 : 0) + (c.modif.knalpot_racing ? 6 : 0)) : 0;
+      return dasar + bonusMesin + bonusMod;
     }
     var m = S && S.motor;
-    return ((m && VMAX_MOTOR[m.id]) || 100) + ((m && m.upg && m.upg.mesin) ? m.upg.mesin * 5 : 0);
+    var bonusModM = (m && m.modif) ? ((m.modif.cvt_boreup ? 8 : 0) + (m.modif.knalpot_racing ? 5 : 0)) : 0;
+    return ((m && VMAX_MOTOR[m.id]) || 100) + ((m && m.upg && m.upg.mesin) ? m.upg.mesin * 5 : 0) + bonusModM;
   }
   /* skor kenyamanan kendaraan (1.0 = standar, >1 = penumpang tetap mau walau tarif lebih tinggi) */
   function nyaman(k, jenis) {

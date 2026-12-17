@@ -1819,6 +1819,102 @@
     }
     gT.restore();
   }
+  function warnaiBodiSprite(gT, sw, sh, sprM, hexWarna) {
+    /* P675: Ganti warna CAT BODI SAJA secara adaptif pada sprite .webp (deteksi warna dasar bodi, lindungi ban/pelek, kaca jendela, trim hitam, & lampu!) */
+    var sH = String(hexWarna || '').replace('#', '').trim();
+    if (sH.length === 3) sH = sH[0] + sH[0] + sH[1] + sH[1] + sH[2] + sH[2];
+    if (sH.length !== 6) return;
+    var tr = parseInt(sH.substr(0, 2), 16), tg = parseInt(sH.substr(2, 2), 16), tb = parseInt(sH.substr(4, 2), 16);
+    if (isNaN(tr) || isNaN(tg) || isNaN(tb)) return;
+    var imData;
+    try { imData = gT.getImageData(0, 0, sw, sh); } catch (e) { return; }
+    var d = imData.data;
+    var wbX = sprM ? ((sprM.wb - sprM.dx) / Math.max(1, sprM.dw)) * sw : sw * 0.22;
+    var wfX = sprM ? ((sprM.wf - sprM.dx) / Math.max(1, sprM.dw)) * sw : sw * 0.80;
+    var wyY = sprM ? ((sprM.wy - sprM.dy) / Math.max(1, sprM.dh)) * sh : sh * 0.78;
+    var wrR = sprM ? (sprM.wr / Math.max(1, sprM.dw)) * sw : sh * 0.24;
+    /* Radius ban dua-lapis: inti velg+kaliper (0.62x) mutlak terlindungi; cincin karet ban (0.94x) hanya lindungi karet gelap/abu! */
+    var rRimSq = (wrR * 0.62) * (wrR * 0.62);
+    var rTireSq = (wrR * 0.94) * (wrR * 0.94);
+    /* Pass 1: Sampel warna & kecerahan cat asli bodi di area panel pintu tengah */
+    var sR = 0, sG = 0, sB = 0, sLum = 0, sSat = 0, sCnt = 0;
+    var y0 = Math.floor(sh * 0.50), y1 = Math.floor(sh * 0.72);
+    var x0 = Math.floor(sw * 0.30), x1 = Math.floor(sw * 0.68);
+    for (var sy = y0; sy < y1; sy++) {
+      for (var sx = x0; sx < x1; sx++) {
+        var si = (sy * sw + sx) * 4;
+        if (d[si + 3] < 180) continue;
+        var sr = d[si], sg = d[si + 1], sb = d[si + 2];
+        var sl = 0.299 * sr + 0.587 * sg + 0.114 * sb;
+        if (sl < 36) continue;
+        sR += sr; sG += sg; sB += sb; sLum += sl; sSat += (Math.max(sr, sg, sb) - Math.min(sr, sg, sb)); sCnt++;
+      }
+    }
+    var domR = sCnt ? sR / sCnt : 165, domG = sCnt ? sG / sCnt : 165, domB = sCnt ? sB / sCnt : 165;
+    var domLum = sCnt ? sLum / sCnt : 165, domSat = sCnt ? sSat / sCnt : 10;
+    var isOrigColored = domSat > 30;
+    var isOrigRed = isOrigColored && domR > domG + 28 && domR > domB + 28;
+    var refLum = Math.max(66, Math.min(205, domLum));
+
+    var tLum = 0.299 * tr + 0.587 * tg + 0.114 * tb;
+    var isTargetLight = tLum > 205;
+    var isTargetDark = tLum < 55;
+
+    for (var y = 0; y < sh; y++) {
+      var yRel = y / sh;
+      for (var x = 0; x < sw; x++) {
+        var idx = (y * sw + x) * 4;
+        if (d[idx + 3] < 24) continue;
+        /* 1. Lindungi kedua roda: velg+kaliper (rRimSq) mutlak asli, sedangkan ban luar (rTireSq) hanya lindungi karet gelap/netral (tidak bikin halo di spakbor cat!) */
+        var dbx = x - wbX, dfx = x - wfX, dyw = y - wyY;
+        var d2b = dbx * dbx + dyw * dyw, d2f = dfx * dfx + dyw * dyw;
+        var d2w = d2b < d2f ? d2b : d2f;
+        if (d2w < rRimSq) continue;
+        var r = d[idx], gr = d[idx + 1], b = d[idx + 2];
+        var mx = Math.max(r, gr, b), mn = Math.min(r, gr, b);
+        var sat = mx - mn;
+        var lum = 0.299 * r + 0.587 * gr + 0.114 * b;
+        if (d2w < rTireSq && sat < 26 && lum < 128) continue;
+        var xRel = x / sw;
+        /* 2. Lindungi trim hitam pekat, kolong & cladding plastik gelap */
+        if (lum < 38 && sat < 24) continue;
+        if (yRel > 0.76 && lum < 64 && sat < 22) continue;
+        /* 3. Lindungi kaca jendela & pilar kabin secara adaptif sesuai warna cat asli */
+        if (yRel > 0.08 && yRel < 0.49 && xRel > 0.11 && xRel < 0.80) {
+          if (isOrigColored) {
+            /* Pada mobil berwarna (biru/merah/kuning), piksel kaca/refleksi langit selalu netral/tak jenuh atau beda rona! */
+            var dHue = Math.abs(r - domR) + Math.abs(gr - domG) + Math.abs(b - domB);
+            if (sat < 34 || (lum < domLum * 1.15 && dHue > 110 && sat < domSat * 0.78)) continue;
+          } else {
+            /* Pada mobil putih/silver/abu, kaca gelap jelas lebih redup daripada cat bodi */
+            if (lum < Math.min(168, domLum * 0.82) && sat < 32) continue;
+          }
+        }
+        /* 4. Lindungi grille depan gelap & lensa lampu depan putih murni di ujung moncong */
+        if (xRel > 0.88 && yRel > 0.40 && yRel < 0.68 && lum > 228 && sat < 20) continue;
+        if (xRel > 0.86 && yRel > 0.50 && lum < 62 && sat < 22) continue;
+        /* 5. Lindungi lampu belakang merah (hanya jika mobil aslinya bukan merah, atau sangat di pojok lensa) */
+        if (!isOrigRed && xRel < 0.11 && yRel > 0.30 && yRel < 0.60 && r > gr + 38 && r > b + 38) continue;
+
+        /* 6. Recoloring berbasis luminansi 3D adaptif terhadap domLum asli agar warna tetap cerah & berdimensi */
+        var relLum = lum / refLum;
+        var shade;
+        if (isTargetDark) shade = Math.max(0.28, Math.min(1.65, relLum * 1.05));
+        else if (isTargetLight) shade = Math.max(0.54, Math.min(1.08, 0.42 + Math.min(1.25, relLum) * 0.56));
+        else shade = Math.max(0.24, Math.min(1.32, relLum * 0.96));
+        var spec = relLum > 1.16 ? Math.min(0.45, (relLum - 1.16) * (isTargetDark ? 0.55 : 0.75)) : (lum > 218 ? ((lum - 218) / 37) * 0.38 : 0);
+        var nr = tr * shade * (1 - spec) + 255 * spec;
+        var ng = tg * shade * (1 - spec) + 255 * spec;
+        var nb = tb * shade * (1 - spec) + 255 * spec;
+        /* Blend lembut di tepi transisi trim (lum 38..54) agar tepi mulus tanpa bergerigi */
+        var blend = (lum < 54 && sat < 24) ? Math.max(0, (lum - 38) / 16) : 1;
+        d[idx]     = Math.max(0, Math.min(255, Math.round(r * (1 - blend) + nr * blend)));
+        d[idx + 1] = Math.max(0, Math.min(255, Math.round(gr * (1 - blend) + ng * blend)));
+        d[idx + 2] = Math.max(0, Math.min(255, Math.round(b * (1 - blend) + nb * blend)));
+      }
+    }
+    gT.putImageData(imData, 0, 0);
+  }
   function ambilSpriteMobilTinted(id, imSpr, mode, warnaKustom, kotorLv, jenisKotor) {
     if (!imSpr || !imSpr.complete || imSpr.naturalWidth <= 0) return imSpr;
     if (typeof document === 'undefined' || !document.createElement) return imSpr;
@@ -1827,12 +1923,12 @@
     var kJn = kLv > 0 ? (jenisKotor || (kLv >= 8 ? 'lumpur' : 'debu')) : '';
     var key = id + '|' + mode + '|' + wk + '|' + kLv + '|' + kJn;
     if (_sprTintedCache[key]) return _sprTintedCache[key];
-    /* P674: Resolusi tajam seimbang (~320px) + integrasi cahaya lingkungan, AO kolong bawah & kotoran asli agar 100% menyatu (bukan tempelan) */
+    /* P674 + P675: Resolusi tajam (~320px) + ganti warna bodi pintar + kotoran + integrasi cahaya lingkungan */
     var sw = Math.max(140, Math.min(320, Math.round(imSpr.naturalWidth * 0.68)));
     var sh = Math.max(52, Math.round(sw * (imSpr.naturalHeight / Math.max(1, imSpr.naturalWidth))));
     var cvT = document.createElement('canvas');
     cvT.width = sw; cvT.height = sh;
-    var gT = cvT.getContext('2d');
+    var gT = cvT.getContext('2d', { willReadFrequently: true });
     if (!gT) return imSpr;
     gT.imageSmoothingEnabled = true;
     try { gT.imageSmoothingQuality = 'high'; } catch (e) {}
@@ -1844,16 +1940,8 @@
     } catch (e) {}
     gT.drawImage(imSpr, 0, 0, sw, sh);
     try { gT.filter = 'none'; } catch (e) {}
-    if (wk && wk !== '#f5f5f4' && wk !== '#ffffff' && wk !== '#f3f1ea') {
-      gT.save();
-      gT.globalCompositeOperation = 'multiply';
-      gT.globalAlpha = 0.80;
-      gT.fillStyle = wk;
-      gT.fillRect(0, 0, sw, sh);
-      gT.globalCompositeOperation = 'destination-in';
-      gT.globalAlpha = 1;
-      gT.drawImage(imSpr, 0, 0, sw, sh);
-      gT.restore();
+    if (wk) {
+      warnaiBodiSprite(gT, sw, sh, SPRITE_MOBIL[id], wk);
     }
     /* Lukis debu / cipratan hujan / lumpur langsung di atas siluet nyata mobil sebelum pencahayaan akhir */
     if (kLv > 0) {
@@ -1931,12 +2019,36 @@
     cx.restore();
   }
 
+  function terapkanPreviewCat(imgEl) {
+    if (!imgEl || !imgEl.getAttribute || imgEl.getAttribute('data-spr-done')) return;
+    var sid = imgEl.getAttribute('data-spr-id');
+    var swk = imgEl.getAttribute('data-spr-warna');
+    if (!sid || !swk || !imgEl.complete || imgEl.naturalWidth <= 0) return;
+    imgEl.setAttribute('data-spr-done', '1');
+    try {
+      var cvP = ambilSpriteMobilTinted(sid, imgEl, 'siang', swk, 0, '');
+      if (cvP && cvP.toDataURL) imgEl.src = cvP.toDataURL('image/png');
+    } catch (e) {}
+  }
+
   function htmlPreview(id, bentuk, warnaKustom) {
     var sp = ambilSpek(id, bentuk);
     var sprM = SPRITE_MOBIL[sp.bid];
     if (sprM) {
+      var imgSrc = sprM.src, sudahCat = false;
+      if (warnaKustom) {
+        var imP = ambilSpriteMobilImg(sp.bid);
+        if (imP && imP.complete && imP.naturalWidth > 0) {
+          try {
+            var cvP = ambilSpriteMobilTinted(sp.bid, imP, 'siang', warnaKustom, 0, '');
+            if (cvP && cvP.toDataURL) { imgSrc = cvP.toDataURL('image/png'); sudahCat = true; }
+          } catch (e) {}
+        }
+      }
+      var safeW = warnaKustom ? String(warnaKustom).replace(/[^#a-zA-Z0-9]/g, '') : '';
+      var onld = (safeW && !sudahCat) ? ' onload="if(window.KK_MOBIL_DESAIN&&KK_MOBIL_DESAIN.terapkanPreviewCat)KK_MOBIL_DESAIN.terapkanPreviewCat(this)"' : '';
       return '<div style="height:68px;display:flex;align-items:center;justify-content:center;margin:2px auto 4px;padding:0 4px">' +
-        '<img src="' + sprM.src + '" alt="' + sp.bid + '" style="max-height:64px;max-width:100%;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,0.62))"/>' +
+        '<img src="' + imgSrc + '" alt="' + sp.bid + '" data-spr-id="' + sp.bid + '"' + (safeW ? (' data-spr-warna="' + safeW + '"') : '') + (sudahCat ? ' data-spr-done="1"' : '') + onld + ' style="max-height:64px;max-width:100%;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,0.62))"/>' +
         '</div>';
     }
     var w = warnaKustom || sp.w || '#cbd5e1';
@@ -2575,6 +2687,7 @@
   g.KK_MOBIL_DESAIN = {
     SPEK: SPEK,
     titikLampu: titikLampu,
+    terapkanPreviewCat: terapkanPreviewCat,
     htmlPreview: htmlPreview,
     gambarCanvas: gambarCanvas
   };

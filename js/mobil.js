@@ -46,7 +46,8 @@
     c.baseKml = baseKml;
     c.baseTangki = baseTangki;
     var bbmF = (g.KK_TANKI && g.KK_TANKI.faktorKonsumsi && c.bbmJenisAktif) ? g.KK_TANKI.faktorKonsumsi(c.bbm || 'pertalite', c.bbmJenisAktif) : 1;
-    c.kml = Math.round(baseKml * (1 + (c.upg.efisiensi || 0) * 0.12) * bbmF * 100) / 100;
+    var modEff = 1 + ((c.modif && c.modif.velg_forged) ? 0.03 : 0) + ((c.modif && c.modif.filter_kn) ? 0.04 : 0);
+    c.kml = Math.round(baseKml * (1 + (c.upg.efisiensi || 0) * 0.12) * modEff * bbmF * 100) / 100;
     c.tangki = Math.round(baseTangki * (1 + (c.upg.tangki || 0) * 0.15) * 10) / 10;
     if (ref && ref.kursi) c.kursi = ref.kursi;
     if (typeof c.isi !== 'number' || isNaN(c.isi)) c.isi = 0.5;
@@ -480,7 +481,8 @@
   var KEN_LITER = 20, KEN_MAKS = 12;
   function kenMaksMobil(m) {
     var lvBg = (m && m.upg && m.upg.bagasi) || 0;
-    return KEN_MAKS + lvBg * 2;
+    var bonusRoof = (m && m.modif && m.modif.roof_rack_box) ? 3 : 0;
+    return KEN_MAKS + lvBg * 2 + bonusRoof;
   }
   function siapkanKen(m) {
     if (!m) return null;

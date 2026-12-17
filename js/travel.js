@@ -796,7 +796,8 @@
     var cBbm = cuacaLuarKabin(S);
     var suhuLuar = (cBbm && typeof cBbm.suhuLuar === 'number') ? cBbm.suhuLuar : 28;
     var lvAcU = (S && S.mobil && S.mobil.upg && S.mobil.upg.ac) || 0;
-    var fHematAc = Math.max(0.35, 1 - lvAcU * 0.12);
+    var modAcVk = !!(S && S.mobil && S.mobil.modif && S.mobil.modif.kaca_film_vkool);
+    var fHematAc = Math.max(0.28, (1 - lvAcU * 0.12) * (modAcVk ? 0.82 : 1));
     if (k.modeAc === 'heater') {
       /* P627 + P674: Heater 22-33°C — upgrade AC & Insulasi meringankan beban kompresor/heater */
       var bebanHeat = (Math.max(0, k.targetHeater - 22) * 0.011 + Math.max(0, k.targetHeater - suhuLuar) * 0.002) * fHematAc;
@@ -2246,7 +2247,8 @@
     var isTolRuas = !!(r && (r.kondisi === 'tol' || (r.tol || 0) > 0));
     var ngebutBatas = isTolRuas ? (v.gigi === 5 && v.kmh > Math.max(155, Math.round((v.vmax || 170) * 0.81))) : (v.gigi === 5 && v.kmh > 135);
     var lvRemIns = (m && m.upg && m.upg.rem) || 0;
-    var fRisikoIns = Math.max(0.3, 1 - lvRemIns * 0.14);
+    var modIns = (m && m.modif) || {};
+    var fRisikoIns = Math.max(0.18, (1 - lvRemIns * 0.14) * (modIns.bbk_brembo ? 0.75 : 1) * (modIns.dashcam_adas ? 0.65 : 1));
     if (ngebutBatas && r2 < 0.008 * jamFrac * fRisikoIns) {
       var denda = bayar(S, 500000, 'Tilang kecepatan'); tambahKejadian(T, 'Kena tilang karena ngebut. Denda ' + rp(denda) + '.', denda, 15, 0.4);
       kabar.push('Kena tilang ngebut, denda ' + rp(denda) + '.');
@@ -2454,10 +2456,11 @@
     var bonusBersih = kotorMbl <= 2.5 ? 0.1 : (kotorMbl >= 6.5 ? -0.35 : 0);
     var infBanS = (g.KK_MOBIL && g.KK_MOBIL.infoBan) ? g.KK_MOBIL.infoBan(S) : null;
     var upgTrip = (S.mobil && S.mobil.upg) || {};
-    var bonusUpgNyaman = (upgTrip.interior || 0) * 0.07 + (upgTrip.ac || 0) * 0.05;
-    var bonusEv = Math.min(0.75, (tr.ratingBonusEvent || 0) + (infBanS ? infBanS.nyaman : 0) + bonusUpgNyaman);
+    var modTrip = (S.mobil && S.mobil.modif) || {};
+    var bonusUpgNyaman = (upgTrip.interior || 0) * 0.07 + (upgTrip.ac || 0) * 0.05 + (modTrip.peredam_kabin ? 0.10 : 0) + (modTrip.jok_kulit_vip ? 0.12 : 0);
+    var bonusEv = Math.min(0.95, (tr.ratingBonusEvent || 0) + (infBanS ? infBanS.nyaman : 0) + bonusUpgNyaman);
     tip += Math.round(tr.tipBonusEvent || 0);
-    var tipMultInt = 1 + (upgTrip.interior || 0) * 0.04;
+    var tipMultInt = 1 + (upgTrip.interior || 0) * 0.04 + (modTrip.audio_hifi ? 0.05 : 0) + (modTrip.jok_kulit_vip ? 0.08 : 0);
     var ratingAwal = T.rating || 4.5;
     T.antri.forEach(function (p) {
       var n = 5 - tr.penalti - (tr.penaltiTipe[p.tipe] || 0) + bonusKabin + bonusBersih + bonusEv, bayarKursi = tr.tarifKursi, ket = '';

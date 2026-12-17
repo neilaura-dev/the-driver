@@ -227,10 +227,9 @@
     /* detail kondisi kendaraan (suspensi, aki, kampas rem, lampu) */
     [S.motor, S.mobil].forEach(function (k) {
       if (!k) return;
-      if (typeof k.suspensi !== 'number') k.suspensi = 100;
-      if (typeof k.aki !== 'number') k.aki = 100;
-      if (typeof k.rem !== 'number') k.rem = 100;
-      if (typeof k.lampu !== 'number') k.lampu = 100;
+      KOMPONEN_DETAIL.forEach(function (c) {
+        if (typeof k[c.id] !== 'number' || isNaN(k[c.id])) k[c.id] = 100;
+      });
     });
     return R;
   }
@@ -663,27 +662,93 @@
   var LABEL_KOTOR = ['Bersih', 'Debu tipis', 'Berdebu', 'Kotor ringan', 'Kotor', 'Kotor sedang', 'Kotor berat', 'Berlumpur tipis', 'Berlumpur', 'Lumpur tebal', 'Full lumpur'];
   function levelKotor(v) { return v == null || v <= 0 ? 0 : Math.min(10, Math.ceil(v)); }
   function labelKotor(v) { return LABEL_KOTOR[levelKotor(v)] + ' (' + levelKotor(v) + '/10)'; }
+  /* ---------- P675: 12 Komponen Kondisi Detail Kendaraan + Keausan Realistis (Jarak km & Usia Kalender!) ---------- */
+  var KOMPONEN_DETAIL = [
+    { id: 'suspensi',    ikon: '🛞', nama: 'Shock & Kaki-kaki',        aksi: 'Servis', hargaMobil: 950000,  hargaMotor: 240000, ket: 'Aus dari lubang & jalan rusak (~55rb km mulus / ~15rb km rusak)' },
+    { id: 'oli',         ikon: '🛢️', nama: 'Oli Mesin',                aksi: 'Ganti',  hargaMobil: 450000,  hargaMotor: 85000,  nonEv: true, ket: 'Aus setiap ~8.000 km atau ~1 tahun pemakaian' },
+    { id: 'rem',         ikon: '🛑', nama: 'Kampas Rem',               aksi: 'Ganti',  hargaMobil: 620000,  hargaMotor: 115000, ket: 'Aus per ~35rb km; rem tipis berbahaya & turunkan rating' },
+    { id: 'aki',         ikon: '🔋', nama: 'Aki Kering',               aksi: 'Ganti',  hargaMobil: 850000,  hargaMotor: 225000, ket: 'Menua sesuai usia (~2–2,5 tahun) & aktivitas starter' },
+    { id: 'lampu',       ikon: '💡', nama: 'Lampu Utama',              aksi: 'Ganti',  hargaMobil: 380000,  hargaMotor: 95000,  ket: 'Awet 3–7 tahun (hanya aus saat jalan malam/hujan; BILED 2,5× awet)' },
+    { id: 'radiator',    ikon: '🌡️', nama: 'Air Radiator / Coolant',   aksi: 'Kuras',  hargaMobil: 320000,  hargaMotor: 75000,  nonEv: true, ket: 'Menyusut per ~35rb km / ~2,5 tahun; jaga mesin anti overheat' },
+    { id: 'freonAc',     ikon: '❄️', nama: 'Freon & Filter Kabin AC',  aksi: 'Isi',    hargaMobil: 480000,  hargaMotor: 0,      mobilSaja: true, ket: 'Menyusut ~2 tahun / pemakaian AC; <35% AC kurang dingin' },
+    { id: 'transmisi',   ikon: '⚙️', nama: 'Oli Transmisi / Kopling',  aksi: 'Ganti',  hargaMobil: 750000,  hargaMotor: 160000, ket: 'Aus per ~50rb km; jaga perpindahan gigi tetap halus' },
+    { id: 'filterUdara', ikon: '💨', nama: 'Filter Udara & Busi',      aksi: 'Ganti',  hargaMobil: 340000,  hargaMotor: 70000,  nonEv: true, ket: 'Aus ~22rb km (lebih cepat di jalan berdebu/lumpur)' },
+    { id: 'wiper',       ikon: '🌧️', nama: 'Karet Wiper & Washer',     aksi: 'Ganti',  hargaMobil: 210000,  hargaMotor: 0,      mobilSaja: true, ket: 'Aus saat dipakai hujan & panas matahari (~1,5–2 tahun)' },
+    { id: 'alternator',  ikon: '⚡', nama: 'Alternator & Kelistrikan', aksi: 'Servis', hargaMobil: 1250000, hargaMotor: 280000, ket: 'Sangat awet (~120rb km / 4–5 tahun); <30% bikin aki cepat tekor' },
+    { id: 'spooring',    ikon: '🧭', nama: 'Spooring & Balancing',     aksi: 'Setel',  hargaMobil: 350000,  hargaMotor: 0,      mobilSaja: true, ket: 'Geser setiap ~18rb km (2× lebih cepat di jalan berlubang)' }
+  ];
+  function daftarKomponenKendaraan(k, jenis) {
+    var isEv = !!(k && k.bbm === 'listrik');
+    return KOMPONEN_DETAIL.filter(function (c) {
+      if (jenis !== 'mobil' && c.mobilSaja) return false;
+      if (isEv && c.nonEv) return false;
+      return true;
+    }).map(function (c) {
+      var val = (k && typeof k[c.id] === 'number' && !isNaN(k[c.id])) ? Math.max(0, Math.min(100, Math.round(k[c.id] * 10) / 10)) : 100;
+      return { id: c.id, ikon: c.ikon, nama: c.nama, aksi: c.aksi, ket: c.ket, harga: jenis === 'mobil' ? c.hargaMobil : c.hargaMotor, nilai: val };
+    });
+  }
+  function _kurangiKomp(k, fld, delta) {
+    var cur = (typeof k[fld] === 'number' && !isNaN(k[fld])) ? k[fld] : 100;
+    k[fld] = Math.max(0, Math.round((cur - Math.max(0, delta)) * 100) / 100);
+  }
+  function penuaanKomponenHarian(S, hariLewat) {
+    /* P675: Penuaan kalender realistis (aki ~2,2 thn, oli ~1,5 thn, wiper ~1,7 thn, freon AC ~2,5 thn, lampu 3–7 thn!) */
+    var dH = Math.max(1, Math.min(365, Math.round(hariLewat || 1)));
+    function tuaSatu(k, isMobil) {
+      if (!k) return;
+      var mod = k.modif || {}, upg = k.upg || {}, isEv = k.bbm === 'listrik';
+      var fAwet = Math.max(0.35, 1 - (upg.mesin_awet || 0) * 0.12);
+      var fAltBuruk = ((k.alternator == null ? 100 : k.alternator) < 30) ? 1.8 : 1;
+      _kurangiKomp(k, 'aki', dH * 0.125 * fAwet * fAltBuruk); /* ~800 hari = 2,2 tahun */
+      _kurangiKomp(k, 'lampu', dH * (mod.lampu_biled ? 0.012 : 0.028) * fAwet); /* ~3-7 tahun! */
+      _kurangiKomp(k, 'transmisi', dH * 0.045 * (mod.radiator_alu ? 0.55 : 1));
+      _kurangiKomp(k, 'alternator', dH * 0.035 * fAwet);
+      _kurangiKomp(k, 'suspensi', dH * 0.012);
+      _kurangiKomp(k, 'rem', dH * 0.012);
+      if (!isEv) {
+        _kurangiKomp(k, 'oli', dH * 0.18 * (mod.radiator_alu ? 0.72 : 1)); /* ~1,5 tahun shelf-life */
+        _kurangiKomp(k, 'radiator', dH * 0.07 * (mod.radiator_alu ? 0.55 : 1));
+        _kurangiKomp(k, 'filterUdara', dH * 0.035 * (mod.filter_kn ? 0.55 : 1));
+      }
+      if (isMobil) {
+        _kurangiKomp(k, 'freonAc', dH * 0.11 * (mod.kaca_film_vkool ? 0.80 : 1)); /* ~2,5 tahun */
+        _kurangiKomp(k, 'wiper', dH * 0.16 * (mod.wiper_bosch ? 0.50 : 1)); /* karet getas kena matahari ~1,7 tahun */
+        _kurangiKomp(k, 'spooring', dH * 0.01);
+      }
+    }
+    var mList = [];
+    if (S.mobil) mList.push(S.mobil);
+    if (S.armadaMobil && S.armadaMobil.length) S.armadaMobil.forEach(function (c) { if (c && mList.indexOf(c) < 0) mList.push(c); });
+    mList.forEach(function (c) { tuaSatu(c, true); });
+    var mtList = [];
+    if (S.motor) mtList.push(S.motor);
+    if (S.armadaMotor && S.armadaMotor.length) S.armadaMotor.forEach(function (mt) { if (mt && mtList.indexOf(mt) < 0) mtList.push(mt); });
+    mtList.forEach(function (mt) { tuaSatu(mt, false); });
+  }
   function catatAusPerjalanan(S, mode, km, medan) {
     siapkan(S);
     var k = mode === 'truk' ? (S.distrib && S.distrib.truk) : (mode === 'mobil' ? S.mobil : S.motor);
     if (!k || !km) return null;
-    var mdObj = medan;
-    if (!mdObj && g.KK_WILAYAH && g.KK_WILAYAH.medanJalan && S.ojek && S.ojek.lokasi) {
+    var mdObj = (medan && typeof medan === 'object') ? medan : null;
+    if (!mdObj && !medan && g.KK_WILAYAH && g.KK_WILAYAH.medanJalan && S.ojek && S.ojek.lokasi) {
       mdObj = g.KK_WILAYAH.medanJalan(S.ojek.lokasi, S.ojek.lokasi);
     }
-    var faktorLubang = (mdObj && mdObj.aus) ? mdObj.aus : 1.0;
-    var adaShockModif = !!(k.modif && k.modif.shock);
+    var kodeMd = (mdObj && mdObj.kode) || (typeof medan === 'string' ? medan : 'kota');
+    if (kodeMd === 'lumpur') kodeMd = 'tanah';
+    var faktorLubang = (mdObj && mdObj.aus) ? mdObj.aus : ({ tanah: 2.3, rusak: 1.8, bergelombang: 1.35 }[kodeMd] || 1.0);
+    var modK = k.modif || {};
+    var adaShockModif = !!(modK.shock || modK.shock_ohlins);
     var upgK = (k && k.upg) || {};
-    var fPelindung = Math.max(0.25, 1 - (upgK.pelindung || 0) * 0.14); /* Nano Ceramic Coating tahan kotor */
-    var fSuspUpg = Math.max(0.25, 1 - (upgK.suspensi || 0) * 0.14);
-    var fRemUpg = Math.max(0.25, 1 - (upgK.rem || 0) * 0.14);
-    var fAwetUpg = Math.max(0.35, 1 - (upgK.mesin_awet || 0) * 0.12);
+    var fPelindung = Math.max(0.20, (1 - (upgK.pelindung || 0) * 0.14) * (modK.ppf_body ? 0.65 : 1)); /* Nano Ceramic + PPF anti kotor */
+    var fSuspUpg = Math.max(0.22, (1 - (upgK.suspensi || 0) * 0.14) * (modK.velg_forged ? 0.82 : 1));
+    var fRemUpg = Math.max(0.22, (1 - (upgK.rem || 0) * 0.14) * (modK.bbk_brembo ? 0.55 : 1));
+    var fAwetUpg = Math.max(0.32, 1 - (upgK.mesin_awet || 0) * 0.12);
     /* P674: Logika kotor realistis sesuai medan & jarak perjalanan panjang:
        - Aspal kering / tol / kota: menumpuk debu jalanan wajar di trip panjang, MENTOK di maks 4.8/10 (tidak pernah jadi lumpur pekat!)
        - Aspal hujan: cipratan air & noda jalanan lebih cepat kotor, mentok di 7.2/10 (hujan/basah, bukan lumpur tanah)
        - Jalan rusak / bergelombang: kerikil & cipratan sedang-tinggi, mentok 8.5/10
        - Jalan tanah / lumpur: cepat kotor berat hingga 10/10 Full Lumpur! */
-    var kodeMd = (mdObj && mdObj.kode) || (typeof medan === 'string' ? medan : 'kota');
     var hujanSkrg = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S)) || S.cuaca === 'hujan';
     var kotorPerKm = { tanah: 0.085, rusak: 0.036, bergelombang: 0.018, perbukitan: 0.0085, pesisir: 0.0085, mulus: 0.0065, kota: 0.0065, tol: 0.0045 }[kodeMd] || 0.0065;
     var batasMedan = 4.8; /* aspal kering mentok berdebu 4.8/10 */
@@ -721,16 +786,44 @@
         }
       }
     }
-    k.suspensi = Math.max(0, Math.round(((k.suspensi == null ? 100 : k.suspensi) - km * 0.0045 * faktorLubang * (adaShockModif ? 0.45 : 1) * fSuspUpg) * 10) / 10);
-    k.aki = Math.max(0, Math.round(((k.aki == null ? 100 : k.aki) - km * 0.002 * fAwetUpg) * 10) / 10);
-    k.rem = Math.max(0, Math.round(((k.rem == null ? 100 : k.rem) - km * 0.004 * Math.min(1.5, faktorLubang) * fRemUpg) * 10) / 10);
-    k.lampu = Math.max(0, Math.round(((k.lampu == null ? 100 : k.lampu) - km * 0.0015 * fAwetUpg) * 10) / 10);
-    /* P152: suspensi di bawah 40% menguras stamina tiap perjalanan; rem & lampu lemah menurunkan rating ojol */
+    /* P675: Keausan realistis seluruh 12 komponen (hanya lampu aus di malam/hujan, wiper saat hujan, oli ~8.5rb km, kampas rem ~35rb km, shock sesuai medan!) */
+    var jamK = ((S.menit || 600) % 1440) / 60;
+    var malamK = jamK >= 18 || jamK < 6;
+    var isEvK = k.bbm === 'listrik';
+    var fDebuMd = (kodeMd === 'tanah' || kodeMd === 'rusak') ? 1.85 : kodeMd === 'bergelombang' ? 1.3 : 1.0;
+    var fAltAki = ((k.alternator == null ? 100 : k.alternator) < 30) ? 2.2 : 1.0;
+    _kurangiKomp(k, 'suspensi', km * 0.0022 * faktorLubang * (adaShockModif ? 0.45 : 1) * fSuspUpg);
+    _kurangiKomp(k, 'aki', km * 0.00055 * fAwetUpg * fAltAki);
+    _kurangiKomp(k, 'rem', km * 0.0032 * Math.min(1.6, faktorLubang) * fRemUpg);
+    if (malamK || hujanSkrg) {
+      /* Lampu hanya aus jika benar-benar dinyalakan saat malam/hujan — sangat awet (berbulan-bulan hingga bertahun-tahun!) */
+      _kurangiKomp(k, 'lampu', km * 0.00065 * (modK.lampu_biled ? 0.40 : 1) * fAwetUpg);
+    }
+    if (!isEvK) {
+      _kurangiKomp(k, 'oli', km * 0.0115 * (modK.radiator_alu ? 0.72 : 1));
+      _kurangiKomp(k, 'radiator', km * 0.0026 * (modK.radiator_alu ? 0.55 : 1));
+      _kurangiKomp(k, 'filterUdara', km * 0.0044 * fDebuMd * (modK.filter_kn ? 0.50 : 1));
+    }
+    _kurangiKomp(k, 'transmisi', km * 0.0020 * (modK.radiator_alu ? 0.55 : 1));
+    _kurangiKomp(k, 'alternator', km * 0.0008 * fAwetUpg);
+    if (mode === 'mobil' || mode === 'truk') {
+      var acNyalaK = !(k.setelanKabin && k.setelanKabin.modeAc === 'off');
+      if (acNyalaK) _kurangiKomp(k, 'freonAc', km * 0.0016 * (modK.kaca_film_vkool ? 0.75 : 1));
+      if (hujanSkrg) _kurangiKomp(k, 'wiper', km * 0.0068 * (modK.wiper_bosch ? 0.50 : 1));
+      _kurangiKomp(k, 'spooring', km * 0.0052 * faktorLubang * (modK.velg_forged ? 0.80 : 1));
+    }
+    /* P152 + P675: Dampak nyata komponen rendah terhadap stamina, rating & peringatan bengkel */
     if (k.suspensi < 40) S.diri.stamina = batasS(S, S.diri.stamina - Math.round((40 - k.suspensi) * 0.1 * 10) / 10);
-    if (S.ojek && k.lampu < 30 && ((S.menit % 1440) >= 1140 || (S.menit % 1440) < 360)) S.ojek.rating = Math.max(1, Math.round(((S.ojek.rating || 4.85) - 0.02) * 100) / 100);
+    if (S.ojek && k.lampu < 30 && malamK) S.ojek.rating = Math.max(1, Math.round(((S.ojek.rating || 4.85) - 0.02) * 100) / 100);
     if (S.ojek && k.rem < 30 && Math.random() < 0.12) {
       S.ojek.rating = Math.max(1, Math.round(((S.ojek.rating || 4.85) - 0.05) * 100) / 100);
       return '🛑 Rem kurang pakem (' + Math.round(k.rem) + '%)! Hampir celaka di jalan, rating turun. Ganti kampas rem di Garasi.';
+    }
+    if (!isEvK && (k.radiator != null && k.radiator < 20) && Math.random() < 0.28) {
+      return '🌡️ Suhu mesin naik — Air Radiator menipis (' + Math.round(k.radiator) + '%)! Kuras & isi coolant di Garasi.';
+    }
+    if (!isEvK && (k.oli != null && k.oli < 18) && Math.random() < 0.25) {
+      return '🛢️ Oli mesin mulai hitam & encer (' + Math.round(k.oli) + '%)! Segera ganti oli di Garasi agar mesin awet.';
     }
     if (k.suspensi < 25 && Math.random() < 0.35) {
       S.diri.stamina = batasS(S, S.diri.stamina - 4);
@@ -744,19 +837,16 @@
     siapkan(S);
     var k = jenis === 'mobil' ? S.mobil : S.motor;
     if (!k) return 'Kendaraan tidak ditemukan.';
-    var daftar = {
-      suspensi: { nama: 'Servis Shockbreaker & Kaki-kaki', harga: jenis === 'mobil' ? 950000 : 240000, field: 'suspensi' },
-      aki: { nama: 'Ganti Aki Kering GS Astra', harga: jenis === 'mobil' ? 850000 : 225000, field: 'aki' },
-      rem: { nama: 'Ganti Kampas Rem Depan-Belakang', harga: jenis === 'mobil' ? 620000 : 115000, field: 'rem' },
-      lampu: { nama: 'Ganti Bohlam / LED Lampu Utama', harga: jenis === 'mobil' ? 380000 : 95000, field: 'lampu' }
-    };
-    var p = daftar[part];
+    var p = KOMPONEN_DETAIL.filter(function (x) { return x.id === part; })[0];
     if (!p) return 'Komponen tidak dikenal.';
-    var by = g.KK_UANG.bayarPilihan(S, p.harga, p.nama + ' (' + k.nama + ')', S._metodeBayar || 'dompet');
+    var harga = jenis === 'mobil' ? p.hargaMobil : p.hargaMotor;
+    if (!harga) return 'Komponen ini khusus untuk mobil.';
+    var by = g.KK_UANG.bayarPilihan(S, harga, p.aksi + ' ' + p.nama + ' (' + k.nama + ')', S._metodeBayar || 'dompet');
     if (by !== true) return by;
-    k[p.field] = 100;
-    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + p.harga;
-    return { ok: true, menit: 30, teks: '🔧 ' + p.nama + ' selesai (' + rp(p.harga) + ')! Kondisi kembali 100%.' };
+    k[p.id] = 100;
+    if (p.id === 'oli') { k.kmOli = k.km || 0; k.oliPalsu = false; }
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + harga;
+    return { ok: true, menit: 30, teks: '🔧 ' + p.aksi + ' ' + p.nama + ' selesai (' + rp(harga) + ')! Kondisi kembali 100%.' };
   }
 
   /* ---------- 20. Bengkel Resmi (100% Asli) vs Bengkel Pinggir Jalan (22% Oli Palsu) ---------- */
@@ -770,12 +860,16 @@
     if (by !== true) return by;
     k.kmOli = k.km || 0;
     k.oliKm = 0;
+    k.oli = 100;
+    k.oliPalsu = false;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + harga;
     if (!resmi && Math.random() < 0.22) {
       k.kmServis = Math.max(0, (k.kmServis || 0) - (jenis === 'mobil' ? 4500 : 1800));
       k.kmOli = Math.max(0, (k.km || 0) - (jenis === 'mobil' ? 2500 : 900));
       k.servisKm = (k.servisKm || 0) + (jenis === 'mobil' ? 4500 : 1800);
       k.oliKm = jenis === 'mobil' ? 2500 : 900;
+      k.oli = 55;
+      k.oliPalsu = true;
       return { ok: true, menit: 25, palsu: true, teks: '⚠️ APES! Ganti oli di bengkel pinggir jalan (' + rp(harga) + ') ternyata dapat OLI PALSU! Mesin agak kasar & cepat panas.' };
     }
     return { ok: true, menit: 25, palsu: false, teks: (resmi ? '✅ Ganti oli 100% ASLI di Bengkel Resmi (' : '🔧 Ganti oli di Bengkel Pinggir Jalan (') + rp(harga) + ')! Tarikan mesin kembali halus.' };
@@ -2432,6 +2526,9 @@
       });
     }
 
+    /* P675: Penuaan kalender harian komponen kendaraan (aki ~2,2 thn, oli ~1,5 thn, wiper ~1,7 thn, lampu 3-7 thn!) */
+    penuaanKomponenHarian(S, Math.max(1, (nBaru || 0) - (nLama || 0)));
+
     /* Event Budaya hari ini */
     var ev = infoEventBudaya(S);
     if (ev) kabar.push('🎉 HARI INI: ' + ev.nama + '!');
@@ -2444,6 +2541,7 @@
     siapkan: siapkan, catatSejarah: catatSejarah, gantiHari: gantiHari,
     POI_LOKAL: POI_LOKAL, daftarTujuanPeta: daftarTujuanPeta, pergiBebas: pergiBebas, gambarPetaMini: gambarPetaMini, gambarPetaRute: gambarPetaRute,
     daftarBarcodeMyPertamina: daftarBarcodeMyPertamina, beliBbmEceran: beliBbmEceran, jualBbmEceran: jualBbmEceran,
+    KOMPONEN_DETAIL: KOMPONEN_DETAIL, daftarKomponenKendaraan: daftarKomponenKendaraan, penuaanKomponenHarian: penuaanKomponenHarian,
     catatAusPerjalanan: catatAusPerjalanan, levelKotor: levelKotor, labelKotor: labelKotor, rawatDetailKnd: rawatDetailKnd, gantiOliPilihan: gantiOliPilihan,
     kulinerDaerah: kulinerDaerah, beliKulinerDaerah: beliKulinerDaerah,
     beliMaskerN95: beliMaskerN95,

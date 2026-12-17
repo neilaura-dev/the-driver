@@ -3674,11 +3674,16 @@
         '<div class="kartu-item"><div><span class="ki-tag">Perawatan</span><b>🛢️ Ganti Oli</b><div class="ki-harga">' + rupiah(N.rawat.oli) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="oliPilihan:motor|1">Resmi 95rb</button><button type="button" class="chip-tombol" data-aksi="oliPilihan:motor|0">Jalan 52rb</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Bengkel</span><b>🔧 Servis Berkala</b><div class="ki-harga">' + rupiah(N.rawat.servis) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="servis:1">Servis</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Kebersihan</span><b>🚿 Cuci Steam</b><div class="ki-harga">Rp15.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="cuciSteam:motor">Cuci</button></div></div></div>' +
-        (REAL ? '<details class="kartu-lipat"><summary>🔩 Kondisi Detail Motor (Shock ' + Math.round(m.suspensi == null ? 100 : m.suspensi) + '% · Aki ' + Math.round(m.aki == null ? 100 : m.aki) + '% · Rem ' + Math.round(m.rem == null ? 100 : m.rem) + '% · Lampu ' + Math.round(m.lampu == null ? 100 : m.lampu) + '%)</summary><div class="grid-2">' +
-          '<div class="kartu-item"><div><b>🛞 Shock / Suspensi</b><small>Kondisi ' + Math.round(m.suspensi == null ? 100 : m.suspensi) + '% (aus di jalan berlubang)</small><div class="ki-harga">Rp240.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:motor|suspensi">Servis</button></div></div>' +
-          '<div class="kartu-item"><div><b>🔋 Aki Kering GS</b><small>Kondisi ' + Math.round(m.aki == null ? 100 : m.aki) + '%</small><div class="ki-harga">Rp225.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:motor|aki">Ganti</button></div></div>' +
-          '<div class="kartu-item"><div><b>🛑 Kampas Rem</b><small>Kondisi ' + Math.round(m.rem == null ? 100 : m.rem) + '%</small><div class="ki-harga">Rp115.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:motor|rem">Ganti</button></div></div>' +
-          '<div class="kartu-item"><div><b>💡 Lampu Utama</b><small>Kondisi ' + Math.round(m.lampu == null ? 100 : m.lampu) + '%</small><div class="ki-harga">Rp95.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:motor|lampu">Ganti</button></div></div></div></details>' : '') +
+        (REAL && REAL.daftarKomponenKendaraan ? (function () {
+          var listKmM = REAL.daftarKomponenKendaraan(m, 'motor');
+          var minKmM = listKmM.reduce(function (a, b) { return b.nilai < a.nilai ? b : a; }, listKmM[0] || { nama: 'OK', nilai: 100 });
+          var butuhM = listKmM.filter(function (x) { return x.nilai < 45; }).length;
+          return '<details class="kartu-lipat"><summary>🔩 Kondisi Detail Motor (' + listKmM.length + ' Komponen · ' + (butuhM ? ('⚠️ ' + butuhM + ' perlu rawat') : ('Terendah: ' + minKmM.nama + ' ' + Math.round(minKmM.nilai) + '%')) + ')</summary><div class="grid-2">' +
+            listKmM.map(function (kd) {
+              var colK = kd.nilai < 35 ? '#ef4444' : kd.nilai < 70 ? '#f59e0b' : '#10b981';
+              return '<div class="kartu-item"><div><b>' + kd.ikon + ' ' + esc(kd.nama) + '</b><small style="color:' + colK + ';font-weight:700">Kondisi ' + Math.round(kd.nilai) + '%</small><small>' + esc(kd.ket) + '</small><div class="ki-harga">' + rupiah(kd.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:motor|' + kd.id + '">' + esc(kd.aksi) + '</button></div></div>';
+            }).join('') + '</div></details>';
+        })() : '') +
         '<div class="chip-baris" style="margin-top:8px">' +
         (pjk ? '<button type="button" class="chip-tombol pilih" data-aksi="pajakMotor:1">🪪 Pajak ' + rupiahPendek(pjk) + '</button>' : '') +
         (m.kredit ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarCicilanMotor:1">💳 Cicilan</button><button type="button" class="chip-tombol" data-aksi="lunasMotor:1">Lunasi</button>' : '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualMotor:1">Jual Motor</button>') +
@@ -3693,10 +3698,10 @@
           return '<li><span><b>' + esc(uInfo.nama) + ' (Lv ' + uLvl + '/' + maksU + ')</b><small>' + statSkrg + ' · ' + esc(uInfo.ket) + '</small>' + (uLvl < maksU ? '<small class="harga">' + rupiah(biayaU) + '</small>' : '<small class="harga">MAX ✓</small>') + '</span>' +
             '<span>' + (uLvl < maksU ? '<button type="button" class="chip-tombol pilih" data-aksi="upgradeMotor:' + uj + '">Lv ' + (uLvl + 1) + '</button>' : '<small><b>MAX</b></small>') + '</span></li>';
         }).join('') + '</ul></details>' +
-        (EKO ? '<details class="kartu-lipat"><summary>🔧 Modifikasi Motor & Repaint Warna Bodi' + (m.warnaNama ? ' (' + esc(m.warnaNama) + ')' : '') + '</summary><div class="grid-2">' +
-          EKO.MODIF_PART.map(function (pt) {
+        (EKO ? '<details class="kartu-lipat"><summary>🔧 Modifikasi Motor (' + EKO.MODIF_PART.filter(function (pt) { return !pt.mobilSaja; }).length + ' Part) &amp; Repaint Warna' + (m.warnaNama ? ' (' + esc(m.warnaNama) + ')' : '') + '</summary><div class="grid-2">' +
+          EKO.MODIF_PART.filter(function (pt) { return !pt.mobilSaja; }).map(function (pt) {
             var sdhM = m.modif && m.modif[pt.id];
-            return '<div class="kartu-item"><div><span class="ki-tag' + (sdhM ? ' milik' : '') + '">' + (sdhM ? 'Terpasang ✓' : 'Upgrade') + '</span><b>' + esc(pt.nama) + '</b><small>' + esc(pt.ket) + '</small><div class="ki-harga">' + rupiahPendek(pt.hargaMotor) + '</div></div><div class="ki-aksi">' + (sdhM ? '<small>Aktif</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="modifKnd:motor|' + pt.id + '">Pasang</button>') + '</div></div>';
+            return '<div class="kartu-item"><div><span class="ki-tag' + (sdhM ? ' milik' : '') + '">' + (sdhM ? 'Terpasang ✓' : 'Modif') + '</span><b>' + esc(pt.nama) + '</b><small>' + esc(pt.ket) + '</small><div class="ki-harga">' + rupiahPendek(pt.hargaMotor) + '</div></div><div class="ki-aksi">' + (sdhM ? '<small>Aktif</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="modifKnd:motor|' + pt.id + '">Pasang</button>') + '</div></div>';
           }).join('') + '</div><div class="chip-baris" style="margin-top:6px">' + EKO.WARNA_CAT.map(function (w) {
             return '<button type="button" class="chip-tombol' + (m.warnaCat === w.hex ? ' pilih' : '') + '" data-aksi="catKnd:motor|' + w.id + '">🎨 ' + esc(w.nama) + (w.harga ? ' ' + rupiahPendek(w.harga) : '') + '</button>';
           }).join('') + '</div><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input id="in-cat-motor" type="color" value="' + esc(m.warnaCat || '#d32f2f') + '" style="width:38px;height:30px;border:0;border-radius:8px;padding:0;cursor:pointer"><button type="button" class="chip-tombol pilih" data-aksi="catKndCustom:motor">🎨 Cat Custom (Rp1,15jt)</button></div></details>' : '');
@@ -3730,11 +3735,16 @@
       (!cEv && REAL ? '<div class="kartu-item"><div><span class="ki-tag">Oli Mesin</span><b>🛢️ Ganti Oli Mobil</b><div class="ki-harga">Rp340–580rb</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="oliPilihan:mobil|1">Resmi 580rb</button><button type="button" class="chip-tombol" data-aksi="oliPilihan:mobil|0">Jalan 340rb</button></div></div>' : '') +
       '<div class="kartu-item"><div><span class="ki-tag">Kebersihan</span><b>🚿 Cuci Steam</b><small>Kotor: ' + esc(REAL && REAL.labelKotor ? REAL.labelKotor(c.kotor) : '-') + '</small><div class="ki-harga">Rp45.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="cuciSteam:mobil">Cuci</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Aset</span><b>' + (c.kredit ? '💳 Cicilan' : '💰 Jual Mobil') + '</b></div><div class="ki-aksi">' + (c.kredit ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarCicilanMobil:1">Bayar</button><button type="button" class="chip-tombol" data-aksi="lunasMobil:1">Lunas</button>' : '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualMobil:1">Jual</button>') + '</div></div></div>' +
-      (REAL ? '<details class="kartu-lipat"><summary>🔩 Kondisi Detail Mobil (Shock ' + Math.round(c.suspensi == null ? 100 : c.suspensi) + '% · Aki ' + Math.round(c.aki == null ? 100 : c.aki) + '% · Rem ' + Math.round(c.rem == null ? 100 : c.rem) + '% · Lampu ' + Math.round(c.lampu == null ? 100 : c.lampu) + '%)</summary><div class="grid-2">' +
-        '<div class="kartu-item"><div><b>🛞 Shock / Kaki-kaki</b><small>Kondisi ' + Math.round(c.suspensi == null ? 100 : c.suspensi) + '%</small><div class="ki-harga">Rp950.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:mobil|suspensi">Servis</button></div></div>' +
-        '<div class="kartu-item"><div><b>🔋 Aki Kering Mobil</b><small>Kondisi ' + Math.round(c.aki == null ? 100 : c.aki) + '%</small><div class="ki-harga">Rp850.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:mobil|aki">Ganti</button></div></div>' +
-        '<div class="kartu-item"><div><b>🛑 Kampas Rem</b><small>Kondisi ' + Math.round(c.rem == null ? 100 : c.rem) + '%</small><div class="ki-harga">Rp620.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:mobil|rem">Ganti</button></div></div>' +
-        '<div class="kartu-item"><div><b>💡 Lampu Utama</b><small>Kondisi ' + Math.round(c.lampu == null ? 100 : c.lampu) + '%</small><div class="ki-harga">Rp380.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:mobil|lampu">Ganti</button></div></div></div></details>' : '') +
+      (REAL && REAL.daftarKomponenKendaraan ? (function () {
+        var listKmC = REAL.daftarKomponenKendaraan(c, 'mobil');
+        var minKmC = listKmC.reduce(function (a, b) { return b.nilai < a.nilai ? b : a; }, listKmC[0] || { nama: 'OK', nilai: 100 });
+        var butuhC = listKmC.filter(function (x) { return x.nilai < 45; }).length;
+        return '<details class="kartu-lipat"><summary>🔩 Kondisi Detail Mobil (' + listKmC.length + ' Komponen · ' + (butuhC ? ('⚠️ ' + butuhC + ' perlu rawat') : ('Terendah: ' + minKmC.nama + ' ' + Math.round(minKmC.nilai) + '%')) + ')</summary><div class="grid-2">' +
+          listKmC.map(function (kd) {
+            var colK = kd.nilai < 35 ? '#ef4444' : kd.nilai < 70 ? '#f59e0b' : '#10b981';
+            return '<div class="kartu-item"><div><b>' + kd.ikon + ' ' + esc(kd.nama) + '</b><small style="color:' + colK + ';font-weight:700">Kondisi ' + Math.round(kd.nilai) + '%</small><small>' + esc(kd.ket) + '</small><div class="ki-harga">' + rupiah(kd.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:mobil|' + kd.id + '">' + esc(kd.aksi) + '</button></div></div>';
+          }).join('') + '</div></details>';
+      })() : '') +
       (pj ? '<div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="pajakMobil:1">🪪 Bayar Pajak Tahunan ' + rupiah(pj) + '</button></div>' : '') +
       (HIDUP ? '<details class="kartu-lipat"><summary>🛞 Ganti 4 Ban Brand Asli (GT Radial, Achilles, Dunlop, Bridgestone, Michelin)</summary><div class="grid-2">' + HIDUP.BAN_MOBIL.map(function (b) {
         return '<div class="kartu-item"><div><span class="ki-tag">' + esc(b.merek) + ' · ' + (b.awet / 1000) + 'rb km</span><b>' + esc(b.nama) + '</b><small>' + esc(b.ket) + '</small><div class="ki-harga">' + rupiah(b.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="gantiBanMerek:mobil|' + b.id + '">Pasang</button></div></div>';
@@ -3755,10 +3765,10 @@
         return '<li><span><b>' + (uInfo.ikon || '🔧') + ' ' + esc(uInfo.nama) + ' (Lv ' + uLvl + '/' + maksU + ')</b><small>' + esc(statSkrg) + ' · ' + esc(uInfo.ket) + '</small>' + (uLvl < maksU ? '<small class="harga">' + rupiah(biayaU) + '</small>' : '<small class="harga">MAX Lv ' + maksU + ' ✓</small>') + '</span>' +
           '<span>' + (uLvl < maksU ? '<button type="button" class="chip-tombol pilih" data-aksi="upgradeMobil:' + uj + '">Lv ' + (uLvl + 1) + '</button>' : '<small><b>MAX</b></small>') + '</span></li>';
       }).join('') + '</ul></details>' +
-      (EKO ? '<details class="kartu-lipat"><summary>🔩 Modifikasi Shockbreaker, BILED & Custom Warna' + (c.warnaNama ? ' (' + esc(c.warnaNama) + ')' : '') + '</summary><div class="grid-2">' +
+      (EKO ? '<details class="kartu-lipat"><summary>🔩 Modifikasi Mobil (' + EKO.MODIF_PART.length + ' Part) &amp; Ganti Warna Cat' + (c.warnaNama ? ' (' + esc(c.warnaNama) + ')' : '') + '</summary><div class="grid-2">' +
         EKO.MODIF_PART.map(function (pt) {
           var sdhC = c.modif && c.modif[pt.id];
-          return '<div class="kartu-item"><div><span class="ki-tag' + (sdhC ? ' milik' : '') + '">' + (sdhC ? 'Terpasang ✓' : 'Upgrade') + '</span><b>' + esc(pt.nama) + '</b><small>' + esc(pt.ket) + '</small><div class="ki-harga">' + rupiahPendek(pt.hargaMobil) + '</div></div><div class="ki-aksi">' + (sdhC ? '<small>Aktif</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="modifKnd:mobil|' + pt.id + '">Pasang</button>') + '</div></div>';
+          return '<div class="kartu-item"><div><span class="ki-tag' + (sdhC ? ' milik' : '') + '">' + (sdhC ? 'Terpasang ✓' : 'Modif') + '</span><b>' + esc(pt.nama) + '</b><small>' + esc(pt.ket) + '</small><div class="ki-harga">' + rupiahPendek(pt.hargaMobil) + '</div></div><div class="ki-aksi">' + (sdhC ? '<small>Aktif</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="modifKnd:mobil|' + pt.id + '">Pasang</button>') + '</div></div>';
         }).join('') + '</div><div class="chip-baris" style="margin-top:6px">' + EKO.WARNA_CAT.map(function (w) {
           return '<button type="button" class="chip-tombol' + (c.warnaCat === w.hex ? ' pilih' : '') + '" data-aksi="catKnd:mobil|' + w.id + '">🎨 ' + esc(w.nama) + (w.harga ? ' ' + rupiahPendek(w.harga * 3) : '') + '</button>';
         }).join('') + '</div><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input id="in-cat-mobil" type="color" value="' + esc(c.warnaCat || '#d32f2f') + '" style="width:38px;height:30px;border:0;border-radius:8px;padding:0;cursor:pointer"><button type="button" class="chip-tombol pilih" data-aksi="catKndCustom:mobil">🎨 Cat Custom Bebas (Rp3,45jt)</button></div></details>' : '') +
@@ -8538,8 +8548,10 @@
       return { ket: (isResO ? 'Bengkel Resmi: ' : 'Bengkel Pinggir Jalan: ') + 'Ganti Oli ' + (isMblO ? 'Mobil' : 'Motor'), nominal: isMblO ? (isResO ? 580000 : 340000) : (isResO ? 95000 : 52000) };
     } else if (nama === 'rawatDetail') {
       var prB = nilai.split('|'), isMblD = prB[0] === 'mobil';
-      var hD = { suspensi: isMblD ? 950000 : 240000, aki: isMblD ? 850000 : 225000, rem: isMblD ? 620000 : 115000, lampu: isMblD ? 380000 : 95000 }[prB[1]];
-      if (hD) return { ket: 'Bengkel: Perawatan ' + prB[1].toUpperCase() + ' ' + (isMblD ? 'Mobil' : 'Motor'), nominal: hD };
+      var kpList = (REAL && REAL.KOMPONEN_DETAIL) || [];
+      var kpObj = kpList.filter(function (x) { return x.id === prB[1]; })[0];
+      var hD = kpObj ? (isMblD ? kpObj.hargaMobil : kpObj.hargaMotor) : 0;
+      if (hD) return { ket: 'Bengkel: ' + kpObj.aksi + ' ' + kpObj.nama + ' (' + (isMblD ? 'Mobil' : 'Motor') + ')', nominal: hD };
     } else if (nama === 'modifKnd' && EKO) {
       var pmK = nilai.split('|'), ptK = EKO.MODIF_PART.filter(function (x) { return x.id === pmK[1]; })[0];
       if (ptK) return { ket: 'Modifikasi: ' + ptK.nama, nominal: pmK[0] === 'mobil' ? ptK.hargaMobil : ptK.hargaMotor };
@@ -19948,7 +19960,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=115').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=116').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }

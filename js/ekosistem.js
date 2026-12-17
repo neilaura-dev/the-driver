@@ -78,19 +78,37 @@
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(KOSAN_PAKET, ['modal', 'sewaPintu'], 'harga'); /* P196: harga ikut tahun game */
 
   var MODIF_PART = [
-    { id: 'shock_ohlins', nama: 'Shockbreaker RCB / Ohlins', hargaMotor: 2400000, hargaMobil: 6800000, ket: 'Bantingan empuk anti-lubang · +rating penumpang & kenyamanan!' },
-    { id: 'lampu_biled', nama: 'Lampu Utama BILED Proyektor', hargaMotor: 1450000, hargaMobil: 3800000, ket: 'Sorot lampu super terang menembus hujan deras & malam hari!' },
-    { id: 'cvt_boreup', nama: 'Upgrade CVT / Remap ECU Harian', hargaMotor: 1650000, hargaMobil: 4500000, ket: 'Akselerasi lebih enteng & waktu tempuh perjalanan lebih cepat 10%' }
+    { id: 'shock_ohlins',    nama: '🛞 Shockbreaker RCB / Öhlins',       hargaMotor: 2400000, hargaMobil: 6800000,  ket: 'Bantingan empuk anti-lubang · −55% aus suspensi & +rating penumpang!' },
+    { id: 'lampu_biled',     nama: '💡 Lampu Utama BILED Proyektor',     hargaMotor: 1450000, hargaMobil: 3800000,  ket: 'Sorot terang tembus hujan/malam · umur lampu 2,5× lebih awet!' },
+    { id: 'cvt_boreup',      nama: '⚡ Upgrade CVT / Remap ECU Harian',  hargaMotor: 1650000, hargaMobil: 4500000,  ket: 'Akselerasi lebih enteng & kecepatan jelajah lebih responsif +10%!' },
+    { id: 'velg_forged',     nama: '⚙️ Velg Forged Racing Ringan',       hargaMotor: 1950000, hargaMobil: 11500000, ket: 'Bobot ringan · +3% lebih irit BBM & −18% aus kaki-kaki/spooring!' },
+    { id: 'bbk_brembo',      nama: '🛑 Big Brake Kit (Brembo/AP)',       hargaMotor: 1750000, hargaMobil: 9500000,  ket: 'Rem super pakem · −45% aus kampas rem & −25% risiko insiden jalan!' },
+    { id: 'knalpot_racing',  nama: '🔥 Knalpot Stainless Full System',   hargaMotor: 1350000, hargaMobil: 5800000,  ket: 'Tarikan atas lebih plong (+6 km/j top speed) & suara halus berkelas!' },
+    { id: 'kaca_film_vkool', nama: '🕶️ Kaca Film V-Kool / 3M Ceramic',  hargaMotor: 0,       hargaMobil: 4200000,  mobilSaja: true, ket: 'Tolak panas UV −30% · kabin cepat sejuk & beban BBM AC lebih ringan!' },
+    { id: 'peredam_kabin',   nama: '🔇 Peredam Suara Kabin Full Body',   hargaMotor: 0,       hargaMobil: 4800000,  mobilSaja: true, ket: 'Kabin senyap bebas bising aspal · +0.10 rating kenyamanan penumpang!' },
+    { id: 'audio_hifi',      nama: '🔊 Audio Hi-Fi & Subwoofer JBL',     hargaMotor: 0,       hargaMobil: 6500000,  mobilSaja: true, ket: 'Hiburan audio premium · penumpang makin betah, +5% bonus tip!' },
+    { id: 'jok_kulit_vip',   nama: '🛋️ Jok Kulit Nappa / Captain Seat',  hargaMotor: 750000,  hargaMobil: 12500000, ket: 'Jok empuk anti pegal · +0.12 rating & +8% bonus tip Travel/GoCar!' },
+    { id: 'dashcam_adas',    nama: '📹 Dashcam 4K + Sensor ADAS',        hargaMotor: 950000,  hargaMobil: 4600000,  ket: 'Kamera bukti & radar jarak · −35% risiko insiden & tilang keliru!' },
+    { id: 'roof_rack_box',   nama: '🧳 Roof Rack & Box Thule Touring',   hargaMotor: 1200000, hargaMobil: 7800000,  ket: '+3 slot ken BBM bagasi ekstra (+60 L) untuk perjalanan jauh lintas negara!' },
+    { id: 'radiator_alu',    nama: '🌡️ Radiator Aluminium + Oil Cooler', hargaMotor: 1100000, hargaMobil: 5400000,  ket: 'Pendinginan mesin maksimal · −45% aus radiator, oli & transmisi!' },
+    { id: 'filter_kn',       nama: '💨 Air Filter K&N + Busi Iridium',   hargaMotor: 680000,  hargaMobil: 2650000,  ket: 'Pembakaran efisien · +4% irit BBM & −50% aus filter udara/busi!' },
+    { id: 'wiper_bosch',     nama: '🌧️ Wiper Frameless Bosch Aerotwin',  hargaMotor: 0,       hargaMobil: 950000,   mobilSaja: true, ket: 'Sapuan hujan jernih tanpa garis · umur karet wiper 2× lebih awet!' },
+    { id: 'ppf_body',        nama: '🛡️ Paint Protection Film (PPF)',     hargaMotor: 2200000, hargaMobil: 16500000, ket: 'Pelindung cat anti kerikil & −35% laju kotor debu/hujan/lumpur!' }
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(MODIF_PART, ['hargaMotor', 'hargaMobil'], 'harga'); /* P196: harga ikut tahun game */
   var WARNA_CAT = [
-    { id: 'standar', nama: 'Cat Pabrikan', hex: null, harga: 0 },
-    { id: 'merah', nama: 'Merah Ferrari', hex: '#d32f2f', harga: 850000 },
-    { id: 'biru', nama: 'Biru Matte', hex: '#1565c0', harga: 850000 },
-    { id: 'hitam', nama: 'Hitam Doft', hex: '#1e242b', harga: 900000 },
-    { id: 'putih', nama: 'Putih Mutiara', hex: '#f1f5f9', harga: 900000 },
-    { id: 'hijau', nama: 'Hijau Army', hex: '#2e5939', harga: 950000 },
-    { id: 'kuning', nama: 'Kuning Sport', hex: '#f2b705', harga: 950000 }
+    { id: 'standar', nama: 'Cat Pabrikan',   hex: null,      harga: 0 },
+    { id: 'merah',   nama: 'Merah Ferrari',  hex: '#d32f2f', harga: 850000 },
+    { id: 'biru',    nama: 'Biru Sapphire',  hex: '#1565c0', harga: 850000 },
+    { id: 'hitam',   nama: 'Hitam Doft',     hex: '#1e242b', harga: 900000 },
+    { id: 'putih',   nama: 'Putih Mutiara',  hex: '#f1f5f9', harga: 900000 },
+    { id: 'silver',  nama: 'Silver Metalik', hex: '#cbd5e1', harga: 880000 },
+    { id: 'titanium',nama: 'Abu Titanium',   hex: '#475569', harga: 900000 },
+    { id: 'hijau',   nama: 'Hijau Emerald',  hex: '#166534', harga: 950000 },
+    { id: 'kuning',  nama: 'Kuning Sport',   hex: '#eab308', harga: 950000 },
+    { id: 'oranye',  nama: 'Oranye Lambo',   hex: '#ea580c', harga: 980000 },
+    { id: 'ungu',    nama: 'Ungu Midnight',  hex: '#6d28d9', harga: 980000 },
+    { id: 'bronze',  nama: 'Cokelat Bronze', hex: '#78512a', harga: 920000 }
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(WARNA_CAT, ['harga'], 'harga'); /* P196: harga ikut tahun game */
 
@@ -912,7 +930,8 @@
     var by = UANG.bayarPilihan(S, h, 'Modif ' + knd.nama + ': ' + pt.nama, S._metodeBayar || 'bank');
     if (by !== true) return by;
     knd.modif[partId] = true;
-    if (partId === 'shock_ohlins' && S.ojek) S.ojek.rating = Math.min(5, Math.round(((S.ojek.rating || 4.85) + 0.06) * 100) / 100);
+    if (jenis === 'mobil' && g.KK_MOBIL && g.KK_MOBIL.siapkan) g.KK_MOBIL.siapkan(S);
+    if ((partId === 'shock_ohlins' || partId === 'peredam_kabin' || partId === 'jok_kulit_vip') && S.ojek) S.ojek.rating = Math.min(5, Math.round(((S.ojek.rating || 4.85) + 0.06) * 100) / 100);
     S.hariIni.bengkel = (S.hariIni.bengkel || 0) + h;
     return { ok: true, menit: 45, teks: '🔧 ' + pt.nama + ' terpasang di ' + knd.nama + ' (' + rp(h) + ')! ' + pt.ket };
   }
