@@ -242,16 +242,15 @@
       sikapPasca = tm.sikapPascaHb;
     }
 
-    /* Cek peluang hamil jika cewek & pemain cowok (87% tanpa pengaman, 1% dengan kondom/KB) */
+    /* Cek peluang hamil jika cewek & pemain cowok (P679: KB aktif = 100% aman / 0% hamil; kondom = 0.5%; tanpa pengaman = 87%) */
     var hamilBaru = false;
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     if (!opsi.lewatiHamil && gPem === 'cowok' && utama.gender === 'cewek' && !utama.hamil) {
-      var kbAkt = !!(S.kesehatan && (S.kesehatan.kbSampai || -1) >= hari && kl && (kl.peran === 'istri' || kl.peran === 'pasangan'));
-      var terlind = !!opsi.pakaiKondom || kbAkt;
-      var pH = terlind ? 0.01 : 0.87;
-      if (Math.random() < pH) {
+      var kbAkt = !!(opsi.kbAktif || (S.kesehatan && (S.kesehatan.kbSampai || -1) >= hari && kl && (kl.peran === 'istri' || kl.peran === 'pasangan')));
+      var pH = kbAkt ? 0 : (opsi.pakaiKondom ? 0.005 : 0.87);
+      if (pH > 0 && Math.random() < pH) {
         hamilBaru = true;
-        var objH = { mulai: hari, hari: hari, lahir: hari + 270, lahirPada: hari + 270, terdeteksi: false, ayahId: 'pemain', ayahNama: S.namaPemain || 'Pemain' };
+        var objH = { mulai: hari, hari: hari, lahir: hari + 270, lahirPada: hari + 270, terdeteksi: false, ayahId: 'pemain', ayahNama: S.namaPemain || 'Pemain', pilihGender: null };
         utama.hamil = objH;
         if (tm && !tm.menikah && !(kl && (kl.peran === 'istri' || kl.peran === 'pasangan'))) {
           aktifkanTuntutanHamil(S, tm);
@@ -1064,10 +1063,17 @@
 
   function prosesKehamilanNpc(S, ibu, ayahId, ayahNama, ayahRef, nBaru, kabar, pakaiKondom, dariPacarPemain) {
     if (!ibu || ibu.gender !== 'cewek' || ibu.hamil) return;
+    /* P679: Jika ibu adalah istri/pasangan pemain yang sedang KB aktif, 0% hamil! */
+    if (S && S.kesehatan && (S.kesehatan.kbSampai || -1) >= nBaru && Array.isArray(S.keluarga)) {
+      var adalahIstriKb = S.keluarga.some(function (k) {
+        return k && (k.peran === 'istri' || k.peran === 'pasangan') && (k.temanId === ibu.id || (k.nama && ibu.nama && k.nama.toLowerCase() === ibu.nama.toLowerCase()));
+      });
+      if (adalahIstriKb) return;
+    }
     var uIbu = usiaTeman(S, ibu);
     if (uIbu < 18 || uIbu > 42) return;
-    /* P247 (Poin 1): Tanpa kondom 87% hamil, pakai kondom 1% hamil (aman 99%) */
-    var peluang = pakaiKondom ? 0.01 : 0.87;
+    /* P247 (Poin 1): Tanpa kondom 87% hamil, pakai kondom 0.5% hamil */
+    var peluang = pakaiKondom ? 0.005 : 0.87;
     if (Math.random() >= peluang) return;
     var sudahNikah = !!(ibu.menikah || ibu.menikahDenganId);
     if (sudahNikah) {
@@ -1304,12 +1310,16 @@
       }
       /* proses persalinan NPC yang sedang hamil (270 hari) */
       if (x.hamil && nBaru >= (x.hamil.lahirPada || ((x.hamil.hari || nBaru) + 270))) {
-        var genderBayi = Math.random() < 0.5 ? 'cowok' : 'cewek';
+        var genderBayi = (x.hamil.pilihGender === 'cewek' || x.hamil.pilihGender === 'cowok') ? x.hamil.pilihGender : (Math.random() < 0.5 ? 'cowok' : 'cewek');
         var namaBayi = (genderBayi === 'cowok' ? acak(['Kenzo', 'Arka', 'Alvaro', 'Rayyan', 'Zidan', 'Rafka']) : acak(['Alesha', 'Aisyah', 'Kayla', 'Mikayla', 'Naira', 'Zara'])) + ' ' + (x.nama.split(' ')[1] || 'Pratama');
         var ayahNamaLhr = x.hamil.ayahNama || x.pacarNama || x.menikahDenganNama || '';
         var anakDariPemain = x.hamil.ayahId === 'pemain';
         var nafkahBlnBayi = (x.tuntutanHamil && x.tuntutanHamil.nafkahBulan) || 1500000;
-        var anakBaru = { nama: namaBayi, gender: genderBayi, lahirHari: nBaru, tglLahir: tglHariIni, keluarga: 'Keluarga ' + (x.nama.split(' ').pop() || 'Pratama'), ayahPemain: anakDariPemain };
+        var tpAyahNpc = anakDariPemain ? (S.profil && S.profil.tampilan) : ((x.menikahDenganId && cari(S, x.menikahDenganId) && cari(S, x.menikahDenganId).tampilan) || null);
+        var tpBayiNpc = (g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.warisiGenetikAnak)
+          ? g.KK_KARAKTER_ED.warisiGenetikAnak(tpAyahNpc, x.tampilan, genderBayi, nBaru + (x.id ? x.id.length * 13 : 0))
+          : null;
+        var anakBaru = { nama: namaBayi, gender: genderBayi, lahirHari: nBaru, tglLahir: tglHariIni, keluarga: 'Keluarga ' + (x.nama.split(' ').pop() || 'Pratama'), ayahPemain: anakDariPemain, tampilan: tpBayiNpc };
         x.anak = (x.anak || []).concat([anakBaru]);
         if (anakDariPemain) {
           /* P256 (Poin 10 & 11): Anak kandung yang lahir di luar nikah / hidup terpisah tercatat sebagai kewajiban nafkah anak! */
@@ -1321,6 +1331,7 @@
             tglLahir: tglHariIni,
             ibuId: x.id,
             ibuNama: x.nama,
+            tampilan: tpBayiNpc,
             nafkahBulan: nafkahBlnBayi,
             terbayarBulan: Math.floor(nBaru / 30),
             tunggakanBulan: 0,
@@ -1337,6 +1348,7 @@
           id: 'npc_b' + nBaru + '_' + Math.floor(Math.random() * 999),
           nama: namaBayi, gender: genderBayi, peran: 'teman',
           tglLahir: tglHariIni, kerja: 'Balita / Anak Teman',
+          tampilan: tpBayiNpc,
           hubungan: 35, perasaan: 30, hb: 0, pacarId: null, pacarNama: '', interaksiHari: -1,
           orangTua: x.nama + (ayahNamaLhr ? ' & ' + ayahNamaLhr : '')
         });

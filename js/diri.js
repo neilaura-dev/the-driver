@@ -2958,7 +2958,11 @@
     var gFinal = (p === 'istri' || p === 'ibu') ? 'cewek' : (p === 'suami' || p === 'ayah') ? 'cowok' : gnd;
     var defTtl = { anak: '2020-06-15', adik: '2004-03-10', adik_ipar: '2003-04-12', kakak: '1993-07-14', sepupu: '1999-05-18', ayah: '1968-05-12', ibu: '1971-08-18', saudara: '1996-11-05', teman_rumah: '1997-04-20', serumah: '1997-06-15' }[p] || '1999-08-20';
     var tl = tglLahir || defTtl;
-    var tpBaru = tampilan ? JSON.parse(JSON.stringify(tampilan)) : ((g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak(gFinal) : null);
+    var tpBaru = tampilan
+      ? JSON.parse(JSON.stringify(tampilan))
+      : (p === 'anak'
+        ? buatTampilanAnakDariOrtu(S, pasanganAktif(S), gFinal, (S.hari || 1) + (S.keluarga ? S.keluarga.length * 19 : 0))
+        : ((g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak(gFinal) : null));
     S.keluarga.push({
       id: 'kl' + (++noKeluarga) + '-' + S.hari,
       nama: nm.slice(0, 22),
@@ -4225,12 +4229,13 @@
       var kbAktifT = (S.kesehatan && (S.kesehatan.kbSampai || -1) >= S.hari);
       var terlindungT = !!pakaiKondom || kbAktifT;
       if (S.profil && S.profil.gender === 'cewek' && !S.diri.hamil) {
-        if (!pakaiKondom) S.diri.hbTanpaPengamanHari = S.hari || 0;
-        if (Math.random() < (terlindungT ? 0.01 : 0.87)) {
-          S.diri.hamil = { mulai: S.hari, lahir: S.hari + 270, terdeteksi: false };
+        if (!pakaiKondom && !kbAktifT) S.diri.hbTanpaPengamanHari = S.hari || 0;
+        var pHT = kbAktifT ? 0 : (pakaiKondom ? 0.005 : 0.87);
+        if (pHT > 0 && Math.random() < pHT) {
+          S.diri.hamil = { mulai: S.hari, lahir: S.hari + 270, terdeteksi: false, pilihGender: null };
         }
       } else if (resCatatT && resCatatT.hamilBaru) {
-        teksT += ' ⚠️ ' + tm.nama + ' HAMIL (' + (terlindungT ? 'kebobolan 1%' : 'tanpa pengaman 87%') + ') dan mulai menuntut kejelasan pernikahan! Cek profilnya di aplikasi Teman.';
+        teksT += ' ⚠️ ' + tm.nama + ' HAMIL (' + (terlindungT ? 'kebobolan 0,5%' : 'tanpa pengaman 87%') + ') dan mulai menuntut kejelasan pernikahan! Cek profilnya di aplikasi Teman.';
       }
       var psT = pasanganAktif(S);
       var denganIzinT = !!(S._hbDenganIzinResmi);
@@ -4299,7 +4304,7 @@
     S.diri.hb = 0;
     S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
     var resCatatK3 = (g.KK_TEMAN && g.KK_TEMAN.catatSesiHbPartner)
-      ? g.KK_TEMAN.catatSesiHbPartner(S, p, { adaForeplay: adaFp || isLong, pakaiKondom: !!terlindungi })
+      ? g.KK_TEMAN.catatSesiHbPartner(S, p, { adaForeplay: adaFp || isLong, pakaiKondom: !!pakaiKondom, kbAktif: !!kbAktif })
       : { hamilBaru: false };
     p.bahagia = 100;
     p.hb = 0;
@@ -4316,14 +4321,15 @@
     }
     var hamilBaru = !!(resCatatK3 && resCatatK3.hamilBaru);
     if (!hamilBaru && S.profil && S.profil.gender === 'cewek' && !S.diri.hamil) {
-      if (Math.random() < (terlindungi ? 0.01 : 0.87)) {
-        S.diri.hamil = { mulai: S.hari, lahir: S.hari + 270, terdeteksi: false };
+      var pHK3 = kbAktif ? 0 : (pakaiKondom ? 0.005 : 0.87);
+      if (pHK3 > 0 && Math.random() < pHK3) {
+        S.diri.hamil = { mulai: S.hari, lahir: S.hari + 270, terdeteksi: false, pilihGender: null };
         hamilBaru = true;
       }
     }
     var teks = (isLong ? '🔥 Long Time + Foreplay bersama ' : '⚡ Short Time bersama ') + p.nama + ' (' + labelPeran(S, p) + ') selesai' + (adaFp || isLong ? ' (didahului foreplay hangat — kepuasan & romansa maksimal!)' : '') + (pakaiGerigi ? ' (memakai Kondom Bergerigi — kepuasan maksimal!)' : '') + '. HB bar 0%, Perasaan ' + Math.round(p.perasaan) + '%, Stamina penuh ' + Math.round(S.diri.stamina) + '%' + (jenisTarget === 'pasangan' ? ', Kesehatan & Kebahagiaan penuh!' : ' & Bahagia penuh!') +
       (malamSkipSubuh ? ' Tidur nyenyak hingga pukul 04.00 subuh.' : ' (' + durasiMenit + ' menit).') +
-      (terlindungi ? ' (Memakai ' + (pakaiKondom ? 'kondom' : 'KB') + ' · proteksi 99%).' : ' (Tanpa kontrasepsi — peluang hamil 87%).') +
+      (kbAktif ? ' (KB Aktif · proteksi 100% aman).' : (pakaiKondom ? ' (Memakai kondom · proteksi 99,5%).' : ' (Tanpa kontrasepsi — peluang hamil 87%).')) +
       (hamilBaru && isSerumahK3 ? (' ⚠️ ' + p.nama + ' HAMIL dan mulai menuntut kejelasan pernikahan!') : '');
     if (jenisTarget === 'ipar') {
       var psSah3 = pasanganAktif(S);
@@ -4420,13 +4426,14 @@
     if (S.diri) S.diri.bahagia = Math.min(100, (S.diri.bahagia || 70) + 14);
 
     var hamilBaru = false;
-    if (ps.gender === 'cewek' && !ps.hamil && Math.random() < (terlindung ? 0.01 : 0.87)) {
+    var pHIp = kbAktif ? 0 : (pakaiKondom ? 0.005 : 0.87);
+    if (ps.gender === 'cewek' && !ps.hamil && pHIp > 0 && Math.random() < pHIp) {
       hamilBaru = true;
-      ps.hamil = { mulai: S.hari || 0, hari: S.hari || 0, lahir: (S.hari || 0) + 270, lahirPada: (S.hari || 0) + 270, terdeteksi: false, ayahId: pria.temanId || pria.id, ayahNama: pria.nama };
+      ps.hamil = { mulai: S.hari || 0, hari: S.hari || 0, lahir: (S.hari || 0) + 270, lahirPada: (S.hari || 0) + 270, terdeteksi: false, ayahId: pria.temanId || pria.id, ayahNama: pria.nama, pilihGender: null };
       if (g.KK_TEMAN && g.KK_TEMAN.sinkronPartnerKeluarga) g.KK_TEMAN.sinkronPartnerKeluarga(S, null, ps);
     }
 
-    var teks = '🔥 ' + ps.nama + ' & ' + pria.nama + ' selesai HB berdua (' + durasiMenit + ' menit' + (terlindung ? ' · proteksi 99%' : ' · tanpa pengaman') + ') atas kesepakatanmu berdua!' +
+    var teks = '🔥 ' + ps.nama + ' & ' + pria.nama + ' selesai HB berdua (' + durasiMenit + ' menit' + (kbAktif ? ' · KB Aktif 100% aman' : (pakaiKondom ? ' · kondom 99,5%' : ' · tanpa pengaman')) + ') atas kesepakatanmu berdua!' +
       (hamilBaru ? (' ⚠️ ' + ps.nama + ' berisiko HAMIL dari ' + pria.nama + '!') : '');
     return { ok: true, denganIzin: true, istriDanPriaSaja: true, malam: false, menit: durasiMenit, bangun: 240, ps: ps, pria: pria, hamilBaru: hamilBaru, teks: teks };
   }
@@ -5694,13 +5701,17 @@
             }
           });
         }
-        var gBayi = Math.random() < 0.5 ? 'cewek' : 'cowok';
+        var gBayi = (h.pilihGender === 'cewek' || h.pilihGender === 'cowok') ? h.pilihGender : (Math.random() < 0.5 ? 'cewek' : 'cowok');
         var nmBayi = gBayi === 'cewek' ? (N.namaCewek ? N.namaCewek[nBaru % N.namaCewek.length] : 'Ayu') : (N.namaCowok ? N.namaCowok[nBaru % N.namaCowok.length] : 'Rafa');
+        var tpBayi = buatTampilanAnakDariOrtu(S, pemilik, gBayi, nBaru + (noKeluarga + 1) * 17);
+        var ibuNamaFix = pemilik === S.diri ? (S.namaPemain || 'Ibu') : (pemilik.nama || 'Ibu');
+        var ayahNamaFix = h.ayahNama || ((S.profil && S.profil.gender === 'cowok') ? (S.namaPemain || 'Ayah') : ((pasanganAktif(S) && pasanganAktif(S).nama) || 'Ayah'));
         S.keluarga.push({
           id: 'kl' + (++noKeluarga) + '-' + nBaru, nama: nmBayi, gender: gBayi, tglLahir: tglIso(nBaru), peran: 'anak',
-          lokasi: 'rumah', bahagia: 100, sakit: null, hamil: null, kuliah: null, lulus: [], gelar: '', kerja: null, sekolah: null, jajanHari: -1
+          lokasi: 'rumah', bahagia: 100, tampilan: tpBayi, ibuId: pemilik.id || (pemilik === S.diri ? 'pemain' : null), ibuNama: ibuNamaFix, ayahId: h.ayahId || 'pemain', ayahNama: ayahNamaFix,
+          sakit: null, hamil: null, kuliah: null, lulus: [], gelar: '', kerja: null, sekolah: null, jajanHari: -1
         });
-        kabar.unshift('SELAMAT! Bayi ' + (gBayi === 'cewek' ? 'perempuan' : 'laki-laki') + ' bernama ' + nmBayi + ' telah lahir dengan selamat! Lihat di aplikasi Keluarga.' + (pemilik.cutiHamil ? (' (' + namaIbu + ' kini bisa diizinkan kembali berkarir di menu Keluarga/Istri).') : ''));
+        kabar.unshift('SELAMAT! Bayi ' + (gBayi === 'cewek' ? 'perempuan' : 'laki-laki') + ' bernama ' + nmBayi + ' telah lahir dengan selamat (mewarisi kombinasi wajah Ayah & Ibu)! Lihat di aplikasi Keluarga.' + (pemilik.cutiHamil ? (' (' + namaIbu + ' kini bisa diizinkan kembali berkarir di menu Keluarga/Istri).') : ''));
       }
     }
     cekKehamilan(S.diri, S.namaPemain || 'Kamu');
@@ -7482,6 +7493,116 @@
 
   /* P289 (Poin 2, 3, 4, 5, 7, 11, 12): Info Kehamilan Jelas, Persetujuan HB Grup/Cowok/Tukar Pasangan,
      Jalan-Jalan Motor/Mobil Bareng Istri, Usulan Karier Kontrak Istri (termasuk Pornstar dgn denda putus kontrak) & Respon Godaan NPC */
+  /* P679: Kombinasi Genetika Ayah + Ibu untuk Anak, Pilih Gender Saat Hamil, Ubah Gender Anak 1x, & Hapus Kehamilan Salah KB */
+  function buatTampilanAnakDariOrtu(S, pemilikIbu, genderBayi, seed) {
+    var ED = g.KK_KARAKTER_ED;
+    if (!ED) return null;
+    var gPem = (S && S.profil && S.profil.gender) || 'cowok';
+    var pas = pasanganAktif(S);
+    var tpPem = (S && S.profil && S.profil.tampilan) || (S && S.tampilan) || {};
+    var tpAyah = gPem === 'cowok' ? tpPem : ((pas && pas.tampilan) || {});
+    var tpIbu = (pemilikIbu && pemilikIbu !== S.diri && pemilikIbu.tampilan)
+      ? pemilikIbu.tampilan
+      : (gPem === 'cewek' ? tpPem : ((pas && pas.tampilan) || {}));
+    if (ED.warisiGenetikAnak) return ED.warisiGenetikAnak(tpAyah, tpIbu, genderBayi, seed);
+    return ED.acak ? ED.acak(genderBayi, 0) : null;
+  }
+
+  function gabungGenetikAnak(S, anakId) {
+    var kl = (S && S.keluarga || []).filter(function (x) { return x && x.id === anakId && x.peran === 'anak'; })[0];
+    if (!kl) return 'Data anak tidak ditemukan.';
+    var ibu = (kl.ibuId && kl.ibuId !== 'pemain')
+      ? (S.keluarga || []).filter(function (x) { return x && x.id === kl.ibuId; })[0]
+      : pasanganAktif(S);
+    var seed = (S.hari || 1) * 13 + Math.floor(Math.random() * 997);
+    kl.tampilan = buatTampilanAnakDariOrtu(S, ibu, kl.gender === 'cowok' ? 'cowok' : 'cewek', seed);
+    return { ok: true, tampilan: kl.tampilan, teks: '🧬 Wajah ' + kl.nama + ' berhasil dipadukan ulang dari kombinasi genetika Ayah & Ibu!' };
+  }
+
+  function pilihGenderKehamilan(S, targetId, gender) {
+    if (!S) return 'Data belum siap.';
+    var pemilik = null, namaPem = 'Kamu';
+    if (!targetId || targetId === 'pemain') {
+      pemilik = S.diri; namaPem = S.namaPemain || 'Kamu';
+    } else {
+      pemilik = (S.keluarga || []).filter(function (k) { return k && k.id === targetId; })[0];
+      if (pemilik) namaPem = pemilik.nama;
+    }
+    if (!pemilik || !pemilik.hamil) return 'Saat ini tidak ada kehamilan aktif pada ' + namaPem + '.';
+    var gPil = (gender === 'cewek' || gender === 'cowok') ? gender : null;
+    pemilik.hamil.pilihGender = gPil;
+    /* Sinkronkan jika ada mirror di S.teman */
+    if (pemilik !== S.diri && Array.isArray(S.teman)) {
+      S.teman.forEach(function (tm) {
+        if (tm && tm.hamil && (tm.id === pemilik.temanId || (pemilik.nama && tm.nama === pemilik.nama && tm.gender === pemilik.gender))) {
+          tm.hamil.pilihGender = gPil;
+        }
+      });
+    }
+    var lbl = gPil === 'cewek' ? '👧 Perempuan' : gPil === 'cowok' ? '👦 Laki-laki' : '🎲 Acak Alami';
+    return { ok: true, teks: '✅ Jenis kelamin janin ' + namaPem + ' diatur ke: ' + lbl + '!' };
+  }
+
+  function ubahGenderAnakSekali(S, anakId, genderBaru, namaBaruOpt) {
+    var kl = (S && S.keluarga || []).filter(function (x) { return x && x.id === anakId && x.peran === 'anak'; })[0];
+    if (!kl) return 'Data anak tidak ditemukan.';
+    if (kl._ubahGenderTerpakai) return '⚠️ Kesempatan ubah gender untuk ' + kl.nama + ' sudah terpakai (hanya berlaku 1×).';
+    var gBaru = genderBaru === 'cowok' ? 'cowok' : 'cewek';
+    if (kl.gender === gBaru && !namaBaruOpt) return kl.nama + ' sudah berjenis kelamin ' + (gBaru === 'cewek' ? 'Perempuan' : 'Laki-laki') + '.';
+    kl.gender = gBaru;
+    kl._ubahGenderTerpakai = true;
+    var nmBaru = String(namaBaruOpt || '').trim();
+    if (nmBaru) kl.nama = nmBaru.slice(0, 24);
+    var ED = g.KK_KARAKTER_ED;
+    if (ED) {
+      var tpLama = kl.tampilan ? JSON.parse(JSON.stringify(kl.tampilan)) : buatTampilanAnakDariOrtu(S, pasanganAktif(S), gBaru, (S.hari || 1) + 77);
+      var poolAnak = gBaru === 'cowok' ? [60, 61, 62, 63, 66, 24] : [64, 65, 66, 67, 14, 15];
+      tpLama.rambut = poolAnak[(S.hari || 0) % poolAnak.length];
+      if (gBaru === 'cewek' && (tpLama.detailWajah === 'kumis_rapi' || tpLama.detailWajah === 'jenggot_tipis' || tpLama.detailWajah === 'brewok_maskulin' || tpLama.detailWajah === 'goatee')) {
+        tpLama.detailWajah = 'polos';
+      }
+      if (gBaru === 'cowok' && (tpLama.detailWajah === 'anting_mutiara' || tpLama.detailWajah === 'anting_emas' || tpLama.detailWajah === 'jepit_rambut' || tpLama.detailWajah === 'bando_pita')) {
+        tpLama.detailWajah = 'polos';
+      }
+      tpLama.warnaBaju = gBaru === 'cowok' ? '#60a5fa' : '#f9a8d4';
+      tpLama.warnaCelana = gBaru === 'cowok' ? '#3b82f6' : '#ec4899';
+      tpLama.bawahan = gBaru === 'cowok' ? 'pendek' : 'rok';
+      kl.tampilan = ED.normalisasi(tpLama, gBaru);
+    }
+    return {
+      ok: true,
+      teks: '✨ Gender ' + kl.nama + ' berhasil diubah menjadi ' + (gBaru === 'cewek' ? '👧 Perempuan' : '👦 Laki-laki') + ' (kesempatan 1× selesai digunakan, wajah & genetika orang tua tetap terjaga).'
+    };
+  }
+
+  function hapusKehamilanSekarang(S) {
+    if (!S) return false;
+    var ada = false;
+    if (S.diri && S.diri.hamil) { S.diri.hamil = null; ada = true; }
+    (S.keluarga || []).forEach(function (kl) {
+      if (kl && kl.hamil) {
+        kl.hamil = null;
+        kl.cutiHamil = false;
+        ada = true;
+      }
+    });
+    if (Array.isArray(S.teman)) {
+      var namaPas = (S.keluarga || []).filter(function (k) { return k && adalahPasangan(k); });
+      S.teman.forEach(function (tm) {
+        if (!tm || !tm.hamil) return;
+        var cocokPas = namaPas.some(function (ps) {
+          return (ps.temanId && ps.temanId === tm.id) || (ps.nama && tm.nama && ps.nama.toLowerCase() === tm.nama.toLowerCase());
+        });
+        if (cocokPas || tm.hamil.ayahId === 'pemain') {
+          tm.hamil = null;
+          tm.tuntutanHamil = null;
+          ada = true;
+        }
+      });
+    }
+    return ada;
+  }
+
   function infoKehamilan(S, pemilik) {
     if (!pemilik || !pemilik.hamil) return null;
     var h = pemilik.hamil;
@@ -7493,7 +7614,7 @@
     var sisaHari = Math.max(0, lahir - hariIni);
     var trimester = minggu <= 13 ? 1 : minggu <= 27 ? 2 : 3;
     var persen = Math.min(100, Math.round((usiaHari / 270) * 100));
-    return { terdeteksi: !!(h.terdeteksi || usiaHari >= 14), minggu: minggu, trimester: trimester, sisaHari: sisaHari, persen: persen, lahirHari: lahir };
+    return { terdeteksi: !!(h.terdeteksi || usiaHari >= 14), minggu: minggu, trimester: trimester, sisaHari: sisaHari, persen: persen, lahirHari: lahir, pilihGender: h.pilihGender || null };
   }
 
   /* P290: Sistem Izin Per-Sesi (Single-Use, Punya Kehendak Sendiri, Alasan Pemain & Pertanyaan Balik Istri!) */
@@ -9402,7 +9523,7 @@
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSaudaraHb: adalahSaudaraHb, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
     carikanPacarAdik: carikanPacarAdik, cekHbKeluargaSaatPulang: cekHbKeluargaSaatPulang,
     ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, opsiTiketAntarKota: opsiTiketAntarKota, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
-    infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
+    infoKehamilan: infoKehamilan, buatTampilanAnakDariOrtu: buatTampilanAnakDariOrtu, gabungGenetikAnak: gabungGenetikAnak, pilihGenderKehamilan: pilihGenderKehamilan, ubahGenderAnakSekali: ubahGenderAnakSekali, hapusKehamilanSekarang: hapusKehamilanSekarang, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, cariPhDunia: cariPhDunia, hitungEstimasiTerbangPh: hitungEstimasiTerbangPh, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, HOTEL_ROOM_SERVICE: HOTEL_ROOM_SERVICE, pasanganIkutTravel: pasanganIkutTravel, pasanganUntukHotel: pasanganUntukHotel, apakahPasanganSedangIkut: apakahPasanganSedangIkut, apakahPasanganBersamaPemain: apakahPasanganBersamaPemain, masukHotel: masukHotel, cekCheckoutHotel: cekCheckoutHotel, tidurDiHotel: tidurDiHotel, roomServiceHotel: roomServiceHotel, aktivitasHotel: aktivitasHotel, keluarHotel: keluarHotel, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,

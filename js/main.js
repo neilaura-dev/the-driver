@@ -204,7 +204,10 @@
     var isi = $('awal-ed-isi');
     if (isi && ED) {
       if (edTab === 'tubuh') {
-        var detList = (ED.DETAIL_WAJAH || []).filter(function (d) { return d.gender === 'all' || (gd === 'cowok' && d.gender === 'cowok'); });
+        var detList = (ED.DETAIL_WAJAH || []).filter(function (d) {
+          if (d.minUsia && usia < d.minUsia) return false;
+          return d.gender === 'all' || (gd === 'cowok' && d.gender === 'cowok') || (gd === 'cewek' && d.gender === 'cewek');
+        });
         isi.innerHTML = (gd === 'cewek' ? '<div style="margin-bottom:6px"><small>Bentuk Tubuh</small><div class="opsi-chip">' +
           ED.TUBUH.map(function (t) { return '<button type="button" class="chip-tombol' + (tp.tubuh === t.id ? ' pilih' : '') + '" data-awal-tp="tubuh:' + t.id + '">' + esc(t.nama) + '</button>'; }).join('') +
           '</div></div>' : '') +
@@ -800,6 +803,29 @@
       DIRI.siapkanRiwayatHb(S);
       if (SIMPAN && SIMPAN.tulis) SIMPAN.tulis(S);
     }
+    /* P679: Migrasi 1x hapus kehamilan saat ini (yang kebobolan bug KB lama) + pastikan semua anak mewarisi genetika kombinasi Ayah & Ibu */
+    var perbaikanP679 = false;
+    if (!S._p679HapusHamil && DIRI && DIRI.hapusKehamilanSekarang) {
+      S._p679HapusHamil = true;
+      if (DIRI.hapusKehamilanSekarang(S)) {
+        S._notifHapusHamilP679 = true;
+        perbaikanP679 = true;
+      }
+    }
+    if (!S._p679GenetikAnak && DIRI && DIRI.buatTampilanAnakDariOrtu && Array.isArray(S.keluarga)) {
+      S._p679GenetikAnak = true;
+      var pasGen = DIRI.pasanganAktif ? DIRI.pasanganAktif(S) : null;
+      S.keluarga.forEach(function (klA, iA) {
+        if (klA && klA.peran === 'anak' && (!klA.tampilan || (!klA.tampilan._editUser && !klA.tampilan.genetik))) {
+          klA.tampilan = DIRI.buatTampilanAnakDariOrtu(S, pasGen, klA.gender === 'cowok' ? 'cowok' : 'cewek', (S.hari || 1) + (iA + 1) * 31);
+          perbaikanP679 = true;
+        }
+      });
+    }
+    if (perbaikanP679) {
+      if (ADEGAN && ADEGAN.clearPotretCache) ADEGAN.clearPotretCache();
+      if (SIMPAN && SIMPAN.tulis) SIMPAN.tulis(S);
+    }
     /* Perbaikan 1× untuk save yang baru saja dipulihkan P642: kembalikan istri ke kota rumah asal, riwayat HB, & posisi pemain ke kota mobilnya */
     var perbaikanP643 = false;
     if ((!S._p643PulihLokasi || !S._p644PulihHb) && S.keluarga && S.keluarga.some(function (k) { return k && /^pulih_/.test(k.id || ''); })) {
@@ -868,6 +894,7 @@
     if (baruBangkit) { simpan(); toast('💚 Karaktermu dihidupkan kembali (Kesehatan 80% · Stamina 70%) — selamat melanjutkan perjalanan!', 4200); }
     if (S._notifBonus80jt) { delete S._notifBonus80jt; simpan(); toast('🎁 Bonus Khusus Rp80.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
     if (S._notifBonus768jt) { delete S._notifBonus768jt; simpan(); toast('🎁 Dana Uji Coba Rp768.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
+    if (S._notifHapusHamilP679) { delete S._notifHapusHamilP679; simpan(); toast('✅ Kehamilan akibat bug KB sudah dihapus & proteksi KB kini 100% aman!', 4200); }
     if (S.fase === 'malam' && S.diri.posisi === 'kedai' && !S.laporanDilihat) bukaLaporan();
     if (!lembar && S.diri && S.diri.posisi === 'kos' && (S.menit % 1440) >= 1200) cekAjakanHbPasangan();
   }
@@ -7762,10 +7789,17 @@
         daftarPas.forEach(function (ps, idxP) {
           var ihPs = DIRI.infoKehamilan ? DIRI.infoKehamilan(S, ps) : null;
           var ihDiri = DIRI.infoKehamilan ? DIRI.infoKehamilan(S, S.diri) : null;
+          var targetHamilId = (ihPs && ihPs.terdeteksi) ? ps.id : ((ihDiri && ihDiri.terdeteksi) ? 'pemain' : null);
           var ihAkt = (ihPs && ihPs.terdeteksi) ? ihPs : (ihDiri && ihDiri.terdeteksi ? ihDiri : null);
           var ketHamil = ihAkt ? (' · 🤰 Hamil ' + ihAkt.minggu + ' mgg') : '';
+          var gJanin = ihAkt ? (ihAkt.pilihGender || '') : '';
+          var lblJanin = gJanin === 'cewek' ? '👧 Perempuan' : gJanin === 'cowok' ? '👦 Laki-laki' : '🎲 Acak Alami';
           var kotakHamil = ihAkt
-            ? '<div style="margin:5px 0;padding:6px 9px;border-radius:9px;background:rgba(236,72,153,.14);border:1px solid #ec4899"><b style="color:#9d174d;font-size:12px">🤰 Sedang Hamil Minggu ke-' + ihAkt.minggu + ' / 39 (Trimester ' + ihAkt.trimester + ')</b><small style="display:block;color:#831843">Perkiraan lahir dalam ' + ihAkt.sisaHari + ' hari · Progres ' + ihAkt.persen + '%</small><div class="meteran hb" style="margin-top:3px"><i style="width:' + ihAkt.persen + '%"></i></div></div>'
+            ? '<div style="margin:5px 0;padding:7px 9px;border-radius:9px;background:rgba(236,72,153,.14);border:1px solid #ec4899"><b style="color:#9d174d;font-size:12px">🤰 Sedang Hamil Minggu ke-' + ihAkt.minggu + ' / 39 (Trimester ' + ihAkt.trimester + ')</b><small style="display:block;color:#831843">Perkiraan lahir dalam ' + ihAkt.sisaHari + ' hari · Progres ' + ihAkt.persen + '% · Janin: <b>' + lblJanin + '</b></small><div class="meteran hb" style="margin-top:3px"><i style="width:' + ihAkt.persen + '%"></i></div>' +
+              '<div class="chip-baris" style="margin-top:6px"><span style="font-size:11px;font-weight:800;color:#9d174d;align-self:center">Pilih Gender Anak:</span>' +
+              '<button type="button" class="chip-tombol' + (gJanin === 'cewek' ? ' pilih' : '') + '" data-aksi="pilihGenderHamil:' + esc(targetHamilId) + '|cewek">👧 Perempuan</button>' +
+              '<button type="button" class="chip-tombol' + (gJanin === 'cowok' ? ' pilih' : '') + '" data-aksi="pilihGenderHamil:' + esc(targetHamilId) + '|cowok">👦 Laki-laki</button>' +
+              '<button type="button" class="chip-tombol' + (!gJanin ? ' pilih' : '') + '" data-aksi="pilihGenderHamil:' + esc(targetHamilId) + '|acak">🎲 Acak</button></div></div>'
             : '';
           var hbPs = Math.round(ps.hb == null ? 35 : ps.hb);
           var prPs = Math.round(ps.perasaan == null ? 75 : ps.perasaan);
@@ -7819,6 +7853,15 @@
             '<button type="button" class="chip-tombol" data-aksi="mintaBantu:semua">Bantu Semua</button></div></details></div>';
         });
       } else {
+        var ihDiriSolo = (DIRI.infoKehamilan && S.diri && S.diri.hamil) ? DIRI.infoKehamilan(S, S.diri) : null;
+        if (ihDiriSolo && ihDiriSolo.terdeteksi) {
+          var gJS = ihDiriSolo.pilihGender || '';
+          html += '<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(236,72,153,.14);border:1px solid #ec4899"><b style="color:#9d174d;font-size:12.5px">🤰 Kamu Sedang Hamil Minggu ke-' + ihDiriSolo.minggu + ' / 39 (Trimester ' + ihDiriSolo.trimester + ')</b><small style="display:block;color:#831843">Perkiraan lahir dalam ' + ihDiriSolo.sisaHari + ' hari · Progres ' + ihDiriSolo.persen + '%</small><div class="meteran hb" style="margin-top:4px"><i style="width:' + ihDiriSolo.persen + '%"></i></div>' +
+            '<div class="chip-baris" style="margin-top:6px"><span style="font-size:11px;font-weight:800;color:#9d174d;align-self:center">Pilih Gender Anak:</span>' +
+            '<button type="button" class="chip-tombol' + (gJS === 'cewek' ? ' pilih' : '') + '" data-aksi="pilihGenderHamil:pemain|cewek">👧 Perempuan</button>' +
+            '<button type="button" class="chip-tombol' + (gJS === 'cowok' ? ' pilih' : '') + '" data-aksi="pilihGenderHamil:pemain|cowok">👦 Laki-laki</button>' +
+            '<button type="button" class="chip-tombol' + (!gJS ? ' pilih' : '') + '" data-aksi="pilihGenderHamil:pemain|acak">🎲 Acak</button></div></div>';
+        }
         html += '<p class="catatan">Belum punya pasangan sah. Buka tab <b>Tambah & WA</b> atau aplikasi <b>Teman</b>.</p>';
       }
       var kesSkrg = Math.round(S.diri.kesehatan == null ? 100 : S.diri.kesehatan);
@@ -8002,13 +8045,26 @@
               ldrBanner = '<div class="chip-baris" style="margin-top:5px"><button type="button" class="chip-tombol" data-aksi="ldrPas:' + kl.id + '|pisah">🏠 Tetap Tinggal di Rumah/Kos Sini (Mode LDR Kerja)</button></div>';
             }
           }
-          return '<li class="kartu-pesanan"><div style="display:flex;align-items:center;gap:9px">' + fotoWajah(fotoKel, 42, 'rgba(194,24,91,.35)', kl.nama, kl.gender, usia, kl.peran, kl.tampilan) + '<div style="min-width:0;flex:1"><b>' + esc(kl.nama) + esc(gelarDisp) + ' · ' + peranLabel + ' (' + usia + ' thn)' + esc(teksHamil) + esc(teksSakit) + '</b>' + ilegalBadge +
-            '<small>' + esc(subRingkas) + ' · Bahagia <b>' + Math.round(kl.bahagia || 85) + '%</b>' + (isPas || isSerumah ? (' · 🔥 HB Skills ' + hbSkK + '/100') : '') + '</small>' +
+          var thpAnak = (kl.peran === 'anak' && window.KK_KARAKTER_ED && window.KK_KARAKTER_ED.tahapUsia) ? window.KK_KARAKTER_ED.tahapUsia(usia) : null;
+          var uBlnKl = kl.peran === 'anak' ? usiaBulanKl(kl) : null;
+          var lblUsiaKl = (kl.peran === 'anak' && uBlnKl != null && uBlnKl < 12) ? (uBlnKl + ' bln · ' + (thpAnak ? thpAnak.ikon + ' ' + thpAnak.nama : 'Bayi')) : (usia + ' thn' + (thpAnak ? (' · ' + thpAnak.ikon + ' ' + thpAnak.nama) : ''));
+          var genAnakTeks = (kl.peran === 'anak' && kl.tampilan && kl.tampilan.genetik)
+            ? '<small style="display:block;color:#7c3aed;font-weight:700">🧬 Kombinasi Ayah &amp; Ibu' + (kl.tampilan.genetik.dariIbu && kl.tampilan.genetik.dariIbu.length ? (' · Ibu: ' + esc(kl.tampilan.genetik.dariIbu.slice(0, 2).join(', '))) : '') + (kl.tampilan.genetik.dariAyah && kl.tampilan.genetik.dariAyah.length ? (' · Ayah: ' + esc(kl.tampilan.genetik.dariAyah.slice(0, 2).join(', '))) : '') + '</small>'
+            : '';
+          var tombolUbahGenderAnak = (kl.peran === 'anak')
+            ? (!kl._ubahGenderTerpakai
+              ? '<button type="button" class="chip-tombol pilih" style="background:#7c3aed;color:#fff;border-color:#6d28d9" data-aksi="bukaUbahGenderAnak:' + esc(kl.id) + '">✨ Ubah Gender (1×)</button>'
+              : '<span class="ki-tag">✓ Gender 1× terpakai</span>')
+            : '';
+          return '<li class="kartu-pesanan"><div style="display:flex;align-items:center;gap:9px">' + fotoWajah(fotoKel, 46, 'rgba(194,24,91,.35)', kl.nama, kl.gender, usia, kl.peran, kl.tampilan) + '<div style="min-width:0;flex:1"><b>' + esc(kl.nama) + esc(gelarDisp) + ' · ' + peranLabel + ' (' + lblUsiaKl + ')' + esc(teksHamil) + esc(teksSakit) + '</b>' + ilegalBadge +
+            '<small>' + (kl.gender === 'cewek' ? '👧 Perempuan' : '👦 Laki-laki') + ' · ' + esc(subRingkas) + ' · Bahagia <b>' + Math.round(kl.bahagia || 85) + '%</b>' + (isPas || isSerumah ? (' · 🔥 HB Skills ' + hbSkK + '/100') : '') + '</small>' +
+            genAnakTeks +
             (isPas && (kl.hpPribadi || (kl.koleksiBranded && kl.koleksiBranded.length)) ? '<small style="display:block;color:#0f766e">📱 ' + esc((kl.hpPribadi && kl.hpPribadi.nama) || 'HP Standar') + (kl.koleksiBranded && kl.koleksiBranded.length ? (' · 👜 ' + kl.koleksiBranded.length + ' barang branded') : '') + '</small>' : '') + '</div>' +
-            '<button type="button" class="chip-tombol" style="padding:5px 8px;font-size:11px" data-aksi="editWajahKel:' + esc(kl.id) + '">🎨 Wajah</button></div>' +
+            '<button type="button" class="chip-tombol" style="padding:5px 8px;font-size:11px" data-aksi="editWajahKel:' + esc(kl.id) + '">🎨 Edit</button></div>' +
             (isPas || isIpar || isSerumah || usia >= 17 ? barHbHtml(kl.hb == null ? 30 : kl.hb) : '') + ceraiBanner + ldrBanner +
             '' +
             '<div class="chip-baris" style="margin-top:4px">' + tombolKontak +
+            tombolUbahGenderAnak +
             (kl.peran === 'anak' && usia >= 18 ? '<button type="button" class="chip-tombol pilih" style="background:#d97706;color:#fff" data-aksi="teruskanAnak:' + kl.id + '">👑 Teruskan ke ' + esc(kl.nama.split(' ')[0]) + ' (' + usia + ' thn)</button>' : '') +
             (kl.peran === 'anak' && usia < 18 ? '<span class="ki-tag">⏳ Penerus (18 thn · ' + (18 - usia) + ' thn lagi)</span>' : '') +
             htmlImunAnak(kl) +
@@ -9295,6 +9351,27 @@
     else if (nama === 'profilKaryawan') { return bukaProfilKaryawan(nilai); }
     else if (nama === 'editWajahTeman') { return bukaEditorWajah('teman', nilai, true); }
     else if (nama === 'editWajahKel') { return bukaEditorWajah('keluarga', nilai, true); }
+    else if (nama === 'pilihGenderHamil' && DIRI && DIRI.pilihGenderKehamilan) {
+      var pgh = String(nilai || '').split('|');
+      var rghP = DIRI.pilihGenderKehamilan(S, pgh[0], pgh[1]);
+      hasilAksi(rghP && rghP.ok ? true : rghP, rghP && rghP.ok ? rghP.teks : '');
+    }
+    else if (nama === 'bukaUbahGenderAnak') { return bukaModalUbahGenderAnak(nilai); }
+    else if (nama === 'bukaAppKel') { app.nama = 'keluarga'; app.kelTab = nilai || 'anggota'; return bukaHP('keluarga'); }
+    else if (nama === 'konfirmUbahGenderAnak' && DIRI && DIRI.ubahGenderAnakSekali) {
+      var pug = String(nilai || '').split('|');
+      var nmUbahIn = $('in-ubah-gender-nama') ? $('in-ubah-gender-nama').value : '';
+      var rug = DIRI.ubahGenderAnakSekali(S, pug[0], pug[1], nmUbahIn);
+      if (rug && rug.ok) {
+        if (ADEGAN && ADEGAN.clearPotretCache) ADEGAN.clearPotretCache();
+        simpan(); perbaruiHUD(true);
+        if (SUARA) SUARA.bunyi('beli');
+        toast(rug.teks, 3600);
+        app.nama = 'keluarga'; app.kelTab = 'anggota';
+        return bukaHP('keluarga');
+      }
+      return toast(typeof rug === 'string' ? rug : 'Gagal mengubah gender anak.', 2800);
+    }
     else if (nama === 'tmSerumah' && TEMAN && TEMAN.ajakLivingTogether) { var rlt = TEMAN.ajakLivingTogether(S, nilai); hasilAksi(rlt && rlt.ok ? true : rlt, rlt && rlt.ok ? rlt.teks : ''); }
     else if (nama === 'tmHentiSerumah' && TEMAN && TEMAN.hentiLivingTogether) { var rhl = TEMAN.hentiLivingTogether(S, nilai); hasilAksi(rhl && rhl.ok ? true : rhl, rhl && rhl.ok ? rhl.teks : ''); }
     else if (nama === 'tmNikahSementara') { var rns = DIRI.nikahiTeman(S, nilai, 'kua', null, { nikahSementara: true }); if (rns && rns.ok) { app.temanPilih = null; hasilAksi(true, rns.teks); } else hasilAksi(rns); }
@@ -15553,43 +15630,78 @@
       }).join('') + '</div>' +
       '<div style="margin-top:10px"><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali ke Menu Karakter</button></div>');
   }
-  /* ---------- P252 (Poin 7): Editor Wajah Lengkap Independen (Cowok & Cewek · Diri Sendiri di Profil & NPC di Daftar Teman) ---------- */
-  var _ew = { mode: 'pemain', id: null, tab: 'wajah', tp: null, gender: 'cewek', usia: 24, nama: 'Kamu', eks: '' };
+  /* ---------- P252 + P679: Editor Wajah & Karakter Lengkap (Pemain, Istri, Anak dgn Genetika/Nama/Gender 1x, & NPC) ---------- */
+  var _ew = { mode: 'pemain', id: null, tab: 'wajah', tp: null, gender: 'cewek', usia: 24, nama: 'Kamu', eks: '', peran: '', zoom: true };
+  function bukaModalUbahGenderAnak(anakId) {
+    var kl = (S && S.keluarga || []).filter(function (x) { return x && x.id === anakId && x.peran === 'anak'; })[0];
+    if (!kl) return toast('Data anak tidak ditemukan.', 2200);
+    if (kl._ubahGenderTerpakai) return toast('⚠️ Kesempatan ubah gender untuk ' + kl.nama + ' sudah digunakan (hanya 1×).', 2800);
+    var uAnk = KAL.usia(S.hari, kl.tglLahir);
+    var gTarget = kl.gender === 'cowok' ? 'cewek' : 'cowok';
+    var saranNama = gTarget === 'cewek' ? 'Alesha Aura' : 'Kenzo Putra';
+    bukaLembar('keluarga',
+      kepala('✨ Ubah Gender Anak (Khusus 1×)', esc(kl.nama) + ' · Usia ' + uAnk + ' thn') +
+      '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(124,58,237,.10);border:1px solid rgba(124,58,237,.3);margin-bottom:10px">' +
+        fotoWajah('char-anak', 56, '#7c3aed', kl.nama, kl.gender, uAnk, 'anak', kl.tampilan) +
+        '<div style="flex:1;min-width:0"><b style="font-size:15px">' + esc(kl.nama) + '</b>' +
+        '<small style="display:block;margin-top:2px">Gender saat ini: <b>' + (kl.gender === 'cowok' ? '👦 Laki-laki' : '👧 Perempuan') + '</b></small>' +
+        '<small style="display:block;color:#7c3aed;font-weight:700;margin-top:2px">⚠️ Fitur ini hanya bisa dipakai <b>1 kali saja</b> untuk anak ini. Wajah warisan Ayah &amp; Ibu tetap dipertahankan!</small></div>' +
+      '</div>' +
+      '<div class="kartu-item" style="margin-bottom:10px">' +
+        '<label style="font-size:12px;font-weight:800;display:block;margin-bottom:5px">Nama Baru Anak (opsional, boleh tetap atau ganti):</label>' +
+        '<input id="in-ubah-gender-nama" class="input-teks" type="text" maxlength="24" value="' + esc(kl.nama) + '" placeholder="Contoh: ' + saranNama + '">' +
+        '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">Setelah diubah, kamu tetap bisa mengedit rambut, wajah &amp; nama anak kapan saja di tombol 🎨 Edit.</small>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button type="button" class="tombol-lain" style="flex:1" data-aksi="bukaAppKel:anggota">Batal</button>' +
+        '<button type="button" class="aksi kecil" style="flex:1.4;background:#7c3aed;color:#fff" data-aksi="konfirmUbahGenderAnak:' + esc(kl.id) + '|' + gTarget + '">✨ Ubah ke ' + (gTarget === 'cewek' ? '👧 Perempuan' : '👦 Laki-laki') + ' (1×)</button>' +
+      '</div>');
+  }
   function cariTargetEditorWajah(mode, id) {
     if (mode === 'teman') {
       var tm = (S.teman || []).filter(function (x) { return x.id === id; })[0];
       if (!tm) return null;
-      return { obj: tm, nama: tm.nama, gender: tm.gender === 'cowok' ? 'cowok' : 'cewek', usia: KAL.usia(S.hari, tm.tglLahir), tp: tm.tampilan };
+      return { obj: tm, nama: tm.nama, gender: tm.gender === 'cowok' ? 'cowok' : 'cewek', usia: KAL.usia(S.hari, tm.tglLahir), tp: tm.tampilan, peran: tm.peran || 'teman' };
     }
     if (mode === 'keluarga') {
       var kl = (S.keluarga || []).filter(function (x) { return x.id === id; })[0];
       if (!kl) return null;
-      return { obj: kl, nama: kl.nama, gender: kl.gender === 'cowok' ? 'cowok' : 'cewek', usia: KAL.usia(S.hari, kl.tglLahir), tp: kl.tampilan };
+      return { obj: kl, nama: kl.nama, gender: kl.gender === 'cowok' ? 'cowok' : 'cewek', usia: KAL.usia(S.hari, kl.tglLahir), tp: kl.tampilan, peran: kl.peran || 'keluarga' };
     }
     var pr = S.profil || { gender: 'cewek', tglLahir: '1996-05-15' };
-    return { obj: pr, nama: S.namaPemain || 'Kamu', gender: pr.gender === 'cowok' ? 'cowok' : 'cewek', usia: KAL.usia(S.hari, pr.tglLahir), tp: sinkronTampilan() };
+    return { obj: pr, nama: S.namaPemain || 'Kamu', gender: pr.gender === 'cowok' ? 'cowok' : 'cewek', usia: KAL.usia(S.hari, pr.tglLahir), tp: sinkronTampilan(), peran: 'pemain' };
   }
   function bukaEditorWajah(mode, id, resetDraft) {
     var ED = window.KK_KARAKTER_ED;
     if (!ED || !S) return toast('Editor wajah belum siap.', 2000);
+    var tgtCur = cariTargetEditorWajah(mode, id);
     if (resetDraft || !_ew.tp || _ew.mode !== mode || _ew.id !== (id || null)) {
-      var tgt = cariTargetEditorWajah(mode, id);
+      var tgt = tgtCur;
       if (!tgt) return toast('Data karakter tidak ditemukan.', 2000);
       _ew.mode = mode || 'pemain';
       _ew.id = id || null;
       _ew.nama = tgt.nama;
       _ew.gender = tgt.gender;
       _ew.usia = tgt.usia;
+      _ew.peran = tgt.peran || '';
       _ew.tab = _ew.tab || 'wajah';
+      _ew.zoom = true;
       _ew.tp = ED.normalisasi(JSON.parse(JSON.stringify(tgt.tp || {})), tgt.gender);
       _ew.tp.usia = tgt.usia;
     }
-    var gd = _ew.gender, tp = _ew.tp, tab = _ew.tab || 'wajah';
-    var tabs = [['wajah', '😊 Wajah'], ['rambut', gd === 'cewek' ? '💇‍♀️ Rambut/Hijab' : '💈 Rambut'], ['mata', '👁️ Mata'], ['alis', '〰️ Alis'], ['hidung', '👃 Hidung'], ['mulut', '👄 Mulut']];
+    var gd = _ew.gender, tp = _ew.tp, tab = _ew.tab || 'wajah', uEw = _ew.usia;
+    var isAnakEd = _ew.mode === 'keluarga' && _ew.peran === 'anak';
+    var thpEw = ED.tahapUsia ? ED.tahapUsia(uEw) : { ikon: '👤', nama: 'Dewasa' };
+    var tabs = [['wajah', '😊 Wajah'], ['rambut', gd === 'cewek' ? (uEw < 2 ? '💇‍♀️ Rambut' : '💇‍♀️ Rambut/Hijab') : '💈 Rambut'], ['mata', '👁️ Mata'], ['alis', '〰️ Alis'], ['hidung', '👃 Hidung'], ['mulut', '👄 Mulut']];
     var isiHtml = '';
     if (tab === 'wajah') {
-      var detList = (ED.DETAIL_WAJAH || []).filter(function (d) { return d.gender === 'all' || (gd === 'cowok' && d.gender === 'cowok'); });
-      isiHtml = (gd === 'cewek' ? '<div style="margin-bottom:8px"><small style="font-weight:800">Bentuk Tubuh</small><div class="opsi-chip">' +
+      var detList = (ED.DETAIL_WAJAH || []).filter(function (d) {
+        if (d.minUsia && uEw < d.minUsia) return false;
+        if (uEw < 2 && /kacamata|anting/.test(d.id)) return false;
+        return d.gender === 'all' || (gd === 'cowok' && d.gender === 'cowok') || (gd === 'cewek' && d.gender === 'cewek');
+      });
+      isiHtml = (isAnakEd ? '<div style="margin-bottom:8px"><small style="font-weight:800">Nama Anak</small><input id="in-ew-nama" class="input-teks" type="text" maxlength="24" style="margin:4px 0 0;padding:6px 9px" value="' + esc(_ew.nama) + '"></div>' : '') +
+        (gd === 'cewek' && uEw >= 13 ? '<div style="margin-bottom:8px"><small style="font-weight:800">Bentuk Tubuh</small><div class="opsi-chip">' +
         ED.TUBUH.map(function (t) { return '<button type="button" class="chip-tombol' + (tp.tubuh === t.id ? ' pilih' : '') + '" data-diri="ewSet:tubuh|' + t.id + '">' + esc(t.nama) + '</button>'; }).join('') +
         '</div></div>' : '') +
         '<div style="margin-bottom:8px"><small style="font-weight:800">Bentuk Wajah (' + (ED.BENTUK_WAJAH || []).length + ')</small><div class="opsi-chip">' +
@@ -15611,42 +15723,49 @@
         '<b style="font-size:12.5px;text-align:center">' + (idx + 1) + '/' + maxCnt + '<br>' + esc(mapArr[idx] || '') + '</b>' +
         '<button type="button" class="chip-tombol" data-diri="ewStep:' + tab + '|1">Berikut ▶</button></div>';
       if (tab === 'rambut') {
-        if (gd === 'cewek') {
+        if (gd === 'cewek' && uEw >= 2) {
           var isHj = idx >= 48 && idx <= 59;
           isiHtml += '<div class="opsi-chip" style="margin-bottom:6px">' +
-            '<button type="button" class="chip-tombol' + (!isHj ? ' pilih' : '') + '" data-diri="ewSet:rambut|30">💇‍♀️ Rambut (52)</button>' +
+            '<button type="button" class="chip-tombol' + (!isHj ? ' pilih' : '') + '" data-diri="ewSet:rambut|64">💇‍♀️ Rambut (' + (ramArr.length - 12) + ')</button>' +
             '<button type="button" class="chip-tombol' + (isHj ? ' pilih' : '') + '" data-diri="ewSet:rambut|48">🧕 Hijab (12)</button></div>';
           if (isHj && ED.WARNA_HIJAB) {
             isiHtml += '<small style="font-weight:800;display:block;margin:4px 0">Warna Hijab (12):</small><div class="swatch-baris" style="margin-bottom:6px">' +
               ED.WARNA_HIJAB.map(function (wh) { return '<button type="button" class="swatch' + ((tp.warnaHijab || 'emerald') === wh.id ? ' pilih' : '') + '" style="background:' + wh.hex + '" title="' + esc(wh.nama) + '" data-diri="ewSet:warnaHijab|' + wh.id + '"></button>'; }).join('') + '</div>';
           }
         }
-        isiHtml += '<small style="font-weight:800;display:block;margin:4px 0">Warna Rambut:</small><div class="swatch-baris" style="margin-bottom:8px">' +
+        isiHtml += '<small style="font-weight:800;display:block;margin:4px 0">Warna Rambut (' + ED.WARNA_RAMBUT.length + '):</small><div class="swatch-baris" style="margin-bottom:8px">' +
           ED.WARNA_RAMBUT.map(function (w) { return '<button type="button" class="swatch' + (tp.warnaRambut === w.id ? ' pilih' : '') + '" style="background:' + w.hex + '" title="' + esc(w.nama) + '" data-diri="ewSet:warnaRambut|' + w.id + '"></button>'; }).join('') + '</div>';
       } else if (tab === 'mata') {
-        isiHtml += '<small style="font-weight:800;display:block;margin:4px 0">Warna Mata:</small><div class="swatch-baris" style="margin-bottom:8px">' +
+        isiHtml += '<small style="font-weight:800;display:block;margin:4px 0">Warna Mata (' + ED.WARNA_MATA.length + '):</small><div class="swatch-baris" style="margin-bottom:8px">' +
           ED.WARNA_MATA.map(function (w) { return '<button type="button" class="swatch' + (tp.warnaMata === w.id ? ' pilih' : '') + '" style="background:' + w.mid + '" title="' + esc(w.nama) + '" data-diri="ewSet:warnaMata|' + w.id + '"></button>'; }).join('') + '</div>';
       }
       /* Daftar pilihan langsung agar tidak perlu klik satu-satu jika ingin cepat */
       isiHtml += '<div style="max-height:168px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-right:2px">' +
         mapArr.map(function (nmIt, iIt) {
+          if (tab === 'rambut' && gd === 'cewek' && uEw < 2 && iIt >= 48 && iIt <= 59) return '';
           return '<button type="button" class="chip-tombol' + (idx === iIt ? ' pilih' : '') + '" style="text-align:left;padding:6px 8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-diri="ewSet:' + tab + '|' + iIt + '">' + (iIt + 1) + '. ' + esc(nmIt) + '</button>';
         }).join('') + '</div>';
     }
     var backBtn = _ew.mode === 'teman'
       ? '<button type="button" class="tombol-lain" style="flex:1" data-diri="ewBatal:1">‹ Kembali ke Teman</button>'
-      : '<button type="button" class="tombol-lain" style="flex:1" data-diri="menuKarakter:1">‹ Kembali</button>';
+      : (_ew.mode === 'keluarga'
+        ? '<button type="button" class="tombol-lain" style="flex:1" data-diri="ewBatal:1">‹ Kembali ke Keluarga</button>'
+        : '<button type="button" class="tombol-lain" style="flex:1" data-diri="menuKarakter:1">‹ Kembali</button>');
+    var bisaUbahGenEd = isAnakEd && tgtCur && tgtCur.obj && !tgtCur.obj._ubahGenderTerpakai;
     bukaLembar('diri',
-      kepala('🎨 Edit Wajah ' + (_ew.mode === 'teman' ? 'NPC' : 'Karakter'), esc(_ew.nama) + ' · ' + (gd === 'cowok' ? 'Cowok' : 'Cewek') + ' · ' + _ew.usia + ' thn') +
+      kepala('🎨 Edit ' + (isAnakEd ? 'Karakter Anak' : (_ew.mode === 'teman' ? 'Wajah NPC' : 'Wajah Karakter')), esc(_ew.nama) + ' · ' + (gd === 'cowok' ? 'Laki-laki' : 'Perempuan') + ' · ' + uEw + ' thn (' + thpEw.nama + ')') +
       '<div class="karakter-preview sticky-prev" style="align-items:center;margin-bottom:8px">' +
         '<canvas id="cv-ew-prev" width="160" height="200" style="width:94px;height:118px;border-radius:14px;background:#e8cfa9;flex-shrink:0;border:1.5px solid rgba(15,23,42,.15)"></canvas>' +
         '<div style="flex:1;min-width:0">' +
           '<b style="font-size:14.5px">' + esc(_ew.nama) + '</b>' +
-          '<small>' + (gd === 'cowok' ? '👨 Cowok' : '👩 Cewek') + ' · Usia <b>' + _ew.usia + ' tahun</b></small>' +
-          '<small>Atur bentuk wajah, rambut, mata, alis, hidung & mulut secara bebas!</small>' +
+          '<small>' + (gd === 'cowok' ? '👦 Laki-laki' : '👧 Perempuan') + ' · <b>' + thpEw.ikon + ' ' + thpEw.nama + ' (' + uEw + ' thn)</b></small>' +
+          '<small>Atur wajah, rambut, mata, alis, hidung &amp; mulut secara bebas!</small>' +
           '<div class="opsi-chip" style="margin-top:6px">' +
+            '<button type="button" class="chip-tombol" style="padding:4px 8px;font-size:11px" data-diri="ewZoom:1">' + (_ew.zoom ? '🧍 Badan' : '🔍 Wajah') + '</button>' +
+            (isAnakEd ? '<button type="button" class="chip-tombol" style="padding:4px 8px;font-size:11px" data-diri="ewGenetik:1">🧬 Ayah+Ibu</button>' : '') +
             '<button type="button" class="chip-tombol" style="padding:4px 8px;font-size:11px" data-diri="ewAcak:1">🎲 Acak</button>' +
-            '<button type="button" class="chip-tombol pilih aktif-on" style="padding:4px 10px;font-size:11px" data-diri="ewSimpan:1">✅ Simpan Wajah</button>' +
+            (bisaUbahGenEd ? '<button type="button" class="chip-tombol" style="padding:4px 8px;font-size:11px;background:#7c3aed;color:#fff;border-color:#6d28d9" data-diri="ewUbahGenderAnak:' + esc(_ew.id) + '">✨ Gender 1×</button>' : '') +
+            '<button type="button" class="chip-tombol pilih aktif-on" style="padding:4px 10px;font-size:11px" data-diri="ewSimpan:1">✅ Simpan</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -15655,10 +15774,11 @@
       }).join('') + '</div>' +
       '<div class="kartu-item" style="margin-bottom:10px">' + isiHtml + '</div>' +
       '<div style="display:flex;gap:8px">' + backBtn +
-        '<button type="button" class="aksi kecil" style="flex:1.2" data-diri="ewSimpan:1">✅ Simpan Wajah</button>' +
+        '<button type="button" class="aksi kecil" style="flex:1.2" data-diri="ewSimpan:1">✅ Simpan Karakter</button>' +
       '</div>');
+    if ($('in-ew-nama')) $('in-ew-nama').oninput = function () { _ew.nama = this.value; };
     if ($('cv-ew-prev') && ADEGAN && ADEGAN.gambarKarakterPreview) {
-      ADEGAN.gambarKarakterPreview($('cv-ew-prev'), gd, tp, Date.now(), { zoom: true, usia: _ew.usia, ekspresi: _ew.eks });
+      ADEGAN.gambarKarakterPreview($('cv-ew-prev'), gd, tp, Date.now(), { zoom: !!_ew.zoom, usia: _ew.usia, ekspresi: _ew.eks });
     }
   }
 
@@ -15892,6 +16012,8 @@
           '</div>'
         : '<p class="catatan">Penghuni serumah: ' + esc(pas.nama) + ' (' + esc(peranLbl) + ').</p>') +
       '<div class="chip-baris" style="margin-top:10px">' +
+        '<button type="button" class="chip-tombol pilih" data-diri="editWajah:keluarga|' + esc(pas.id) + '">🎨 Edit Karakter</button>' +
+        (pas.peran === 'anak' && !pas._ubahGenderTerpakai ? '<button type="button" class="chip-tombol" style="background:#7c3aed;color:#fff;border-color:#6d28d9" data-diri="ewUbahGenderAnak:' + esc(pas.id) + '">✨ Ubah Gender (1×)</button>' : '') +
         (pas.temanId ? '<button type="button" class="chip-tombol pilih" data-aksi="bukaTeman:' + esc(pas.temanId) + '">👤 Profil Teman</button>' : '') +
         '<button type="button" class="aksi" data-diri="app:keluarga">💬 Buka Menu Keluarga Lengkap</button></div>');
   }
@@ -16565,10 +16687,20 @@
     if (nama === 'salon') return bukaSalonKecantikan();
     if (nama === 'editWajah') { var pew = String(nilai || 'pemain').split('|'); return bukaEditorWajah(pew[0] || 'pemain', pew[1] || null, true); }
     if (nama === 'ewTab') { _ew.tab = nilai || 'wajah'; return bukaEditorWajah(_ew.mode, _ew.id, false); }
+    if (nama === 'ewZoom') { _ew.zoom = !_ew.zoom; return bukaEditorWajah(_ew.mode, _ew.id, false); }
+    if (nama === 'ewUbahGenderAnak') { return bukaModalUbahGenderAnak(nilai || _ew.id); }
+    if (nama === 'ewGenetik' && _ew.mode === 'keluarga' && DIRI && DIRI.buatTampilanAnakDariOrtu) {
+      var pasG = DIRI.pasanganAktif ? DIRI.pasanganAktif(S) : null;
+      _ew.tp = DIRI.buatTampilanAnakDariOrtu(S, pasG, _ew.gender, (S.hari || 1) * 19 + Math.floor(Math.random() * 997));
+      _ew.tp.usia = _ew.usia;
+      return bukaEditorWajah(_ew.mode, _ew.id, false);
+    }
     if (nama === 'ewStep' && _ew.tp && window.KK_KARAKTER_ED) {
       var pews = String(nilai || '').split('|'), fk = pews[0], dl = parseInt(pews[1], 10) || 0;
       var EDw = window.KK_KARAKTER_ED;
-      var mx = fk === 'rambut' ? (_ew.gender === 'cowok' ? EDw.NAMA_RAMBUT_COWOK.length : EDw.NAMA_RAMBUT.length) : 30;
+      var mx = fk === 'rambut' ? (_ew.gender === 'cowok' ? EDw.NAMA_RAMBUT_COWOK.length : EDw.NAMA_RAMBUT.length)
+        : fk === 'mata' ? EDw.NAMA_MATA.length : fk === 'alis' ? EDw.NAMA_ALIS.length
+        : fk === 'hidung' ? EDw.NAMA_HIDUNG.length : fk === 'mulut' ? EDw.NAMA_MULUT.length : 30;
       var c0 = parseInt(_ew.tp[fk], 10) || 0;
       _ew.tp[fk] = (c0 + dl + mx) % mx;
       return bukaEditorWajah(_ew.mode, _ew.id, false);
@@ -16580,7 +16712,7 @@
     }
     if (nama === 'ewAcak' && window.KK_KARAKTER_ED) {
       var atL = _ew.tp && _ew.tp.atasan, bwL = _ew.tp && _ew.tp.bawahan;
-      _ew.tp = window.KK_KARAKTER_ED.acak(_ew.gender);
+      _ew.tp = window.KK_KARAKTER_ED.acak(_ew.gender, _ew.usia);
       _ew.tp.atasan = atL || 'none'; _ew.tp.bawahan = bwL || 'none'; _ew.tp.usia = _ew.usia;
       return bukaEditorWajah(_ew.mode, _ew.id, false);
     }
@@ -16610,6 +16742,10 @@
           if (tgtS.obj && tgtS.obj.tampilan) {
             if (tgtS.obj.tampilan.warnaBaju) baruTp.warnaBaju = tgtS.obj.tampilan.warnaBaju;
             if (tgtS.obj.tampilan.warnaCelana) baruTp.warnaCelana = tgtS.obj.tampilan.warnaCelana;
+          }
+          if (_ew.mode === 'keluarga' && tgtS.obj && tgtS.obj.peran === 'anak') {
+            var nmInEw = String(($('in-ew-nama') ? $('in-ew-nama').value : _ew.nama) || '').trim();
+            if (nmInEw) { tgtS.obj.nama = nmInEw.slice(0, 24); _ew.nama = tgtS.obj.nama; }
           }
           tgtS.obj.tampilan = JSON.parse(JSON.stringify(baruTp));
           tgtS.obj._wajahEditUser = true;
@@ -17153,7 +17289,8 @@
     var isAnak = peran === 'anak' || /anak/.test(src) || (usia != null && usia < 12);
     var sz = ukuran || 44;
     var st = 'width:' + sz + 'px;height:' + sz + 'px' + (bingkai ? ';border-color:' + bingkai : '');
-    var usiaF = Math.max(5, Math.min(95, Number(usia != null ? usia : (tampil && tampil.usia != null ? tampil.usia : 24)) || 24));
+    var usiaRaw = (usia != null) ? usia : (tampil && tampil.usia != null ? tampil.usia : 24);
+    var usiaF = (usiaRaw === 0 || usiaRaw === '0') ? 0 : (isNaN(Number(usiaRaw)) ? 24 : Math.max(0, Math.min(95, Number(usiaRaw))));
     var tpUse = tampil ? Object.assign({}, tampil) : null;
     if (tpUse && S && DIRI && DIRI.skorKecantikan && nama === (S.namaPemain || '') && !tpUse.skorCantik) {
       tpUse.skorCantik = DIRI.skorKecantikan(S);
@@ -19180,7 +19317,11 @@
           var sp = stBtn.dataset.edStep.split(':');
           var edM = window.KK_KARAKTER_ED;
           var modMax = sp[0] === 'rambut'
-            ? (profilAwal.gender === 'cowok' ? (edM && edM.NAMA_RAMBUT_COWOK ? edM.NAMA_RAMBUT_COWOK.length : 60) : (edM && edM.NAMA_RAMBUT ? edM.NAMA_RAMBUT.length : 64))
+            ? (profilAwal.gender === 'cowok' ? (edM && edM.NAMA_RAMBUT_COWOK ? edM.NAMA_RAMBUT_COWOK.length : 76) : (edM && edM.NAMA_RAMBUT ? edM.NAMA_RAMBUT.length : 80))
+            : sp[0] === 'mata' ? (edM && edM.NAMA_MATA ? edM.NAMA_MATA.length : 40)
+            : sp[0] === 'alis' ? (edM && edM.NAMA_ALIS ? edM.NAMA_ALIS.length : 36)
+            : sp[0] === 'hidung' ? (edM && edM.NAMA_HIDUNG ? edM.NAMA_HIDUNG.length : 36)
+            : sp[0] === 'mulut' ? (edM && edM.NAMA_MULUT ? edM.NAMA_MULUT.length : 36)
             : 30;
           var cur = parseInt(profilAwal.tampilan[sp[0]], 10) || 0;
           profilAwal.tampilan[sp[0]] = (cur + parseInt(sp[1], 10) + modMax) % modMax;
@@ -20125,7 +20266,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=119').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=120').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }
