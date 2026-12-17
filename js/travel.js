@@ -1682,6 +1682,47 @@
     r.ruas = [seg].concat(j.ruas); r.simpul = [asal].concat(j.simpul); r.km = Math.round((j.km + km) * 10) / 10; r.extraKmAwal = km;
     return r;
   }
+  /* P684: Logika pelabuhan nyata — jika rute dimulai langsung dengan penyeberangan laut, wajib berkendara dulu ke pelabuhan keberangkatan;
+     jika rute berakhir di penyeberangan laut (mis. sandar di Pelabuhan Fremantle/Perth), wajib berkendara keluar pelabuhan menuju pusat kota/pool tujuan! */
+  function hashKotaKm(id, minKm, spanKm) {
+    var h = 0, s = String(id || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+    return minKm + (h % Math.max(1, spanKm));
+  }
+  function tambahSegmenPelabuhan(S, j, asal, tujuan) {
+    if (!j || !j.ruas || !j.ruas.length) return j;
+    var ruas = j.ruas.slice();
+    var simpul = j.simpul.slice();
+    var kmTambah = 0;
+    if (ruas[0] && ruas[0].laut) {
+      var kmAsalPel = hashKotaKm(asal, 12, 7); /* 12–18 km dari pool ke pelabuhan keberangkatan */
+      ruas.unshift({
+        a: asal, b: asal, km: kmAsalPel, tol: 0, laut: false, jam: 0, kapalMobil: 0, kapalOrang: 0,
+        jalan: 'Akses Jalan Menuju Pelabuhan ' + R.nama(asal),
+        kondisi: 'kota', aksesPelabuhan: 'berangkat'
+      });
+      simpul.unshift(asal);
+      kmTambah += kmAsalPel;
+    }
+    var akhir = ruas[ruas.length - 1];
+    if (akhir && akhir.laut) {
+      var kmTujPel = hashKotaKm(tujuan, 15, 8); /* 15–22 km keluar pelabuhan menuju pusat kota / pool tujuan */
+      ruas.push({
+        a: tujuan, b: tujuan, km: kmTujPel, tol: 0, laut: false, jam: 0, kapalMobil: 0, kapalOrang: 0,
+        jalan: 'Keluar Pelabuhan ' + R.nama(tujuan) + ' menuju Pusat Kota / Pool',
+        kondisi: 'mulus', aksesPelabuhan: 'tiba'
+      });
+      simpul.push(tujuan);
+      kmTambah += kmTujPel;
+    }
+    if (kmTambah <= 0) return j;
+    var out = {};
+    for (var k in j) out[k] = j[k];
+    out.ruas = ruas;
+    out.simpul = simpul;
+    out.km = Math.round(((j.km || 0) + kmTambah) * 10) / 10;
+    return out;
+  }
   /* ---------- P668: Tarif Musim Ramai / Surge Pricing Travel ---------- */
   function infoSurge(S) {
     var kal = g.KK_KAL, hari = (S && S.hari) || 0;
@@ -1906,6 +1947,8 @@
     var j = tambahSegmenDesa(S, jBase, tujuan, det);
     /* P134: berangkat dari posisi karakter sekarang (mis. Kendawangan), bukan dari pusat kabupaten */
     j = tambahSegmenAwal(S, j, asal);
+    /* P684: selalu ada perjalanan darat menuju pelabuhan & keluar pelabuhan menuju pusat kota tujuan */
+    j = tambahSegmenPelabuhan(S, j, asal, tujuan);
     if (!j.ruas.length) return null;
     var m = S.mobil, gi = gigiObj(T.gigi, S), std = R.tarifStandar(j, m, S), pnp = Math.max(1, T.antri.length);
     var laut = 0, jamLaut = 0, kondisiTerburuk = 'mulus', bobotKond = { tol: 0, mulus: 1, bergelombang: 2, rusak: 3, tanah: 4 };
@@ -2217,7 +2260,9 @@
     tr.kmRuas = 0;
     sinkronBatasNegara(S, tr.simpul[tr.idx], kabar);
     if (r.laut) {
-      var b = r.kapalMobil + r.kapalOrang * pnp, p = bayar(S, b, 'Kapal ' + R.nama(tr.simpul[tr.idx]) + ' ke ' + R.nama(tr.simpul[tr.idx + 1]));
+      var kmM = (typeof r.kapalMobil === 'number' && isFinite(r.kapalMobil)) ? r.kapalMobil : Math.max(250000, Math.round(((r.km || 30) * 5500 + 350000) / 50000) * 50000);
+      var kmO = (typeof r.kapalOrang === 'number' && isFinite(r.kapalOrang)) ? r.kapalOrang : Math.max(85000, Math.round((kmM * 0.34) / 10000) * 10000);
+      var b = kmM + kmO * pnp, p = bayar(S, b, 'Kapal ' + R.nama(tr.simpul[tr.idx]) + ' ke ' + R.nama(tr.simpul[tr.idx + 1]));
       var jamLautSeg = (typeof r.jam === 'number' && isFinite(r.jam) && r.jam > 0) ? r.jam : Math.max(0.5, (r.km || 25) / 28);
       tr.kapal += p; tr.sisaKapal = Math.max(15, Math.round((jamLautSeg + 1) * 60)); T.status = 'kapal';
       kabar.push('Naik kapal penyeberangan ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1]) + '. Tiket mobil dan ' + pnp + ' penumpang ' + fmtUang(S, b) + '.');
@@ -2614,9 +2659,22 @@
     tr.sisaKapal -= dMenit; tr.menitGerak += dMenit;
     d.stamina = Math.min(KK_STAMINA_MAKS(S), d.stamina + dMenit * 0.18); /* tidur di kapal */
     if (tr.sisaKapal <= 0) {
-      tr.kmSelesai += (tr.ruas[tr.idx] && tr.ruas[tr.idx].km) || 0; tr.idx++; T.status = 'jalan';
+      var ruasLautTadi = tr.ruas[tr.idx];
+      tr.kmSelesai += (ruasLautTadi && ruasLautTadi.km) || 0; tr.idx++; T.status = 'jalan';
+      /* P684: Untuk save lama yang sedang di tengah kapal & berakhir langsung di ruas laut, tambahkan segmen keluar pelabuhan agar tetap berkendara ke pusat kota tujuan! */
+      if (tr.idx >= tr.ruas.length && ruasLautTadi && ruasLautTadi.laut && !ruasLautTadi.lokalDesa) {
+        var tujPel = tr.simpul[tr.idx] || tr.tujuan;
+        var kmKeluarPel = hashKotaKm(tujPel, 15, 8);
+        tr.ruas.push({
+          a: tujPel, b: tujPel, km: kmKeluarPel, tol: 0, laut: false, jam: 0, kapalMobil: 0, kapalOrang: 0,
+          jalan: 'Keluar Pelabuhan ' + R.nama(tujPel) + ' menuju Pusat Kota / Pool',
+          kondisi: 'mulus', aksesPelabuhan: 'tiba'
+        });
+        tr.simpul.push(tujPel);
+        tr.km = Math.round(((tr.km || 0) + kmKeluarPel) * 10) / 10;
+      }
       if (tr.idx >= tr.ruas.length) return selesaiTrip(S);
-      kabar.push('Kapal sandar di ' + R.nama(tr.simpul[tr.idx]) + '.'); kabar = kabar.concat(masukRuas(S));
+      kabar.push('⛴️ Kapal sandar di Pelabuhan ' + R.nama(tr.simpul[tr.idx]) + ' — lanjut berkendara ke tujuan.'); kabar = kabar.concat(masukRuas(S));
     }
     return kabar;
   }

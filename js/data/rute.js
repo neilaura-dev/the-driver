@@ -3729,10 +3729,10 @@
     { a: 'cn_gansu', b: 'cn_xinjiang', km: 1880, tol: 85000, jalan: 'G30 LianHuo Silk Road Expressway (Lanzhou–Dunhuang–Turpan–Urumqi)', kondisi: 'tol' },
     { a: 'cn_tibet', b: 'cn_xinjiang', km: 2150, tol: 0, jalan: 'G219 Xinjiang–Tibet Highway (Shigatse–Aksai Chin–Kashgar)', kondisi: 'tanah' },
     { a: 'cn_qinghai', b: 'cn_xinjiang', km: 1680, tol: 42000, jalan: 'G315 / G218 (Golmud–Ruoqiang–Korla–Urumqi)', kondisi: 'mulus' },
-    { a: 'cn_fujian', b: 'tw_keelung', km: 345, tol: 380000, jalan: 'Feri RoRo Selat Taiwan (Xiamen/Pingtan ↔ Keelung)', kondisi: 'pesisir' },
-    { a: 'cn_fujian', b: 'tw_kinmen', km: 28, tol: 95000, jalan: 'Feri Mini Three Links (Wutong Xiamen ↔ Shuitou Kinmen)', kondisi: 'pesisir' },
-    { a: 'cn_fujian', b: 'tw_lienchiang', km: 42, tol: 110000, jalan: 'Feri Selat Taiwan Utara (Fuzhou Mawei ↔ Nangan Matsu)', kondisi: 'pesisir' },
-    { a: 'tw_keelung', b: 'tw_lienchiang', km: 205, tol: 240000, jalan: 'Feri Taima Star (Pelabuhan Keelung ↔ Nangan Matsu)', kondisi: 'pesisir' },
+    { a: 'cn_fujian', b: 'tw_keelung', km: 345, tol: 0, laut: true, jam: 10.5, kapalMobil: 3650000, kapalOrang: 1250000, jalan: 'Feri RoRo Selat Taiwan (Xiamen/Pingtan ↔ Keelung)' },
+    { a: 'cn_fujian', b: 'tw_kinmen', km: 28, tol: 0, laut: true, jam: 1.0, kapalMobil: 650000, kapalOrang: 220000, jalan: 'Feri Mini Three Links (Wutong Xiamen ↔ Shuitou Kinmen)' },
+    { a: 'cn_fujian', b: 'tw_lienchiang', km: 42, tol: 0, laut: true, jam: 1.5, kapalMobil: 820000, kapalOrang: 280000, jalan: 'Feri Selat Taiwan Utara (Fuzhou Mawei ↔ Nangan Matsu)' },
+    { a: 'tw_keelung', b: 'tw_lienchiang', km: 205, tol: 0, laut: true, jam: 7.5, kapalMobil: 2250000, kapalOrang: 750000, jalan: 'Feri Taima Star (Pelabuhan Keelung ↔ Nangan Matsu)' },
     { a: 'tw_keelung', b: 'tw_taipei', km: 28, tol: 5000, jalan: 'Freeway No. 1 (Keelung Port ↔ Taipei)', kondisi: 'tol' },
     { a: 'tw_keelung', b: 'tw_newtaipei', km: 25, tol: 4000, jalan: 'Provincial Hwy 62 / Freeway 1 (Keelung ↔ Ruifang/Banqiao)', kondisi: 'tol' },
     { a: 'tw_taipei', b: 'tw_newtaipei', km: 14, tol: 3000, jalan: 'Taipei Ring / Civic Blvd (Taipei ↔ Banqiao/Tamsui)', kondisi: 'tol' },
@@ -3748,16 +3748,16 @@
     { a: 'tw_changhua', b: 'tw_yunlin', km: 52, tol: 7000, jalan: 'Freeway No. 1 (Changhua ↔ Douliu Yunlin)', kondisi: 'tol' },
     { a: 'tw_yunlin', b: 'tw_chiayi', km: 40, tol: 6000, jalan: 'Freeway No. 1 / No. 3 (Douliu ↔ Taibao Chiayi)', kondisi: 'tol' },
     { a: 'tw_chiayi', b: 'tw_chiayi_city', km: 12, tol: 0, jalan: 'Koridor Taibao ↔ Chiayi City', kondisi: 'mulus' },
-    { a: 'tw_chiayi', b: 'tw_penghu', km: 82, tol: 185000, jalan: 'Feri Selat Penghu (Pelabuhan Budai Chiayi ↔ Magong Penghu)', kondisi: 'pesisir' },
+    { a: 'tw_chiayi', b: 'tw_penghu', km: 82, tol: 0, laut: true, jam: 2.5, kapalMobil: 1250000, kapalOrang: 420000, jalan: 'Feri Selat Penghu (Pelabuhan Budai Chiayi ↔ Magong Penghu)' },
     { a: 'tw_chiayi_city', b: 'tw_tainan', km: 65, tol: 8000, jalan: 'Freeway No. 1 / No. 3 (Chiayi ↔ Tainan)', kondisi: 'tol' },
     { a: 'tw_tainan', b: 'tw_kaohsiung', km: 52, tol: 7000, jalan: 'Freeway No. 1 (Tainan ↔ Zuoying–Kaohsiung)', kondisi: 'tol' },
-    { a: 'tw_kaohsiung', b: 'tw_penghu', km: 138, tol: 220000, jalan: 'Feri Penghu (Pelabuhan Kaohsiung ↔ Magong Penghu)', kondisi: 'pesisir' },
+    { a: 'tw_kaohsiung', b: 'tw_penghu', km: 138, tol: 0, laut: true, jam: 4.2, kapalMobil: 1650000, kapalOrang: 550000, jalan: 'Feri Penghu (Pelabuhan Kaohsiung ↔ Magong Penghu)' },
     { a: 'tw_kaohsiung', b: 'tw_pingtung', km: 32, tol: 5000, jalan: 'Freeway No. 3 / Prov Hwy 88 (Kaohsiung ↔ Pingtung–Kenting)', kondisi: 'tol' },
     { a: 'tw_pingtung', b: 'tw_taitung', km: 135, tol: 0, jalan: 'South-Link Highway / Prov Hwy 9 (Pingtung ↔ Taitung)', kondisi: 'bukit' },
     { a: 'tw_yilan', b: 'tw_hualien', km: 118, tol: 0, jalan: 'Suhua Improvement Highway / Prov Hwy 9 (Suao Yilan ↔ Hualien)', kondisi: 'bukit' },
     { a: 'tw_hualien', b: 'tw_taitung', km: 165, tol: 0, jalan: 'Huadong Valley Highway / Prov Hwy 9 (Hualien ↔ Chishang–Taitung)', kondisi: 'mulus' },
     { a: 'tw_taipei', b: 'tw_kaohsiung', km: 350, tol: 22000, jalan: 'Freeway No. 1 Sun Yat-sen Ekspres (Taipei–Kaohsiung)', kondisi: 'tol' },
-    { a: 'cn_shandong', b: 'kr_incheon', km: 620, tol: 650000, jalan: 'Feri RoRo Laut Kuning (Qingdao Dagang ↔ Incheon Korea Selatan)', kondisi: 'pesisir' },
+    { a: 'cn_shandong', b: 'kr_incheon', km: 620, tol: 0, laut: true, jam: 16.5, kapalMobil: 5400000, kapalOrang: 1850000, jalan: 'Feri RoRo Laut Kuning (Qingdao Dagang ↔ Incheon Korea Selatan)' },
     { a: 'kr_incheon', b: 'kr_seoul', km: 35, tol: 7000, jalan: 'Gyeongin / Incheon Airport Expressway (Incheon ↔ Seoul)', kondisi: 'tol' },
     { a: 'kr_incheon', b: 'kr_gyeonggi', km: 42, tol: 6000, jalan: 'Second Gyeongin / Suwon-Munsan Expwy (Incheon ↔ Suwon Gyeonggi)', kondisi: 'tol' },
     { a: 'kr_seoul', b: 'kr_gyeonggi', km: 32, tol: 5000, jalan: 'Gyeongbu Expressway Route 1 (Seoul ↔ Suwon/Seongnam Gyeonggi)', kondisi: 'tol' },
@@ -3781,18 +3781,18 @@
     { a: 'kr_gwangju', b: 'kr_jeonnam', km: 68, tol: 8000, jalan: 'Seohaean / Namhae Expressway (Gwangju ↔ Mokpo/Suncheon)', kondisi: 'tol' },
     { a: 'kr_gwangju', b: 'kr_daegu', km: 185, tol: 18000, jalan: 'Gwangju–Daegu Expressway (Gwangju–Namwon–Daegu)', kondisi: 'tol' },
     { a: 'kr_jeonnam', b: 'kr_gyeongnam', km: 145, tol: 15000, jalan: 'Namhae Expressway (Suncheon/Yeosu ↔ Jinju–Changwon)', kondisi: 'tol' },
-    { a: 'kr_jeonnam', b: 'kr_jeju', km: 165, tol: 240000, jalan: 'Feri Laut Selatan (Pelabuhan Mokpo/Wando ↔ Jeju Port)', kondisi: 'pesisir' },
-    { a: 'kr_busan', b: 'kr_jeju', km: 310, tol: 340000, jalan: 'Feri Selat Korea Selatan (Busan Port ↔ Jeju Port)', kondisi: 'pesisir' },
+    { a: 'kr_jeonnam', b: 'kr_jeju', km: 165, tol: 0, laut: true, jam: 4.5, kapalMobil: 1950000, kapalOrang: 650000, jalan: 'Feri Laut Selatan (Pelabuhan Mokpo/Wando ↔ Jeju Port)' },
+    { a: 'kr_busan', b: 'kr_jeju', km: 310, tol: 0, laut: true, jam: 9.5, kapalMobil: 2850000, kapalOrang: 950000, jalan: 'Feri Selat Korea Selatan (Busan Port ↔ Jeju Port)' },
     { a: 'kr_daegu', b: 'kr_gyeongbuk', km: 75, tol: 9000, jalan: 'Saemangeum–Pohang / Jungang Expwy (Daegu ↔ Gyeongju/Pohang/Andong)', kondisi: 'tol' },
     { a: 'kr_daegu', b: 'kr_gyeongnam', km: 82, tol: 9000, jalan: 'Jungbu Naeryuk / Jungang Expwy (Daegu ↔ Changwon/Gimhae)', kondisi: 'tol' },
     { a: 'kr_daegu', b: 'kr_busan', km: 105, tol: 12000, jalan: 'Gyeongbu / Jungang Expressway (Daegu ↔ Yangsan–Busan)', kondisi: 'tol' },
     { a: 'kr_gyeongbuk', b: 'kr_ulsan', km: 62, tol: 8000, jalan: 'Donghae Expressway (Pohang/Gyeongju ↔ Ulsan)', kondisi: 'tol' },
     { a: 'kr_ulsan', b: 'kr_busan', km: 52, tol: 7000, jalan: 'Donghae / Gyeongbu Expressway (Ulsan ↔ Haeundae–Busan)', kondisi: 'tol' },
     { a: 'kr_gyeongnam', b: 'kr_busan', km: 40, tol: 6000, jalan: 'Namhae Expressway & Geoga Bridge (Changwon/Gimhae ↔ Busan)', kondisi: 'tol' },
-    { a: 'kr_busan', b: 'jp_fukuoka', km: 215, tol: 550000, jalan: 'Feri RoRo Selat Korea / Camellia Line (Busan ↔ Hakata Fukuoka)', kondisi: 'pesisir' },
-    { a: 'cn_shanghai', b: 'jp_osaka', km: 1450, tol: 950000, jalan: 'Feri RoRo Laut Tiongkok Timur (Shanghai ↔ Osaka Nanko)', kondisi: 'pesisir' },
+    { a: 'kr_busan', b: 'jp_fukuoka', km: 215, tol: 0, laut: true, jam: 6.5, kapalMobil: 3250000, kapalOrang: 1100000, jalan: 'Feri RoRo Selat Korea / Camellia Line (Busan ↔ Hakata Fukuoka)' },
+    { a: 'cn_shanghai', b: 'jp_osaka', km: 1450, tol: 0, laut: true, jam: 42.0, kapalMobil: 9800000, kapalOrang: 3300000, jalan: 'Feri RoRo Laut Tiongkok Timur (Shanghai ↔ Osaka Nanko)' },
     /* === JEPANG LENGKAP: 47 PREFEKTUR (HOKKAIDO–TOHOKU–KANTO–CHUBU–KANSAI–CHUGOKU–SHIKOKU–KYUSHU) === */
-    { a: 'jp_hokkaido', b: 'jp_aomori', km: 145, tol: 220000, jalan: 'Feri Seikan Hakodate–Aomori / Terowongan Seikan', kondisi: 'pesisir' },
+    { a: 'jp_hokkaido', b: 'jp_aomori', km: 145, tol: 0, laut: true, jam: 3.8, kapalMobil: 2150000, kapalOrang: 720000, jalan: 'Feri Seikan Hakodate–Aomori (Selat Tsugaru)' },
     { a: 'jp_aomori', b: 'jp_iwate', km: 175, tol: 22000, jalan: 'Tohoku Expressway (Aomori–Hachinohe–Morioka Iwate)', kondisi: 'tol' },
     { a: 'jp_aomori', b: 'jp_akita', km: 185, tol: 18000, jalan: 'Akita Expressway / Route 7 (Hirosaki–Odate–Akita)', kondisi: 'mulus' },
     { a: 'jp_iwate', b: 'jp_miyagi', km: 180, tol: 24000, jalan: 'Tohoku Expressway (Morioka–Ichinoseki–Sendai Miyagi)', kondisi: 'tol' },
@@ -3868,7 +3868,7 @@
     { a: 'jp_kumamoto', b: 'jp_kagoshima', km: 175, tol: 22000, jalan: 'Kyushu Expressway (Kumamoto–Yatsushiro–Kagoshima)', kondisi: 'tol' },
     { a: 'jp_oita', b: 'jp_miyazaki', km: 205, tol: 22000, jalan: 'Higashi-Kyushu Expressway (Oita–Saiki–Nobeoka–Miyazaki)', kondisi: 'tol' },
     { a: 'jp_miyazaki', b: 'jp_kagoshima', km: 125, tol: 16000, jalan: 'Miyazaki / Kyushu Expressway (Miyazaki–Kirishima–Kagoshima)', kondisi: 'tol' },
-    { a: 'jp_kagoshima', b: 'jp_okinawa', km: 680, tol: 390000, jalan: 'Feri Laut Tiongkok Timur (Pelabuhan Kagoshima ↔ Naha Okinawa)', kondisi: 'pesisir' },
+    { a: 'jp_kagoshima', b: 'jp_okinawa', km: 680, tol: 0, laut: true, jam: 22.0, kapalMobil: 5600000, kapalOrang: 1900000, jalan: 'Feri Laut Tiongkok Timur (Pelabuhan Kagoshima ↔ Naha Okinawa)' },
     /* === ASIA TENGAH & AFGHANISTAN (JALUR SUTRA LENGKAP) === */
     { a: 'cn_xinjiang', b: 'kz_zhetysu', km: 410, tol: 14000, jalan: 'Pos Khorgos ICBC (Yining Xinjiang ↔ Zharkent–Taldykorgan Zhetysu)', kondisi: 'mulus' },
     { a: 'cn_xinjiang', b: 'kg_osh', km: 345, tol: 0, jalan: 'Irkeshtam Pass (Kashgar ↔ Sary-Tash Oblast Osh Kirgizstan)', kondisi: 'bukit' },
@@ -4018,7 +4018,7 @@
     { a: 'bt_trashigang', b: 'bt_trashiyangtse', km: 55, tol: 0, jalan: 'Trashigang–Trashiyangtse Road', kondisi: 'bukit' },
     { a: 'bt_trashigang', b: 'bt_pemagatshel', km: 95, tol: 0, jalan: 'Trashigang–Pemagatshel Road', kondisi: 'bukit' },
     { a: 'bt_pemagatshel', b: 'bt_samdrup', km: 95, tol: 0, jalan: 'Pemagatshel–Samdrup Jongkhar Road', kondisi: 'bukit' },
-    { a: 'in_tamilnadu', b: 'lk_northern', km: 85, tol: 220000, jalan: 'Feri RoRo Selat Palk (Rameswaram India ↔ Talaimannar Sri Lanka)', kondisi: 'pesisir' },
+    { a: 'in_tamilnadu', b: 'lk_northern', km: 85, tol: 0, laut: true, jam: 3.2, kapalMobil: 1450000, kapalOrang: 480000, jalan: 'Feri RoRo Selat Palk (Rameswaram India ↔ Talaimannar Sri Lanka)' },
     { a: 'lk_northern', b: 'lk_northcentral', km: 195, tol: 0, jalan: 'A9 Highway (Jaffna ↔ Anuradhapura)', kondisi: 'mulus' },
     { a: 'lk_northern', b: 'lk_eastern', km: 235, tol: 0, jalan: 'Jaffna–Mullaitivu–Trincomalee Coastal Road', kondisi: 'mulus' },
     { a: 'lk_northcentral', b: 'lk_eastern', km: 105, tol: 0, jalan: 'A12 / A11 (Anuradhapura–Trincomalee/Polonnaruwa)', kondisi: 'mulus' },
@@ -4032,11 +4032,11 @@
     { a: 'lk_sabaragamuwa', b: 'lk_uva', km: 145, tol: 0, jalan: 'A4 Highway (Ratnapura–Ella/Badulla)', kondisi: 'bukit' },
     { a: 'lk_uva', b: 'lk_eastern', km: 175, tol: 0, jalan: 'Badulla–Batticaloa Highway', kondisi: 'mulus' },
     { a: 'lk_southern', b: 'lk_uva', km: 145, tol: 0, jalan: 'Hambantota–Wellawaya–Ella Road', kondisi: 'mulus' },
-    { a: 'in_kerala', b: 'mv_male', km: 725, tol: 650000, jalan: 'Kapal Penumpang Laut Laccadive (Kochi India ↔ Malé Maladewa)', kondisi: 'pesisir' },
-    { a: 'lk_colombo', b: 'mv_male', km: 785, tol: 680000, jalan: 'Pelayaran Samudra Hindia (Colombo Sri Lanka ↔ Malé Maladewa)', kondisi: 'pesisir' },
-    { a: 'mv_male', b: 'mv_utara', km: 275, tol: 180000, jalan: 'Speedboat / Feri Atol Utara (Malé ↔ Baa–Kulhudhuffushi)', kondisi: 'pesisir' },
-    { a: 'mv_male', b: 'mv_tengah', km: 115, tol: 120000, jalan: 'Speedboat / Feri Atol Tengah (Malé ↔ Ari–Kudahuvadhoo)', kondisi: 'pesisir' },
-    { a: 'mv_tengah', b: 'mv_selatan', km: 385, tol: 260000, jalan: 'Pelayaran Atol Khatulistiwa (Ari/Kudahuvadhoo ↔ Addu City)', kondisi: 'pesisir' },
+    { a: 'in_kerala', b: 'mv_male', km: 725, tol: 0, laut: true, jam: 21.0, kapalMobil: 5800000, kapalOrang: 1950000, jalan: 'Kapal Ro-Ro Laut Laccadive (Kochi India ↔ Malé Maladewa)' },
+    { a: 'lk_colombo', b: 'mv_male', km: 785, tol: 0, laut: true, jam: 22.5, kapalMobil: 6100000, kapalOrang: 2050000, jalan: 'Pelayaran Samudra Hindia (Colombo Sri Lanka ↔ Malé Maladewa)' },
+    { a: 'mv_male', b: 'mv_utara', km: 275, tol: 0, laut: true, jam: 7.5, kapalMobil: 2250000, kapalOrang: 750000, jalan: 'Speedboat / Feri Atol Utara (Malé ↔ Baa–Kulhudhuffushi)' },
+    { a: 'mv_male', b: 'mv_tengah', km: 115, tol: 0, laut: true, jam: 3.5, kapalMobil: 1350000, kapalOrang: 450000, jalan: 'Speedboat / Feri Atol Tengah (Malé ↔ Ari–Kudahuvadhoo)' },
+    { a: 'mv_tengah', b: 'mv_selatan', km: 385, tol: 0, laut: true, jam: 10.5, kapalMobil: 2950000, kapalOrang: 980000, jalan: 'Pelayaran Atol Khatulistiwa (Ari/Kudahuvadhoo ↔ Addu City)' },
     { a: 'jo_mafraq', b: 'sy_daraa', km: 55, tol: 0, jalan: 'Pos Jaber–Nasib (Mafraq Yordania ↔ Daraa Suriah)', kondisi: 'mulus' },
     { a: 'sy_daraa', b: 'sy_suwayda', km: 55, tol: 0, jalan: 'Daraa–As-Suwayda Highway', kondisi: 'mulus' },
     { a: 'sy_daraa', b: 'sy_quneitra', km: 68, tol: 0, jalan: 'Daraa–Quneitra Road', kondisi: 'mulus' },
@@ -4161,14 +4161,14 @@
     { a: 'kp_ryanggang', b: 'kp_hamgyong_ut', km: 215, tol: 0, jalan: 'Hyesan/Paektu–Kilju–Chongjin Mountain Road', kondisi: 'bukit' },
     { a: 'kp_hamgyong_ut', b: 'kp_rason', km: 95, tol: 0, jalan: 'Chongjin–Rajin Sonbong SEZ Highway', kondisi: 'mulus' },
     /* === PULAU-PULAU ASIA & SAMUDRA HINDIA (HAINAN, OKINAWA, ANDAMAN, LAKSHADWEEP, SOCOTRA, CHRISTMAS, COCOS) === */
-    { a: 'cn_guangdong', b: 'cn_hainan', km: 485, tol: 120000, jalan: 'Feri RoRo Selat Qiongzhou (Zhanjiang/Xuwen Guangdong ↔ Haikou Hainan)', kondisi: 'pesisir' },
-    { a: 'jp_fukuoka', b: 'jp_okinawa', km: 860, tol: 480000, jalan: 'Feri Laut Tiongkok Timur (Kagoshima/Hakata ↔ Naha Okinawa)', kondisi: 'pesisir' },
-    { a: 'tw_keelung', b: 'jp_okinawa', km: 625, tol: 420000, jalan: 'Pelayaran Keelung/Ishigaki ↔ Naha Okinawa', kondisi: 'pesisir' },
-    { a: 'in_tamilnadu', b: 'in_andaman', km: 1360, tol: 450000, jalan: 'Kapal Penumpang Teluk Benggala (Chennai ↔ Port Blair Andaman)', kondisi: 'pesisir' },
-    { a: 'in_kerala', b: 'in_lakshadweep', km: 410, tol: 280000, jalan: 'Kapal Laut Arab (Kochi ↔ Kavaratti Lakshadweep)', kondisi: 'pesisir' },
-    { a: 'ye_aden', b: 'ye_socotra', km: 940, tol: 380000, jalan: 'Pelayaran Laut Arab (Aden/Mukalla ↔ Hadibu Pulau Socotra)', kondisi: 'pesisir' },
-    { a: 'jakarta', b: 'cx_christmas', km: 510, tol: 550000, jalan: 'Pelayaran Samudra Hindia (Tanjung Priok Jakarta ↔ Flying Fish Cove Pulau Christmas)', kondisi: 'pesisir' },
-    { a: 'cx_christmas', b: 'cc_cocos', km: 970, tol: 620000, jalan: 'Pelayaran Samudra Hindia (Pulau Christmas ↔ Kepulauan Cocos/Keeling)', kondisi: 'pesisir' },
+    { a: 'cn_guangdong', b: 'cn_hainan', km: 485, tol: 0, laut: true, jam: 4.5, kapalMobil: 1650000, kapalOrang: 520000, jalan: 'Feri RoRo Selat Qiongzhou (Zhanjiang/Xuwen Guangdong ↔ Haikou Hainan)' },
+    { a: 'jp_fukuoka', b: 'jp_okinawa', km: 860, tol: 0, laut: true, jam: 25.0, kapalMobil: 6400000, kapalOrang: 2150000, jalan: 'Feri Laut Tiongkok Timur (Kagoshima/Hakata ↔ Naha Okinawa)' },
+    { a: 'tw_keelung', b: 'jp_okinawa', km: 625, tol: 0, laut: true, jam: 18.0, kapalMobil: 5100000, kapalOrang: 1750000, jalan: 'Pelayaran Keelung/Ishigaki ↔ Naha Okinawa' },
+    { a: 'in_tamilnadu', b: 'in_andaman', km: 1360, tol: 0, laut: true, jam: 42.0, kapalMobil: 8200000, kapalOrang: 2750000, jalan: 'Kapal Ro-Ro Teluk Benggala (Chennai ↔ Port Blair Andaman)' },
+    { a: 'in_kerala', b: 'in_lakshadweep', km: 410, tol: 0, laut: true, jam: 14.0, kapalMobil: 3400000, kapalOrang: 1150000, jalan: 'Kapal Laut Arab (Kochi ↔ Kavaratti Lakshadweep)' },
+    { a: 'ye_aden', b: 'ye_socotra', km: 940, tol: 0, laut: true, jam: 28.0, kapalMobil: 6200000, kapalOrang: 2100000, jalan: 'Pelayaran Laut Arab (Aden/Mukalla ↔ Hadibu Pulau Socotra)' },
+    { a: 'jakarta', b: 'cx_christmas', km: 510, tol: 0, laut: true, jam: 16.0, kapalMobil: 4650000, kapalOrang: 1550000, jalan: 'Pelayaran Samudra Hindia (Pelabuhan Tanjung Priok Jakarta ↔ Flying Fish Cove Pulau Christmas)' },
+    { a: 'cx_christmas', b: 'cc_cocos', km: 970, tol: 0, laut: true, jam: 26.0, kapalMobil: 6850000, kapalOrang: 2300000, jalan: 'Pelayaran Samudra Hindia (Pulau Christmas ↔ Kepulauan Cocos/Keeling)' },
     /* === EROPA TAHAP 1: GERBANG ASIA–EROPA (TURKI 81/81, SIPRUS 6/6, YUNANI 13/13 & BALKAN) === */
     { a: 'ir_urmia', b: 'tr_agri', km: 118, tol: 0, jalan: 'Pos Bazargan–Gürbulak (Khoy/Urmia Iran ↔ Doğubayazıt–Ağrı Turki)', kondisi: 'bukit' },
     { a: 'ir_urmia', b: 'tr_van', km: 245, tol: 0, jalan: 'Pos Razi–Kapıköy (Khoy Iran ↔ Van Turki)', kondisi: 'bukit' },
@@ -6052,6 +6052,7 @@
     { a: 'kupang', b: 'au_darwin', km: 820, tol: 0, laut: true, jam: 20.0, kapalMobil: 5800000, kapalOrang: 1950000, jalan: 'Kapal Ro-Ro Laut Timor Pelabuhan Tenau Kupang (NTT) ↔ Darwin Harbour (Australia)' },
     { a: 'tl_dili', b: 'au_darwin', km: 725, tol: 0, laut: true, jam: 17.5, kapalMobil: 5200000, kapalOrang: 1750000, jalan: 'Kapal Ro-Ro Laut Timor Pelabuhan Dili (Timor-Leste) ↔ Darwin Harbour (Australia)' },
     { a: 'denpasar', b: 'au_perth', km: 2580, tol: 0, laut: true, jam: 64.0, kapalMobil: 14500000, kapalOrang: 4800000, jalan: 'Kapal Ro-Ro Samudera Hindia Benoa Bali (Indonesia) ↔ Pelabuhan Fremantle / Perth (Australia)' },
+    { a: 'jakarta', b: 'au_perth', km: 3020, tol: 0, laut: true, jam: 74.0, kapalMobil: 16800000, kapalOrang: 5600000, jalan: 'Kapal Ro-Ro Samudera Hindia Pelabuhan Tanjung Priok Jakarta ↔ Pelabuhan Fremantle / Perth (Australia)' },
     { a: 'cx_christmas', b: 'au_perth', km: 2610, tol: 0, laut: true, jam: 66.0, kapalMobil: 13800000, kapalOrang: 4600000, jalan: 'Kapal Ro-Ro Teritori Australia Pulau Christmas ↔ Pelabuhan Fremantle / Perth' },
     { a: 'cc_cocos', b: 'au_perth', km: 2760, tol: 0, laut: true, jam: 70.0, kapalMobil: 14200000, kapalOrang: 4700000, jalan: 'Kapal Ro-Ro Samudera Hindia Kepulauan Cocos (Keeling) ↔ Fremantle / Perth' },
     { a: 'au_darwin', b: 'au_alicesprings', km: 1495, tol: 0, jalan: 'Stuart Highway Outback Australia (Darwin–Katherine–Tennant Creek–Alice Springs)', kondisi: 'mulus' },
@@ -6145,6 +6146,24 @@
     { a: 'aq_mcmurdo', b: 'nz_christchurch', km: 3825, tol: 0, laut: true, jam: 115.0, kapalMobil: 26500000, kapalOrang: 9200000, jalan: 'Kapal Riset Laut Ross Lyttelton/Christchurch (Selandia Baru) ↔ Stasiun McMurdo (Antartika)' },
     { a: 'aq_mcmurdo', b: 'au_hobart', km: 3420, tol: 0, laut: true, jam: 104.0, kapalMobil: 24800000, kapalOrang: 8600000, jalan: 'Kapal Pemecah Es RSV Nuyina Hobart (Tasmania Australia) ↔ Antartika' }
   ];
+  /* P684: Normalisasi otomatis seluruh ruas laut agar 100% memiliki durasi pelayaran & tarif feri valid (anti NaN / anti jalan darat di laut) */
+  for (var _ri = 0; _ri < RUAS.length; _ri++) {
+    var _rr = RUAS[_ri];
+    if (_rr && _rr.laut) {
+      _rr.laut = true;
+      var _kmL = Math.max(4, +_rr.km || 30);
+      if (!(typeof _rr.jam === 'number' && isFinite(_rr.jam) && _rr.jam > 0)) {
+        _rr.jam = Math.max(0.8, Math.round((_kmL / 32) * 10) / 10);
+      }
+      if (typeof _rr.kapalMobil !== 'number' || !isFinite(_rr.kapalMobil)) {
+        _rr.kapalMobil = Math.max(250000, Math.round((_kmL * 5500 + 350000) / 50000) * 50000);
+      }
+      if (typeof _rr.kapalOrang !== 'number' || !isFinite(_rr.kapalOrang)) {
+        _rr.kapalOrang = Math.max(85000, Math.round((_rr.kapalMobil * 0.34) / 10000) * 10000);
+      }
+      _rr.tol = 0;
+    }
+  }
   /* 5 level kecepatan mobil: 1 (0-25), 2 (25-50), 3 (50-75), 4 (75-100), 5 (100 - top speed asli mobil) */
   var GIGI = [
     { id: 1, nama: '1', lo: 0, hi: 25, boros: 0.8 },
