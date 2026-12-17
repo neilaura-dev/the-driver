@@ -31,6 +31,8 @@
     if (typeof S.travel.kas !== 'number' || isNaN(S.travel.kas)) S.travel.kas = 0;
     S.travel.autoTopupKas = false; /* P261 (Poin 12): Auto top-up Kas Travel dihapus permanen — isi manual saja */
     if (!Array.isArray(S.travel.kasMutasi)) S.travel.kasMutasi = [];
+    if (!S.travel.kasLn || typeof S.travel.kasLn !== 'object') S.travel.kasLn = {};
+    if (!S.travel.kasMutasiLn || typeof S.travel.kasMutasiLn !== 'object') S.travel.kasMutasiLn = {};
     if (!Array.isArray(S.travel.ulasan)) S.travel.ulasan = [];
     if (!S.travel.pool || typeof S.travel.pool !== 'object') S.travel.pool = { jadwal: 'bebas', minPnp: 1, tarifCustom: 0, level: 0, namaPO: '' };
     if (!S.travel.pool.jadwal) S.travel.pool.jadwal = 'bebas';
@@ -61,58 +63,186 @@
     sinkronMobilSupir(S);
     return S.travel;
   }
-  /* ---------- Kas Travel (khusus bensin, perawatan, tol, kapal, gaji supir; 100% manual tanpa auto top-up) ---------- */
-  function catatKas(S, ket, jml, n) {
+  /* ---------- P678: Helper Mata Uang & Negara Operasi Supir / Kas Travel ---------- */
+  function infoNegaraKota(S, kotaId) {
+    var k = kotaId || ((g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota);
+    var neg = (g.KK_LN && g.KK_LN.negaraKab) ? (g.KK_LN.negaraKab(k) || 'id') : 'id';
+    var im = (neg !== 'id' && g.KK_LN && g.KK_LN.infoMataUang)
+      ? g.KK_LN.infoMataUang(S, neg)
+      : { neg: 'id', mata: 'IDR', simbol: 'Rp', nama: 'Rupiah', namaNegara: 'Indonesia', kurs: 1, des: 0, asing: false };
+    return { kota: k, neg: neg, im: im };
+  }
+  function infoNegaraSupir(S, sp, mobObj) {
+    var m = mobObj || (mobilUntukSupir(S, sp) && mobilUntukSupir(S, sp).mobil) || null;
+    var k = (m && m.kotaLokasi) || (sp && sp.kotaOperasi) || ((g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota);
+    var inf = infoNegaraKota(S, k);
+    if (sp) {
+      sp.kotaOperasi = inf.kota;
+      sp.negaraOperasi = inf.neg;
+      sp.mataUang = inf.im.mata;
+    }
+    return inf;
+  }
+  function fmtLok(nom, im) {
+    if (!im || !im.asing) return 'Rp' + Math.round(nom || 0).toLocaleString('id-ID');
+    if (g.KK_LN && g.KK_LN.formatNominalLokal) return g.KK_LN.formatNominalLokal(nom || 0, im);
+    return (im.simbol || (im.mata + ' ')) + (im.des >= 2 ? (Number(nom || 0)).toFixed(2) : Math.round(nom || 0).toLocaleString('id-ID'));
+  }
+  function bulatLok(val, im) {
+    if (!im || !im.asing) return Math.round(val || 0);
+    return im.des >= 2 ? Math.round((+val || 0) * 100) / 100 : Math.round(+val || 0);
+  }
+  function rpKeLok(S, rpVal, im) {
+    if (!im || !im.asing) return Math.round(+rpVal || 0);
+    if (g.KK_LN && g.KK_LN.dariRupiah) return g.KK_LN.dariRupiah(S, rpVal, im);
+    var v = (+rpVal || 0) / Math.max(0.1, im.kurs || 1);
+    return bulatLok(v, im);
+  }
+  function lokKeRp(nomLok, im) {
+    if (!im || !im.asing) return Math.round(+nomLok || 0);
+    return Math.round((+nomLok || 0) * Math.max(0.05, im.kurs || 1));
+  }
+  function negaraKasAktif(S, negOpt) {
+    if (negOpt) return negOpt;
+    return infoNegaraKota(S, null).neg;
+  }
+  /* ---------- Kas Travel Per Negara (IDR di Indonesia, Mata Uang Lokal di Luar Negeri; Bank atau Dompet!) ---------- */
+  function catatKas(S, ket, jml, n, negOpt) {
     var T = siapkan(S);
-    T.kasMutasi.unshift({ n: n != null ? n : (S.hari || 0), ket: ket, jml: Math.round(jml) });
-    if (T.kasMutasi.length > 50) T.kasMutasi.length = 50;
+    var neg = negOpt || 'id';
+    if (neg === 'id') {
+      T.kasMutasi.unshift({ n: n != null ? n : (S.hari || 0), ket: ket, jml: Math.round(jml), neg: 'id', mata: 'IDR' });
+      if (T.kasMutasi.length > 50) T.kasMutasi.length = 50;
+      return;
+    }
+    var im = infoNegaraKota(S, null);
+    if (im.neg !== neg && g.KK_LN && g.KK_LN.infoMataUang) im = { neg: neg, im: g.KK_LN.infoMataUang(S, neg) };
+    T.kasMutasiLn[neg] = T.kasMutasiLn[neg] || [];
+    T.kasMutasiLn[neg].unshift({ n: n != null ? n : (S.hari || 0), ket: ket, jml: bulatLok(jml, im.im), neg: neg, mata: im.im.mata, simbol: im.im.simbol });
+    if (T.kasMutasiLn[neg].length > 50) T.kasMutasiLn[neg].length = 50;
   }
   function pastikanKasTravel(S) {
     if (S && S.travel) S.travel.autoTopupKas = false;
     return 0;
   }
-  function danaKas(S) {
+  function danaKas(S, negOpt) {
     var T = siapkan(S);
-    return Math.max(0, T.kas || 0);
+    var neg = negOpt || 'id';
+    if (neg === 'id') return Math.max(0, T.kas || 0);
+    return Math.max(0, Number(T.kasLn[neg]) || 0);
   }
-  function bayarKasTravel(S, jml, ket, n, fallbackDompet) {
+  function bayarKasTravel(S, jml, ket, n, fallbackDompet, negOpt) {
     var T = siapkan(S);
-    jml = Math.round(jml); if (jml <= 0) return 0;
-    var sisa = jml;
-    var dariKas = Math.min(Math.max(0, T.kas || 0), sisa);
-    if (dariKas > 0) {
-      T.kas -= dariKas;
-      catatKas(S, ket, -dariKas, n);
-      sisa -= dariKas;
+    var neg = negOpt || 'id';
+    if (neg === 'id') {
+      jml = Math.round(jml); if (jml <= 0) return 0;
+      var sisa = jml;
+      var dariKas = Math.min(Math.max(0, T.kas || 0), sisa);
+      if (dariKas > 0) {
+        T.kas -= dariKas;
+        catatKas(S, ket, -dariKas, n, 'id');
+        sisa -= dariKas;
+      }
+      if (sisa > 0 && fallbackDompet === true && S.uang && S.uang.dompet > 0) {
+        var d = Math.min(Math.max(0, S.uang.dompet || 0), sisa);
+        S.uang.dompet -= d; sisa -= d;
+      }
+      return jml - sisa;
     }
-    if (sisa > 0 && fallbackDompet === true && S.uang && S.uang.dompet > 0) {
-      var d = Math.min(Math.max(0, S.uang.dompet || 0), sisa);
-      S.uang.dompet -= d; sisa -= d;
+    var imL = (g.KK_LN && g.KK_LN.infoMataUang) ? g.KK_LN.infoMataUang(S, neg) : { des: 2, mata: 'USD', simbol: '$', asing: true };
+    jml = bulatLok(jml, imL); if (jml <= 0) return 0;
+    var curK = Math.max(0, Number(T.kasLn[neg]) || 0);
+    var pakai = Math.min(curK, jml);
+    if (pakai > 0) {
+      T.kasLn[neg] = Math.max(0, bulatLok(curK - pakai, imL));
+      catatKas(S, ket, -pakai, n, neg);
     }
-    return jml - sisa;
+    return pakai;
   }
-  function isiKasTravel(S, jml) {
+  function isiKasTravel(S, jml, metode, negOpt) {
     var T = siapkan(S);
-    jml = Math.round(+jml || 0);
-    if (jml < 100000) return 'Nominal isi Kas Travel minimal Rp100.000.';
-    if (!S.bank || S.bank.saldo < jml) return 'Saldo rekening bank tidak cukup (' + rp((S.bank && S.bank.saldo) || 0) + ').';
-    S.bank.saldo -= jml;
-    M().catatBank(S, 'Transfer manual ke Kas Travel', -jml);
-    T.kas += jml;
-    catatKas(S, 'Isi manual dari Bank' + (g.KK_UANG ? ' ' + g.KK_UANG.bankIni(S).nama : ''), jml);
-    return { ok: true, jml: jml, teks: 'Berhasil mengisi Kas Travel sebesar ' + rp(jml) + '. Saldo Kas Travel kini ' + rp(T.kas) + '.' };
+    var neg = negaraKasAktif(S, negOpt);
+    var met = metode || S._metodeBayar || 'bank';
+    if (neg === 'id') {
+      jml = Math.round(+jml || 0);
+      if (!isFinite(jml) || jml < 100000) return 'Nominal isi Kas Travel minimal Rp100.000.';
+      if (met === 'dompet' || met === 'cash') {
+        var dm = (S.uang && S.uang.dompet) || 0;
+        if (dm < jml) return 'Uang tunai di dompet tidak cukup (' + rp(dm) + ').';
+        S.uang.dompet = Math.max(0, Math.round(dm - jml));
+        T.kas += jml;
+        catatKas(S, 'Isi manual dari Dompet Tunai', jml, S.hari, 'id');
+        return { ok: true, jml: jml, neg: 'id', teks: 'Berhasil mengisi Kas Travel sebesar ' + rp(jml) + ' dari Dompet. Saldo Kas kini ' + rp(T.kas) + '.' };
+      }
+      if (!S.bank || S.bank.saldo < jml) return 'Saldo rekening bank tidak cukup (' + rp((S.bank && S.bank.saldo) || 0) + ').';
+      S.bank.saldo -= jml;
+      if (g.KK_UANG && g.KK_UANG.sinkronRekeningIndo) g.KK_UANG.sinkronRekeningIndo(S);
+      M().catatBank(S, 'Transfer manual ke Kas Travel', -jml);
+      T.kas += jml;
+      catatKas(S, 'Isi manual dari Bank' + (g.KK_UANG ? ' ' + g.KK_UANG.bankIni(S).nama : ''), jml, S.hari, 'id');
+      return { ok: true, jml: jml, neg: 'id', teks: 'Berhasil mengisi Kas Travel sebesar ' + rp(jml) + ' dari Bank. Saldo Kas kini ' + rp(T.kas) + '.' };
+    }
+    /* Luar Negeri: Isi Kas Travel dalam mata uang negara setempat (EUR/ZAR/SGD/dll.) dari Bank Lokal atau Dompet Lokal! */
+    var im = g.KK_LN.infoMataUang(S, neg);
+    var nomL = bulatLok(+jml || 0, im);
+    if (!isFinite(nomL) || nomL <= 0) return 'Nominal isi Kas Travel ' + im.mata + ' harus lebih dari 0.';
+    var e = (g.KK_EKO && g.KK_EKO.siapkan) ? g.KK_EKO.siapkan(S) : (S.eko = S.eko || {});
+    if (met === 'dompet' || met === 'cash') {
+      var salDom = Math.max(0, Number(e[im.kunci]) || 0);
+      if (salDom + 1e-6 < nomL) return 'Saldo Dompet ' + im.mata + ' tidak cukup (' + fmtLok(salDom, im) + ').';
+      e[im.kunci] = Math.max(0, bulatLok(salDom - nomL, im));
+      T.kasLn[neg] = bulatLok((Number(T.kasLn[neg]) || 0) + nomL, im);
+      catatKas(S, 'Isi manual dari Dompet ' + im.mata, nomL, S.hari, neg);
+      return { ok: true, jml: nomL, neg: neg, im: im, teks: 'Berhasil mengisi Kas Travel ' + im.namaNegara + ' sebesar ' + fmtLok(nomL, im) + ' dari Dompet. Saldo Kas kini ' + fmtLok(T.kasLn[neg], im) + '.' };
+    }
+    var bLn = g.KK_LN.bankLnAktif(S, neg);
+    if (!bLn || (bLn.saldo || 0) + 1e-6 < nomL) return 'Saldo ' + ((bLn && bLn.nama) || ('Bank ' + im.namaNegara)) + ' tidak cukup (' + fmtLok((bLn && bLn.saldo) || 0, im) + ').';
+    bLn.saldo = Math.max(0, bulatLok((bLn.saldo || 0) - nomL, im));
+    if (bLn.rekening) bLn.rekening[bLn.id] = bLn.saldo;
+    T.kasLn[neg] = bulatLok((Number(T.kasLn[neg]) || 0) + nomL, im);
+    catatKas(S, 'Isi manual dari ' + bLn.nama, nomL, S.hari, neg);
+    return { ok: true, jml: nomL, neg: neg, im: im, teks: 'Berhasil mengisi Kas Travel ' + im.namaNegara + ' sebesar ' + fmtLok(nomL, im) + ' dari ' + bLn.nama + '. Saldo Kas kini ' + fmtLok(T.kasLn[neg], im) + '.' };
   }
-  function tarikKasTravel(S, jml) {
+  function tarikKasTravel(S, jml, tujuan, negOpt) {
     var T = siapkan(S);
-    var sld = Math.max(0, Math.round(T.kas || 0));
-    if (sld <= 0) return 'Saldo Kas Travel sedang Rp0.';
-    var ambil = jml === 'semua' ? sld : Math.min(sld, Math.round(+jml || 0));
-    if (ambil <= 0) return 'Nominal tarik tidak valid.';
-    T.kas -= ambil;
-    catatKas(S, 'Tarik ke Rekening Bank', -ambil);
-    S.bank.saldo += ambil;
-    M().catatBank(S, 'Tarik dari Kas Travel', ambil);
-    return { ok: true, jml: ambil, teks: 'Berhasil menarik ' + rp(ambil) + ' dari Kas Travel ke rekening bank.' };
+    var neg = negaraKasAktif(S, negOpt);
+    var keDompet = tujuan === 'dompet' || tujuan === 'cash';
+    if (neg === 'id') {
+      var sld = Math.max(0, Math.round(T.kas || 0));
+      if (sld <= 0) return 'Saldo Kas Travel sedang Rp0.';
+      var ambil = jml === 'semua' ? sld : Math.min(sld, Math.round(+jml || 0));
+      if (!isFinite(ambil) || ambil <= 0) return 'Nominal tarik tidak valid.';
+      T.kas -= ambil;
+      if (keDompet) {
+        S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
+        S.uang.dompet = Math.round((S.uang.dompet || 0) + ambil);
+        catatKas(S, 'Tarik ke Dompet Tunai', -ambil, S.hari, 'id');
+        return { ok: true, jml: ambil, neg: 'id', teks: 'Berhasil menarik ' + rp(ambil) + ' dari Kas Travel ke Dompet Tunai.' };
+      }
+      catatKas(S, 'Tarik ke Rekening Bank', -ambil, S.hari, 'id');
+      S.bank.saldo += ambil;
+      if (g.KK_UANG && g.KK_UANG.sinkronRekeningIndo) g.KK_UANG.sinkronRekeningIndo(S);
+      M().catatBank(S, 'Tarik dari Kas Travel', ambil);
+      return { ok: true, jml: ambil, neg: 'id', teks: 'Berhasil menarik ' + rp(ambil) + ' dari Kas Travel ke rekening bank.' };
+    }
+    var im = g.KK_LN.infoMataUang(S, neg);
+    var sldL = Math.max(0, Number(T.kasLn[neg]) || 0);
+    if (sldL <= 0) return 'Saldo Kas Travel ' + im.namaNegara + ' sedang ' + fmtLok(0, im) + '.';
+    var ambilL = jml === 'semua' ? sldL : Math.min(sldL, bulatLok(+jml || 0, im));
+    if (!isFinite(ambilL) || ambilL <= 0) return 'Nominal tarik tidak valid.';
+    T.kasLn[neg] = Math.max(0, bulatLok(sldL - ambilL, im));
+    if (keDompet) {
+      var e = (g.KK_EKO && g.KK_EKO.siapkan) ? g.KK_EKO.siapkan(S) : (S.eko = S.eko || {});
+      e[im.kunci] = bulatLok((Number(e[im.kunci]) || 0) + ambilL, im);
+      catatKas(S, 'Tarik ke Dompet ' + im.mata, -ambilL, S.hari, neg);
+      return { ok: true, jml: ambilL, neg: neg, im: im, teks: 'Berhasil menarik ' + fmtLok(ambilL, im) + ' dari Kas Travel ke Dompet ' + im.mata + '.' };
+    }
+    var bLn = g.KK_LN.bankLnAktif(S, neg);
+    bLn.buka = true;
+    bLn.saldo = bulatLok((bLn.saldo || 0) + ambilL, im);
+    if (bLn.rekening) bLn.rekening[bLn.id] = bLn.saldo;
+    catatKas(S, 'Tarik ke ' + bLn.nama, -ambilL, S.hari, neg);
+    return { ok: true, jml: ambilL, neg: neg, im: im, teks: 'Berhasil menarik ' + fmtLok(ambilL, im) + ' dari Kas Travel ke ' + bLn.nama + '.' };
   }
   function toggleAutoKasTravel(S) {
     var T = siapkan(S);
@@ -179,9 +309,10 @@
     }
     return hasil;
   }
-  function umkKota(S) {
-    if (g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.umrNegara && g.KK_LN.negaraAktif(S) !== 'id') {
-      return g.KK_LN.umrNegara(S).rp;
+  function umkKota(S, negOpt) {
+    var neg = negOpt || ((g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id');
+    if (neg && neg !== 'id' && g.KK_LN && g.KK_LN.umrNegara) {
+      return g.KK_LN.umrNegara(S, neg).rp;
     }
     if (g.KK_DIRI && g.KK_DIRI.kota) {
       var kD = g.KK_DIRI.kota(S);
@@ -196,14 +327,15 @@
     var fNeg = (g.KK_LN && g.KK_LN.faktorGajiNegara && S) ? g.KK_LN.faktorGajiNegara(S) : 1;
     return Math.max(50000, Math.round((baseUpah || 180000) * fh * fNeg / 5000) * 5000);
   }
-  /* hitung persenan kepuasan supir travel (0-100%) berdasarkan gaji pokok, uang makan, insentif, periode, & BPJS */
+  /* hitung persenan kepuasan supir travel (0-100%) berdasarkan gaji pokok, uang makan, insentif, periode, & BPJS (sesuai negara operasi!) */
   function kepuasanSupir(S, sp) {
+    var infSp = infoNegaraSupir(S, sp);
     var gp = Math.max(0, +sp.gajiPokok || 0);
     var um = Math.max(0, +sp.uangMakan || 0);
     var ins = Math.max(0, +sp.insentif || 0);
     var per = sp.periode || 'bulan';
     var eqBulan = per === 'jalan' ? (gp + um + ins) * 24 : per === 'minggu' ? (gp + um * 6 + ins * 6) * 4.2 : (gp + um * 24 + ins * 24);
-    var wajar = Math.max(3600000, umkKota(S) * 1.15);
+    var wajar = Math.max(3600000, umkKota(S, infSp.neg) * 1.15);
     var rasio = eqBulan / wajar;
     var skor = rasio >= 1.35 ? 92 : rasio >= 1.0 ? (72 + (rasio - 1.0) / 0.35 * 20) : rasio >= 0.65 ? (42 + (rasio - 0.65) / 0.35 * 30) : (10 + rasio / 0.65 * 32);
     if (sp.bpjs) skor += 14;
@@ -211,6 +343,18 @@
   }
   function labelPuasSupir(p) {
     return p >= 85 ? 'Sangat Puas (Loyal & Rajin)' : p >= 65 ? 'Puas (Kerja Stabil)' : p >= 40 ? 'Kurang Puas (Sering Lambat)' : 'Tidak Puas (Rawan Resign!)';
+  }
+  function rekomendasiGajiSupir(S, per, kotaAsal) {
+    var inf = infoNegaraKota(S, kotaAsal);
+    var fGaji = (inf.neg !== 'id' && g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S, inf.neg) : 1;
+    var gpRp = Math.round((per === 'jalan' ? 160000 : per === 'minggu' ? 950000 : 3800000) * fGaji / 5000) * 5000;
+    var umRp = Math.round(45000 * fGaji / 1000) * 1000;
+    var insRp = Math.round(30000 * fGaji / 1000) * 1000;
+    return {
+      neg: inf.neg, im: inf.im,
+      gpRp: gpRp, umRp: umRp, insRp: insRp,
+      gpLok: rpKeLok(S, gpRp, inf.im), umLok: rpKeLok(S, umRp, inf.im), insLok: rpKeLok(S, insRp, inf.im)
+    };
   }
   function rekrutSupir(S, pelamarId, cfg) {
     var T = siapkan(S);
@@ -224,29 +368,37 @@
     var adaCadangan = listM.some(function (x) { return x.idx !== aktIdx; });
     var mIdx = (cfg && cfg.mobilIdx != null && cfg.mobilIdx !== '' && listM.some(function (x) { return x.idx === +cfg.mobilIdx; })) ? +cfg.mobilIdx : cariMobilBebasSupir(S, null);
     if (adaCadangan && mIdx === aktIdx) mIdx = cariMobilBebasSupir(S, null);
+    var armadaR = S.armadaMobil || (S.mobil ? [S.mobil] : []);
+    var mobPilih = (mIdx >= 0 && armadaR[mIdx]) ? armadaR[mIdx] : null;
+    var kotaOp = (mobPilih && mobPilih.kotaLokasi) || ((g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota);
+    var infSp = infoNegaraKota(S, kotaOp);
     var p = T.pelamar[idx];
     var per = (cfg && cfg.periode) || 'bulan';
-    var fGajiSp = (g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1;
-    var defGpSp = Math.round((per === 'jalan' ? 150000 : per === 'minggu' ? 900000 : 3500000) * fGajiSp / 5000) * 5000;
-    var defUmSp = Math.round(40000 * fGajiSp / 1000) * 1000;
-    var defInsSp = Math.round(25000 * fGajiSp / 1000) * 1000;
+    var rec = rekomendasiGajiSupir(S, per, kotaOp);
+    var inputLokal = !!(cfg && cfg.dalamMataLokal && infSp.im.asing);
+    var gpLok = inputLokal && cfg.gajiPokok != null ? Math.max(0, bulatLok(+cfg.gajiPokok, infSp.im)) : (cfg && cfg.gajiPokok != null && !infSp.im.asing ? Math.max(0, Math.round(+cfg.gajiPokok)) : rec.gpLok);
+    var umLok = inputLokal && cfg.uangMakan != null ? Math.max(0, bulatLok(+cfg.uangMakan, infSp.im)) : (cfg && cfg.uangMakan != null && !infSp.im.asing ? Math.max(0, Math.round(+cfg.uangMakan)) : rec.umLok);
+    var insLok = inputLokal && cfg.insentif != null ? Math.max(0, bulatLok(+cfg.insentif, infSp.im)) : (cfg && cfg.insentif != null && !infSp.im.asing ? Math.max(0, Math.round(+cfg.insentif)) : rec.insLok);
     var sp = {
       id: p.id, nama: p.nama, sim: p.sim, pengalaman: p.pengalaman, rating: p.rating,
       periode: per,
-      gajiPokok: Math.max(0, Math.round(+(cfg && cfg.gajiPokok != null ? cfg.gajiPokok : defGpSp))),
-      uangMakan: Math.max(0, Math.round(+(cfg && cfg.uangMakan != null ? cfg.uangMakan : defUmSp))),
-      insentif: Math.max(0, Math.round(+(cfg && cfg.insentif != null ? cfg.insentif : defInsSp))),
+      kotaOperasi: infSp.kota, negaraOperasi: infSp.neg, mataUang: infSp.im.mata,
+      gajiPokok: lokKeRp(gpLok, infSp.im),
+      uangMakan: lokKeRp(umLok, infSp.im),
+      insentif: lokKeRp(insLok, infSp.im),
+      gajiPokokLokal: gpLok, uangMakanLokal: umLok, insentifLokal: insLok,
       bpjs: !!(cfg && cfg.bpjs),
       mobilIdx: mIdx >= 0 ? mIdx : null,
       ruteId: (cfg && cfg.ruteId) || 'otomatis',
-      qrisSaldo: 0, qrisRiwayat: [], qrisKode: 'QRIS-TRV-' + String(p.id).replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase(),
-      aktif: true, totalTrip: 0, totalBersih: 0, hariMasuk: S.hari, terakhirGaji: S.hari
+      qrisSaldo: 0, qrisSaldoLokal: 0, qrisRiwayat: [], qrisKode: 'QRIS-TRV-' + String(p.id).replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase(),
+      aktif: true, totalTrip: 0, totalBersih: 0, totalBersihLokal: 0, hariMasuk: S.hari, terakhirGaji: S.hari,
+      hariJalan: -1, slotJalan: 0, tripHariIni: 0, statusHariIni: '🚐 Siap narik di ' + R.nama(infSp.kota)
     };
     T.supir.push(sp);
     T.pelamar.splice(idx, 1);
     if (!T.pelamar.length) T.pelamar = buatPelamarSupir(S);
     var puas = kepuasanSupir(S, sp), mSp = mobilUntukSupir(S, sp);
-    return { ok: true, teks: sp.nama + ' (' + sp.sim + ') resmi bekerja' + (mSp ? ' memakai ' + mSp.mobil.nama : '') + '! Kepuasan gaji: ' + puas + '% (' + labelPuasSupir(puas) + ').' };
+    return { ok: true, teks: sp.nama + ' (' + sp.sim + ') resmi bekerja di ' + R.nama(infSp.kota) + ' (' + infSp.im.mata + ')' + (mSp ? ' memakai ' + mSp.mobil.nama : '') + '! Kepuasan gaji: ' + puas + '% (' + labelPuasSupir(puas) + ').' };
   }
   function aturSupir(S, id, cfg) {
     var T = siapkan(S);
@@ -259,65 +411,139 @@
       if (adaCadangan && mi === aktIdx) return 'Mobil ini sedang jadi mobil utamamu! Pilih mobil lain untuk supir, atau ganti mobil utamamu dulu di Garasi.';
       sp.mobilIdx = mi;
     }
+    var infSp = infoNegaraSupir(S, sp);
+    var isLok = !!(cfg.dalamMataLokal && infSp.im.asing);
     if (cfg.periode) sp.periode = cfg.periode;
-    if (cfg.gajiPokok != null && !isNaN(+cfg.gajiPokok)) sp.gajiPokok = Math.max(0, Math.round(+cfg.gajiPokok));
-    if (cfg.uangMakan != null && !isNaN(+cfg.uangMakan)) sp.uangMakan = Math.max(0, Math.round(+cfg.uangMakan));
-    if (cfg.insentif != null && !isNaN(+cfg.insentif)) sp.insentif = Math.max(0, Math.round(+cfg.insentif));
+    if (cfg.gajiPokok != null && !isNaN(+cfg.gajiPokok)) {
+      var gpV = Math.max(0, bulatLok(+cfg.gajiPokok, isLok ? infSp.im : null));
+      sp.gajiPokokLokal = isLok ? gpV : rpKeLok(S, gpV, infSp.im);
+      sp.gajiPokok = isLok ? lokKeRp(gpV, infSp.im) : Math.round(gpV);
+    }
+    if (cfg.uangMakan != null && !isNaN(+cfg.uangMakan)) {
+      var umV = Math.max(0, bulatLok(+cfg.uangMakan, isLok ? infSp.im : null));
+      sp.uangMakanLokal = isLok ? umV : rpKeLok(S, umV, infSp.im);
+      sp.uangMakan = isLok ? lokKeRp(umV, infSp.im) : Math.round(umV);
+    }
+    if (cfg.insentif != null && !isNaN(+cfg.insentif)) {
+      var inV = Math.max(0, bulatLok(+cfg.insentif, isLok ? infSp.im : null));
+      sp.insentifLokal = isLok ? inV : rpKeLok(S, inV, infSp.im);
+      sp.insentif = isLok ? lokKeRp(inV, infSp.im) : Math.round(inV);
+    }
     if (cfg.bpjs != null) sp.bpjs = !!cfg.bpjs;
     if (cfg.ruteId != null) sp.ruteId = cfg.ruteId;
-    if (cfg.aktif != null) sp.aktif = !!cfg.aktif;
+    if (cfg.aktif != null) { sp.aktif = !!cfg.aktif; if (!sp.aktif) sp.statusHariIni = '⏸️ Sedang diliburkan'; }
     var puas = kepuasanSupir(S, sp), mSp2 = mobilUntukSupir(S, sp);
     var ruteInfo = cfg.ruteId != null ? (cfg.ruteId === 'otomatis' ? ' · rute: Otomatis' : ' · rute: ' + R.nama(cfg.ruteId)) : '';
     return { ok: true, teks: 'Pengaturan ' + sp.nama + (cfg.mobilIdx != null && mSp2 ? ' (mobil: ' + mSp2.mobil.nama + ')' : '') + ruteInfo + ' disimpan. Kepuasan: ' + puas + '% (' + labelPuasSupir(puas) + ').' };
   }
+  function saldoQrisSupir(S, sp) {
+    var inf = infoNegaraSupir(S, sp);
+    if (inf.neg !== 'id') {
+      if (typeof sp.qrisSaldoLokal === 'number' && !isNaN(sp.qrisSaldoLokal)) return Math.max(0, bulatLok(sp.qrisSaldoLokal, inf.im));
+      /* Migrasi otomatis saldo lama IDR ke mata uang lokal supir */
+      if ((sp.qrisSaldo || 0) > 0) {
+        sp.qrisSaldoLokal = rpKeLok(S, sp.qrisSaldo, inf.im);
+        sp.qrisSaldo = 0;
+        return Math.max(0, sp.qrisSaldoLokal);
+      }
+      return 0;
+    }
+    return Math.max(0, Math.round(sp.qrisSaldo || 0));
+  }
   function totalQrisSupir(S) {
     var T = S && S.travel;
     if (!T || !T.supir || !T.supir.length) return 0;
-    return T.supir.reduce(function (a, sp) { return a + Math.max(0, sp.qrisSaldo || 0); }, 0);
+    return T.supir.reduce(function (a, sp) {
+      var inf = infoNegaraSupir(S, sp);
+      var s = saldoQrisSupir(S, sp);
+      return a + lokKeRp(s, inf.im);
+    }, 0);
   }
-  function tarikQrisSupir(S, id) {
+  function cairkanSaldoSupir(S, sp, tujuan) {
+    var inf = infoNegaraSupir(S, sp);
+    var sld = saldoQrisSupir(S, sp);
+    if (sld <= 0) return null;
+    var keDompet = tujuan === 'dompet' || tujuan === 'cash';
+    if (inf.neg !== 'id') {
+      sp.qrisSaldoLokal = 0;
+      sp.qrisSaldo = 0;
+      sp.qrisRiwayat = sp.qrisRiwayat || [];
+      if (keDompet) {
+        var e = (g.KK_EKO && g.KK_EKO.siapkan) ? g.KK_EKO.siapkan(S) : (S.eko = S.eko || {});
+        e[inf.im.kunci] = bulatLok((Number(e[inf.im.kunci]) || 0) + sld, inf.im);
+        sp.qrisRiwayat.unshift({ n: S.hari, ket: 'Ditarik ke Dompet ' + inf.im.mata, jml: -sld, mata: inf.im.mata, simbol: inf.im.simbol, neg: inf.neg });
+        if (sp.qrisRiwayat.length > 25) sp.qrisRiwayat.length = 25;
+        return { jml: sld, neg: inf.neg, im: inf.im, tujuanLabel: 'Dompet ' + inf.im.mata };
+      }
+      var bLn = g.KK_LN.bankLnAktif(S, inf.neg);
+      bLn.buka = true;
+      bLn.saldo = bulatLok((bLn.saldo || 0) + sld, inf.im);
+      if (bLn.rekening) bLn.rekening[bLn.id] = bLn.saldo;
+      sp.qrisRiwayat.unshift({ n: S.hari, ket: 'Ditarik ke ' + bLn.nama, jml: -sld, mata: inf.im.mata, simbol: inf.im.simbol, neg: inf.neg });
+      if (sp.qrisRiwayat.length > 25) sp.qrisRiwayat.length = 25;
+      return { jml: sld, neg: inf.neg, im: inf.im, tujuanLabel: bLn.nama };
+    }
+    sp.qrisSaldo = 0;
+    sp.qrisSaldoLokal = 0;
+    sp.qrisRiwayat = sp.qrisRiwayat || [];
+    if (keDompet) {
+      S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
+      S.uang.dompet = Math.round((S.uang.dompet || 0) + sld);
+      sp.qrisRiwayat.unshift({ n: S.hari, ket: 'Ditarik ke Dompet Tunai', jml: -sld, mata: 'IDR', simbol: 'Rp', neg: 'id' });
+      if (sp.qrisRiwayat.length > 25) sp.qrisRiwayat.length = 25;
+      return { jml: sld, neg: 'id', im: inf.im, tujuanLabel: 'Dompet Tunai' };
+    }
+    S.bank.saldo += sld;
+    if (g.KK_UANG && g.KK_UANG.sinkronRekeningIndo) g.KK_UANG.sinkronRekeningIndo(S);
+    M().catatBank(S, 'Tarik QRIS Karyawan · ' + sp.nama, sld);
+    sp.qrisRiwayat.unshift({ n: S.hari, ket: 'Ditarik ke Rekening Bank', jml: -sld, mata: 'IDR', simbol: 'Rp', neg: 'id' });
+    if (sp.qrisRiwayat.length > 25) sp.qrisRiwayat.length = 25;
+    return { jml: sld, neg: 'id', im: inf.im, tujuanLabel: (g.KK_UANG ? g.KK_UANG.bankIni(S).nama : 'Bank') };
+  }
+  function tarikQrisSupir(S, id, tujuan) {
     var T = siapkan(S);
     if (!T.supir || !T.supir.length) return 'Belum ada karyawan Supir Travel.';
+    var tj = tujuan || 'bank';
     if (id === 'semua') {
-      var tot = 0, jmlSp = 0;
+      var ringkas = {}, jmlSp = 0;
       T.supir.forEach(function (sp) {
-        var sld = Math.max(0, Math.round(sp.qrisSaldo || 0));
-        if (sld > 0) {
-          sp.qrisSaldo = 0;
-          sp.qrisRiwayat = sp.qrisRiwayat || [];
-          sp.qrisRiwayat.unshift({ n: S.hari, ket: 'Ditarik ke Rekening Bank', jml: -sld });
-          if (sp.qrisRiwayat.length > 25) sp.qrisRiwayat.length = 25;
-          tot += sld; jmlSp++;
+        var rC = cairkanSaldoSupir(S, sp, tj);
+        if (rC) {
+          jmlSp++;
+          var kR = rC.im.mata;
+          if (!ringkas[kR]) ringkas[kR] = { jml: 0, im: rC.im, tujuanLabel: rC.tujuanLabel };
+          ringkas[kR].jml = bulatLok(ringkas[kR].jml + rC.jml, rC.im);
         }
       });
-      if (tot <= 0) return 'Semua saldo QRIS Karyawan sedang Rp0.';
-      S.bank.saldo += tot;
-      M().catatBank(S, 'Tarik QRIS Karyawan Travel (' + jmlSp + ' supir)', tot);
-      return { ok: true, jml: tot, teks: 'Berhasil tarik ' + rp(tot) + ' dari QRIS ' + jmlSp + ' karyawan travel ke rekening bank!' };
+      if (!jmlSp) return 'Semua saldo QRIS Karyawan sedang 0.';
+      var bagian = Object.keys(ringkas).map(function (k) { return fmtLok(ringkas[k].jml, ringkas[k].im) + ' → ' + ringkas[k].tujuanLabel; });
+      return { ok: true, jmlSp: jmlSp, teks: 'Berhasil tarik pendapatan ' + jmlSp + ' supir: ' + bagian.join(' · ') + '!' };
     }
     var sp = T.supir.filter(function (x) { return x.id === id; })[0];
     if (!sp) return 'Supir travel tidak ditemukan.';
-    var sld = Math.max(0, Math.round(sp.qrisSaldo || 0));
-    if (sld <= 0) return 'Saldo QRIS ' + sp.nama + ' masih Rp0.';
-    sp.qrisSaldo = 0;
-    sp.qrisRiwayat = sp.qrisRiwayat || [];
-    sp.qrisRiwayat.unshift({ n: S.hari, ket: 'Ditarik ke Rekening Bank', jml: -sld });
-    if (sp.qrisRiwayat.length > 25) sp.qrisRiwayat.length = 25;
-    S.bank.saldo += sld;
-    M().catatBank(S, 'Tarik QRIS Karyawan · ' + sp.nama, sld);
-    return { ok: true, jml: sld, teks: 'Berhasil tarik ' + rp(sld) + ' dari QRIS ' + sp.nama + ' ke rekening bank!' };
+    var rOne = cairkanSaldoSupir(S, sp, tj);
+    if (!rOne) return 'Saldo QRIS ' + sp.nama + ' masih 0.';
+    return { ok: true, jml: rOne.jml, neg: rOne.neg, im: rOne.im, teks: 'Berhasil tarik ' + fmtLok(rOne.jml, rOne.im) + ' dari ' + sp.nama + ' ke ' + rOne.tujuanLabel + '!' };
   }
-  function ruteUntukSupir(S) {
-    var asal = S.kota, kAsal = R.kota[asal], out = [];
+  function ruteUntukSupir(S, kotaAsalOpt) {
+    var asal = kotaAsalOpt || ((g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota);
+    var infA = infoNegaraKota(S, asal);
+    var kAsal = R.kota[asal], out = [];
+    var ctxS = Object.assign({}, S, { kota: asal });
     Object.keys(R.kota).forEach(function (id) {
       if (id === asal) return;
       var k = R.kota[id];
       if (!k) return;
       var j = R.jalur(asal, id);
-      if (!j) return;
-      out.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: R.tarifStandar(j, null, S) });
+      if (!j || j.km > 1200) return; /* rute travel supir realistis maks 1.200 km */
+      var samaNeg = (g.KK_LN && g.KK_LN.negaraKab) ? (g.KK_LN.negaraKab(id) === infA.neg) : true;
+      var tarifRp = (infA.neg !== 'id' && g.KK_LN && g.KK_LN.tarifTravelNegara)
+        ? g.KK_LN.tarifTravelNegara(ctxS, j, null)
+        : R.tarifStandar(j, null, ctxS);
+      out.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaNeg: samaNeg, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: tarifRp, tarifLokal: rpKeLok(S, tarifRp, infA.im), im: infA.im });
     });
     out.sort(function (a, b) {
+      if (a.samaNeg !== b.samaNeg) return a.samaNeg ? -1 : 1;
       if (a.samaPulau !== b.samaPulau) return a.samaPulau ? -1 : 1;
       return a.km - b.km;
     });
@@ -327,146 +553,253 @@
     var T = siapkan(S);
     var sp = T.supir.filter(function (x) { return x.id === id; })[0];
     if (!sp) return 'Supir tidak ditemukan.';
-    var sisaQ = Math.max(0, Math.round(sp.qrisSaldo || 0));
-    if (sisaQ > 0) {
-      S.bank.saldo += sisaQ;
-      M().catatBank(S, 'Sisa QRIS Karyawan · ' + sp.nama, sisaQ);
-    }
+    var rSisa = cairkanSaldoSupir(S, sp, 'bank');
     T.supir = T.supir.filter(function (x) { return x.id !== id; });
-    return { ok: true, teks: sp.nama + ' diberhentikan dari tugas Supir Travel.' + (sisaQ > 0 ? ' Sisa QRIS ' + rp(sisaQ) + ' otomatis ditarik ke rekening bank.' : '') };
+    return { ok: true, teks: sp.nama + ' diberhentikan dari tugas Supir Travel.' + (rSisa ? ' Sisa pendapatan ' + fmtLok(rSisa.jml, rSisa.im) + ' otomatis masuk ' + rSisa.tujuanLabel + '.' : '') };
+  }
+  /* P678: Jalankan 1 trip nyata untuk seorang supir dalam mata uang negara operasinya (dipanggil real-time di siang hari & saat gantiHari!) */
+  function jalankanSatuTripSupir(S, sp, nHari) {
+    var T = siapkan(S);
+    if (!sp || !sp.aktif) { if (sp) sp.statusHariIni = '⏸️ Sedang diliburkan'; return null; }
+    var resM = mobilUntukSupir(S, sp);
+    if (!resM || !resM.mobil) { sp.statusHariIni = '⚠️ Belum ada mobil penumpang'; return null; }
+    var pemainSedangNyetirMob = !!(T.aktif && T.trip) || !!(S.ojek && S.ojek.online && S.ojek.trip && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap'));
+    if (resM.berbagi && pemainSedangNyetirMob) {
+      sp.statusHariIni = '⏳ Menunggu mobil utama selesai trip';
+      return null;
+    }
+    var m = resM.mobil;
+    var infSp = infoNegaraSupir(S, sp, m);
+    var asal = infSp.kota, neg = infSp.neg, im = infSp.im;
+    var tujuanId = sp.ruteId && sp.ruteId !== 'otomatis' && R.kota[sp.ruteId] ? sp.ruteId : null;
+    if (tujuanId && (tujuanId === asal || !R.jalur(asal, tujuanId))) {
+      sp.ruteId = 'otomatis';
+      tujuanId = null;
+    }
+    if (!tujuanId) {
+      var candNeg = Object.keys(R.kota).filter(function (id) {
+        if (id === asal) return false;
+        var jC = R.jalur(asal, id);
+        if (!jC || jC.km > 800) return false;
+        return (g.KK_LN && g.KK_LN.negaraKab) ? (g.KK_LN.negaraKab(id) === neg) : (R.kota[id].pulau === (R.kota[asal] && R.kota[asal].pulau));
+      });
+      var cand = candNeg.length ? candNeg : Object.keys(R.kota).filter(function (id) {
+        if (id === asal) return false;
+        var jC = R.jalur(asal, id);
+        return !!(jC && jC.km <= 1200 && R.kota[id].pulau === (R.kota[asal] && R.kota[asal].pulau));
+      });
+      if (!cand.length) cand = Object.keys(R.kota).filter(function (id) { return id !== asal && !!R.jalur(asal, id); });
+      if (!cand.length) { sp.statusHariIni = '⚠️ Tidak ada rute darat dari ' + R.nama(asal); return null; }
+      tujuanId = cand[Math.floor(Math.random() * cand.length)];
+    }
+    var j = R.jalur(asal, tujuanId);
+    if (!j) return null;
+    var poolInfH = infoPool(S);
+    var krs = kursi(S, m) || Math.max(2, (m.bentuk === 'mpv' ? 7 : m.bentuk === 'suv' ? 7 : 4));
+    var occMin = 0.55 + (poolInfH.level * 0.08);
+    var pnp = Math.max(1, Math.min(krs, Math.round(krs * (occMin + Math.random() * (1 - occMin)))));
+    /* Hitung tarif & BBM/tol sesuai negara operasi supir (Jerman = EUR, Indonesia = IDR, Afrika Selatan = ZAR, dst.) */
+    var ctxS = Object.assign({}, S, { kota: asal });
+    var tarifDasarRp = (neg !== 'id' && g.KK_LN && g.KK_LN.tarifTravelNegara)
+      ? g.KK_LN.tarifTravelNegara(ctxS, j, m)
+      : R.tarifStandar(j, m, ctxS);
+    var tfRp = Math.round(tarifDasarRp * (T.mult || 1) * (1 + (poolInfH.bonusOmzetSupir || 0)) / 1000) * 1000;
+    var indHarga = (neg !== 'id' && g.KK_LN && g.KK_LN.indeksHargaNegara) ? g.KK_LN.indeksHargaNegara(S, neg) : 1;
+    var hargaBbmDasar = (M().hargaBbm ? M().hargaBbm(S, m.bbm || 'pertalite') : 10000) || 10000;
+    var bbmRp = Math.round((j.km / Math.max(1, m.kml || 12)) * hargaBbmDasar * indHarga);
+    var tolRp = Math.round((j.tol || 0) * indHarga);
+    var opsRp = bbmRp + tolRp;
+    var kotorRp = pnp * tfRp;
+    var upahJalanRp = (sp.periode === 'jalan' ? (sp.gajiPokok || 0) : 0) + ((sp.tripHariIni || 0) === 0 ? (sp.uangMakan || 0) : 0) + (sp.insentif || 0);
+
+    var kotorLok = rpKeLok(S, kotorRp, im);
+    var opsLok = rpKeLok(S, opsRp, im);
+    var upahLok = (sp.periode === 'jalan' ? (sp.gajiPokokLokal != null ? sp.gajiPokokLokal : rpKeLok(S, sp.gajiPokok || 0, im)) : 0)
+      + ((sp.tripHariIni || 0) === 0 ? (sp.uangMakanLokal != null ? sp.uangMakanLokal : rpKeLok(S, sp.uangMakan || 0, im)) : 0)
+      + (sp.insentifLokal != null ? sp.insentifLokal : rpKeLok(S, sp.insentif || 0, im));
+    upahLok = bulatLok(upahLok, im);
+
+    /* Bayar BBM & Tol: utamakan dari Kas Travel negara tsb; jika Kas Travel kosong/kurang, POTONG LANGSUNG dari uang ongkos penumpang (supir tidak pernah mogok 0 trip!) */
+    var dariKasLok = opsLok > 0 ? bayarKasTravel(S, opsLok, 'BBM & Tol ' + sp.nama + ' (' + m.nama + ' → ' + R.nama(tujuanId) + ')', nHari, false, neg) : 0;
+    var sisaOpsDariOmzet = Math.max(0, bulatLok(opsLok - dariKasLok, im));
+    var setorLok = bulatLok(kotorLok - sisaOpsDariOmzet - upahLok, im);
+    var bersihLok = bulatLok(kotorLok - opsLok - upahLok, im);
+    var bersihRp = lokKeRp(bersihLok, im);
+    var opsRpFinal = lokKeRp(opsLok, im);
+
+    sp.qrisRiwayat = sp.qrisRiwayat || [];
+    if (neg !== 'id') {
+      sp.qrisSaldoLokal = Math.max(0, bulatLok((saldoQrisSupir(S, sp)) + setorLok, im));
+      sp.totalBersihLokal = bulatLok((sp.totalBersihLokal || 0) + bersihLok, im);
+    } else {
+      sp.qrisSaldo = Math.max(0, Math.round((sp.qrisSaldo || 0) + setorLok));
+    }
+    sp.qrisRiwayat.unshift({
+      n: nHari,
+      ket: R.nama(asal) + ' → ' + R.nama(tujuanId) + ' (' + pnp + ' pnp · ' + m.nama + (sisaOpsDariOmzet > 0 ? ' · potong BBM' : '') + ')',
+      jml: setorLok, mata: im.mata, simbol: im.simbol, neg: neg
+    });
+    if (sp.qrisRiwayat.length > 25) sp.qrisRiwayat.length = 25;
+
+    m.km = (m.km || 0) + Math.round(j.km);
+    m.totalTrip = (m.totalTrip || 0) + 1;
+    m.totalHasil = (m.totalHasil || 0) + Math.max(0, bersihRp);
+    m.biayaOpsTotal = (m.biayaOpsTotal || 0) + opsRpFinal;
+    S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + Math.max(0, bersihRp);
+    if (S.hariIni) S.hariIni.travel = (S.hariIni.travel || 0) + Math.max(0, bersihRp);
+    T.total.trip += 1; T.total.bersih += bersihRp; T.total.km += Math.round(j.km);
+    sp.totalTrip = (sp.totalTrip || 0) + 1;
+    sp.totalBersih = (sp.totalBersih || 0) + bersihRp;
+    sp.profitKemarin = bersihRp;
+    sp.profitKemarinLokal = bersihLok;
+    sp.ruteTerakhir = R.nama(asal) + ' → ' + R.nama(tujuanId);
+    sp.tripHariIni = (sp.tripHariIni || 0) + 1;
+    sp.statusHariIni = '🚐 ' + sp.tripHariIni + ' trip hari ini · ' + R.nama(asal) + ' → ' + R.nama(tujuanId);
+    return {
+      teks: '🚐 Supir ' + sp.nama + ' (' + m.nama + ' · ' + im.namaNegara + ') narik ' + R.nama(asal) + ' → ' + R.nama(tujuanId) + ' (' + pnp + ' pnp): +' + fmtLok(setorLok, im) + ' masuk QRIS Supir · BBM/Tol ' + fmtLok(opsLok, im) + (dariKasLok >= opsLok ? ' (Kas Travel)' : ' (potong ongkos)') + '.'
+    };
+  }
+  /* P678: Proses real-time supir travel di siang hari (jam 10:00 & 16:00) agar supir langsung jalan & menghasilkan uang saat pemain beraktivitas! */
+  function prosesSupirSiang(S) {
+    var T = siapkan(S), kabar = [];
+    if (!T.supir || !T.supir.length) return kabar;
+    var hariKini = S.hari || 0, jamKini = ((S.menit || 0) % 1440) / 60;
+    var slotTarget = jamKini >= 16 ? 2 : (jamKini >= 10 ? 1 : 0);
+    if (slotTarget <= 0) return kabar;
+    sinkronMobilSupir(S);
+    var poolInfS = infoPool(S);
+    T.supir.forEach(function (sp) {
+      if (!sp || !sp.aktif) { if (sp) sp.statusHariIni = '⏸️ Sedang diliburkan'; return; }
+      if (sp.hariJalan !== hariKini) { sp.hariJalan = hariKini; sp.slotJalan = 0; sp.tripHariIni = 0; }
+      if ((sp.slotJalan || 0) >= slotTarget) return;
+      var puas = kepuasanSupir(S, sp);
+      var maksTripHari = puas >= 70 ? (poolInfS.level >= 1 ? 2 : (Math.random() < 0.7 ? 2 : 1)) : 1;
+      while ((sp.slotJalan || 0) < slotTarget) {
+        sp.slotJalan = (sp.slotJalan || 0) + 1;
+        if ((sp.tripHariIni || 0) < maksTripHari) {
+          var resT = jalankanSatuTripSupir(S, sp, hariKini);
+          if (resT && resT.teks) kabar.push(resT.teks);
+        }
+      }
+    });
+    return kabar;
+  }
+  function bayarBebanNegara(S, neg, im, nomLok, ket, nBaru, sp) {
+    /* Bayar gaji/servis/ban/pajak supir dalam mata uang negara operasinya: Kas Travel negara -> Bank negara -> QRIS Supir */
+    if (nomLok <= 0) return true;
+    var pakaiKas = bayarKasTravel(S, nomLok, ket, nBaru, false, neg);
+    var sisa = bulatLok(nomLok - pakaiKas, im);
+    if (sisa <= 0) return true;
+    if (neg === 'id') {
+      if (S.bank && (S.bank.saldo || 0) >= sisa) {
+        S.bank.saldo -= sisa;
+        if (g.KK_UANG && g.KK_UANG.sinkronRekeningIndo) g.KK_UANG.sinkronRekeningIndo(S);
+        M().catatBank(S, ket, -sisa, nBaru);
+        return true;
+      }
+    } else if (g.KK_LN && g.KK_LN.bankLnAktif) {
+      var bLn = g.KK_LN.bankLnAktif(S, neg);
+      if (bLn && (bLn.saldo || 0) + 1e-6 >= sisa) {
+        bLn.saldo = Math.max(0, bulatLok(bLn.saldo - sisa, im));
+        if (bLn.rekening) bLn.rekening[bLn.id] = bLn.saldo;
+        return true;
+      }
+    }
+    if (sp) {
+      var sq = saldoQrisSupir(S, sp);
+      if (sq + 1e-6 >= sisa) {
+        if (neg !== 'id') sp.qrisSaldoLokal = Math.max(0, bulatLok(sq - sisa, im));
+        else sp.qrisSaldo = Math.max(0, Math.round(sq - sisa));
+        sp.qrisRiwayat = sp.qrisRiwayat || [];
+        sp.qrisRiwayat.unshift({ n: nBaru, ket: ket + ' (potong saldo)', jml: -sisa, mata: im.mata, simbol: im.simbol, neg: neg });
+        return true;
+      }
+    }
+    return false;
   }
   function gantiHari(S, nLama, nBaru) {
     var T = siapkan(S), kabar = [];
     if (!T.supir || !T.supir.length) return kabar;
     var tB = g.KK_KAL.tgl(nBaru), gantiBulan = tB.d === 1;
     sinkronMobilSupir(S);
-    var pemainPakaiMobil = !!(T.aktif || (S.ojek && S.ojek.online && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')));
     for (var i = T.supir.length - 1; i >= 0; i--) {
       var sp = T.supir[i], puas = kepuasanSupir(S, sp);
-      if (puas < 30 && Math.random() < 0.25) {
-        var sisaQResign = Math.max(0, Math.round(sp.qrisSaldo || 0));
-        if (sisaQResign > 0) {
-          S.bank.saldo += sisaQResign;
-          M().catatBank(S, 'Sisa QRIS Karyawan (Resign) · ' + sp.nama, sisaQResign, nBaru);
-        }
-        kabar.push('⚠️ Supir travel ' + sp.nama + ' mengundurkan diri (resign) karena gaji terlalu kecil (kepuasan ' + puas + '%).' + (sisaQResign > 0 ? ' Sisa QRIS ' + rp(sisaQResign) + ' otomatis ditarik ke rekening.' : ''));
+      var infSp = infoNegaraSupir(S, sp);
+      var neg = infSp.neg, im = infSp.im;
+      if (puas < 25 && Math.random() < 0.22) {
+        var rRes = cairkanSaldoSupir(S, sp, 'bank');
+        kabar.push('⚠️ Supir travel ' + sp.nama + ' mengundurkan diri (resign) karena gaji terlalu kecil (kepuasan ' + puas + '%).' + (rRes ? ' Sisa ' + fmtLok(rRes.jml, rRes.im) + ' masuk ' + rRes.tujuanLabel + '.' : ''));
         T.supir.splice(i, 1);
         continue;
       }
+      /* Jika hari kemarin di-skip (tidur/kapal) sebelum prosesSupirSiang sempat berjalan, jalankan trip hari kemarin di sini */
+      var sudahJalanKemarin = (sp.hariJalan === nLama && (sp.tripHariIni || 0) > 0);
+      if (sp.aktif && !sudahJalanKemarin) {
+        var poolInfH = infoPool(S);
+        var targetTrip = puas >= 70 ? (Math.random() < (0.55 + (poolInfH.level >= 2 ? 0.2 : 0)) ? 2 : 1) : 1;
+        sp.tripHariIni = 0;
+        for (var tt = 0; tt < targetTrip; tt++) {
+          var rTr = jalankanSatuTripSupir(S, sp, nLama);
+          if (rTr && rTr.teks) kabar.push(rTr.teks);
+          else break;
+        }
+        sp.hariAktif = (sp.hariAktif || 0) + (sp.tripHariIni > 0 ? 1 : 0);
+      } else if (sudahJalanKemarin) {
+        sp.hariAktif = (sp.hariAktif || 0) + 1;
+      }
+      /* Reset counter hari baru */
+      sp.hariJalan = nBaru; sp.slotJalan = 0; sp.tripHariIni = 0;
       var resM = mobilUntukSupir(S, sp);
-      var m = resM && (!resM.berbagi || !pemainPakaiMobil) ? resM.mobil : null;
+      var m = resM ? resM.mobil : null;
       if (sp.aktif && m) {
-        /* pilih rute pilihan supir atau otomatis di pulau yang sama; reset otomatis jika kota pindah pulau & rute lama tak terjangkau */
-        var asal = S.kota, tujuanId = sp.ruteId && sp.ruteId !== 'otomatis' && R.kota[sp.ruteId] ? sp.ruteId : null;
-        if (tujuanId && (tujuanId === asal || !R.jalur(asal, tujuanId))) {
-          sp.ruteId = 'otomatis';
-          tujuanId = null;
-        }
-        if (!tujuanId) {
-          var cand = Object.keys(R.kota).filter(function (id) { return id !== asal && R.kota[id].pulau === (R.kota[asal] && R.kota[asal].pulau) && !!R.jalur(asal, id); });
-          if (!cand.length) cand = Object.keys(R.kota).filter(function (id) { return id !== asal && !!R.jalur(asal, id); });
-          tujuanId = cand[Math.floor(Math.random() * cand.length)];
-        }
-        var j = tujuanId ? R.jalur(asal, tujuanId) : null;
-        if (j) {
-          var poolInfH = infoPool(S);
-          var tripHari = puas >= 75 ? (Math.random() < (0.5 + (poolInfH.level >= 2 ? 0.2 : 0)) ? 2 : 1) : (puas >= 45 ? 1 : (Math.random() < 0.55 ? 1 : 0));
-          if (tripHari > 0) {
-            var krs = kursi(S, m) || Math.max(2, (m.bentuk === 'mpv' ? 7 : m.bentuk === 'suv' ? 7 : 4));
-            var occMin = 0.55 + (poolInfH.level * 0.08);
-            var pnp = Math.max(1, Math.min(krs, Math.round(krs * (occMin + Math.random() * (1 - occMin)))));
-            var tf = Math.round(R.tarifStandar(j, m, S) * (T.mult || 1) * (1 + (poolInfH.bonusOmzetSupir || 0)) / 1000) * 1000;
-            var kotor = pnp * tf * tripHari;
-            var bbmRp = Math.round((j.km / Math.max(1, m.kml || 12)) * (M().hargaBbm(S, m.bbm || 'pertalite') || 10000) * tripHari);
-            var tolRp = (j.tol || 0) * tripHari;
-            var opsKas = bbmRp + tolRp;
-            if (opsKas > 0 && danaKas(S) < opsKas) {
-              kabar.push('⚠️ Supir ' + sp.nama + ' tidak bisa narik hari ini karena Saldo Kas Travel kurang untuk BBM/Tol (' + rp(opsKas) + '). Isi Kas Travel secara manual.');
-              continue;
-            }
-            if (opsKas > 0) {
-              bayarKasTravel(S, opsKas, 'BBM & Tol Supir ' + sp.nama + ' (' + m.nama + ' · ' + tripHari + '× ' + R.nama(tujuanId) + ')', nBaru, false);
-            }
-            var upahJalan = (sp.periode === 'jalan' ? sp.gajiPokok * tripHari : 0) + (sp.uangMakan || 0) + (sp.insentif || 0) * tripHari;
-            var setorQris = kotor - upahJalan;
-            var bersih = kotor - opsKas - upahJalan;
-            sp.qrisRiwayat = sp.qrisRiwayat || [];
-            if (setorQris >= 0) {
-              sp.qrisSaldo = (sp.qrisSaldo || 0) + setorQris;
-              sp.qrisRiwayat.unshift({ n: nBaru, ket: tripHari + '× ' + R.nama(tujuanId) + ' (' + pnp + ' pnp · ' + m.nama + ')', jml: setorQris });
-            } else {
-              var tutupQris = Math.min(sp.qrisSaldo || 0, -setorQris);
-              sp.qrisSaldo = (sp.qrisSaldo || 0) - tutupQris;
-              var sisaRugi = (-setorQris) - tutupQris;
-              if (sisaRugi > 0) bayarKasTravel(S, sisaRugi, 'Defisit operasional Supir ' + sp.nama + ' [' + m.nama + ']', nBaru, false);
-              sp.qrisRiwayat.unshift({ n: nBaru, ket: 'Defisit ' + tripHari + '× ' + R.nama(tujuanId) + ' (' + m.nama + ')', jml: setorQris });
-            }
-            if (sp.qrisRiwayat.length > 25) sp.qrisRiwayat.length = 25;
-            m.km = (m.km || 0) + Math.round(j.km * tripHari);
-            m.totalTrip = (m.totalTrip || 0) + tripHari;
-            m.totalHasil = (m.totalHasil || 0) + Math.max(0, bersih);
-            m.biayaOpsTotal = (m.biayaOpsTotal || 0) + opsKas;
-            S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + Math.max(0, bersih);
-            if (S.hariIni) S.hariIni.travel = (S.hariIni.travel || 0) + Math.max(0, bersih);
-            T.total.trip += tripHari; T.total.bersih += bersih; T.total.km += Math.round(j.km * tripHari);
-            sp.totalTrip = (sp.totalTrip || 0) + tripHari; sp.totalBersih = (sp.totalBersih || 0) + bersih;
-            sp.profitKemarin = bersih; sp.ruteTerakhir = R.nama(tujuanId); sp.hariAktif = (sp.hariAktif || 0) + 1;
-            kabar.push('🚐 Supir ' + sp.nama + ' (pakai ' + m.nama + ') narik ke ' + R.nama(tujuanId) + ' (' + tripHari + ' trip, ' + pnp + ' pnp): ' + rp(setorQris) + ' masuk QRIS Karyawan · BBM/Tol ' + rp(opsKas) + ' dari Kas Travel.');
-          } else {
-            kabar.push('Supir ' + sp.nama + ' bolos hari ini karena kurang puas dengan gaji (' + puas + '%).');
-          }
-        }
-        /* auto-service, ganti ban, & pajak mobil oleh karyawan supir travel (biaya dipotong dari Kas Travel) */
+        var indH = (neg !== 'id' && g.KK_LN && g.KK_LN.indeksHargaNegara) ? g.KK_LN.indeksHargaNegara(S, neg) : 1;
         var rm = N.rawatMobil;
         if ((m.km || 0) - (m.kmServis || 0) >= (rm.servisKm || 25000)) {
-          if (danaKas(S) >= rm.servis) {
-            bayarKasTravel(S, rm.servis, 'Auto-servis ' + m.nama + ' (Supir ' + sp.nama + ')', nBaru, false);
+          var hSrvLok = rpKeLok(S, Math.round(rm.servis * indH), im);
+          if (bayarBebanNegara(S, neg, im, hSrvLok, 'Auto-servis ' + m.nama + ' (Supir ' + sp.nama + ')', nBaru, sp)) {
             m.kmServis = m.km;
-            kabar.push('🔧 Supir ' + sp.nama + ' otomatis servis berkala ' + m.nama + ' (' + rp(rm.servis) + ') dari Kas Travel.');
+            kabar.push('🔧 Supir ' + sp.nama + ' otomatis servis berkala ' + m.nama + ' (' + fmtLok(hSrvLok, im) + ').');
           }
         }
         if ((m.km || 0) - (m.kmBan || 0) >= (rm.banKm || 90000)) {
-          var hBan = (g.KK_MOBIL && g.KK_MOBIL.hargaBan) ? g.KK_MOBIL.hargaBan(m) : 4200000;
-          if (danaKas(S) >= hBan) {
-            bayarKasTravel(S, hBan, 'Auto ganti 4 ban ' + m.nama + ' (Supir ' + sp.nama + ')', nBaru, false);
+          var hBanRp = (g.KK_MOBIL && g.KK_MOBIL.hargaBan) ? g.KK_MOBIL.hargaBan(m) : 4200000;
+          var hBanLok = rpKeLok(S, Math.round(hBanRp * indH), im);
+          if (bayarBebanNegara(S, neg, im, hBanLok, 'Auto ganti 4 ban ' + m.nama + ' (Supir ' + sp.nama + ')', nBaru, sp)) {
             m.kmBan = m.km;
-            kabar.push('🛞 Supir ' + sp.nama + ' otomatis mengganti 4 ban ' + m.nama + ' (' + rp(hBan) + ') dari Kas Travel.');
+            kabar.push('🛞 Supir ' + sp.nama + ' otomatis mengganti 4 ban ' + m.nama + ' (' + fmtLok(hBanLok, im) + ').');
           }
         }
         if (m.pajakTempo && nBaru >= m.pajakTempo - 7) {
           var pjkM = Math.round(m.harga * rm.pkb / 1000) * 1000 + rm.swdkllj + (m.dendaPajak || 0);
-          if (danaKas(S) >= pjkM) {
-            bayarKasTravel(S, pjkM, 'Auto pajak tahunan ' + m.nama + ' (Supir ' + sp.nama + ')', nBaru, false);
+          var pjkLok = rpKeLok(S, pjkM, im);
+          if (bayarBebanNegara(S, neg, im, pjkLok, 'Auto pajak tahunan ' + m.nama + ' (Supir ' + sp.nama + ')', nBaru, sp)) {
             m.pajakTempo += 365; m.dendaPajak = 0;
-            kabar.push('📄 Supir ' + sp.nama + ' otomatis membayar pajak tahunan ' + m.nama + ' (' + rp(pjkM) + ') dari Kas Travel.');
+            kabar.push('📄 Supir ' + sp.nama + ' otomatis membayar pajak tahunan ' + m.nama + ' (' + fmtLok(pjkLok, im) + ').');
           }
         }
       }
-      /* gaji mingguan dari Kas Travel */
+      /* Gaji mingguan & bulanan dalam mata uang negara operasi supir! */
+      var gpLokPay = sp.gajiPokokLokal != null ? sp.gajiPokokLokal : rpKeLok(S, sp.gajiPokok || 0, im);
       if (sp.periode === 'minggu' && (nBaru - (sp.terakhirGaji || sp.hariMasuk || 0)) >= 7) {
         sp.terakhirGaji = nBaru;
-        if (danaKas(S) >= sp.gajiPokok) {
-          bayarKasTravel(S, sp.gajiPokok, 'Gaji mingguan supir ' + sp.nama, nBaru, false);
-          kabar.push('Gaji mingguan supir travel ' + sp.nama + ' (' + rp(sp.gajiPokok) + ') dibayar dari Kas Travel.');
+        if (bayarBebanNegara(S, neg, im, gpLokPay, 'Gaji mingguan supir ' + sp.nama, nBaru, sp)) {
+          kabar.push('💼 Gaji mingguan supir ' + sp.nama + ' (' + fmtLok(gpLokPay, im) + ') dibayar.');
         } else {
-          kabar.push('⚠️ Saldo Kas Travel & bank kurang untuk gaji mingguan supir ' + sp.nama + ' (' + rp(sp.gajiPokok) + ')!');
+          kabar.push('⚠️ Dana ' + im.namaNegara + ' kurang untuk gaji mingguan supir ' + sp.nama + ' (' + fmtLok(gpLokPay, im) + ')!');
         }
       }
-      /* gaji bulanan + BPJS supir dari Kas Travel */
       if (gantiBulan) {
-        if (sp.periode === 'bulan' && sp.gajiPokok > 0) {
-          if (danaKas(S) >= sp.gajiPokok) {
-            bayarKasTravel(S, sp.gajiPokok, 'Gaji bulanan supir ' + sp.nama, nBaru, false);
-            kabar.push('Gaji bulanan supir travel ' + sp.nama + ' (' + rp(sp.gajiPokok) + ') dibayar dari Kas Travel.');
+        if (sp.periode === 'bulan' && gpLokPay > 0) {
+          if (bayarBebanNegara(S, neg, im, gpLokPay, 'Gaji bulanan supir ' + sp.nama, nBaru, sp)) {
+            kabar.push('💼 Gaji bulanan supir ' + sp.nama + ' (' + fmtLok(gpLokPay, im) + ') dibayar.');
           } else {
-            kabar.push('⚠️ Saldo Kas Travel & bank kurang untuk gaji bulanan supir ' + sp.nama + ' (' + rp(sp.gajiPokok) + ')!');
+            kabar.push('⚠️ Dana ' + im.namaNegara + ' kurang untuk gaji bulanan supir ' + sp.nama + ' (' + fmtLok(gpLokPay, im) + ')!');
           }
         }
         if (sp.bpjs) {
-          var bjs = 250000;
-          if (danaKas(S) >= bjs) {
-            bayarKasTravel(S, bjs, 'BPJS Supir Travel ' + sp.nama, nBaru, false);
-          }
+          var fGajiB = (neg !== 'id' && g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S, neg) : 1;
+          var bjsLok = rpKeLok(S, Math.round(250000 * fGajiB), im);
+          bayarBebanNegara(S, neg, im, bjsLok, 'Asuransi/BPJS Supir ' + sp.nama, nBaru, sp);
         }
       }
     }
@@ -2665,8 +2998,8 @@
     POOL_TIER: POOL_TIER, infoPool: infoPool, ubahNamaPO: ubahNamaPO, upgradePool: upgradePool,
     estimasiRawatMassal: estimasiRawatMassal, rawatMassalArmada: rawatMassalArmada, ringkasanArmada: ringkasanArmada,
     maksEkstraSepaket: maksEkstraSepaket, ekstraSepaketAktif: ekstraSepaketAktif, bisaTerimaSepaket: bisaTerimaSepaket, terimaRombonganSepaket: terimaRombonganSepaket,
-    KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
-    kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,
+    KAS_MIN: KAS_MIN, infoNegaraKota: infoNegaraKota, infoNegaraSupir: infoNegaraSupir, fmtLok: fmtLok, rekomendasiGajiSupir: rekomendasiGajiSupir, saldoQrisSupir: saldoQrisSupir, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
+    kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, prosesSupirSiang: prosesSupirSiang, gantiHari: gantiHari,
     dana: dana, CEPAT_JALAN: CEPAT_JALAN, MULT_MIN: MULT_MIN, MULT_MAKS: MULT_MAKS, JEMPUT_MAKS: JEMPUT_MAKS, MAKS_SUPIR: MAKS_SUPIR,
     VVIP_HARGA: VVIP_HARGA, vvipAktif: vvipAktif, bukaVvip: bukaVvip, kunciVvip: kunciVvip };
 })(window);

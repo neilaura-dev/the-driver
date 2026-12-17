@@ -72,7 +72,10 @@
     var lvl = c.upg[jenis] || 0;
     if (lvl >= UPGRADE_MAKS) return info.nama + ' sudah level maksimal (Lv ' + UPGRADE_MAKS + ').';
     var biaya = biayaUpgrade(c, jenis);
-    if (S.bank.saldo >= biaya) { S.bank.saldo -= biaya; M().catatBank(S, 'Upgrade ' + info.nama + ' ' + c.nama + ' (Lv ' + (lvl + 1) + ')', -biaya); }
+    if (g.KK_UANG && g.KK_UANG.bayarPilihan) {
+      var byUp = g.KK_UANG.bayarPilihan(S, biaya, 'Upgrade ' + info.nama + ' ' + c.nama + ' (Lv ' + (lvl + 1) + ')', S._metodeBayar || 'bank');
+      if (byUp !== true) return byUp;
+    } else if (S.bank.saldo >= biaya) { S.bank.saldo -= biaya; M().catatBank(S, 'Upgrade ' + info.nama + ' ' + c.nama + ' (Lv ' + (lvl + 1) + ')', -biaya); }
     else if ((S.uang && S.uang.dompet || 0) >= biaya) { S.uang.dompet -= biaya; }
     else return 'Dana tidak cukup untuk upgrade ' + info.nama + ' (' + rp(biaya) + ').';
     var literSebelum = c.isi * c.tangki;
