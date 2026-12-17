@@ -10448,14 +10448,18 @@
   var _visualLive = { terowongan: 0, jembatan: 0, strobo: 0 };
   var TRAFFIC_REGIONAL = {
     eropa: [
-      /* P673: 100% Lalu lintas Eropa asli — didominasi mobil keluarga Eropa + eksekutif Eropa (tanpa mobil Jepang/bus lokal Indo!) */
+      /* P673 + P681: 100% Lalu lintas Eropa asli — keluarga & eksekutif Eropa (VW, Skoda, Peugeot, Renault, Fiat, SEAT, Dacia, Mercedes, BMW, Audi, MINI) */
       { id: 'vw_golf8', bentuk: 'hatch', asli: true }, { id: 'skoda_octavia', bentuk: 'sedan', asli: true },
+      { id: 'vw_passat', bentuk: 'sedan', asli: true }, { id: 'vw_id4', bentuk: 'suv', asli: true },
       { id: 'peugeot_208', bentuk: 'hatch', asli: true }, { id: 'renault_clio', bentuk: 'hatch', asli: true },
+      { id: 'tiguan19', bentuk: 'suv', asli: true }, { id: 'golfgti19', bentuk: 'hatch', asli: true },
       { id: 'fiat_500e', bentuk: 'hatch', asli: true }, { id: 'seat_leon', bentuk: 'hatch', asli: true },
+      { id: 'merc_c200', bentuk: 'sedan', asli: true }, { id: 'merce300', bentuk: 'sedan', asli: true },
       { id: 'dacia_duster', bentuk: 'suv', asli: true }, { id: 'sprinter_van', bentuk: 'van', asli: true, sk: 1.05 },
-      { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'mercg63', bentuk: 'suv', asli: true },
-      { id: 'porsche911', bentuk: 'sport', asli: true }, { id: 'model3', bentuk: 'sedan', asli: true },
-      { id: 'vw_golf8', bentuk: 'hatch', asli: true }, { id: 'skoda_octavia', bentuk: 'sedan', asli: true }
+      { id: 'bmwx1_19', bentuk: 'suv', asli: true }, { id: 'audi_a4', bentuk: 'sedan', asli: true },
+      { id: 'audiq5_19', bentuk: 'suv', asli: true }, { id: 'minicooper19', bentuk: 'hatch', asli: true },
+      { id: 'bmw330i', bentuk: 'sedan', asli: true }, { id: 'mercc300', bentuk: 'sedan', asli: true },
+      { id: 'porsche911', bentuk: 'sport', asli: true }, { id: 'model3', bentuk: 'sedan', asli: true }
     ],
     gurun: [
       { id: 'landcruiser', bentuk: 'suv', asli: true }, { id: 'phantom19', bentuk: 'sedan', asli: true },

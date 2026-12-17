@@ -1695,7 +1695,19 @@
     renault_clio:    { src: 'img/mobil/renault_clio.webp?v=1',    dx: 13, dy: 18.8, dw: 174, dh: 64.0, wb: 39.7, wf: 151.9, wy: 67.5, wr: 15.3, head: [173, 55, 15, 7] },
     fiat_500e:       { src: 'img/mobil/fiat_500e.webp?v=1',       dx: 20, dy: 15.1, dw: 160, dh: 67.7, wb: 44.7, wf: 148.4, wy: 67.5, wr: 15.3, head: [166, 53, 15, 7] },
     seat_leon:       { src: 'img/mobil/seat_leon.webp?v=1',       dx: 11, dy: 21.8, dw: 178, dh: 61.0, wb: 41.2, wf: 155.0, wy: 66.8, wr: 16.0, head: [175, 56, 15, 7] },
-    dacia_duster:    { src: 'img/mobil/dacia_duster.webp?v=1',    dx: 10, dy: 11.4, dw: 180, dh: 71.4, wb: 43.1, wf: 156.3, wy: 67.3, wr: 15.5, head: [176, 51, 15, 7] }
+    dacia_duster:    { src: 'img/mobil/dacia_duster.webp?v=1',    dx: 10, dy: 11.4, dw: 180, dh: 71.4, wb: 43.1, wf: 156.3, wy: 67.3, wr: 15.5, head: [176, 51, 15, 7] },
+    /* P681: Batch Mobil Mewah Eropa 3D Photorealistic Sprites (11 Model: VW, Mercedes, BMW, Audi, MINI) */
+    vw_passat:       { src: 'img/mobil/vw_passat.webp?v=1',       dx: 8,  dy: 21.7, dw: 184, dh: 61.1, wb: 48.8, wf: 160.4, wy: 67.8, wr: 15.0, head: [178, 55.9, 14, 7] },
+    vw_id4:          { src: 'img/mobil/vw_id4.webp?v=1',          dx: 10, dy: 16.6, dw: 180, dh: 66.2, wb: 45.6, wf: 158.0, wy: 65.6, wr: 17.2, head: [176, 51.0, 14, 7] },
+    tiguan19:        { src: 'img/mobil/tiguan19.webp?v=1',        dx: 8,  dy: 15.1, dw: 184, dh: 67.7, wb: 45.3, wf: 158.3, wy: 65.7, wr: 17.1, head: [178, 50.3, 14, 7] },
+    golfgti19:       { src: 'img/mobil/golfgti19.webp?v=1',       dx: 12, dy: 19.9, dw: 176, dh: 62.9, wb: 40.9, wf: 154.9, wy: 67.6, wr: 15.2, head: [174, 54.5, 14, 7] },
+    merc_c200:       { src: 'img/mobil/merc_c200.webp?v=1',       dx: 9,  dy: 25.6, dw: 182, dh: 57.2, wb: 48.5, wf: 162.8, wy: 68.0, wr: 14.8, head: [177, 58.2, 14, 7] },
+    mercc300:        { src: 'img/mobil/mercc300.webp?v=1',        dx: 9,  dy: 23.0, dw: 182, dh: 59.8, wb: 47.7, wf: 162.0, wy: 67.7, wr: 15.1, head: [177, 55.3, 14, 7] },
+    merce300:        { src: 'img/mobil/merce300.webp?v=1',        dx: 7,  dy: 25.3, dw: 186, dh: 57.5, wb: 48.5, wf: 162.1, wy: 67.4, wr: 15.4, head: [179, 55.8, 14, 7] },
+    bmwx1_19:        { src: 'img/mobil/bmwx1_19.webp?v=1',        dx: 10, dy: 15.0, dw: 180, dh: 67.8, wb: 45.5, wf: 157.3, wy: 65.4, wr: 17.4, head: [176, 49.6, 14, 7] },
+    audi_a4:         { src: 'img/mobil/audi_a4.webp?v=1',         dx: 9,  dy: 25.9, dw: 182, dh: 56.9, wb: 48.2, wf: 158.0, wy: 68.3, wr: 14.5, head: [177, 56.1, 14, 7] },
+    audiq5_19:       { src: 'img/mobil/audiq5_19.webp?v=1',       dx: 9,  dy: 15.5, dw: 182, dh: 67.3, wb: 42.9, wf: 158.2, wy: 65.6, wr: 17.2, head: [177, 49.8, 14, 7] },
+    minicooper19:    { src: 'img/mobil/minicooper19.webp?v=1',    dx: 17, dy: 9.0,  dw: 166, dh: 73.8, wb: 43.2, wf: 155.2, wy: 67.2, wr: 15.6, head: [169, 48.1, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
