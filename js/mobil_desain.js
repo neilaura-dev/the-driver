@@ -1719,7 +1719,10 @@
     mercs450:        { src: 'img/mobil/mercs450.webp?v=1',        dx: 5,  dy: 26.8, dw: 190, dh: 56.0, wb: 45.5, wf: 165.2, wy: 68.5, wr: 14.3, head: [181, 57.6, 14, 7] },
     panamera19:      { src: 'img/mobil/panamera19.webp?v=1',      dx: 6,  dy: 27.1, dw: 188, dh: 55.7, wb: 44.5, wf: 161.3, wy: 68.2, wr: 14.6, head: [180, 57.2, 14, 7] },
     bmwi8_19:        { src: 'img/mobil/bmwi8_19.webp?v=1',        dx: 9,  dy: 28.5, dw: 182, dh: 54.3, wb: 43.0, wf: 157.0, wy: 68.2, wr: 14.6, head: [177, 58.9, 14, 7] },
-    taycan20:        { src: 'img/mobil/taycan20.webp?v=1',        dx: 7,  dy: 29.3, dw: 186, dh: 53.5, wb: 44.7, wf: 158.0, wy: 68.6, wr: 14.2, head: [179, 58.2, 14, 7] }
+    taycan20:        { src: 'img/mobil/taycan20.webp?v=1',        dx: 7,  dy: 29.3, dw: 186, dh: 53.5, wb: 44.7, wf: 158.0, wy: 68.6, wr: 14.2, head: [179, 58.2, 14, 7] },
+    /* P689: Batch 2 Sultan Eropa (Range Rover Autobiography LWB & Bentley Continental GT W12) */
+    rangerover19:    { src: 'img/mobil/rangerover19.webp?v=1',    dx: 6,  dy: 12.6, dw: 188, dh: 70.2, wb: 47.2, wf: 164.5, wy: 66.4, wr: 16.4, head: [180, 43.5, 14, 7] },
+    bentleymul:      { src: 'img/mobil/bentleymul.webp?v=1',      dx: 7,  dy: 25.3, dw: 186, dh: 57.5, wb: 46.0, wf: 162.4, wy: 67.7, wr: 15.1, head: [179, 53.0, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
