@@ -2418,14 +2418,16 @@
     var skala = sp.a === 'hino_box' ? 0.9 : sp.a === 'airev' ? 0.63 : (sp.a === 'brio' || sp.a === 'agya_ayla' || sp.a === 'binguoev') ? 0.64 :
       (sp.a === 'flagship_suv' || sp.a === 'fortuner' || sp.a === 'pajerosport' || sp.a === 'g63' || sp.a === 'luxvan' || sp.a === 'hiace' || sp.a === 'staria') ? 0.72 : 0.67;
 
-    /* P538 + P674: Bayangan jalan berlapis (penumbra terarah + AO kolong pekat) agar kendaraan benar-benar menapak aspal, bukan tempelan */
+    /* P538 + P674 + P680: Bayangan jalan berlapis bergeser mengikuti arah matahari + AO kolong pekat agar menyatu 100% dengan aspal */
     var gpM = (opt && opt.gp != null) ? +opt.gp : (lampuNyala ? 0.75 : 0);
-    var shW = 96 * skala, shA = Math.max(0.20, 0.42 - gpM * 0.12);
+    var sunDirM = (opt && typeof opt.sunDir === 'number') ? Math.max(-1, Math.min(1, opt.sunDir)) : 0;
+    var shOffX = -sunDirM * 5.5 * (1 - gpM * 0.75) * skala;
+    var shW = 96 * skala, shA = Math.max(0.22, 0.46 - gpM * 0.12);
     cx.save();
-    cx.translate(0, 1.1);
-    cx.scale(1, 0.145);
+    cx.translate(shOffX, 1.2);
+    cx.scale(1, 0.15);
     var grSh = cx.createRadialGradient(0, 0, shW * 0.12, 0, 0, shW);
-    grSh.addColorStop(0, 'rgba(3,6,14,' + Math.min(0.75, shA * 1.55).toFixed(3) + ')');
+    grSh.addColorStop(0, 'rgba(3,6,14,' + Math.min(0.78, shA * 1.58).toFixed(3) + ')');
     grSh.addColorStop(0.58, 'rgba(6,10,20,' + (shA * 0.85).toFixed(3) + ')');
     grSh.addColorStop(1, 'rgba(10,15,26,0)');
     cx.fillStyle = grSh;
@@ -2436,11 +2438,21 @@
     cx.translate(-100 * skala, -82 * skala + bob);
     cx.scale(skala, skala);
 
-    /* Asap knalpot tipis animasi saat mobil non-EV melaju */
-    if (gerak && !sp.ev) {
-      var pf = (Math.abs(pt) * 2.4) % 1;
-      cx.fillStyle = 'rgba(226,232,240,' + (0.28 * (1 - pf)).toFixed(2) + ')';
-      cx.beginPath(); cx.arc(6 - pf * 22, 74 - pf * 5, 3 + pf * 4.5, 0, Math.PI * 2); cx.fill();
+    /* Asap knalpot realistis + uap kondensasi tebal saat udara dingin (<= 8°C) untuk mobil non-EV */
+    var suhuM = (opt && typeof opt.suhuC === 'number') ? opt.suhuC : 26;
+    if ((gerak || suhuM <= 8) && !sp.ev) {
+      var dinginF = suhuM <= 8 ? Math.min(1, (10 - suhuM) / 14) : 0;
+      var jmlPuf = dinginF > 0.2 ? 3 : 1;
+      for (var ep = 0; ep < jmlPuf; ep++) {
+        var pf = (Math.abs(pt || 0.25) * 2.4 + ep * 0.33) % 1;
+        var aExh = (gerak ? 0.26 : 0.14) * (1 + dinginF * 0.95) * (1 - pf);
+        cx.fillStyle = dinginF > 0.2
+          ? ('rgba(241,245,249,' + Math.min(0.48, aExh).toFixed(3) + ')')
+          : ('rgba(226,232,240,' + aExh.toFixed(3) + ')');
+        cx.beginPath();
+        cx.arc(6 - pf * (gerak ? 24 : 12), 74 - pf * (5 + dinginF * 7), 2.8 + pf * (4.5 + dinginF * 4), 0, Math.PI * 2);
+        cx.fill();
+      }
     }
 
     var sprM = SPRITE_MOBIL[sp.bid];
@@ -2482,6 +2494,23 @@
         cx.imageSmoothingEnabled = true;
         try { cx.imageSmoothingQuality = 'high'; } catch (e) {}
         cx.drawImage(srcSpr, sprM.dx, sprM.dy, sprM.dw, sprM.dh);
+        /* P680: Kilau clearcoat atap/bahu halus mengikuti sinar matahari atau senja (redup jika sangat kotor/malam) */
+        if (gpM < 0.55 && kLvSpr < 7) {
+          var kilauA = (1 - gpM * 1.5) * (1 - kLvSpr * 0.10) * (opt.mendung ? 0.35 : 1);
+          if (kilauA > 0.03) {
+            cx.save();
+            cx.globalCompositeOperation = 'lighter';
+            var rimX = sprM.dx + sprM.dw * (0.5 - sunDirM * 0.14);
+            var rimY = sprM.dy + sprM.dh * 0.24;
+            var grRim = cx.createRadialGradient(rimX, rimY, 2, rimX, rimY, sprM.dw * 0.28);
+            var rimRgb = opt.senja ? '255,204,132' : '255,252,240';
+            grRim.addColorStop(0, 'rgba(' + rimRgb + ',' + (0.18 * kilauA).toFixed(3) + ')');
+            grRim.addColorStop(1, 'rgba(' + rimRgb + ',0)');
+            cx.fillStyle = grRim;
+            cx.beginPath(); cx.ellipse(rimX, rimY, sprM.dw * 0.26, sprM.dh * 0.12, 0, 0, Math.PI * 2); cx.fill();
+            cx.restore();
+          }
+        }
         if (gerak) {
           gambarPutarRodaSprite(cx, sprM.wb, sprM.wy, sprM.wr, pt || 0);
           gambarPutarRodaSprite(cx, sprM.wf, sprM.wy, sprM.wr, pt || 0);
@@ -2518,15 +2547,23 @@
         }
         if (lampuNyala) {
           var lxm = sprM.head[0] + sprM.head[2], lym = sprM.head[1] + sprM.head[3] * 0.5;
-          var grLm = cx.createRadialGradient(lxm, lym, 0, lxm + 22, lym, 94);
-          grLm.addColorStop(0, 'rgba(232,246,255,0.78)'); grLm.addColorStop(0.45, 'rgba(224,242,254,0.28)'); grLm.addColorStop(1, 'rgba(224,242,254,0)');
+          var grLm = cx.createRadialGradient(lxm, lym, 0, lxm + 24, lym, 106);
+          grLm.addColorStop(0, 'rgba(240,249,255,0.86)'); grLm.addColorStop(0.38, 'rgba(224,242,254,0.34)'); grLm.addColorStop(1, 'rgba(224,242,254,0)');
           cx.fillStyle = grLm;
-          cx.beginPath(); cx.moveTo(lxm, lym - 8); cx.lineTo(lxm + 98, lym - 34); cx.lineTo(lxm + 98, lym + 34); cx.lineTo(lxm, lym + 10); cx.closePath(); cx.fill();
-          /* Kilau lampu rem merah lembut di belakang + pantulan merah di aspal */
+          cx.beginPath(); cx.moveTo(lxm, lym - 8); cx.lineTo(lxm + 112, lym - 36); cx.lineTo(lxm + 112, lym + 36); cx.lineTo(lxm, lym + 10); cx.closePath(); cx.fill();
+          /* Kilau lampu rem merah lembut di belakang + pantulan merah di aspal basah/malam */
           var txm = sprM.dx + 3, tym = sprM.head[1] + 2;
-          var grTl = cx.createRadialGradient(txm, tym, 0.5, txm, tym, 15);
-          grTl.addColorStop(0, 'rgba(239,68,68,0.78)'); grTl.addColorStop(1, 'rgba(239,68,68,0)');
-          cx.fillStyle = grTl; cx.beginPath(); cx.arc(txm, tym, 15, 0, Math.PI * 2); cx.fill();
+          var grTl = cx.createRadialGradient(txm, tym, 0.5, txm, tym, 18);
+          grTl.addColorStop(0, 'rgba(239,68,68,0.84)'); grTl.addColorStop(0.5, 'rgba(239,68,68,0.28)'); grTl.addColorStop(1, 'rgba(239,68,68,0)');
+          cx.fillStyle = grTl; cx.beginPath(); cx.arc(txm, tym, 18, 0, Math.PI * 2); cx.fill();
+          if (opt && opt.basah) {
+            var grRefL = cx.createRadialGradient(lxm + 24, 86, 2, lxm + 24, 86, 36);
+            grRefL.addColorStop(0, 'rgba(224,242,254,0.34)'); grRefL.addColorStop(1, 'rgba(224,242,254,0)');
+            cx.fillStyle = grRefL; cx.beginPath(); cx.ellipse(lxm + 24, 86, 36, 6, 0, 0, Math.PI * 2); cx.fill();
+            var grRefT = cx.createRadialGradient(txm - 4, 86, 1, txm - 4, 86, 18);
+            grRefT.addColorStop(0, 'rgba(239,68,68,0.36)'); grRefT.addColorStop(1, 'rgba(239,68,68,0)');
+            cx.fillStyle = grRefT; cx.beginPath(); cx.ellipse(txm - 4, 86, 18, 4.5, 0, 0, Math.PI * 2); cx.fill();
+          }
         }
         cx.restore();
         return true;

@@ -509,7 +509,7 @@
     var pot = 0.15;
     var pId = S.ojek && S.ojek.platform === 'deliveree' ? 'deliveree' : 'lalamove';
     var lay = (pId === 'deliveree' ? 'Deliveree Kargo' : 'Lalamove Pick Up') + (lintasProv ? ' [Lintas Provinsi]' : km >= 45 ? ' [Antarkota]' : '');
-    var tip = Math.random() < (lintasProv ? 0.65 : 0.35) ? (Math.round((lintasProv ? (35 + Math.random() * 90) : (10 + Math.random() * 35))) * 1000) : 0;
+    var tip = 0;
     var gPk = Math.random() < 0.5 ? 'cowok' : 'cewek'; /* P447: nama pengirim sesuai jenis kelaminnya */
     return {
       asalJenis: 'toko', asalNama: 'Gudang pengirim', asalIkon: '🏬', asalSeed: Math.floor(Math.random() * 1e6), tujuanJenis: Math.random() < 0.5 ? 'rumah' : 'warung', tujuanSeed: Math.floor(Math.random() * 1e6),
@@ -575,14 +575,10 @@
     var t = Math.round(tarif(S, km) * kaliCar * tuslah * (prioritas ? 1.15 : 1) / 500) * 500;
     var sufLayanan = (isCar && dmpMbl && dmpMbl.label !== 'Reguler') ? (' ' + dmpMbl.label) : (prioritas ? ' Prioritas' : '');
     var lay = isCar ? ((p.id === 'grab' ? 'GrabCar' : 'GoCar') + sufLayanan) : (p.layanan[jenis] + sufLayanan);
-    var tipMultK = isCar ? (dmpMbl ? dmpMbl.tipMult : 1) : (dmpMtr ? dmpMtr.tipMult : 1);
-    var tipDasar = isCar && bisaJauh ? (Math.random() < Math.min(0.92, 0.45 + gpsB * 0.35 + (tipMultK - 1) * 0.12) ? (15 + Math.floor(Math.random() * 65)) * 1000 : 0)
-      : (Math.random() < Math.min(0.85, (prioritas ? 0.38 : bisaJauh ? 0.25 : 0.12) + gpsB * 0.25 + (tipMultK - 1) * 0.10) ? (2 + Math.floor(Math.random() * (bisaJauh || prioritas ? 10 : 4))) * 1000 : 0);
-    var tipJauh = tipDasar > 0 ? Math.round((tipDasar * tipMultK) / 1000) * 1000 : 0;
-    /* P87 (Ide #5): Dinamika sifat penumpang (Dermawan, Rewel, Cancel Mendadak, Order Fiktif) */
+    /* P680: hilangkan semua tip dari penumpang; sifat 'dermawan' tetap memberi rating 5 & apresiasi */
     var rSifat = Math.random();
     var sifatPnp = rSifat < 0.025 ? 'cancel_tengah' : (jenis === 'makanan' && rSifat < 0.045) ? 'order_fiktif' : rSifat < 0.18 ? 'dermawan' : rSifat < 0.30 ? 'rewel' : 'normal';
-    if (sifatPnp === 'dermawan' && tipJauh < 15000) tipJauh = (15 + Math.floor(Math.random() * 36)) * 1000;
+    var tipJauh = 0;
     var tjJ = pilihTujuan(jenis, S), gPnp = Math.random() < 0.5 ? 'cewek' : 'cowok', asalO = buatAsal(jenis, tjJ, S);
     var anakSkl = jenis === 'penumpang' && (tjJ === 'sekolah' || asalO.asalJenis === 'sekolah');
     return { anak: anakSkl, asalJenis: asalO.asalJenis, asalResto: asalO.asalResto || null, asalNama: asalO.asalNama, asalIkon: asalO.asalIkon, asalSeed: Math.floor(Math.random() * 1e6), tujuanJenis: tjJ, tujuanSeed: Math.floor(Math.random() * 1e6), jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, asalLabel: asalLabel, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
@@ -661,7 +657,7 @@
   function kedaluwarsa(S) { var o = S.ojek; o.tawaran = null; o.berikut = waktu(S) + jeda(S); }
 
   function selesai(S) {
-    var o = S.ojek, tr = o.trip, x = tr.x, kabar = tr.kabar.slice(), dapat = x.bersih + (x.tip || 0);
+    var o = S.ojek, tr = o.trip, x = tr.x, kabar = tr.kabar.slice(), dapat = x.bersih;
     if (g.KK_SUARA && g.KK_SUARA.bunyi) g.KK_SUARA.bunyi('koin'); /* P489: order selesai, uang masuk */
     if (tr.extraSpbu > 0) {
       var spC = tr.extraSpbu;
@@ -678,7 +674,6 @@
     /* P239: seluruh pembayaran ojol / GoCar / GrabCar / Pick Up non-tunai, langsung masuk Saldo Driver */
     o.dompet += dapat;
     var caraTeks = ' (Saldo Driver)';
-    if (x.tip) kabar.push(x.nama + ' memberi tip ' + rp(x.tip) + '.');
     o.pos = o.pos || { x: 0, y: 0 };
     o.pos.x += (x.dx != null ? x.dx : x.km);
     o.pos.y += (x.dy != null ? x.dy : 0);
@@ -716,9 +711,8 @@
       if (knd.modif && (knd.modif.shock || knd.modif.shockbreaker || knd.modif.suspensi)) {
         skor += 0.25;
         if (x.medan && (x.medan.kode === 'rusak' || x.medan.kode === 'tanah' || x.medan.kode === 'bergelombang')) {
-          var tipShock = isCarS ? 5000 : 2000;
-          o.dompet += tipShock; o.hariIni.bersih += tipShock; o.total.bersih += tipShock;
-          kabar.push('🛞 Shock upgrade menjaga kestabilan di jalan ' + (x.medan.nama || 'rusak') + ' (+Tip kenyamanan ' + rp(tipShock) + ')!');
+          skor += 0.15;
+          kabar.push('🛞 Shock upgrade menjaga kestabilan & kenyamanan di jalan ' + (x.medan.nama || 'rusak') + ' (+Rating)!');
         }
       }
       if ((knd.kotor || 0) >= 6.5) skor -= 0.45;
@@ -762,7 +756,7 @@
     }
     /* P87 (Ide #5, #4, #9): Dinamika Penumpang (Dermawan/Order Fiktif), E-Toll Otomatis, & Razia Polisi STNK/Plat */
     if (x.sifatPnp === 'dermawan') {
-      kabar.push('🌟 Penumpang Dermawan (' + x.nama + '): Sangat puas dengan pelayananmu dan memberikan tip besar ' + rp(x.tip || 15000) + '!');
+      kabar.push('🌟 Penumpang Ramah (' + x.nama + '): Sangat puas dengan pelayananmu dan memberi ulasan bintang 5!');
     } else if (x.sifatPnp === 'order_fiktif') {
       if (S.diri) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + 45); S.diri.minum = Math.min(100, (S.diri.minum || 50) + 45); }
       kabar.push('📦 Order Fiktif! Nomor pemesan tidak aktif saat tiba di titik antar — pihak aplikasi mengganti rugi saldo & makanan+minumannya boleh kamu santap (+45% kenyang & +45% minum)!');

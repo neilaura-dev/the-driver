@@ -232,39 +232,124 @@
     cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); cx.fill();
   }
 
-  /* Awan realistis vektor berlapis: menyatu alami dengan gradien langit, kabut stratus cakrawala, dan pencahayaan waktu + mendung */
+  /* P680: State atmosfer 100% smooth (EMA berbasis dt) & helper astronomi matahari/senja agar semua transisi alam, cuaca, musim, & bioma mulus tanpa patah */
+  var _atmSmooth = {
+    init: false, gp: 0, mendung: 0, awan: 0.28, hujan: 0, senjaF: 0,
+    gurun: 0, dingin: 0, salju: 0, gugur: 0, semi: 0, panas: 0, desa: 0,
+    fgRgb: [226, 240, 252], bahuRgb: [122, 126, 132], rumputRgb: [61, 90, 50],
+    sunDir: 0, suhuC: 27
+  };
+  function lerpN(a, b, k) { return a + (b - a) * k; }
+  function lerpRgb3(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function rgbStr3(c) { return Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]); }
+  function faktorSenjaAstronomi(m, s) {
+    var mat = (s && s.matahari) || _matAktif;
+    if (mat && (mat.midnightSun || mat.polarNight)) return mat.midnightSun ? 0.25 : 0;
+    var tb = mat ? mat.terbit : 345, tn = mat ? mat.terbenam : 1095;
+    var win = 75;
+    var pagi = (m >= tb - 35 && m <= tb + win) ? Math.sin(((m - (tb - 35)) / (win + 35)) * Math.PI) : 0;
+    var sore = (m >= tn - win && m <= tn + 35) ? Math.sin(((m - (tn - win)) / (win + 35)) * Math.PI) : 0;
+    return Math.max(0, Math.min(1, Math.max(pagi, sore)));
+  }
+  function posisiMatahariAstronomi(m, s) {
+    var matS = (s && s.matahari) || _matAktif;
+    var tbS = matS ? matS.terbit : 345, tnS = matS ? matS.terbenam : 1095;
+    var elevSkala = matS ? (0.42 + 0.58 * (matS.elevMax || 1)) : 1;
+    var siang = matS ? (matS.midnightSun || (!matS.polarNight && m >= tbS && m <= tnS)) : (m >= 345 && m <= 1095);
+    if (!siang) return { siang: false, p: 0.5, elev: 0, x: W * 0.5, y: H * 0.45, dir: 0 };
+    var p = (matS && matS.midnightSun) ? ((m / 1440 + 0.5) % 1) : ((m - tbS) / Math.max(30, tnS - tbS));
+    var pc = Math.max(0, Math.min(1, p));
+    var elev = Math.sin(pc * Math.PI) * elevSkala;
+    return { siang: true, p: pc, elev: elev, x: 24 + pc * (W - 48), y: H * 0.44 - elev * H * 0.33, dir: (pc - 0.5) * 2 };
+  }
+  function updateAtmSmooth(s, dt) {
+    var m = ((s && s.menit) || 600) % 1440;
+    var cw = s && s.cuacaInfo;
+    var su = infoSuasanaDunia(s);
+    var tGp = gelap(m);
+    var tMend = cw ? (cw.mendung || 0) : ((s && s.hujan > 0) ? 0.65 : 0);
+    var tAwan = cw ? (cw.awan != null ? cw.awan : 0.3) : 0.28;
+    var tHuj = cw ? (cw.hujan || 0) : ((s && s.hujan) || 0);
+    var tSenja = faktorSenjaAstronomi(m, s);
+    var tGurun = su.iklim === 'gurun' ? 1 : 0;
+    var tDingin = su.musimKode === 'dingin' ? 1 : 0;
+    var tSalju = su.saljuLapis ? 1 : 0;
+    var tGugur = (su.musimKode === 'gugur' && su.iklim !== 'asean') ? 1 : 0;
+    var tSemi = su.musimKode === 'semi' ? 1 : 0;
+    var tPanas = (su.musimKode === 'panas' && su.iklim !== 'asean') ? 1 : 0;
+    var tDesa = (su.isDesa || (bioCur.kota < 0.35 && bioCur.tol < 0.25 && bioCur.laut < 0.45)) ? 1 : 0;
+    var sunP = posisiMatahariAstronomi(m, s);
+    var tSunDir = sunP.siang ? sunP.dir : 0;
+    var tFg = tGp > 0.45 ? [28, 40, 62]
+      : tGurun > 0.5 ? [245, 210, 152]
+      : tDingin > 0.5 ? [224, 236, 248]
+      : tGugur > 0.5 ? [240, 210, 174]
+      : tSemi > 0.5 ? [250, 228, 238]
+      : [226, 240, 252];
+    if (tSenja > 0.08 && tGp < 0.65) {
+      var sf = tSenja * (1 - tMend * 0.65) * 0.42;
+      tFg = lerpRgb3(tFg, [252, 184, 126], sf);
+    }
+    var tBahu = tSalju > 0.5 ? (tGp > 0.45 ? [148, 163, 184] : [232, 241, 248])
+      : tGurun > 0.5 ? (tGp > 0.45 ? [110, 86, 56] : [217, 179, 124])
+      : tGugur > 0.5 ? (tGp > 0.45 ? [77, 58, 34] : [168, 125, 66])
+      : bioCur.shoulder;
+    var tRmp = tSalju > 0.5 ? (tGp > 0.45 ? [100, 116, 139] : [220, 230, 240])
+      : tGurun > 0.5 ? (tGp > 0.45 ? [74, 56, 34] : [194, 156, 100])
+      : tGugur > 0.5 ? (tGp > 0.45 ? [53, 38, 20] : [133, 90, 38])
+      : (tGp > 0.45 ? [25, 38, 27] : (tHuj > 0 ? [36, 53, 33] : [61, 90, 50]));
+    var k = !_atmSmooth.init ? 1 : (1 - Math.exp(-Math.max(1, dt || 16) * 0.0028));
+    var kDesa = !_atmSmooth.init ? 1 : (1 - Math.exp(-Math.max(1, dt || 16) * 0.0042));
+    _atmSmooth.init = true;
+    _atmSmooth.gp = lerpN(_atmSmooth.gp, tGp, k);
+    _atmSmooth.mendung = lerpN(_atmSmooth.mendung, tMend, k);
+    _atmSmooth.awan = lerpN(_atmSmooth.awan, tAwan, k);
+    _atmSmooth.hujan = lerpN(_atmSmooth.hujan, tHuj, k);
+    _atmSmooth.senjaF = lerpN(_atmSmooth.senjaF, tSenja, k);
+    _atmSmooth.gurun = lerpN(_atmSmooth.gurun, tGurun, k);
+    _atmSmooth.dingin = lerpN(_atmSmooth.dingin, tDingin, k);
+    _atmSmooth.salju = lerpN(_atmSmooth.salju, tSalju, k);
+    _atmSmooth.gugur = lerpN(_atmSmooth.gugur, tGugur, k);
+    _atmSmooth.semi = lerpN(_atmSmooth.semi, tSemi, k);
+    _atmSmooth.panas = lerpN(_atmSmooth.panas, tPanas, k);
+    _atmSmooth.desa = lerpN(_atmSmooth.desa, tDesa, kDesa);
+    _atmSmooth.sunDir = lerpN(_atmSmooth.sunDir, tSunDir, k);
+    _atmSmooth.suhuC = lerpN(_atmSmooth.suhuC, su.suhuC != null ? su.suhuC : 27, k);
+    _atmSmooth.fgRgb = lerpRgb3(_atmSmooth.fgRgb, tFg, k);
+    _atmSmooth.bahuRgb = lerpRgb3(_atmSmooth.bahuRgb, tBahu, k);
+    _atmSmooth.rumputRgb = lerpRgb3(_atmSmooth.rumputRgb, tRmp, k);
+    return _atmSmooth;
+  }
+
+  /* Awan realistis vektor berlapis: interpolasi warna 100% halus siang↔senja↔mendung↔malam (tanpa lompatan!) */
   function gambarAwanLangit(m, t, cw) {
-    var awan = cw ? (cw.awan != null ? cw.awan : 0.3) : 0.25;
-    var mendung = cw ? (cw.mendung || 0) : 0;
+    var awan = _atmSmooth.init ? _atmSmooth.awan : (cw ? (cw.awan != null ? cw.awan : 0.3) : 0.25);
+    var mendung = _atmSmooth.init ? _atmSmooth.mendung : (cw ? (cw.mendung || 0) : 0);
     var angin = cw ? (cw.angin || 0.15) : 0.15;
-    var gp = gelap(m);
-    var senja = sedangSenja(m);
-    /* 1. Lapisan langit mendung / stratus halus di latar agar awan bergerak tidak kontras dengan langit */
-    if (awan > 0.18 || mendung > 0.15) {
+    var gp = _atmSmooth.init ? _atmSmooth.gp : gelap(m);
+    var senjaF = _atmSmooth.init ? _atmSmooth.senjaF : faktorSenjaAstronomi(m, null);
+    /* Blend warna stratus & awan secara kontinu antara siang, golden hour, mendung, dan malam */
+    var cTop = lerpRgb3([205, 228, 244], [218, 162, 138], senjaF * 0.85);
+    cTop = lerpRgb3(cTop, [72, 84, 102], Math.min(1, mendung * 1.15));
+    cTop = lerpRgb3(cTop, [18, 26, 46], Math.min(1, gp * 1.15));
+    var cMid = lerpRgb3([222, 238, 248], [244, 192, 152], senjaF * 0.85);
+    cMid = lerpRgb3(cMid, [116, 128, 144], Math.min(1, mendung * 1.15));
+    cMid = lerpRgb3(cMid, [28, 38, 62], Math.min(1, gp * 1.15));
+    /* 1. Lapisan langit mendung / stratus halus di latar agar awan bergerak menyatu dengan langit */
+    if (awan > 0.16 || mendung > 0.12) {
       var grStr = cx.createLinearGradient(0, 0, 0, H * 0.56);
-      var aTop = Math.min(0.72, mendung * 0.58 + awan * 0.12);
-      var aMid = Math.min(0.45, mendung * 0.36 + awan * 0.08);
-      if (gp > 0.5) {
-        grStr.addColorStop(0, 'rgba(18,26,46,' + aTop.toFixed(3) + ')');
-        grStr.addColorStop(0.65, 'rgba(28,38,62,' + aMid.toFixed(3) + ')');
-        grStr.addColorStop(1, 'rgba(28,38,62,0)');
-      } else if (mendung > 0.35) {
-        grStr.addColorStop(0, 'rgba(72,84,102,' + aTop.toFixed(3) + ')');
-        grStr.addColorStop(0.65, 'rgba(116,128,144,' + aMid.toFixed(3) + ')');
-        grStr.addColorStop(1, 'rgba(135,146,160,0)');
-      } else if (senja) {
-        grStr.addColorStop(0, 'rgba(185,148,145,' + (aTop * 0.65).toFixed(3) + ')');
-        grStr.addColorStop(0.7, 'rgba(235,188,155,' + (aMid * 0.55).toFixed(3) + ')');
-        grStr.addColorStop(1, 'rgba(240,196,162,0)');
-      } else {
-        grStr.addColorStop(0, 'rgba(205,228,244,' + (aTop * 0.65).toFixed(3) + ')');
-        grStr.addColorStop(0.7, 'rgba(222,238,248,' + (aMid * 0.55).toFixed(3) + ')');
-        grStr.addColorStop(1, 'rgba(222,238,248,0)');
-      }
+      var aTop = Math.min(0.72, mendung * 0.56 + awan * 0.12) * (0.68 + 0.32 * Math.max(gp, mendung));
+      var aMid = Math.min(0.45, mendung * 0.34 + awan * 0.08) * (0.62 + 0.38 * Math.max(gp, mendung));
+      grStr.addColorStop(0, 'rgba(' + rgbStr3(cTop) + ',' + aTop.toFixed(3) + ')');
+      grStr.addColorStop(0.65, 'rgba(' + rgbStr3(cMid) + ',' + aMid.toFixed(3) + ')');
+      grStr.addColorStop(1, 'rgba(' + rgbStr3(cMid) + ',0)');
       cx.fillStyle = grStr;
       cx.fillRect(0, 0, W, H * 0.58);
     }
-    /* 2. Awan latar jauh (bergerak pelan, sangat menyatu dengan warna cakrawala) */
+    /* 2. Awan latar jauh (bergerak pelan, menyatu halus dengan warna cakrawala) */
+    var cJ = lerpRgb3([226, 238, 248], [242, 198, 174], senjaF * 0.9);
+    cJ = lerpRgb3(cJ, [122, 132, 148], Math.min(1, mendung * 1.1));
+    cJ = lerpRgb3(cJ, [40, 52, 80], Math.min(1, gp * 1.15));
     var nJauh = Math.max(2, Math.round(2 + awan * 4));
     for (var cj = 0; cj < nJauh; cj++) {
       var sj = cj * 43 + 11;
@@ -272,11 +357,8 @@
       var yj = H * 0.24 + acak(sj + 2) * (H * 0.14);
       var wj = 56 + acak(sj + 4) * 50 + mendung * 28;
       var grJ = cx.createLinearGradient(xj, yj - 18, xj, yj + 16);
-      var rJ = gp > 0.5 ? 42 : mendung > 0.45 ? Math.round(138 - mendung * 42) : senja ? 236 : 226;
-      var gJ = gp > 0.5 ? 54 : mendung > 0.45 ? Math.round(146 - mendung * 42) : senja ? 202 : 238;
-      var bJ = gp > 0.5 ? 82 : mendung > 0.45 ? Math.round(160 - mendung * 38) : senja ? 186 : 248;
-      grJ.addColorStop(0, 'rgba(' + rJ + ',' + gJ + ',' + bJ + ',' + (0.28 + awan * 0.22).toFixed(2) + ')');
-      grJ.addColorStop(1, 'rgba(' + rJ + ',' + gJ + ',' + bJ + ',0)');
+      grJ.addColorStop(0, 'rgba(' + rgbStr3(cJ) + ',' + (0.28 + awan * 0.22).toFixed(2) + ')');
+      grJ.addColorStop(1, 'rgba(' + rgbStr3(cJ) + ',0)');
       cx.fillStyle = grJ;
       cx.beginPath();
       cx.ellipse(xj, yj, wj, 14 + mendung * 8, 0, 0, Math.PI * 2);
@@ -285,6 +367,10 @@
       cx.fill();
     }
     /* 3. Awan cumulus / cumulonimbus depan dengan gradien atas-bawah halus selaras langit */
+    var cFTBase = lerpRgb3([242, 248, 254], [250, 208, 178], senjaF * 0.9);
+    cFTBase = lerpRgb3(cFTBase, [54, 66, 94], Math.min(1, gp * 1.15));
+    var cFBBase = lerpRgb3([196, 216, 232], [208, 162, 148], senjaF * 0.9);
+    cFBBase = lerpRgb3(cFBBase, [34, 44, 70], Math.min(1, gp * 1.15));
     var nAwan = Math.max(2, Math.round(2 + awan * 6));
     var spd = 0.0035 + angin * 0.02;
     for (var ci = 0; ci < nAwan; ci++) {
@@ -292,24 +378,15 @@
       var cx0 = (((acak(seed) * (W + 150) + t * spd * (0.65 + (ci % 3) * 0.22)) % (W + 160)) - 80);
       var cy0 = 46 + acak(seed + 3) * (H * 0.20) + (ci % 2) * 12;
       var sk = 0.78 + acak(seed + 5) * 0.68 + mendung * 0.32;
-      var isGelap = mendung > 0.4 && (cw.kode !== 'sebagian_mendung' || ci % 2 === 0);
-      var rT, gT, bT, rB, gB, bB, aC;
-      if (isGelap) {
-        rT = Math.round(130 - mendung * 45 - gp * 45);
-        gT = Math.round(138 - mendung * 46 - gp * 45);
-        bT = Math.round(152 - mendung * 42 - gp * 38);
-        rB = Math.max(24, rT - 34); gB = Math.max(28, gT - 32); bB = Math.max(38, bT - 26);
-        aC = Math.min(0.84, 0.44 + mendung * 0.38);
-      } else {
-        rT = gp > 0.5 ? 54 : senja ? 245 : 238;
-        gT = gp > 0.5 ? 66 : senja ? 210 : 246;
-        bT = gp > 0.5 ? 94 : senja ? 190 : 252;
-        rB = gp > 0.5 ? 36 : senja ? 205 : 196;
-        gB = gp > 0.5 ? 46 : senja ? 168 : 216;
-        bB = gp > 0.5 ? 72 : senja ? 158 : 232;
-        aC = gp > 0.5 ? 0.30 : Math.min(0.76, 0.42 + awan * 0.28);
-      }
-      cx.save(); cx.translate(cx0, cy0); cx.scale(sk, sk * (isGelap ? 0.88 : 0.74));
+      var gelapW = Math.min(1, mendung * ((cw && cw.kode === 'sebagian_mendung' && ci % 2 !== 0) ? 0.45 : 1.15));
+      var cFT = lerpRgb3(cFTBase, [Math.max(28, 128 - mendung * 44 - gp * 44), Math.max(32, 136 - mendung * 45 - gp * 44), Math.max(42, 150 - mendung * 40 - gp * 38)], gelapW);
+      var cFB = lerpRgb3(cFBBase, [Math.max(20, cFT[0] - 34), Math.max(24, cFT[1] - 32), Math.max(34, cFT[2] - 26)], gelapW);
+      var rT = Math.round(cFT[0]), gT = Math.round(cFT[1]), bT = Math.round(cFT[2]);
+      var rB = Math.round(cFB[0]), gB = Math.round(cFB[1]), bB = Math.round(cFB[2]);
+      var isGelap = gelapW > 0.45;
+      var aC = lerpN(Math.min(0.76, 0.42 + awan * 0.28), 0.32, gp) * (1 - gelapW * 0.15) + gelapW * Math.min(0.84, 0.44 + mendung * 0.36) * 0.32;
+      aC = Math.min(0.84, aC);
+      cx.save(); cx.translate(cx0, cy0); cx.scale(sk, sk * (0.74 + gelapW * 0.14));
       var grCl = cx.createLinearGradient(0, -24, 0, 22);
       grCl.addColorStop(0, 'rgba(' + rT + ',' + gT + ',' + bT + ',' + aC.toFixed(2) + ')');
       grCl.addColorStop(0.68, 'rgba(' + rB + ',' + gB + ',' + bB + ',' + (aC * 0.82).toFixed(2) + ')');
@@ -329,35 +406,38 @@
   /* Pengaruh atmosfer mendung/awan tebal pada seluruh latar kota/desa agar pencahayaan dunia terasa nyata & menyatu */
   function gambarAtmosferCuaca(s) {
     if (!s || s.hbAnim || s.kerjaAnim || s.posisi === 'kos') return;
-    var cw = s.cuacaInfo, mendung = cw ? (cw.mendung || 0) : 0;
-    var m = (s.menit || 480) % 1440, jam = m / 60;
+    var cw = s.cuacaInfo;
+    var mendung = _atmSmooth.init ? _atmSmooth.mendung : (cw ? (cw.mendung || 0) : 0);
+    var m = (s.menit || 480) % 1440;
+    var senjaF = _atmSmooth.init ? _atmSmooth.senjaF : faktorSenjaAstronomi(m, s);
     cx.save();
     cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
-    /* 1. Volumetric Golden-Hour Sunbeams (PS2 lighting polish) saat pagi/sore cerah */
-    if (mendung < 0.45 && ((jam >= 6.1 && jam <= 8.4) || (jam >= 16.2 && jam <= 18.0))) {
-      var intens = jam < 10 ? (1 - Math.abs(jam - 7.2) / 1.2) : (1 - Math.abs(jam - 17.1) / 1.0);
-      var aBeam = Math.max(0, intens) * (1 - mendung) * 0.14;
-      if (aBeam > 0.01) {
-        var sx = jam < 10 ? W * 0.88 : W * 0.14;
+    /* 1. Volumetric Golden-Hour Sunbeams sinkron astronomi & smooth 100% */
+    if (mendung < 0.65 && senjaF > 0.04) {
+      var sunA = posisiMatahariAstronomi(m, s);
+      var aBeam = senjaF * Math.max(0, 1 - mendung * 1.4) * 0.14;
+      if (aBeam > 0.008 && sunA.siang) {
+        var sx = sunA.x, sy = Math.max(10, sunA.y), dirX = sunA.dir < 0 ? 180 : -180;
         for (var b = 0; b < 3; b++) {
-          var grB = cx.createLinearGradient(sx, 20, sx + (jam < 10 ? -180 : 180) + b * 45, H * 0.68);
+          var grB = cx.createLinearGradient(sx, sy, sx + dirX + b * 45, H * 0.72);
           grB.addColorStop(0, 'rgba(255,226,158,' + aBeam.toFixed(3) + ')');
           grB.addColorStop(1, 'rgba(255,215,130,0)');
           cx.fillStyle = grB;
           cx.beginPath();
-          cx.moveTo(sx, 10);
-          cx.lineTo(sx + (jam < 10 ? -240 : 240) + b * 65, H * 0.72);
-          cx.lineTo(sx + (jam < 10 ? -160 : 160) + b * 65, H * 0.72);
+          cx.moveTo(sx, sy);
+          cx.lineTo(sx + dirX * 1.25 + b * 65, H * 0.74);
+          cx.lineTo(sx + dirX * 0.82 + b * 65, H * 0.74);
           cx.closePath(); cx.fill();
         }
       }
     }
-    /* 2. Atmosfer mendung realistis */
-    if (mendung > 0.25) {
+    /* 2. Atmosfer mendung realistis dengan ramp halus dari 0 (tanpa lompatan di ambang 0.25) */
+    if (mendung > 0.08) {
+      var mRamp = Math.min(1, (mendung - 0.08) / 0.92);
       var grAtm = cx.createLinearGradient(0, 0, 0, H);
-      grAtm.addColorStop(0, 'rgba(42,54,72,' + (mendung * 0.22).toFixed(3) + ')');
-      grAtm.addColorStop(0.55, 'rgba(64,78,96,' + (mendung * 0.16).toFixed(3) + ')');
-      grAtm.addColorStop(1, 'rgba(38,48,64,' + (mendung * 0.14).toFixed(3) + ')');
+      grAtm.addColorStop(0, 'rgba(42,54,72,' + (mRamp * 0.22).toFixed(3) + ')');
+      grAtm.addColorStop(0.55, 'rgba(64,78,96,' + (mRamp * 0.16).toFixed(3) + ')');
+      grAtm.addColorStop(1, 'rgba(38,48,64,' + (mRamp * 0.14).toFixed(3) + ')');
       cx.fillStyle = grAtm;
       cx.fillRect(0, 0, W, H);
     }
@@ -412,52 +492,70 @@
     };
   }
   function gambarLangitDasar(m, t, s) {
-    var l = langit(m), cw = s && s.cuacaInfo, mendung = cw ? (cw.mendung || 0) : 0;
-    var su = infoSuasanaDunia(s), gp0 = gelap(m);
+    var l = langit(m), cw = s && s.cuacaInfo;
+    var mendung = _atmSmooth.init ? _atmSmooth.mendung : (cw ? (cw.mendung || 0) : 0);
+    var su = infoSuasanaDunia(s);
+    var gp0 = _atmSmooth.init ? _atmSmooth.gp : gelap(m);
     var gr = cx.createLinearGradient(0, 0, 0, H * 0.75);
     gr.addColorStop(0, l[0]); gr.addColorStop(1, l[1]);
     cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
-    /* P614: Warna udara & langit realistis sesuai musim & iklim (tidak sama semua!) */
-    if (gp0 < 0.72) {
-      var siangF = 1 - gp0 * 1.15;
-      var grMus = cx.createLinearGradient(0, 0, 0, H * 0.65);
-      if (su.iklim === 'gurun') {
-        grMus.addColorStop(0, 'rgba(30,110,190,' + (0.14 * siangF).toFixed(3) + ')');
-        grMus.addColorStop(0.55, 'rgba(242,198,132,' + (0.24 * siangF).toFixed(3) + ')');
-        grMus.addColorStop(1, 'rgba(235,182,110,' + (0.40 * siangF).toFixed(3) + ')');
-        cx.fillStyle = grMus; cx.fillRect(0, 0, W, H * 0.68);
-      } else if (su.musimKode === 'dingin') {
-        grMus.addColorStop(0, 'rgba(155,182,210,' + ((su.salju ? 0.52 : 0.34) * siangF).toFixed(3) + ')');
-        grMus.addColorStop(0.65, 'rgba(205,220,236,' + ((su.salju ? 0.56 : 0.36) * siangF).toFixed(3) + ')');
-        grMus.addColorStop(1, 'rgba(232,240,248,' + ((su.salju ? 0.62 : 0.42) * siangF).toFixed(3) + ')');
-        cx.fillStyle = grMus; cx.fillRect(0, 0, W, H * 0.68);
-      } else if (su.musimKode === 'gugur') {
-        grMus.addColorStop(0, 'rgba(128,148,168,' + (0.20 * siangF).toFixed(3) + ')');
-        grMus.addColorStop(0.62, 'rgba(232,174,118,' + (0.24 * siangF).toFixed(3) + ')');
-        grMus.addColorStop(1, 'rgba(242,192,135,' + (0.30 * siangF).toFixed(3) + ')');
-        cx.fillStyle = grMus; cx.fillRect(0, 0, W, H * 0.68);
-      } else if (su.musimKode === 'semi') {
-        grMus.addColorStop(0, 'rgba(125,200,248,' + (0.14 * siangF).toFixed(3) + ')');
-        grMus.addColorStop(0.7, 'rgba(255,222,236,' + (0.18 * siangF).toFixed(3) + ')');
-        grMus.addColorStop(1, 'rgba(255,235,242,' + (0.22 * siangF).toFixed(3) + ')');
-        cx.fillStyle = grMus; cx.fillRect(0, 0, W, H * 0.68);
-      } else if (su.musimKode === 'panas' && su.iklim !== 'asean') {
-        grMus.addColorStop(0, 'rgba(14,116,214,' + (0.18 * siangF).toFixed(3) + ')');
-        grMus.addColorStop(1, 'rgba(255,244,210,' + (0.16 * siangF).toFixed(3) + ')');
-        cx.fillStyle = grMus; cx.fillRect(0, 0, W, H * 0.68);
+    /* P614 + P680: Warna udara & langit realistis bertransisi 100% smooth mengikuti bobot iklim/musim */
+    if (gp0 < 0.78) {
+      var siangF = Math.max(0, 1 - gp0 * 1.18);
+      var wGur = _atmSmooth.init ? _atmSmooth.gurun : (su.iklim === 'gurun' ? 1 : 0);
+      var wDin = _atmSmooth.init ? _atmSmooth.dingin : (su.musimKode === 'dingin' ? 1 : 0);
+      var wSal = _atmSmooth.init ? _atmSmooth.salju : (su.salju ? 1 : 0);
+      var wGug = _atmSmooth.init ? _atmSmooth.gugur : (su.musimKode === 'gugur' ? 1 : 0);
+      var wSem = _atmSmooth.init ? _atmSmooth.semi : (su.musimKode === 'semi' ? 1 : 0);
+      var wPan = _atmSmooth.init ? _atmSmooth.panas : ((su.musimKode === 'panas' && su.iklim !== 'asean') ? 1 : 0);
+      if (wGur > 0.02) {
+        var gGur = cx.createLinearGradient(0, 0, 0, H * 0.65);
+        gGur.addColorStop(0, 'rgba(30,110,190,' + (0.14 * siangF * wGur).toFixed(3) + ')');
+        gGur.addColorStop(0.55, 'rgba(242,198,132,' + (0.24 * siangF * wGur).toFixed(3) + ')');
+        gGur.addColorStop(1, 'rgba(235,182,110,' + (0.40 * siangF * wGur).toFixed(3) + ')');
+        cx.fillStyle = gGur; cx.fillRect(0, 0, W, H * 0.68);
+      }
+      if (wDin > 0.02) {
+        var gDin = cx.createLinearGradient(0, 0, 0, H * 0.65);
+        var sBoost = 0.34 + 0.18 * wSal;
+        gDin.addColorStop(0, 'rgba(155,182,210,' + (sBoost * siangF * wDin).toFixed(3) + ')');
+        gDin.addColorStop(0.65, 'rgba(205,220,236,' + ((sBoost + 0.04) * siangF * wDin).toFixed(3) + ')');
+        gDin.addColorStop(1, 'rgba(232,240,248,' + ((sBoost + 0.10) * siangF * wDin).toFixed(3) + ')');
+        cx.fillStyle = gDin; cx.fillRect(0, 0, W, H * 0.68);
+      }
+      if (wGug > 0.02) {
+        var gGug = cx.createLinearGradient(0, 0, 0, H * 0.65);
+        gGug.addColorStop(0, 'rgba(128,148,168,' + (0.20 * siangF * wGug).toFixed(3) + ')');
+        gGug.addColorStop(0.62, 'rgba(232,174,118,' + (0.24 * siangF * wGug).toFixed(3) + ')');
+        gGug.addColorStop(1, 'rgba(242,192,135,' + (0.30 * siangF * wGug).toFixed(3) + ')');
+        cx.fillStyle = gGug; cx.fillRect(0, 0, W, H * 0.68);
+      }
+      if (wSem > 0.02) {
+        var gSem = cx.createLinearGradient(0, 0, 0, H * 0.65);
+        gSem.addColorStop(0, 'rgba(125,200,248,' + (0.14 * siangF * wSem).toFixed(3) + ')');
+        gSem.addColorStop(0.7, 'rgba(255,222,236,' + (0.18 * siangF * wSem).toFixed(3) + ')');
+        gSem.addColorStop(1, 'rgba(255,235,242,' + (0.22 * siangF * wSem).toFixed(3) + ')');
+        cx.fillStyle = gSem; cx.fillRect(0, 0, W, H * 0.68);
+      }
+      if (wPan > 0.02) {
+        var gPan = cx.createLinearGradient(0, 0, 0, H * 0.65);
+        gPan.addColorStop(0, 'rgba(14,116,214,' + (0.18 * siangF * wPan).toFixed(3) + ')');
+        gPan.addColorStop(1, 'rgba(255,244,210,' + (0.16 * siangF * wPan).toFixed(3) + ')');
+        cx.fillStyle = gPan; cx.fillRect(0, 0, W, H * 0.68);
       }
     }
-    /* P249 (Poin 7): cahaya horizon golden hour (pagi 05.30–07.30 & senja 16.50–18.45) */
-    var senjaF = (m >= 330 && m <= 450) ? Math.sin(((m - 330) / 120) * Math.PI)
-      : (m >= 1010 && m <= 1125) ? Math.sin(((m - 1010) / 115) * Math.PI) : 0;
-    if (senjaF > 0.05 && mendung < 0.7) {
-      var grHz = cx.createLinearGradient(0, H * 0.25, 0, H * 0.58);
-      grHz.addColorStop(0, 'rgba(255,155,75,0)');
-      grHz.addColorStop(0.6, 'rgba(255,148,78,' + (senjaF * 0.28 * (1 - mendung * 0.7)).toFixed(3) + ')');
-      grHz.addColorStop(1, 'rgba(255,190,115,' + (senjaF * 0.16 * (1 - mendung * 0.7)).toFixed(3) + ')');
-      cx.fillStyle = grHz; cx.fillRect(0, H * 0.25, W, H * 0.35);
+    /* P249 + P680: cahaya horizon golden hour mengikuti astronomi terbit/terbenam asli (bukan jam statis!) + Rayleigh Mie scattering */
+    var senjaF = _atmSmooth.init ? _atmSmooth.senjaF : faktorSenjaAstronomi(m, s);
+    if (senjaF > 0.03 && mendung < 0.78) {
+      var visHz = senjaF * (1 - mendung * 0.72);
+      var grHz = cx.createLinearGradient(0, H * 0.20, 0, H * 0.60);
+      grHz.addColorStop(0, 'rgba(255,140,70,0)');
+      grHz.addColorStop(0.48, 'rgba(255,146,76,' + (visHz * 0.24).toFixed(3) + ')');
+      grHz.addColorStop(0.82, 'rgba(255,188,108,' + (visHz * 0.30).toFixed(3) + ')');
+      grHz.addColorStop(1, 'rgba(255,214,142,' + (visHz * 0.16).toFixed(3) + ')');
+      cx.fillStyle = grHz; cx.fillRect(0, H * 0.20, W, H * 0.40);
     }
-    var gp = gelap(m);
+    var gp = gp0;
     if (gp > 0.3 && mendung < 0.75) {
       var starVis = (gp - 0.3) * (1 - mendung * 0.85);
       for (var i = 0; i < 48; i++) {
@@ -479,25 +577,47 @@
         }
       }
     }
-    /* Matahari mengikuti astronomi sumbu miring Bumi (terbit–terbenam & elevasi maksimum musiman); Bulan tampil saat malam */
+    /* Matahari mengikuti astronomi sumbu miring Bumi + Mie bloom & berkas cahaya lembut (god-rays); Bulan tampil saat malam */
     var matS = (s && s.matahari) || _matAktif;
     var tbS = matS ? matS.terbit : 345, tnS = matS ? matS.terbenam : 1095;
-    var elevSkala = matS ? (0.42 + 0.58 * (matS.elevMax || 1)) : 1;
-    var siang = matS ? (matS.midnightSun || (!matS.polarNight && m >= tbS && m <= tnS)) : (m >= 345 && m <= 1095);
-    if (siang) {
-      var p = (matS && matS.midnightSun) ? ((m / 1440 + 0.5) % 1) : ((m - tbS) / Math.max(30, tnS - tbS));
-      var elev = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI) * elevSkala; /* 0 di cakrawala, elevSkala di kulminasi */
-      var x = 24 + Math.max(0, Math.min(1, p)) * (W - 48), y = H * 0.44 - elev * H * 0.33;
-      var redupAwan = 1 - mendung * 0.75;
+    var sunPos = posisiMatahariAstronomi(m, s);
+    if (sunPos.siang) {
+      var elev = sunPos.elev, x = sunPos.x, y = sunPos.y;
+      var redupAwan = Math.max(0, 1 - mendung * 0.78);
       var wrInti = elev < 0.25 ? '#ff9d52' : elev < 0.5 ? '#ffd479' : '#fff9dc';
-      var wrHalo = elev < 0.25 ? 'rgba(255,140,70,' : 'rgba(255,236,165,';
+      var wrHalo = elev < 0.25 ? 'rgba(255,142,72,' : 'rgba(255,236,165,';
+      /* Mie scattering lebar di sekitar matahari */
+      var grMie = cx.createRadialGradient(x, y, 12, x, y, 155 + (1 - elev) * 55);
+      grMie.addColorStop(0, wrHalo + (0.28 * redupAwan).toFixed(3) + ')');
+      grMie.addColorStop(0.5, wrHalo + (0.10 * redupAwan).toFixed(3) + ')');
+      grMie.addColorStop(1, wrHalo + '0)');
+      cx.fillStyle = grMie; cx.beginPath(); cx.arc(x, y, 210, 0, Math.PI * 2); cx.fill();
+      /* Berkas sinar matahari volumetrik lembut menembus atmosfer saat pagi/sore cerah */
+      if (elev > 0.04 && elev < 0.65 && redupAwan > 0.35) {
+        var rayVis = Math.sin(Math.min(1, elev / 0.65) * Math.PI) * redupAwan * 0.11;
+        cx.save();
+        for (var ri = -1; ri <= 1; ri++) {
+          var angR = Math.PI * 0.5 + sunPos.dir * -0.35 + ri * 0.22;
+          var lenR = H * 0.62;
+          var rx1 = x + Math.cos(angR) * lenR, ry1 = y + Math.sin(angR) * lenR;
+          var gRay = cx.createLinearGradient(x, y, rx1, ry1);
+          gRay.addColorStop(0, wrHalo + rayVis.toFixed(3) + ')');
+          gRay.addColorStop(1, wrHalo + '0)');
+          cx.fillStyle = gRay;
+          cx.beginPath();
+          cx.moveTo(x - 6, y); cx.lineTo(x + 6, y);
+          cx.lineTo(rx1 + 38, ry1); cx.lineTo(rx1 - 38, ry1);
+          cx.closePath(); cx.fill();
+        }
+        cx.restore();
+      }
       /* korona sinar matahari berlapis */
-      var grS = cx.createRadialGradient(x, y, 6, x, y, 72 + (1 - elev) * 28);
-      grS.addColorStop(0, wrHalo + (0.55 * redupAwan).toFixed(3) + ')');
-      grS.addColorStop(0.4, wrHalo + (0.20 * redupAwan).toFixed(3) + ')');
+      var grS = cx.createRadialGradient(x, y, 6, x, y, 76 + (1 - elev) * 28);
+      grS.addColorStop(0, wrHalo + (0.58 * redupAwan).toFixed(3) + ')');
+      grS.addColorStop(0.4, wrHalo + (0.22 * redupAwan).toFixed(3) + ')');
       grS.addColorStop(1, wrHalo + '0)');
-      cx.fillStyle = grS; cx.beginPath(); cx.arc(x, y, 98, 0, Math.PI * 2); cx.fill();
-      if (redupAwan > 0.25) {
+      cx.fillStyle = grS; cx.beginPath(); cx.arc(x, y, 104, 0, Math.PI * 2); cx.fill();
+      if (redupAwan > 0.22) {
         cx.save(); cx.globalAlpha = redupAwan;
         bulat(x, y, 16 + (1 - elev) * 4, wrInti);
         bulat(x, y, 11 + (1 - elev) * 2, '#fffef2');
@@ -515,18 +635,14 @@
       grM.addColorStop(0, 'rgba(220,235,255,' + ((0.16 + fb.iluminasi * 0.34) * visM).toFixed(3) + ')');
       grM.addColorStop(1, 'rgba(220,235,255,0)');
       cx.fillStyle = grM; cx.beginPath(); cx.arc(xm, ym, 78, 0, Math.PI * 2); cx.fill();
-      /* gambar piringan bulan & arah sabit realistis (waxing = sisi terang kanan/barat, waning = sisi terang kiri/timur, diputar halus mengikuti busur ekuatorial) */
       cx.save(); cx.translate(xm, ym);
       cx.rotate(fb.waxing ? -0.35 : 0.35);
       cx.globalAlpha = visM;
-      /* sisi gelap earthshine lembut */
       bulat(0, 0, rB, 'rgba(30,44,74,.45)');
-      /* sisi terang sesuai fase sinodis 0..1 */
       if (fb.iluminasi > 0.03) {
         cx.save();
         cx.beginPath(); cx.arc(0, 0, rB, 0, Math.PI * 2); cx.clip();
         bulat(0, 0, rB, '#f7f4e2');
-        /* bayangan terminator: offset bergeser mulus dari penuh (-2r) ke purnama (0) ke penuh (+2r) */
         if (fb.iluminasi < 0.96) {
           var geserSh = (fb.waxing ? -1 : 1) * (fb.iluminasi * 2 * rB);
           bulat(geserSh, 0, rB * 1.02, l[0]);
@@ -536,8 +652,7 @@
       cx.restore();
     }
   }
-  /* P558: langit (gradien layar penuh, matahari/bulan, bintang) di-cache ke kanvas luar-layar & hanya digambar ulang bila menit/cuaca/fase berubah
-     (malam: tiap ~110 ms agar bintang tetap berkedip, bintang jatuh tiap frame). Awan tetap digambar langsung tiap frame agar bergerak mulus. Tampilan identik, beban GPU/CPU jauh turun. */
+  /* P558 + P680: langit di-cache ke kanvas luar-layar dengan resolusi seperempat menit & bobot iklim halus agar transisi 100% mulus tanpa lompatan */
   var skyCv = null, skyCx = null, skyKey = '', skyT = -1e9;
   function gambarLangit(m, t, s) {
     var cw = s && s.cuacaInfo;
@@ -545,13 +660,16 @@
     try {
       if (!skyCv) { skyCv = document.createElement('canvas'); skyCx = skyCv.getContext('2d'); }
       if (skyCx && cv && cv.width > 0) {
-        var gpS = gelap(m), mdS = cw ? (cw.mendung || 0) : 0;
+        var gpS = _atmSmooth.init ? _atmSmooth.gp : gelap(m);
+        var mdS = _atmSmooth.init ? _atmSmooth.mendung : (cw ? (cw.mendung || 0) : 0);
         var malamBintang = gpS > 0.3 && mdS < 0.75;
         var bintangJatuh = malamBintang && gpS > 0.65 && mdS < 0.3 && ((t / 9500) % 1) < 0.09;
         var fbS = s && s.faseBulan;
-        var suK = infoSuasanaDunia(s);
         var matK = (s && s.matahari) || _matAktif;
-        var kunci = cv.width + ',' + cv.height + ',' + W + ',' + Math.round(H) + ',' + Math.floor(m) + ',' + mdS.toFixed(2) + ',' + suK.musimKode + '|' + suK.iklim + '|' + (suK.salju ? 1 : 0) + ',' + (matK ? (Math.round(matK.terbit) + '|' + Math.round(matK.terbenam) + '|' + (matK.midnightSun ? 'S' : matK.polarNight ? 'N' : '0')) : '-') + ',' + (fbS ? fbS.fase + '|' + fbS.iluminasi + '|' + fbS.waxing : '-');
+        var climK = _atmSmooth.init
+          ? [_atmSmooth.gurun.toFixed(2), _atmSmooth.dingin.toFixed(2), _atmSmooth.salju.toFixed(2), _atmSmooth.gugur.toFixed(2), _atmSmooth.semi.toFixed(2), _atmSmooth.panas.toFixed(2), _atmSmooth.senjaF.toFixed(2)].join('|')
+          : '0';
+        var kunci = cv.width + ',' + cv.height + ',' + W + ',' + Math.round(H) + ',' + Math.floor(m * 4) + ',' + mdS.toFixed(2) + ',' + climK + ',' + (matK ? (Math.round(matK.terbit) + '|' + Math.round(matK.terbenam) + '|' + (matK.midnightSun ? 'S' : matK.polarNight ? 'N' : '0')) : '-') + ',' + (fbS ? fbS.fase + '|' + fbS.iluminasi + '|' + fbS.waxing : '-');
         if (kunci !== skyKey || bintangJatuh || t < skyT || (malamBintang && (t - skyT) > 110)) {
           if (skyCv.width !== cv.width || skyCv.height !== cv.height) { skyCv.width = cv.width; skyCv.height = cv.height; }
           var cxAsli = cx; cx = skyCx;
@@ -1161,11 +1279,13 @@
         mt.modelId = idLalin;
         mt.bentuk = pickFb.bentuk;
       }
+      if (!mt._kotorSeed) mt._kotorSeed = (hsh || Math.floor(Math.random() * 991)) + 7;
       var skLalin = skalaMobilPemain(mt) * (mt.sk || 1);
+      var ktLalin = kotorNpcUntukJalan(bioCur, _cahayaAdegan.hujan || 0, mt._kotorSeed, mt.iklim || anim._iklimLalin);
       cx.save();
       cx.translate(mt.x, y + 10);
       cx.scale(d * skLalin, skLalin);
-      gambarMobilRealistis(mt.bentuk, null, mt.roda || 0, gelap(m) > 0.4, idLalin, { adaSupir: true, baju: '#334155', gp: gelap(m), senja: _cahayaAdegan.senja, mendung: _cahayaAdegan.mendung, basah: _cahayaAdegan.basah });
+      gambarMobilRealistis(mt.bentuk, null, mt.roda || 0, gelap(m) > 0.35 || (_cahayaAdegan.hujan || 0) >= 2, idLalin, { adaSupir: true, baju: '#334155', kotor: ktLalin.kotor, jenisKotor: ktLalin.jenisKotor, lunturHujan: ktLalin.lunturHujan, gp: _cahayaAdegan.gp, senja: _cahayaAdegan.senja, mendung: _cahayaAdegan.mendung, basah: _cahayaAdegan.basah });
       cx.restore();
       return;
     }
@@ -1187,9 +1307,11 @@
         idMtrL = poolM[hm2 % poolM.length];
         mt.modelMotorId = idMtrL;
       }
+      if (!mt._kotorSeed) mt._kotorSeed = (hm2 || Math.floor(Math.random() * 991)) + 17;
       var skMtrL = skalaMotor(idMtrL);
+      var ktMtrL = kotorNpcUntukJalan(bioCur, _cahayaAdegan.hujan || 0, mt._kotorSeed, mt.iklim || anim._iklimLalin);
       cx.save(); cx.translate(mt.x, y + 12); cx.scale(d * skMtrL, skMtrL);
-      var gyL = g.KK_MOTOR_DESAIN.gambarCanvas(cx, idMtrL, mt.roda || 0, null, { jalan: true, gp: gelap(m), senja: _cahayaAdegan.senja, mendung: _cahayaAdegan.mendung, basah: _cahayaAdegan.basah });
+      var gyL = g.KK_MOTOR_DESAIN.gambarCanvas(cx, idMtrL, mt.roda || 0, null, { jalan: true, kotor: ktMtrL.kotor, jenisKotor: ktMtrL.jenisKotor, lunturHujan: ktMtrL.lunturHujan, gp: _cahayaAdegan.gp, senja: _cahayaAdegan.senja, mendung: _cahayaAdegan.mendung, basah: _cahayaAdegan.basah });
       setStang(idMtrL);
       orangMotor(xDudukMotor(idMtrL), mt.jaket || '#1f9a3f', mt.helm || '#1e293b', true, false, gyL === 'sport', null, 'cowok', gyL);
       _poseId = null;
@@ -1298,15 +1420,79 @@
     if (bentuk === 'pikap') return 'pikap';
     return 'lmpv';
   }
-  var _cahayaAdegan = { gp: 0, senja: false, mendung: false, basah: false, lunturMobil: 0, lunturMotor: 0 };
+  var _cahayaAdegan = { gp: 0, senja: false, mendung: false, basah: false, hujan: 0, lunturMobil: 0, lunturMotor: 0, sunDir: 0, suhuC: 27 };
+  /* P680: Logika kotor/lumpur mobil & motor NPC realistis mengikuti permukaan jalan & cuaca saat itu! */
+  function kotorNpcUntukJalan(bio, lvlHujan, seed, iklim) {
+    var mud = (bio && typeof bio.mud === 'number') ? bio.mud : 0;
+    var holes = (bio && typeof bio.holes === 'number') ? bio.holes : 0;
+    var wet = (bio && typeof bio.wet === 'number') ? bio.wet : 0;
+    var hj = Math.max(0, Number(lvlHujan) || 0);
+    var v = acak((Math.abs(Math.floor(seed || 1)) % 997) + 13); /* variasi tiap kendaraan 0..1 */
+    if (mud > 0.14) {
+      /* Jalan tanah/lumpur: semua kendaraan yang melintas ikut terciprat lumpur realistis (bukan bersih kinclong!) */
+      var dasarM = 3.2 + mud * 5.2 + (hj > 0 ? 1.1 : 0);
+      var kM = Math.max(2.5, Math.min(9.5, dasarM * (0.76 + v * 0.44)));
+      var luntM = hj > 0 ? Math.min(0.75, 0.35 + hj * 0.18 + v * 0.12) : 0;
+      return { kotor: Math.round(kM * 10) / 10, jenisKotor: 'lumpur', lunturHujan: luntM };
+    }
+    if (hj >= 1 || wet > 0.35) {
+      /* Hujan di aspal: cipratan air jalanan di bodi bawah, bodi atas terbilas hujan */
+      var kH = Math.max(1.2, Math.min(4.2, (1.4 + hj * 0.85 + holes * 1.4) * (0.72 + v * 0.55)));
+      return { kotor: Math.round(kH * 10) / 10, jenisKotor: holes > 0.42 ? 'lumpur' : 'hujan', lunturHujan: Math.min(0.85, 0.55 + hj * 0.14) };
+    }
+    if (holes > 0.35 || iklim === 'gurun') {
+      /* Jalan rusak berkerikil atau gurun pasir: berdebu tipis sampai sedang */
+      var kD = Math.max(1.5, Math.min(5.5, (iklim === 'gurun' ? 2.8 : 2.2 + holes * 2.5) * (0.68 + v * 0.6)));
+      return { kotor: Math.round(kD * 10) / 10, jenisKotor: 'debu', lunturHujan: 0 };
+    }
+    /* Aspal kota kering: mayoritas bersih, sebagian berdebu halus tipis wajar */
+    var kKota = v > 0.62 ? Math.round((0.8 + (v - 0.62) * 3.2) * 10) / 10 : 0;
+    return { kotor: kKota, jenisKotor: kKota > 0 ? 'debu' : '', lunturHujan: 0 };
+  }
+  function gambarEfekLalinNpc(x, y, arah, sk, gp, wet, mud, lvlHujan, t) {
+    /* P680: Kepulan lumpur/air ban & pantulan lampu mobil NPC di aspal basah / malam */
+    var tm = (t || 0) * 0.001;
+    var sK = sk || 0.72;
+    cx.save();
+    if (mud > 0.20 || wet > 0.22 || lvlHujan >= 1) {
+      var isMud = mud > 0.20;
+      var colP = isMud ? 'rgba(116,74,40,' : 'rgba(203,213,225,';
+      var bX = x - arah * 44 * sK, bY = y + 2 * sK;
+      for (var pi = 0; pi < 3; pi++) {
+        var ph = (tm * 3.1 + pi * 0.33) % 1;
+        var aP = (1 - ph) * (isMud ? Math.min(0.42, 0.16 + mud * 0.28) : Math.min(0.32, 0.14 + wet * 0.20));
+        cx.fillStyle = colP + aP.toFixed(3) + ')';
+        cx.beginPath();
+        cx.arc(bX - arah * ph * 34 * sK, bY - ph * 10 * sK, (3.2 + ph * 6.5) * sK, 0, Math.PI * 2);
+        cx.fill();
+      }
+    }
+    if ((gp > 0.25 || lvlHujan >= 2) && wet > 0.10) {
+      var aRef = Math.min(0.40, (0.14 + gp * 0.24) * Math.min(1, wet + 0.25));
+      var hx = x + arah * 54 * sK, tx = x - arah * 48 * sK, ry = y + 9 * sK;
+      var gH = cx.createRadialGradient(hx + arah * 16 * sK, ry, 2, hx + arah * 16 * sK, ry, 34 * sK);
+      gH.addColorStop(0, 'rgba(224,242,254,' + aRef.toFixed(3) + ')');
+      gH.addColorStop(1, 'rgba(224,242,254,0)');
+      cx.fillStyle = gH;
+      cx.beginPath(); cx.ellipse(hx + arah * 16 * sK, ry, 34 * sK, 5.5 * sK, 0, 0, Math.PI * 2); cx.fill();
+      var gT = cx.createRadialGradient(tx, ry, 1, tx, ry, 18 * sK);
+      gT.addColorStop(0, 'rgba(239,68,68,' + (aRef * 0.9).toFixed(3) + ')');
+      gT.addColorStop(1, 'rgba(239,68,68,0)');
+      cx.fillStyle = gT;
+      cx.beginPath(); cx.ellipse(tx, ry, 18 * sK, 4 * sK, 0, 0, Math.PI * 2); cx.fill();
+    }
+    cx.restore();
+  }
   function gambarMobilRealistis(bentuk, w, pt, lampuNyala, id, opt) {
-    /* P81 + P538 + P676: 100% Desain Kode Asli Spesifik Model + pencahayaan atmosferik & luntur hujan bodi atas */
+    /* P81 + P538 + P676 + P680: 100% Desain Kode Asli Spesifik Model + pencahayaan atmosferik, arah matahari, uap dingin & luntur hujan */
     if (g.KK_MOBIL_DESAIN && g.KK_MOBIL_DESAIN.gambarCanvas) {
       var oM = opt ? Object.assign({}, opt) : {};
       if (oM.gp == null) oM.gp = _cahayaAdegan.gp;
       if (oM.senja == null) oM.senja = _cahayaAdegan.senja;
       if (oM.mendung == null) oM.mendung = _cahayaAdegan.mendung;
       if (oM.basah == null) oM.basah = _cahayaAdegan.basah;
+      if (oM.sunDir == null) oM.sunDir = _cahayaAdegan.sunDir || 0;
+      if (oM.suhuC == null) oM.suhuC = _cahayaAdegan.suhuC != null ? _cahayaAdegan.suhuC : 27;
       if (oM.lunturHujan == null && (oM.kotor || 0) > 0) oM.lunturHujan = _cahayaAdegan.lunturMobil || 0;
       g.KK_MOBIL_DESAIN.gambarCanvas(cx, id, bentuk, pt, lampuNyala, oM.warnaCat || null, oM);
       return;
@@ -9128,22 +9314,16 @@
     if (cfg.ikonAsal && cfg.u < 0.3) ikonKota(cfg.ikonAsal, 200 - cfg.u / 0.3 * 340, hor + 2, cfg.sk || 0.8, gp);
     if (cfg.ikonTujuan && cfg.u > 0.7) ikonKota(cfg.ikonTujuan, 160 + (1 - cfg.u) / 0.3 * 340, hor + 2, cfg.sk || 0.8, gp);
 
-    /* 4. Bahu Jalan + Permukaan Aspal / Tanah (Adaptif Musim & Iklim P614) */
-    var wrBahu = su.saljuLapis ? (gp > 0.4 ? '#94a3b8' : '#e8f1f8')
-      : su.iklim === 'gurun' ? (gp > 0.4 ? '#6e5638' : '#d9b37c')
-      : (su.musimKode === 'gugur' && su.iklim !== 'asean') ? (gp > 0.4 ? '#4d3a22' : '#a87d42')
-      : hdRgb(bioCur.shoulder);
+    /* 4. Bahu Jalan + Permukaan Aspal / Tanah (Transisi 100% Smooth Musim & Iklim P680) */
+    var wrBahu = 'rgb(' + rgbStr3(_atmSmooth.bahuRgb) + ')';
     cx.fillStyle = wrBahu; cx.fillRect(0, hor, W, jt - hor + 4);
-    if (bioCur.kota > 0.35 && bioCur.mud < 0.35) {
-      cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota);
-      cx.fillStyle = su.saljuLapis ? (gp > 0.4 ? '#64748b' : '#dce6f0') : (gp > 0.4 ? '#343840' : '#aca69b');
+    if (bioCur.kota > 0.04 && bioCur.mud < 0.7) {
+      cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, (bioCur.kota - 0.04) * 1.4) * (1 - bioCur.mud));
+      var cTr = lerpRgb3(gp > 0.4 ? [52, 56, 64] : [172, 166, 155], gp > 0.4 ? [100, 116, 139] : [220, 230, 240], _atmSmooth.salju);
+      cx.fillStyle = 'rgb(' + rgbStr3(cTr) + ')';
       cx.fillRect(0, hor + 2, W, jt - hor - 2);
       cx.fillStyle = 'rgba(0,0,0,0.22)'; cx.fillRect(0, hor + 2, W, 3);
-      cx.restore();
-    }
-    if (bioCur.kota > 0.35 && bioCur.mud < 0.35) {
       var gk = pmod(HS * 2.2, 24);
-      cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota * (1 - bioCur.mud));
       cx.fillStyle = '#26292e'; cx.fillRect(0, jt - 5, W, 5);
       cx.strokeStyle = '#f3f1ea'; cx.lineWidth = 5; cx.setLineDash([12, 12]); cx.lineDashOffset = gk;
       cx.beginPath(); cx.moveTo(0, jt - 2.5); cx.lineTo(W, jt - 2.5); cx.stroke();
@@ -9152,15 +9332,12 @@
     }
     cx.fillStyle = hdRgb(bioCur.road); cx.fillRect(0, jt, W, roadH * 0.55);
     cx.fillStyle = hdRgb([bioCur.road[0] * 0.78, bioCur.road[1] * 0.78, bioCur.road[2] * 0.78]); cx.fillRect(0, jt + roadH * 0.55, W, roadH * 0.45);
-    /* Garis tepi jalan atas/bawah & bahu rumput bawah (100% seragam 2 lajur seperti pangkalan!) */
+    /* Garis tepi jalan atas/bawah & bahu rumput bawah (100% seragam 2 lajur + transisi warna halus!) */
     kotak(0, jt + 2, W, 2, 'rgba(255,255,255,.22)');
     kotak(0, jt + roadH - 3, W, 2, 'rgba(255,255,255,.20)');
-    kotak(0, jt + roadH, W, 5, su.saljuLapis ? '#cbd5e1' : (lvlHujan > 0 ? '#262b30' : '#6e6a62'));
-    var wrRumputBawah = su.saljuLapis ? (gp > 0.4 ? '#64748b' : '#dce6f0')
-      : su.iklim === 'gurun' ? (gp > 0.4 ? '#4a3822' : '#c29c64')
-      : (su.musimKode === 'gugur' && su.iklim !== 'asean') ? (gp > 0.4 ? '#352614' : '#855a26')
-      : (gp > 0.4 ? '#19261b' : (lvlHujan > 0 ? '#243521' : '#3d5a32'));
-    cx.fillStyle = wrRumputBawah; cx.fillRect(0, jt + roadH + 5, W, H - (jt + roadH + 5) + 40);
+    var cKerb = lerpRgb3(lvlHujan > 0 ? [38, 43, 48] : [110, 106, 98], [203, 213, 225], _atmSmooth.salju);
+    kotak(0, jt + roadH, W, 5, 'rgb(' + rgbStr3(cKerb) + ')');
+    cx.fillStyle = 'rgb(' + rgbStr3(_atmSmooth.rumputRgb) + ')'; cx.fillRect(0, jt + roadH + 5, W, H - (jt + roadH + 5) + 40);
     /* P523 + P671: trotoar berpaving ter-batch (1 fillStyle di luar loop) */
     var tpY = jt + roadH + 5, tpH = 9, ubinW = 46;
     cx.fillStyle = lvlHujan > 0 ? '#3a3f44' : '#b9b2a3'; cx.fillRect(0, tpY, W, tpH);
@@ -9209,75 +9386,88 @@
       cx.moveTo(rxs2, rys2); cx.lineTo(rxs2 + rsz2 * 0.8, rys2 - rsz2 * 1.3);
     }
     cx.stroke();
-    /* Kilau cakrawala basah di permukaan aspal */
-    if (bioCur.wet > 0.12 && bioCur.mud < 0.7) {
-      var sheen = cx.createLinearGradient(0, jt, 0, jt + 58);
-      sheen.addColorStop(0, 'rgba(255,214,168,' + (0.18 * bioCur.wet * (1 - gp * 0.65)).toFixed(3) + ')');
-      sheen.addColorStop(1, 'rgba(255,214,168,0)');
-      cx.fillStyle = sheen; cx.fillRect(0, jt, W, 58);
+    /* Kilau cakrawala basah + cermin langit halus di permukaan aspal saat hujan */
+    if (bioCur.wet > 0.08 && bioCur.mud < 0.75) {
+      var wFac = bioCur.wet * (1 - bioCur.mud * 0.9);
+      var sheen = cx.createLinearGradient(0, jt, 0, jt + roadH * 0.75);
+      var sRgb = _atmSmooth.senjaF > 0.12 ? '255,200,138' : (gp > 0.45 ? '110,145,195' : '212,232,250');
+      sheen.addColorStop(0, 'rgba(' + sRgb + ',' + (0.24 * wFac).toFixed(3) + ')');
+      sheen.addColorStop(0.55, 'rgba(' + sRgb + ',' + (0.10 * wFac).toFixed(3) + ')');
+      sheen.addColorStop(1, 'rgba(' + sRgb + ',0)');
+      cx.fillStyle = sheen; cx.fillRect(0, jt, W, roadH * 0.75);
     }
 
-    /* P525 + P614: kabut jarak jauh di garis cakrawala — warna udara adaptif musim & iklim! */
-    var fgH = hor + 6, fgG = cx.createLinearGradient(0, fgH - 84, 0, fgH + 4);
-    var fgRgb = gp > 0.4 ? '30,41,59'
-      : su.iklim === 'gurun' ? '245,210,152'
-      : su.musimKode === 'dingin' ? '224,236,248'
-      : su.musimKode === 'gugur' ? '240,210,174'
-      : su.musimKode === 'semi' ? '250,228,238'
-      : '226,240,252';
-    var fgA = 0.30 + Math.min(0.14, lvlHujan * 0.04 + (su.salju ? 0.12 : 0) + (su.iklim === 'gurun' ? 0.06 : 0));
-    fgG.addColorStop(0, 'rgba(' + fgRgb + ',0)'); fgG.addColorStop(1, 'rgba(' + fgRgb + ',' + fgA.toFixed(3) + ')');
-    cx.fillStyle = fgG; cx.fillRect(0, fgH - 84, W, 88);
-    /* P526: cahaya matahari hangat di siang hari (kuning lembut), makin hilang saat gelap */
-    var hangat = Math.max(0, 1 - gp * 2.5) * (1 - lvlHujan * 0.12) * (su.musimKode === 'dingin' ? 0.35 : 1);
-    if (hangat > 0.01) { cx.fillStyle = su.iklim === 'gurun' ? ('rgba(255,220,145,' + (0.08 * hangat).toFixed(3) + ')') : ('rgba(255,236,190,' + (0.055 * hangat).toFixed(3) + ')'); cx.fillRect(0, 0, W, H); }
-    /* 5. Panorama Gunung Ikonik Dunia (Lapis 2) + Skyline Menengah (Lapis 3) + Kabut Pemisah Kedalaman + Bangunan Pinggir Jalan (Lapis 4) */
-    var diDesaJalan = !!(su.isDesa || (bioCur.kota < 0.35 && bioCur.tol < 0.25 && bioCur.laut < 0.45));
-    if (!diDesaJalan) gambarPanoramaGunungRegional(hor + 4, gp, su, HS);
-    if (diDesaJalan) {
-      gambarDesaRegional(hor + 2, gp, HS, su);
-    } else if (bioCur.kota > 0.02) {
-      var profHD = profilKotaVisual(s);
-      if (profHD && profHD.id !== 'kota_umum' && profHD.id !== 'desa' && profHD.id !== 'kabupaten') {
-        cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota * 0.92);
-        gambarSkylineKotaKhas(profHD, m, hor + 2, t, HS);
-        cx.restore();
-      } else {
-        gambarSkylineJauh(hor + 2, gp, bioCur.kota);
-      }
-      /* Kabut pemisah kedalaman 2.5D antara Lapis 3 (skyline jauh) dan Lapis 4 (bangunan pinggir jalan) */
-      var sepG = cx.createLinearGradient(0, hor - 58, 0, hor + 4);
-      sepG.addColorStop(0, 'rgba(' + fgRgb + ',0)');
-      sepG.addColorStop(1, 'rgba(' + fgRgb + ',' + (gp > 0.4 ? '0.40' : '0.34') + ')');
-      cx.fillStyle = sepG; cx.fillRect(0, hor - 58, W, 62);
-
-      cx.save(); cx.globalAlpha = bioCur.kota;
-      var spanRk = Math.ceil((W + 160) / 76) * 76;
-      var nRuko = Math.round(spanRk / 76);
-      for (var rk = 0; rk < nRuko; rk++) {
-        var rx = pmod(rk * 76 - HS * 0.48, spanRk) - 76;
-        if (su.iklim !== 'asean') {
-          gambarBangunanRegional(rx, hor + 2, rk, jt, gp, bioCur.wet, bioCur.kota, su);
+    /* P525 + P614 + P680: kabut kedalaman atmosfer 2 lapis di cakrawala — 100% smooth RGB lerp! */
+    var fgH = hor + 6, fgG = cx.createLinearGradient(0, fgH - 94, 0, fgH + 6);
+    var fgRgb = rgbStr3(_atmSmooth.fgRgb);
+    var fgA = 0.30 + Math.min(0.18, _atmSmooth.hujan * 0.05 + _atmSmooth.salju * 0.12 + _atmSmooth.gurun * 0.06 + _atmSmooth.mendung * 0.06);
+    fgG.addColorStop(0, 'rgba(' + fgRgb + ',0)');
+    fgG.addColorStop(0.65, 'rgba(' + fgRgb + ',' + (fgA * 0.58).toFixed(3) + ')');
+    fgG.addColorStop(1, 'rgba(' + fgRgb + ',' + fgA.toFixed(3) + ')');
+    cx.fillStyle = fgG; cx.fillRect(0, fgH - 94, W, 100);
+    /* P526: cahaya matahari hangat di siang hari, makin lembut saat dingin/malam */
+    var hangat = Math.max(0, 1 - gp * 2.4) * (1 - _atmSmooth.hujan * 0.14) * (1 - _atmSmooth.dingin * 0.65);
+    if (hangat > 0.01) {
+      var cHang = lerpRgb3([255, 236, 190], [255, 214, 138], Math.max(_atmSmooth.gurun, _atmSmooth.senjaF));
+      cx.fillStyle = 'rgba(' + rgbStr3(cHang) + ',' + ((0.055 + _atmSmooth.gurun * 0.025 + _atmSmooth.senjaF * 0.04) * hangat).toFixed(3) + ')';
+      cx.fillRect(0, 0, W, H);
+    }
+    /* 5. Crossfade 100% Smooth antara Kota/Panorama Gunung & Pedesaan (tanpa pop-in mendadak!) */
+    var desaA = _atmSmooth.desa;
+    var kotaLayerA = 1 - desaA;
+    if (kotaLayerA > 0.02) {
+      cx.save(); cx.globalAlpha = kotaLayerA;
+      gambarPanoramaGunungRegional(hor + 4, gp, su, HS);
+      if (bioCur.kota > 0.02) {
+        var profHD = profilKotaVisual(s);
+        if (profHD && profHD.id !== 'kota_umum' && profHD.id !== 'desa' && profHD.id !== 'kabupaten') {
+          cx.save(); cx.globalAlpha = kotaLayerA * Math.min(1, bioCur.kota * 0.92);
+          gambarSkylineKotaKhas(profHD, m, hor + 2, t, HS);
+          cx.restore();
         } else {
-          gambarRukoHD(rx, hor + 2, rk + (su.seedKota % 7), jt, gp, bioCur.wet, bioCur.kota);
+          gambarSkylineJauh(hor + 2, gp, bioCur.kota * kotaLayerA);
         }
+        /* Kabut pemisah kedalaman atmosferik antara skyline jauh dan bangunan pinggir jalan */
+        var sepG = cx.createLinearGradient(0, hor - 62, 0, hor + 5);
+        sepG.addColorStop(0, 'rgba(' + fgRgb + ',0)');
+        sepG.addColorStop(1, 'rgba(' + fgRgb + ',' + ((0.34 + gp * 0.08) * kotaLayerA).toFixed(3) + ')');
+        cx.fillStyle = sepG; cx.fillRect(0, hor - 62, W, 67);
+
+        cx.save(); cx.globalAlpha = bioCur.kota * kotaLayerA;
+        var spanRk = Math.ceil((W + 160) / 76) * 76;
+        var nRuko = Math.round(spanRk / 76);
+        for (var rk = 0; rk < nRuko; rk++) {
+          var rx = pmod(rk * 76 - HS * 0.48, spanRk) - 76;
+          if (su.iklim !== 'asean') {
+            gambarBangunanRegional(rx, hor + 2, rk, jt, gp, bioCur.wet, bioCur.kota, su);
+          } else {
+            gambarRukoHD(rx, hor + 2, rk + (su.seedKota % 7), jt, gp, bioCur.wet, bioCur.kota);
+          }
+        }
+        var aoGr = cx.createLinearGradient(0, hor - 2, 0, hor + 10);
+        aoGr.addColorStop(0, 'rgba(15,23,42,' + (gp > 0.4 ? '0.44' : '0.28') + ')');
+        aoGr.addColorStop(1, 'rgba(15,23,42,0)');
+        cx.fillStyle = aoGr; cx.fillRect(0, hor - 2, W, 12);
+        if (s.ramadan && (su.iklim === 'asean' || su.iklim === 'gurun')) { cx.save(); cx.translate(-pmod(HS * 0.5, W + 44), 0); gambarStandTakjil(hor + 10, m, t); cx.restore(); }
+        cx.restore();
       }
-      /* Bayangan kontak trotoar & alas bangunan agar menyatu dengan tanah (bukan tempelan) */
-      var aoGr = cx.createLinearGradient(0, hor - 2, 0, hor + 9);
-      aoGr.addColorStop(0, 'rgba(15,23,42,' + (gp > 0.4 ? '0.42' : '0.26') + ')');
-      aoGr.addColorStop(1, 'rgba(15,23,42,0)');
-      cx.fillStyle = aoGr; cx.fillRect(0, hor - 2, W, 11);
-      if (s.ramadan && (su.iklim === 'asean' || su.iklim === 'gurun')) { cx.save(); cx.translate(-pmod(HS * 0.5, W + 44), 0); gambarStandTakjil(hor + 10, m, t); cx.restore(); }
       cx.restore();
     }
-    if (!diDesaJalan && bioCur.kota > 0.5 && bioCur.laut < 0.3) {
+    if (desaA > 0.02) {
+      cx.save(); cx.globalAlpha = desaA;
+      gambarDesaRegional(hor + 2, gp, HS, su);
+      cx.restore();
+    }
+    if (kotaLayerA > 0.15 && bioCur.kota > 0.5 && bioCur.laut < 0.3) {
+      cx.save(); cx.globalAlpha = kotaLayerA;
       var nPohon = Math.ceil((W + 120) / 190) + 1;
       for (var tk = 0; tk < nPohon; tk++) {
         var tkx = (((tk * (W + 120) / nPohon + 40 - HS * 1.0) % (W + 120)) + W + 120) % (W + 120) - 50;
         pohonKota(tkx, jt - 6, 0.9 + (tk % 2) * 0.12, gp, su);
       }
-    } else if (!diDesaJalan && (bioCur.hutan > 0.02 || bioCur.laut > 0.02)) {
-      cx.save(); cx.globalAlpha = Math.min(1, bioCur.hutan + bioCur.laut * 0.9);
+      cx.restore();
+    } else if (kotaLayerA > 0.15 && (bioCur.hutan > 0.02 || bioCur.laut > 0.02)) {
+      cx.save(); cx.globalAlpha = Math.min(1, bioCur.hutan + bioCur.laut * 0.9) * kotaLayerA;
       for (var tr = 0; tr < 9; tr++) {
         var tx = (((tr * 52 - HS * 0.62) % (W + 60)) + W + 60) % (W + 60) - 24;
         if (bioCur.laut > 0.55 || su.iklim === 'gurun') {
@@ -9930,8 +10120,10 @@
       var siklusL0 = Math.floor(lajuL0 / (W + 260));
       var mvL0 = mobilLaluLintasRegional(s, siklusL0);
       var skL0 = skalaMobilPemain() * (mvL0.sk || 1);
-      cx.save(); cx.translate(sxL0, jalan + 26); cx.scale(skL0, skL0); /* P541 + P664: lalu lintas sesuai negara */
-      gambarMobil(0, 0, mvL0.bentuk, mvL0.id, false, t * 0.024, gp, false, { warnaCat: mvL0.cat, adaSupir: true, baju: '#334155' });
+      var ktL0 = kotorNpcUntukJalan(bioCur, _cahayaAdegan.hujan || 0, siklusL0, infoSuasanaDunia(s).iklim);
+      gambarEfekLalinNpc(sxL0, jalan + 26, 1, skL0, gp, bioCur.wet, bioCur.mud, _cahayaAdegan.hujan || 0, t);
+      cx.save(); cx.translate(sxL0, jalan + 26); cx.scale(skL0, skL0); /* P541 + P664 + P680: lalu lintas regional + kotor realistis */
+      gambarMobil(0, 0, mvL0.bentuk, mvL0.id, false, t * 0.024, gp, false, { warnaCat: mvL0.cat, kotor: ktL0.kotor, jenisKotor: ktL0.jenisKotor, lunturHujan: ktL0.lunturHujan, adaSupir: true, baju: '#334155' });
       cx.restore();
     }
     /* Gambar lajur jauh (pemain melaju ke kanan di jalan+32..42) LEBIH DULU agar tertutup alami oleh mobil lawan arah di lajur depan (jalan+96) */
@@ -9987,8 +10179,10 @@
       var sx = W + 110 - (lajuLawan1 % (W + 260));
       var mvL1 = mobilLaluLintasRegional(s, siklus1);
       var skL1 = skalaMobilPemain() * (mvL1.sk || 1);
-      cx.save(); cx.translate(sx, jalan + 82); cx.scale(skL1, skL1); /* P541 + P664: lalu lintas sesuai negara */
-      gambarMobil(0, 0, mvL1.bentuk, mvL1.id, true, t * 0.024, gp, false, { warnaCat: mvL1.cat, adaSupir: true, baju: '#334155' });
+      var ktL1 = kotorNpcUntukJalan(bioCur, _cahayaAdegan.hujan || 0, siklus1 + 31, infoSuasanaDunia(s).iklim);
+      gambarEfekLalinNpc(sx, jalan + 82, -1, skL1, gp, bioCur.wet, bioCur.mud, _cahayaAdegan.hujan || 0, t);
+      cx.save(); cx.translate(sx, jalan + 82); cx.scale(skL1, skL1); /* P541 + P664 + P680: lalu lintas regional + kotor realistis */
+      gambarMobil(0, 0, mvL1.bentuk, mvL1.id, true, t * 0.024, gp, false, { warnaCat: mvL1.cat, kotor: ktL1.kotor, jenisKotor: ktL1.jenisKotor, lunturHujan: ktL1.lunturHujan, adaSupir: true, baju: '#334155' });
       cx.restore();
     }
     if (anim.lepasPkl && !blk) { /* P431: warkop pangkalan tertinggal di belakang saat berangkat (bergulir keluar sesuai jalan) */
@@ -10345,24 +10539,22 @@
     cx.restore();
   }
   function gambarAtmosferLanjut25D(m, gp, hor, jt, roadH, offX, su, bio, t) {
-    /* P664: Golden Hour / Senja refleksi aspal + Kabut Pagi Pegunungan + Salju Musim Dingin Realistis */
+    /* P664 + P680: Golden Hour astronomis (bukan jam statis!) + Kabut Pagi Pegunungan + Salju Halus Musim Dingin */
     var jam = ((m || 600) % 1440) / 60;
     var tm = (t || 0) * 0.001;
     cx.save();
-    /* 1. Golden Hour (Pagi 05:45-07:45 & Sore 16:30-18:25): kilau emas lembut di cakrawala & aspal */
-    var ghPagi = (jam >= 5.75 && jam <= 7.75) ? (1 - Math.abs(jam - 6.75) / 1.0) : 0;
-    var ghSore = (jam >= 16.5 && jam <= 18.4) ? (1 - Math.abs(jam - 17.45) / 0.95) : 0;
-    var gh = Math.max(ghPagi, ghSore);
-    if (gh > 0.05) {
-      var gHrz = cx.createLinearGradient(0, hor - 62, 0, hor + 12);
+    /* 1. Golden Hour astronomis: kilau emas lembut di cakrawala & pantulan di aspal */
+    var gh = (_atmSmooth.init ? _atmSmooth.senjaF : faktorSenjaAstronomi(m, null)) * (1 - (_atmSmooth.mendung || 0) * 0.65);
+    if (gh > 0.03) {
+      var gHrz = cx.createLinearGradient(0, hor - 68, 0, hor + 14);
       gHrz.addColorStop(0, 'rgba(251,146,60,0)');
-      gHrz.addColorStop(0.65, 'rgba(251,146,60,' + (0.20 * gh).toFixed(3) + ')');
-      gHrz.addColorStop(1, 'rgba(253,186,116,' + (0.14 * gh).toFixed(3) + ')');
-      cx.fillStyle = gHrz; cx.fillRect(0, hor - 62, W, 74);
-      var gAsp = cx.createLinearGradient(0, jt, 0, jt + 46);
-      gAsp.addColorStop(0, 'rgba(253,186,116,' + (0.16 * gh).toFixed(3) + ')');
+      gHrz.addColorStop(0.62, 'rgba(251,146,60,' + (0.22 * gh).toFixed(3) + ')');
+      gHrz.addColorStop(1, 'rgba(253,186,116,' + (0.16 * gh).toFixed(3) + ')');
+      cx.fillStyle = gHrz; cx.fillRect(0, hor - 68, W, 82);
+      var gAsp = cx.createLinearGradient(0, jt, 0, jt + 52);
+      gAsp.addColorStop(0, 'rgba(253,186,116,' + ((0.16 + (bio ? bio.wet * 0.14 : 0)) * gh).toFixed(3) + ')');
       gAsp.addColorStop(1, 'rgba(251,146,60,0)');
-      cx.fillStyle = gAsp; cx.fillRect(0, jt, W, 46);
+      cx.fillStyle = gAsp; cx.fillRect(0, jt, W, 52);
     }
     /* 2. Kabut Pagi Pegunungan (05:20-09:00 di perbukitan atau cuaca sejuk <=20°C) */
     if (jam >= 5.3 && jam <= 9.0 && ((bio && bio.bukit > 0.25) || (su && su.suhuC != null && su.suhuC <= 20))) {
@@ -10377,12 +10569,13 @@
         cx.beginPath(); cx.ellipse(mx, my, 120, 18, 0, 0, Math.PI * 2); cx.fill();
       }
     }
-    /* 3. Salju Halus Musim Dingin (suhu <= 2°C di kawasan 4 musim) */
-    if (su && su.iklim !== 'asean' && su.iklim !== 'gurun' && (su.saljuLapis || (su.musimKode === 'dingin' && su.suhuC != null && su.suhuC <= 2))) {
+    /* 3. Salju Halus Musim Dingin (transisi alpha smooth mengikuti _atmSmooth.salju) */
+    var saljVis = _atmSmooth.init ? _atmSmooth.salju : ((su && su.saljuLapis) ? 1 : 0);
+    if (saljVis > 0.05 && su && su.iklim !== 'asean' && su.iklim !== 'gurun') {
       for (var sf = 0; sf < 26; sf++) {
         var fx = pmod(sf * 59 + Math.sin(tm * 1.4 + sf) * 14 - tm * (18 + (sf % 3) * 8), W + 20) - 10;
         var fy = pmod(sf * 37 + tm * (26 + (sf % 4) * 9), jt + roadH);
-        cx.fillStyle = 'rgba(248,250,252,' + (gp > 0.4 ? '0.62' : '0.80') + ')';
+        cx.fillStyle = 'rgba(248,250,252,' + ((gp > 0.4 ? 0.62 : 0.80) * saljVis).toFixed(3) + ')';
         cx.beginPath(); cx.arc(fx, fy, 1.2 + (sf % 3) * 0.65, 0, Math.PI * 2); cx.fill();
       }
     }
@@ -10410,11 +10603,12 @@
       var ey = jt + 14;
       var stroboMerah = (Math.floor(tm / 140) % 2 === 0);
       var colStr = (ikD === 'eropa' && isPolisi) ? '59,130,246' : (stroboMerah ? '239,68,68' : '59,130,246');
+      var ktDar = kotorNpcUntukJalan(bio, _cahayaAdegan.hujan || 0, Math.floor(tm / cyc) + 7, ikD);
       cx.save();
       cx.translate(ex, ey);
       cx.scale(0.56, 0.56);
       gambarMobil(0, 0, btkDarurat, idDarurat, true, tm * 0.03, gp, false, {
-        warnaCat: isPolisi ? (ikD === 'eropa' ? '#1e3a8a' : '#1e293b') : '#f8fafc', adaSupir: true, baju: '#1e293b'
+        warnaCat: isPolisi ? (ikD === 'eropa' ? '#1e3a8a' : '#1e293b') : '#f8fafc', kotor: ktDar.kotor, jenisKotor: ktDar.jenisKotor, lunturHujan: ktDar.lunturHujan, adaSupir: true, baju: '#1e293b'
       });
       cx.restore();
       /* Strobo merah-biru di atas atap + pantulan di aspal basah */
@@ -11745,10 +11939,12 @@
     gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain, kabin: s.kabin, hujanKabin: !!s.hujan, waktuKabin: t });
     cx.restore();
     var lpC = lampuMobilLayar(mob, carX, carY + 8 + goyang, skTrv, false); pencahayaanLuar(m, t, jt, lpC.x, lpC.y, !!s.biled);
-    /* P546 + P664: lawan arah sesuai negara di lajur bawah (lebih dekat ke kamera) */
+    /* P546 + P664 + P680: lawan arah sesuai negara di lajur bawah + ikut kotor/berlumpur & cipratan sesuai kondisi jalan */
     var skLawanTrv = skTrv * (mvTrv.sk || 1);
+    var ktTrvL = kotorNpcUntukJalan(bioCur, _cahayaAdegan.hujan || 0, siklusTrv + 53, infoSuasanaDunia(s).iklim);
+    gambarEfekLalinNpc(sx, jt + 80, -1, skLawanTrv, gp, bioCur.wet, bioCur.mud, _cahayaAdegan.hujan || 0, t);
     cx.save(); cx.translate(sx, jt + 80); cx.scale(skLawanTrv, skLawanTrv);
-    gambarMobil(0, 0, mvTrv.bentuk, mvTrv.id, true, t * 0.024, gp, false, { warnaCat: mvTrv.cat, adaSupir: true, baju: '#334155' });
+    gambarMobil(0, 0, mvTrv.bentuk, mvTrv.id, true, t * 0.024, gp, false, { warnaCat: mvTrv.cat, kotor: ktTrvL.kotor, jenisKotor: ktTrvL.jenisKotor, lunturHujan: ktTrvL.lunturHujan, adaSupir: true, baju: '#334155' });
     cx.restore();
     gambarCipratanHD(dt || 16);
     if ((f.kmh || 0) > 58) {
@@ -11911,8 +12107,10 @@
       var mvL2 = mobilLaluLintasRegional(s, siklus2);
       var sx = W + 110 - (lajuLawan2 % (W + 260));
       var skL2 = skalaMobilPemain() * (mvL2.sk || 1);
+      var ktL2 = kotorNpcUntukJalan(bioCur, _cahayaAdegan.hujan || 0, siklus2 + 89, infoSuasanaDunia(s).iklim);
+      gambarEfekLalinNpc(sx, jalan + 96, -1, skL2, gp, bioCur.wet, bioCur.mud, _cahayaAdegan.hujan || 0, t);
       cx.save(); cx.translate(sx, jalan + 96); cx.scale(skL2, skL2);
-      gambarMobil(0, 0, mvL2.bentuk, mvL2.id, true, t * 0.024, gp, false, { warnaCat: mvL2.cat, adaSupir: true, baju: '#334155' });
+      gambarMobil(0, 0, mvL2.bentuk, mvL2.id, true, t * 0.024, gp, false, { warnaCat: mvL2.cat, kotor: ktL2.kotor, jenisKotor: ktL2.jenisKotor, lunturHujan: ktL2.lunturHujan, adaSupir: true, baju: '#334155' });
       cx.restore();
     }
     gambarCipratanHD(dt || 16);
@@ -13776,14 +13974,18 @@
     var dt = tAkhir ? Math.max(0, Math.min(100, t - tAkhir)) : 16; tAkhir = t; genderPemain = s.gender || 'cewek';
     _jasHujanAktif = !!(s && s.hujan > 0 && s.punyaJasHujan && s.posisi !== 'kos');
     _namaPemainAktif = (s && s.namaPemain) || 'Driver';
-    /* P538: Perbarui palet pencahayaan adegan setiap frame untuk semua kendaraan & bangunan */
+    /* P538 + P680: Perbarui atmosfer 100% smooth & palet pencahayaan adegan setiap frame */
     var mCah = ((s && s.menit) || 600) % 1440;
     var cwCah = s && s.cuacaInfo;
     var hjCah = cwCah ? (cwCah.hujan || 0) : ((s && s.hujan) || 0);
-    _cahayaAdegan.gp = gelap(mCah);
-    _cahayaAdegan.senja = sedangSenja(mCah);
-    _cahayaAdegan.mendung = hjCah > 0 || !!(cwCah && (cwCah.mendung || 0) > 0.38);
-    _cahayaAdegan.basah = hjCah > 0;
+    var atmNow = updateAtmSmooth(s, dt);
+    _cahayaAdegan.gp = atmNow.gp;
+    _cahayaAdegan.senja = atmNow.senjaF > 0.28;
+    _cahayaAdegan.mendung = hjCah > 0 || atmNow.mendung > 0.36;
+    _cahayaAdegan.basah = hjCah > 0 || bioCur.wet > 0.18;
+    _cahayaAdegan.hujan = hjCah;
+    _cahayaAdegan.sunDir = atmNow.sunDir;
+    _cahayaAdegan.suhuC = atmNow.suhuC;
     _cahayaAdegan.lunturMobil = (s && s.mobil && s.mobil.lunturHujan) || 0;
     _cahayaAdegan.lunturMotor = (s && s.motorLunturHujan) || 0;
     if (s) s._dt = dt;
@@ -14112,5 +14314,5 @@
 
   function racikSaja() { anim.pantulBarista = 1; }
   g.KK_ADEGAN_HB_CTX = { geserHex: geserHex, gambarKepalaPotret: gambarKepalaPotret };
-  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, infoSuasanaDunia: infoSuasanaDunia, profilKotaVisual: profilKotaVisual, statusVisual: function () { return _visualLive; }, gambarKarakterPreview: gambarKarakterPreview, renderPotretDataUrl: renderPotretDataUrl, clearPotretCache: clearPotretCache, tampilanDariNama: tampilanDariNama, gambarKepalaMini: gambarKepalaMini, skalaPiksel: function () { return cv ? skalaKanvas().f : 1; } };
+  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, infoSuasanaDunia: infoSuasanaDunia, profilKotaVisual: profilKotaVisual, statusVisual: function () { return _visualLive; }, kotorNpcUntukJalan: kotorNpcUntukJalan, faktorSenjaAstronomi: faktorSenjaAstronomi, statusAtmSmooth: function () { return _atmSmooth; }, gambarKarakterPreview: gambarKarakterPreview, renderPotretDataUrl: renderPotretDataUrl, clearPotretCache: clearPotretCache, tampilanDariNama: tampilanDariNama, gambarKepalaMini: gambarKepalaMini, skalaPiksel: function () { return cv ? skalaKanvas().f : 1; } };
 })(window);

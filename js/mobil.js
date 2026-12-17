@@ -25,7 +25,7 @@
     suspensi:   { ikon: '🛞', nama: 'Suspensi & Kaki-Kaki Pro',  ket: '+8% kecepatan aman di jalan rusak/tanah & −14% aus suspensi tiap level',      persenHarga: 0.019, naikHarga: 0.014, minHarga: 2600000 },
     rem:        { ikon: '🛑', nama: 'Rem Big Brake Kit',         ket: '−14% aus kampas rem, +4% stabil hujan/tikungan & −14% risiko insiden/level',  persenHarga: 0.017, naikHarga: 0.012, minHarga: 2200000 },
     ac:         { ikon: '❄️', nama: 'AC & Insulasi Kabin',       ket: '−12% beban BBM AC/Heater & +0.05 kenyamanan suhu kabin tiap level',           persenHarga: 0.015, naikHarga: 0.011, minHarga: 2000000 },
-    interior:   { ikon: '🛋️', nama: 'Interior & Peredam Kabin',  ket: '+0.07 rating kenyamanan penumpang & +4% bonus tip Travel/GoCar tiap level',   persenHarga: 0.022, naikHarga: 0.016, minHarga: 3000000 },
+    interior:   { ikon: '🛋️', nama: 'Interior & Peredam Kabin',  ket: '+0.07 rating kenyamanan penumpang & kabin makin senyap tiap level',           persenHarga: 0.022, naikHarga: 0.016, minHarga: 3000000 },
     pelindung:  { ikon: '✨', nama: 'Nano Ceramic Coating',      ket: '−14% laju kotor debu/hujan/lumpur & kilap cat tahan lama tiap level',         persenHarga: 0.014, naikHarga: 0.010, minHarga: 1800000 },
     bagasi:     { ikon: '🧳', nama: 'Roof Box & Bagasi Ekstra',  ket: '+2 slot ken BBM bagasi (+40 L) tiap level (maks 22 ken / 440 L)',             persenHarga: 0.016, naikHarga: 0.012, minHarga: 2100000 },
     mesin_awet: { ikon: '🔩', nama: 'Pendingin & Ketahanan',     ket: '+20% interval servis berkala & −12% aus aki/lampu tiap level',                persenHarga: 0.018, naikHarga: 0.013, minHarga: 2400000 }

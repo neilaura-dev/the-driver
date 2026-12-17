@@ -2108,3 +2108,42 @@
     padding: 4px 8px !important;
   }
 }
+
+/* ============================================================================
+   P680: TRANSISI UI 100% SMOOTH (HUD, BAR PROGRES, PANEL, MODAL, TOAST)
+   ============================================================================ */
+.meteran > i,
+.bar-isi,
+.hb-bar > i {
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease;
+}
+#hud .kartu-hud,
+#bawah .trip-hud,
+#bawah .ojek-kartu,
+#bawah .kabin-dock,
+.chip-tombol,
+.aksi,
+.nav-btn,
+.kartu-item {
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, box-shadow 220ms ease;
+}
+.chip-tombol:active,
+.aksi:active,
+.nav-btn:active {
+  transform: scale(0.96);
+}
+#gelap {
+  transition: opacity 220ms ease;
+}
+#lembar,
+#lembar .lembar-isi {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+#toast {
+  transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .meteran > i, .bar-isi, .hb-bar > i, #hud .kartu-hud, #bawah .trip-hud, #bawah .ojek-kartu, #bawah .kabin-dock, .chip-tombol, .aksi, .nav-btn, .kartu-item, #gelap, #lembar, #lembar .lembar-isi, #toast {
+    transition: none !important;
+  }
+}

@@ -279,8 +279,8 @@
     if (rc.bawa) {
       var faktor = (1 - rc.rusak) * (1 - rc.potongTelat);
       terima = Math.round(o.upah * faktor / 5000) * 5000;
-      if (o.jenis === 'penumpang' && rc.rating >= 4.5) tip = Math.round(o.upah * (rc.rating - 4.3) * 0.12 / 1000) * 1000;
-      var bayarTotal = terima + tip;
+      tip = 0; /* P680: hilangkan tip dari penumpang */
+      var bayarTotal = terima;
       if (o.jenis === 'penumpang') { S.uang.dompet += bayarTotal; }
       else { S.bank.saldo += bayarTotal; MOT().catatBank(S, 'Antar ' + o.barang + ' ke ' + namaKota(o.tujuan), bayarTotal); }
       var m = S.motor; if (m) m.totalHasil = (m.totalHasil || 0) + bayarTotal;
@@ -292,7 +292,6 @@
     var potong = '';
     if (rc.bawa && rc.rusak > 0.02) potong += ' Barang ' + Math.round(rc.rusak * 100) + '% rusak, upah dipotong.';
     if (rc.bawa && rc.potongTelat > 0) potong += ' Telat ' + (Math.round(rc.telatJam * 10) / 10) + ' jam dari batas, upah dipotong ' + Math.round(rc.potongTelat * 100) + '%.';
-    if (tip > 0) potong += ' Tip ' + rp(tip) + ' dari penumpang.';
     var bintang = String(Math.round(rc.rating * 10) / 10).replace('.', ',');
     if (rc.mode === 'ambil') {
       a.posisi = o.tujuan; a.asal = S.kota; a.balik = { ada: Math.random() < P_BALIK, order: null };

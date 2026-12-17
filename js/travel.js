@@ -2327,9 +2327,9 @@
       ev = {
         id: idUnik, jenis: 'rest_area', wajibBerhenti: false,
         judul: '🚽 Penumpang Minta Mampir Rest Area',
-        ket: 'Penumpang ingin ke toilet & beli camilan sebentar (15 menit). Singgah meningkatkan kepuasan & tip.',
+        ket: 'Penumpang ingin ke toilet & beli camilan sebentar (15 menit). Singgah meningkatkan kepuasan & rating penumpang.',
         opsi: [
-          { id: 'singgah', label: '☕ Singgah 15m (+Tip & Rating)', utama: true },
+          { id: 'singgah', label: '☕ Singgah 15m (+Rating)', utama: true },
           { id: 'lanjut', label: '⏩ Lanjut Jalan' }
         ]
       };
@@ -2400,13 +2400,11 @@
           S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 0) + 5);
           S.diri.minum = Math.min(100, (S.diri.minum || 0) + 12);
         }
-        var tipRa = 15000 * jmlPnp;
         tr.ratingBonusEvent = (tr.ratingBonusEvent || 0) + 0.25;
-        tr.tipBonusEvent = (tr.tipBonusEvent || 0) + tipRa;
         tr.menitHenti += 15;
-        tr.kejadian.push('☕ Singgah 15 menit di Rest Area sesuai permintaan penumpang (kabin segar, +tip ' + fmtUang(S, tipRa) + ').');
+        tr.kejadian.push('☕ Singgah 15 menit di Rest Area sesuai permintaan penumpang (kabin segar, penumpang makin puas).');
         res.menit = 15;
-        res.teks = '☕ Mampir Rest Area 15 menit — penumpang senang (+rating & tip ' + fmtUang(S, tipRa) + '), udara kabin kembali 100% segar!';
+        res.teks = '☕ Mampir Rest Area 15 menit — penumpang senang (+rating), udara kabin kembali 100% segar!';
       } else {
         tr.penalti = (tr.penalti || 0) + 0.2;
         tr.kejadian.push('⏩ Tidak jadi mampir Rest Area demi mengejar waktu.');
@@ -2421,11 +2419,9 @@
           res.teks = 'Dana tidak cukup (' + fmtUang(S, biayaAlt) + ') — terpaksa antre di jalur proyek (kecepatan melambat sementara).';
         } else {
           bayar(S, biayaAlt, 'Jalur alternatif hindari macet');
-          var tipAlt = 10000 * jmlPnp;
           tr.ratingBonusEvent = (tr.ratingBonusEvent || 0) + 0.15;
-          tr.tipBonusEvent = (tr.tipBonusEvent || 0) + tipAlt;
           tr.kejadian.push('🛣️ Lewat jalur alternatif (' + fmtUang(S, biayaAlt) + ') — bebas macet, penumpang puas!');
-          res.teks = '🛣️ Mengambil jalur alternatif (' + fmtUang(S, biayaAlt) + ') — jalan lancar & penumpang mengapresiasi (+tip)!';
+          res.teks = '🛣️ Mengambil jalur alternatif (' + fmtUang(S, biayaAlt) + ') — jalan lancar & penumpang mengapresiasi (+rating)!';
         }
       } else {
         tr.macetSampaiKm = (tr.kmSelesai || 0) + 18;
@@ -2793,7 +2789,7 @@
     });
     var ideal = Math.max(30, jamIdeal * 60), telat = menitTotal / ideal;
     var gm = tr.gigiMenit, gerak = Math.max(1, tr.menitGerak), pangsa5 = (gm[5] + gm[6]) / gerak, pangsa6 = gm[6] / gerak, pangsa1 = (gm[1] + gm[2]) / gerak;
-    /* P668: Penilaian kenyamanan kabin, kebersihan mobil, bonus event, dan tip rating tinggi */
+    /* P680: Penilaian kenyamanan kabin, kebersihan mobil, & bonus rating (tanpa tip dari penumpang) */
     var kabinAvg = (tr.kabinSample || 0) > 0 ? ((tr.kabinNyamanSkor || 0) / tr.kabinSample) : 0.85;
     var bonusKabin = kabinAvg >= 0.8 ? 0.2 : (kabinAvg < 0.45 ? -0.45 : 0);
     var kotorMbl = (S.mobil && typeof S.mobil.kotor === 'number') ? S.mobil.kotor : 0;
@@ -2801,11 +2797,9 @@
     var infBanS = (g.KK_MOBIL && g.KK_MOBIL.infoBan) ? g.KK_MOBIL.infoBan(S) : null;
     var upgTrip = (S.mobil && S.mobil.upg) || {};
     var modTrip = (S.mobil && S.mobil.modif) || {};
-    var bonusUpgNyaman = (upgTrip.interior || 0) * 0.07 + (upgTrip.ac || 0) * 0.05 + (modTrip.peredam_kabin ? 0.10 : 0) + (modTrip.jok_kulit_vip ? 0.12 : 0);
+    var bonusUpgNyaman = (upgTrip.interior || 0) * 0.07 + (upgTrip.ac || 0) * 0.05 + (modTrip.peredam_kabin ? 0.10 : 0) + (modTrip.audio_hifi ? 0.06 : 0) + (modTrip.jok_kulit_vip ? 0.12 : 0);
     var bonusEv = Math.min(0.95, (tr.ratingBonusEvent || 0) + (infBanS ? infBanS.nyaman : 0) + bonusUpgNyaman);
-    tip += Math.round(tr.tipBonusEvent || 0);
-    var tipMultInt = 1 + (upgTrip.interior || 0) * 0.04 + (modTrip.audio_hifi ? 0.05 : 0) + (modTrip.jok_kulit_vip ? 0.08 : 0);
-    var ratingAwal = T.rating || 4.5;
+    tip = 0;
     T.antri.forEach(function (p) {
       var n = 5 - tr.penalti - (tr.penaltiTipe[p.tipe] || 0) + bonusKabin + bonusBersih + bonusEv, bayarKursi = tr.tarifKursi, ket = '';
       if (p.tipe === 'cepat') {
@@ -2813,13 +2807,10 @@
         else { bayarKursi = Math.round(bayarKursi * 1.2 / 1000) * 1000; ket = 'minta cepat, puas (+20%)'; }
       } else if (p.tipe === 'santai') {
         if (pangsa5 > 0.45) { n -= Math.min(2, pangsa5 * 3); ket = 'minta santai, kurang nyaman karena ngebut'; }
-        else { ket = 'minta santai, nyaman'; if (n >= 4.5) { var tp = Math.round(bayarKursi * 0.05 * tipMultInt / 1000) * 1000; tip += tp; } }
+        else { ket = 'minta santai, nyaman'; }
       } else {
         if (telat > 1.8) { n -= 1; ket = 'merasa kelamaan'; }
         if (pangsa5 > 0.85) n -= 0.3;
-      }
-      if ((ratingAwal >= 4.7 || (upgTrip.interior || 0) >= 2) && n >= 4.5) {
-        tip += Math.round(bayarKursi * (0.12 * tipMultInt) / 1000) * 1000;
       }
       n = Math.max(1, Math.min(5, n)); sumNilai += n; total += bayarKursi; rinci.push({ nama: p.nama, tipe: p.tipe, nilai: Math.round(n * 10) / 10, bayar: bayarKursi, ket: ket, turun: p.turun || '' });
     });
