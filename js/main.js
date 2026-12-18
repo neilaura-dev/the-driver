@@ -101,7 +101,6 @@
     if ($('layar-hunian')) $('layar-hunian').hidden = nama !== 'hunian';
     $('layar-qris').hidden = nama !== 'qris';
     $('layar-bank').hidden = nama !== 'bank';
-    $('layar-lokasi').hidden = nama !== 'lokasi';
     $('hud').hidden = $('bawah').hidden = nama !== 'main';
     if ($('b-hud-bersih')) $('b-hud-bersih').hidden = nama !== 'main';
     if (nama !== 'main' && $('app')) { _hudBersih = false; $('app').classList.remove('hud-bersih'); }
@@ -111,10 +110,6 @@
     if (nama === 'hunian') isiHunianAwal();
     if (nama === 'qris') isiQris();
     if (nama === 'bank') isiBank();
-    if (nama === 'lokasi') $('lokasi-daftar').innerHTML = Object.keys(USAHA.LOKASI).map(function (id) {
-      var L = USAHA.LOKASI[id];
-      return '<button type="button" class="kota" data-lokasi="' + id + '"><b>' + esc(L.nama) + '</b><span class="ciri">' + esc(L.ket) + '</span></button>';
-    }).join('');
     if (nama === 'main') { aksiCepatBuka = false; perbaruiHUD(true); perbaruiAksi(); perbaruiPesanan(); }
   }
   /* P112: progres gym (gymFokus) harus selamat dari semua rebuild tampilan */
@@ -1682,8 +1677,8 @@
     if (aksiCepatBuka) { aksiCepatBuka = false; kosLainnya = false; perbaruiAksi(); return true; }
     if (layar !== 'main' && layar !== 'awal') {
       if (layar === 'bank') tampil(kotaDipilih ? 'qris' : 'awal');
-      else if (layar === 'qris') tampil(kotaDipilih ? (modeDriver ? 'hunian' : 'lokasi') : 'awal');
-      else if (layar === 'hunian' || layar === 'lokasi') tampil('kota');
+      else if (layar === 'qris') tampil(kotaDipilih ? 'hunian' : 'awal');
+      else if (layar === 'hunian') tampil('kota');
       else if (layar === 'kota') tampil('karakter');
       else if (layar === 'karakter') tampil('awal');
       return true;
@@ -19514,7 +19509,7 @@
     $('b-kembali').onclick = function () { tampil('karakter'); };
     $('b-lanjut').onclick = function () { var d = SIMPAN.baca(); if (d) lanjut(d); };
     if ($('b-load-save')) $('b-load-save').onclick = function () { bukaLoadSave(); };
-    $('kota-daftar').onclick = function (e) { var b = e.target.closest('[data-kota]'); if (b) { kotaDipilih = b.dataset.kota; if (modeDriver) { lokasiDipilih = 'jalan'; tampil('hunian'); } else tampil('lokasi'); } };
+    $('kota-daftar').onclick = function (e) { var b = e.target.closest('[data-kota]'); if (b) { kotaDipilih = b.dataset.kota; lokasiDipilih = 'jalan'; tampil('hunian'); } };
     if ($('hunian-tab')) $('hunian-tab').onclick = function (e) {
       var tb = e.target.closest('[data-hunian-kat]');
       if (tb) { hunianKatFilter = tb.dataset.hunianKat; isiHunianAwal(); }
@@ -19524,8 +19519,6 @@
       if (hb) { hunianDipilih = hb.dataset.hunian; tampil('qris'); }
     };
     if ($('b-kembali-hunian')) $('b-kembali-hunian').onclick = function () { tampil('kota'); };
-    $('lokasi-daftar').onclick = function (e) { var b = e.target.closest('[data-lokasi]'); if (b) { lokasiDipilih = b.dataset.lokasi; tampil('qris'); } };
-    $('b-kembali-lokasi').onclick = function () { tampil('kota'); };
     $('qris-daftar').onclick = function (e) {
       var b = e.target.closest('[data-qris]'); if (!b) return;
       qrisDipilih = b.dataset.qris;
@@ -19538,7 +19531,7 @@
       else if (S) { UANG.siapkan(S, b.dataset.bank); simpan(); lanjut(S); }
     };
     $('b-kembali-bank').onclick = function () { tampil(kotaDipilih ? 'qris' : 'awal'); };
-    $('b-kembali-qris').onclick = function () { tampil(kotaDipilih ? (modeDriver ? 'hunian' : 'lokasi') : 'awal'); };
+    $('b-kembali-qris').onclick = function () { tampil(kotaDipilih ? 'hunian' : 'awal'); };
     $('b-aksi').onclick = function () {
       if (!S || !S.diri) return;
       if (S.diri.posisi === 'kos') {
