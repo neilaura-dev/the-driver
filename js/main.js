@@ -1385,6 +1385,7 @@
     toast(awal ? 'Kedai ditutup pukul ' + jam(S.menit) + '. Kamu bebas lanjut beraktivitas.' : 'Semua pelanggan selesai dilayani. Kedai tutup pukul ' + jam(S.menit) + '.');
     setTimeout(function () { if (S && S.fase === 'malam' && layar === 'main' && !lembar) bukaLaporan(); }, 700);
   }
+  window.KK_PULANG_BESOK = function (b) { return besok(b); };
   function besok(bangun, lanjutDiJalan) {
     var h = S.hariIni; h.tenagaKerja = STAF.biayaHarian(S); h.sewaHarian = sewaHarian(); h.rating = S.dunia.ratingHari.n ? S.dunia.ratingHari.total / S.dunia.ratingHari.n : 0;
     var drvMode = !!(S.usaha && S.usaha.berhentiSewa);
@@ -3707,6 +3708,23 @@
       kartuSubApk({ app: 'agenMobilBekas', warna: '#d97706', ikon: '🚙', nama: 'Agen Mobil Bekas', sub: listMblB.length + ' unit siap pakai', badge: listMblB.length ? String(listMblB.length) : '' }) +
       '</div>';
   }
+  function listMobilAktif() { return S.armadaMobil || (S.mobil ? [S.mobil] : []); }
+  /* P568: kendaraan yang tertinggal di kota lain — ambil sendiri atau kirim pulang */
+  function htmlPulangMobil() {
+    if (!window.KK_PULANG || !S) return '';
+    var lst = KK_PULANG.daftarTertinggal(S);
+    if (!lst.length) return '';
+    return '<details class="kartu-lipat" open><summary>🧭 Mobil Tertinggal di Kota Lain (' + lst.length + ')</summary>' + lst.map(function (x) {
+      var nmT = esc(x.mb.nama), lokT = esc(KK_PULANG.namaKota(x.mb.kotaLokasi || S.kota));
+      if (x.mb.kirim) return '<div class="kartu-item"><div><span class="ki-tag">Dikirim</span><b>' + nmT + '</b><small>Dari ' + lokT + ', tiba dalam ' + Math.max(0, x.mb.kirim.tiba - S.hari) + ' hari lagi.</small></div></div>';
+      var hT = KK_PULANG.hitung(S, x.idx);
+      if (!hT) return '<div class="kartu-item"><div><b>' + nmT + '</b><small>Di ' + lokT + '. Tidak ada rute ke kota rumahmu.</small></div></div>';
+      return '<div class="kartu-item"><div><b>' + nmT + '</b><small>Posisi: ' + lokT + ' · ' + hT.km + ' km' + (hT.laut ? ' · lewat laut' : '') + '</small>' +
+        '<small>🚗 Sopir sendiri: ' + rupiah(hT.biayaSopir) + ' · ~' + Math.round(hT.menitSopir / 60) + ' jam pergi-pulang</small>' +
+        '<small>🚚 Kirim pulang: ' + rupiah(hT.biayaKirim) + ' · ~' + hT.hariKirim + ' hari</small></div>' +
+        '<div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="pulangMobilSopir:' + x.idx + '">Sopir Sendiri</button><button type="button" class="chip-tombol" data-aksi="pulangMobilKirim:' + x.idx + '">Kirim Pulang</button></div></div>';
+    }).join('') + '</details>';
+  }
   function layarMotor() {
     var armadaM = S.armadaMotor || (S.motor ? [S.motor] : []), armadaC = S.armadaMobil || (S.mobil ? [S.mobil] : []);
     var gTab = app.garasiTab || (armadaM.length ? 'motor' : armadaC.length ? 'mobil' : 'motor');
@@ -3791,6 +3809,7 @@
         return [String(idx), (idx + 1) + '. ' + mb.nama + (swC ? ' 🔑' : idx === (S.mobilAktif || 0) ? ' ★' : '')];
       }), String(S.mobilAktif || 0));
     }
+    html += htmlPulangMobil();
     var cDisewakan = MOBIL.disewakan && MOBIL.disewakan(S);
     var pj = MOBIL.tagihanPajak(S), intSrvM = (MOBIL.intervalServis ? MOBIL.intervalServis(c) : N.rawatMobil.servisKm), svm = intSrvM - (c.km - c.kmServis), banKmC = N.rawatMobil.banKm || 90000, sisaBanC = banKmC - (c.km - (c.kmBan || 0)), cEv = c.bbm === 'listrik';
     var lamaC = Math.max(0, S.hari - (c.dibeli == null ? S.hari : c.dibeli));
@@ -8584,6 +8603,9 @@
       var pbm3 = nilai.split('|'), listBm = pbm3[0] === 'mobil' ? HIDUP.BAN_MOBIL : HIDUP.BAN_MOTOR;
       var bm3 = listBm.filter(function (x) { return x.id === pbm3[1]; })[0];
       if (bm3) return { ket: 'Ganti Ban: ' + bm3.nama, nominal: bm3.harga };
+    } else if ((nama === 'pulangMobilSopir' || nama === 'pulangMobilKirim') && window.KK_PULANG) {
+      var ipmB = +nilai, hpmB = KK_PULANG.hitung(S, ipmB);
+      if (hpmB && !KK_PULANG.cekBisa(S, ipmB)) return { ket: (nama === 'pulangMobilSopir' ? 'Sopir pulang: ' : 'Kirim pulang: ') + (listMobilAktif()[ipmB] ? listMobilAktif()[ipmB].nama : 'mobil'), nominal: nama === 'pulangMobilSopir' ? hpmB.biayaSopir : hpmB.biayaKirim };
     } else if (nama === 'cuciSteam') return { ket: 'Cuci Steam ' + (nilai === 'mobil' ? 'Mobil' : 'Motor'), nominal: nilai === 'mobil' ? 45000 : 15000 };
     else if (nama === 'beliPakaian' && HIDUP) { var pk3 = HIDUP.PAKAIAN.filter(function (x) { return x.id === nilai; })[0]; if (pk3 && !(S.pakaian && S.pakaian.milik && S.pakaian.milik[nilai])) return { ket: 'Mall: ' + pk3.nama, nominal: pk3.harga }; }
     else if (nama === 'beliAksDrv' && HIDUP) { var ak3 = HIDUP.AKS_DRIVER.filter(function (x) { return x.id === nilai; })[0]; if (ak3) return { ket: 'Mall: ' + ak3.nama, nominal: ak3.harga }; }
@@ -8755,6 +8777,12 @@
           try { aksiHP(nama, nilai, true); } finally { delete S._metodeBayar; }
         }, { tanpaKredit: !!infoB.tanpaKredit, rp: !!infoB.rp, tanpaIndeks: !!infoB.tanpaIndeks });
       }
+    }
+    if (nama === 'pulangMobilSopir' || nama === 'pulangMobilKirim') {
+      var rpmA = nama === 'pulangMobilSopir' ? KK_PULANG.sopirPulang(S, +nilai, S._metodeBayar) : KK_PULANG.kirimPulang(S, +nilai, S._metodeBayar);
+      app.garasiTab = 'mobil';
+      hasilAksi(rpmA.ok ? true : rpmA.teks, rpmA.teks);
+      return bukaHP('motor');
     }
     var v = nilai === 'semua' ? Infinity : +nilai;
     if (nama === 'tab') { app.tab = nilai; app.pesan = ''; }
@@ -13193,7 +13221,7 @@
       var mblDiSini = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk !== 'pikap' && (x.kotaLokasi || S.kota) === kotaAktN; });
       if (!mblDiSini.length) {
         var msgMbl = kotaAktN !== S.kota
-          ? ('🚫 Kamu belum punya mobil di ' + nmKotaAktN + '! Mobil pribadimu tertinggal di ' + nmKotaDomN + '. Beli mobil di Dealer ' + nmKotaAktN + ' dulu untuk narik GoCar/GrabCar di sini.')
+          ? ('🚫 Kamu belum punya mobil di ' + nmKotaAktN + '! Mobil pribadimu tertinggal di ' + nmKotaDomN + '. Ambil atau kirim pulang lewat Garasi, atau beli mobil di Dealer ' + nmKotaAktN + ' dulu untuk narik GoCar/GrabCar di sini.')
           : 'Kamu belum memiliki mobil penumpang untuk narik GoCar / GrabCar.';
         toast(msgMbl, 3600); app.pesan = msgMbl; app.salah = true; return bukaHP('driver');
       }
@@ -18639,7 +18667,7 @@
     return kabar;
   }
   /* P196: kait uji otomatis, hanya aktif bila URL memuat ?uji=1 */
-  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { bukaHP: function (n) { return bukaHP(n); }, S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v) { return aksiHP(n, v); }, aksiDiri: function (n, v) { return aksiDiri(n, v); }, panelKabinDock: function (p) { return panelKabinDock(p); }, perbaruiHUD: function (p) { return perbaruiHUD(p); } };
+  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { bukaHP: function (n) { return bukaHP(n); }, S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v, c) { return aksiHP(n, v, c); }, aksiDiri: function (n, v) { return aksiDiri(n, v); }, panelKabinDock: function (p) { return panelKabinDock(p); }, perbaruiHUD: function (p) { return perbaruiHUD(p); } };
   function aksiPesanan(nama, id) {
     var r, kabar;
     if (nama === 'terima') r = ANTAR.terima(S, id);
