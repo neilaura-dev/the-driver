@@ -15367,10 +15367,7 @@
         (TRAVEL.JADWAL_POOL || []).map(function (j) {
           return '<button type="button" class="chip-tombol' + (jdwP.id === j.id ? ' pilih' : '') + '" data-trv="poolJadwal:' + j.id + '">' + esc(j.nama) + '</button>';
         }).join('') + '</div>' +
-        '<h3 class="subjudul">👥 Minimal Penumpang Diizinkan Berangkat (Sekarang: ' + (jdwP.minPnp === 0 ? 'Bebas' : (jdwP.minPnp + ' org')) + ')</h3><div class="chip-baris" style="margin-bottom:8px">' +
-        [0, 1, 2, 3, 4, 5, 6, 7].filter(function (n) { return n <= kD; }).map(function (n) {
-          return '<button type="button" class="chip-tombol' + (jdwP.minPnp === n ? ' pilih' : '') + '" data-trv="poolMinPnp:' + n + '">' + (n === 0 ? 'Bebas (0)' : (n + ' pnp')) + '</button>';
-        }).join('') + '</div>' +
+        '<h3 class="subjudul">👥 Minimal Penumpang Berangkat: 1 org</h3><p class="catatan" style="margin:0 0 8px">Pool langsung berangkat begitu ada 1 penumpang.</p>' +
         '<h3 class="subjudul">💰 Atur Tarif Per Kursi' + (rcP ? (' (Saat ini: ' + formatUangAktif(rcP.tarif) + ')') : '') + '</h3><div class="chip-baris" style="margin-bottom:6px">' +
         [[0.85, 'Promo −15%'], [1.0, 'Standar 100%'], [1.15, 'Nyaman +15%'], [1.30, 'Eksekutif +30%']].map(function (t) {
           var onT = !jdwP.tarifCustom && Math.abs((jdwP.mult || 1) - t[0]) < 0.01;

@@ -36,7 +36,7 @@
     if (!Array.isArray(S.travel.ulasan)) S.travel.ulasan = [];
     if (!S.travel.pool || typeof S.travel.pool !== 'object') S.travel.pool = { jadwal: 'bebas', minPnp: 1, tarifCustom: 0, level: 0, namaPO: '' };
     if (!S.travel.pool.jadwal) S.travel.pool.jadwal = 'bebas';
-    if (typeof S.travel.pool.minPnp !== 'number' || isNaN(S.travel.pool.minPnp)) S.travel.pool.minPnp = 1;
+    S.travel.pool.minPnp = 1; /* P565: aturan tetap — minimal berangkat 1 penumpang (simpanan lama ikut terkoreksi) */
     if (typeof S.travel.pool.tarifCustom !== 'number' || isNaN(S.travel.pool.tarifCustom)) S.travel.pool.tarifCustom = 0;
     if (typeof S.travel.pool.level !== 'number' || isNaN(S.travel.pool.level)) S.travel.pool.level = 0;
     if (typeof S.travel.pool.namaPO !== 'string') S.travel.pool.namaPO = '';
@@ -1785,10 +1785,7 @@
     var T = siapkan(S);
     if (!cfg || typeof cfg !== 'object') return false;
     if (cfg.jadwal && JADWAL_POOL.some(function (x) { return x.id === cfg.jadwal; })) T.pool.jadwal = cfg.jadwal;
-    if (cfg.minPnp != null) {
-      var mk = Math.max(7, kursiDasar(S));
-      T.pool.minPnp = Math.max(0, Math.min(mk, Math.round(+cfg.minPnp || 0)));
-    }
+    T.pool.minPnp = 1; /* P565: aturan tetap 1 penumpang, pengaturan minimum dihapus */
     if (cfg.mult != null) {
       T.mult = Math.max(0.75, Math.min(1.5, Math.round((+cfg.mult || 1) * 100) / 100));
       T.pool.tarifCustom = 0;
