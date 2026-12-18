@@ -14362,7 +14362,7 @@
             '</div>' +
           '</div>' +
           '<div class="ojek-tombol trv-bawah">' +
-            '<button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ' pnp' + (paKota.jumlah ? ' +' + paKota.jumlah : '') + ')' : (paKota.jumlah ? 'Berangkat (' + paKota.jumlah + ' ikut)' : 'Berangkat')) + '</button>' +
+            '<button type="button" class="aksi" data-trv="berangkat"' + (rc && !(TRAVEL.minPnpBelumTerpenuhi && TRAVEL.minPnpBelumTerpenuhi(S)) ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ' pnp' + (paKota.jumlah ? ' +' + paKota.jumlah : '') + ')' : (paKota.jumlah ? 'Berangkat (' + paKota.jumlah + ' ikut)' : 'Berangkat')) + '</button>' +
             (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">🏠 Parkir</button>') +
             tMini +
           '</div></div>';
@@ -15400,9 +15400,9 @@
     else if (nama === 'jemput') { r = TRAVEL.jemput(S); if (r && r.ok) { lompatWaktu(r.menit); toast(r.teks, 2400); } else toast(r, 2200); }
     else if (nama === 'berangkat') {
       var jmlPendBrk = (TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S).jumlah : 0);
-      var minPnpBrk = (S.travel && S.travel.pool && S.travel.pool.minPnp) || 0;
-      if (minPnpBrk > 0 && S.travel.antri.length < minPnpBrk && !jmlPendBrk) {
-        return toast('📋 Aturan Pool Travel: minimal ' + minPnpBrk + ' penumpang baru diizinkan berangkat (sekarang ' + S.travel.antri.length + ' pnp). Tunggu/Jemput penumpang atau ubah aturan di ⚙️ Pool.', 3400);
+      var kurangBrk = TRAVEL.minPnpBelumTerpenuhi ? TRAVEL.minPnpBelumTerpenuhi(S) : null;
+      if (kurangBrk) {
+        return toast('📋 Pool minimal ' + kurangBrk.min + ' penumpang untuk berangkat (sekarang ' + kurangBrk.sekarang + '). Jemput dulu atau turunkan syarat di Atur Pool.', 3400);
       }
       if (!S.travel.antri.length && !jmlPendBrk && !kosongKonfirm) { kosongKonfirm = true; return toast('Belum ada penumpang. Tekan Berangkat lagi kalau mau jalan kosong, atau tunggu kursi terisi.', 3200); }
       kosongKonfirm = false;
