@@ -1,51 +1,40 @@
 # The Driver
 
-Game HP simulasi usaha kedai kopi kontainer berlatar dunia nyata Indonesia masa kini. Layar tegak, semua aksi lewat tap.
-Rancangan lengkap ada di dokumen "Rancangan Game Kopi Kontainer".
+Simulasi HP tentang hidup seorang driver ojol dan travel: narik penumpang, jaga kondisi badan, kerja, pindah kota dan rumah, sampai pindah kerja ke luar negeri lewat visa. Berlatar dunia nyata dengan peta lebih dari 140 negara (Asia, Eropa, Afrika, Amerika, Oseania), mulai Januari 2020. Layar mendatar (landscape), semua aksi lewat tap.
+
+## Fitur utama
+- **Ojol & travel:** order Gojek/Grab, tarif zona, travel antarkota, kapal penyeberangan, bensin dan eceran, mogok dan derek
+- **Kendaraan:** motor sampai mobil, kredit, servis, pajak, jual-beli, katalog per negara (Jepang dan Korea Selatan sudah masuk)
+- **Badan dan rumah:** kebutuhan badan, tidur, makan, HP dan power bank, kos atau rumah, sewa hunian
+- **Keluarga dan teman:** pasangan, keluarga, teman, dan hubungan dengan aturan realistis
+- **Properti:** KPR subsidi dan komersial, pindah rumah
+- **Pindah wilayah:** antar-provinsi dan ke ibu kota negara lain. Pindah ke luar negeri butuh E-Paspor RI dan visa tinggal yang sudah siap. Kewarganegaraan bisa diajukan setelah tinggal 5 tahun. Hunian lama yang ditinggal bisa tetap disewa atau dihentikan
+- **Dunia:** cuaca dan musim per negara (termasuk salju di Eropa dan Alpen), harga dan kurs sesuai tahun
+- **Mulai di mana saja:** pilih dari 38 ibu kota provinsi Indonesia atau ibu kota negara lain, lewat pop-up benua, negara, lalu kota
 
 ## Isi
-- `index.html`, `css/game.css` — tampilan
-- `js/kalender.js` — kalender tanpa angka tahun (tahun ke-1 = 2023) dan rumus hari raya
-- `js/adegan.js` — adegan kedai di kanvas 2D
-- `js/uang.js` — laci, merchant QRIS, bank, pajak, KUR
-- `js/stok.js` — stok, belanja, harga bergerak, kiriman
-- `js/motor.js` — motor, kredit, bensin, perawatan, jual
-- `js/mobil.js` — mobil, kredit, bensin, servis, pajak, jual
-- `js/ojek.js` — ngojek: daftar driver, order penumpang/barang/makanan, tarif zona
-- `js/properti.js` — KPR subsidi dan komersial, pindah rumah, tanah
-- `js/antar.js` — pesanan antar dan platform
-- `js/karyawan.js` — karyawan, gaji, THR, BPJS
-- `js/dunia.js` — rating, Maps, media sosial, pesaing, cuaca, kejadian
-- `js/usaha.js` — lokasi, tempat, alat, listrik, cabang, menu sendiri
-- `js/diri.js` — kebutuhan badan, kos atau rumah, isinya, tidur
-- `js/jualan.js` — pembeli datang, antre, bayar
-- `js/suara.js` — lagu tema orisinal (pagi, jam buka, malam) dan efek suara Web Audio API
-- `js/data/menu.js` — bahan, resep, HPP, jenis pembeli
-- `js/main.js` — alur game
-- `js/data/rute.js` — peta antarkota (22 kota, jarak, tol, kapal Merak–Bakauheni), tarif standar
-- `js/travel.js` — Travel: pool, penumpang, tujuan, tarif, percepatan 1–5 dan ⚡, istirahat, laporan
-- `js/data/nyata.js` — semua nama, merek, dan angka dunia nyata (diganti di sini saat game dijual)
-- `tools/bundel.py` — gabungkan jadi satu berkas HTML untuk tautan uji
+- `index.html`, `css/` — tampilan dan layar
+- `js/main.js` — alur game, layar, dan menu
+- `js/kalender.js` — kalender mulai Januari 2020
+- `js/adegan.js` — pemandangan jalan dan kanvas 2D
+- `js/ojek.js`, `js/travel.js` — ngojek dan travel
+- `js/mobil.js`, `js/motor.js`, `js/mobil_desain.js`, `js/motor_desain.js`, `js/pasar_kendaraan.js` — kendaraan
+- `js/diri.js`, `js/kehidupan.js` — kebutuhan badan, rumah dan kos, keluarga
+- `js/teman.js`, `js/adegan_hb.js` — teman dan hubungan
+- `js/properti.js` — KPR, pindah rumah, sewa
+- `js/dunia.js`, `js/dunia_nyata.js` — cuaca, musim, dan dunia nyata
+- `js/ln_aturan.js`, `js/visa_warga.js`, `js/sg_aturan.js` — aturan luar negeri, visa, dan kewarganegaraan
+- `js/uang.js` — dompet, bank, QRIS
+- `js/peta_maritim.js`, `js/ekspedisi.js`, `js/kerja_*.js` — peta laut, ekspedisi, dan pekerjaan lain
+- `js/data/` — data wilayah per provinsi dan negara, rute, harga, dan katalog
+- `js/suara.js` — musik dan efek suara
+- `tools/` — alat bantu (`bundel.py`, `simulasi.js`, `cek-stabil.sh`)
+- `android/` — pembungkus APK
 
-## Tahap
-1. Kerangka: jam, kalender, buka dan tutup kedai, laporan malam, simpan otomatis ✔
-2. Jualan inti: menu, pembeli antre, racik dengan tap, bayar tunai dan QRIS, laporan malam ✔
-3. Uang: laci (uang kecil dan besar), QRIS cair hari kerja berikutnya, bank, biaya admin, PPh final, NIB, KUR ✔
-4. Belanja dan stok: pasar, grosir, online, sales; harga bergerak tiap Senin; es mencair, susu basi ✔
-5. Motor dan antar: dealer, kredit, bekas, bensin, oli, servis, pajak; pesanan WhatsApp, GoFood/GrabFood/ShopeeFood, pesanan besar; antar sendiri atau kurir ✔
-6. Karyawan: lowongan, pelamar, tugas, sif, libur, tenaga, betah, gaji UMK, lembur, THR, BPJS, pesangon ✔
-7. Dunia luar: bintang tiap pembeli, Google Maps dan ulasan, Instagram/TikTok/WA Business, iklan dan endorse, pesaing, hujan dan banjir, kebersihan, kejadian acak ✔
-8. Naik kelas: lokasi, booth sampai ruko, alat, sewa, token listrik PLN, cabang, racik menu sendiri ✔
-9. Gambar AI, animasi, suara (menunggu gambar)
-10. Uji dan setel: simulasi 400 hari tanpa galat, angka disetel ✔
-A. Penyempurnaan: sajikan sekali tap, harga pasaran, layar tidak mati, token PLN asli, kebutuhan badan, kos dan isinya ✔
-C1. Makan & minum di HP, QRIS sampai 3, SeaBank, pasar/swalayan kapan saja, bensin per liter, bar oli dan servis, Threads, dock Pesanan antar, layar HP terkunci lebar ✔
-C2. Jadwal karyawan per jam & tugas keamanan, toko game PS1–PS5 (bekas original & baru), kartu kredit aturan BI, jual barang bekas, lagu tema 3 suasana & efek suara ✔
-B. Ngojek (Gojek/Grab Driver), motor sampai moge, mobil pikap sampai sultan, KPR subsidi/komersial, pindah rumah, isi rumah, tanah ✔
-O1. Mulai sebagai driver, kedai jadi usaha sampingan (opsional) ✔
-O2. Peta antarkota nyata: jarak, tol, kapal penyeberangan, tarif standar yang bisa dinaik-turunkan ✔
-O3–O5. Travel mobil: tunggu penumpang penuh, jemput di kota yang sama, percepatan 1–5 dan ⚡ (malam/sepi), bensin, tilang, ban bocor, penumpang minta cepat atau santai, menepi/rumah makan/rehat 2 jam/penginapan ✔
-O6. Pemandangan tiap kota, jalan bergulir, kapal ✔
+## Uji
+Buka game dengan tambahan `?uji=1` di alamat untuk mengaktifkan kait uji otomatis (`window.__KK`). Kait ini hanya aktif bila parameter itu ada.
+
+## Riwayat perubahan
 P1. Stamina dan melek digabung jadi satu bar, bar bensin di samping baterai HP, potret karakter dipotong ke wajah dan mengikuti gender, adegan jalan tanpa latar kedai, perjalanan pulang/berangkat beranimasi sesuai jarak ✔
 P2. Bar bensin motor turun saat jalan, percepatan 6 tingkat untuk semua kendaraan (motor 10–20 … 80–120 km/j), popup isi bensin & charge HP di HUD, 24 tipe HP baru, tombol Semua di setor tunai, adegan HB berjalan cepat ✔
 P3. Kedai dihapus total: judul jadi "The Driver", menu HP kedai (stok, belanja, mitra pesan-antar, karyawan, racik, usaha, maps, medsos, OSS, pajak, QRIS merchant) dan pengaturan kedai dibuang; simpanan lama otomatis jadi mode driver ✔
