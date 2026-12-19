@@ -10576,6 +10576,10 @@
       { id: 'jp_carrytruck', bentuk: 'pikap', asli: true }, { id: 'jp_hijet', bentuk: 'pikap', asli: true },
       { id: 'jp_dyna', bentuk: 'pikap', asli: true }, { id: 'ignis', bentuk: 'hatch', asli: true },
       { id: 'wagonr', bentuk: 'hatch', asli: true }, { id: 'baleno20', bentuk: 'hatch', asli: true },
+      { id: 'corollacross', bentuk: 'suv', asli: true }, { id: 'mazda2_19', bentuk: 'hatch', asli: true },
+      { id: 'serena19', bentuk: 'mpv', asli: true }, { id: 'honda_nbox', bentuk: 'hatch', asli: true },
+      { id: 'jp_hustler', bentuk: 'suv', asli: true }, { id: 'jp_spacia', bentuk: 'mpv', asli: true },
+      { id: 'jp_solio', bentuk: 'mpv', asli: true }, { id: 'jp_every', bentuk: 'mpv', asli: true },
       { id: 'ioniq5', bentuk: 'suv', asli: true }, { id: 'hiace', bentuk: 'mpv', asli: true },
       { id: 'bydseal', bentuk: 'sedan', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true }
     ],

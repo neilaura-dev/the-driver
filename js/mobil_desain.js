@@ -1756,7 +1756,17 @@
     karimun20:       { src: 'img/mobil/wagonr.webp?v=1',        dx: 18, dy: 6.1,  dw: 164, dh: 76.7, wb: 38.4, wf: 150.2, wy: 68.7, wr: 14.1, head: [168, 44.5, 14, 7] },
     sirion18:        { src: 'img/mobil/sirion18.webp?v=1',      dx: 14, dy: 9.1,  dw: 172, dh: 73.7, wb: 41.0, wf: 155.8, wy: 67.8, wr: 15.0, head: [172, 46.0, 14, 7] },
     luxio19:         { src: 'img/mobil/luxio19.webp?v=1',       dx: 10, dy: -2.1, dw: 180, dh: 84.9, wb: 43.4, wf: 161.9, wy: 67.7, wr: 15.1, head: [176, 43.7, 14, 7] },
-    baleno20:        { src: 'img/mobil/baleno20.webp?v=1',      dx: 13, dy: 16.9, dw: 174, dh: 65.9, wb: 40.5, wf: 153.0, wy: 68.3, wr: 14.5, head: [173, 49.9, 14, 7] }
+    baleno20:        { src: 'img/mobil/baleno20.webp?v=1',      dx: 13, dy: 16.9, dw: 174, dh: 65.9, wb: 40.5, wf: 153.0, wy: 68.3, wr: 14.5, head: [173, 49.9, 14, 7] },
+    /* P698: Mobil Jepang Batch 2 — 8 Keluarga Jepang (+ alias jp_mazda2) */
+    corollacross:    { src: 'img/mobil/corollacross.webp?v=1',  dx: 8,  dy: 13.8, dw: 184, dh: 69.0, wb: 43.2, wf: 154.7, wy: 68.0, wr: 14.8, head: [178, 43.5, 14, 7] },
+    mazda2_19:       { src: 'img/mobil/mazda2_19.webp?v=1',     dx: 14, dy: 15.8, dw: 172, dh: 67.0, wb: 40.4, wf: 154.6, wy: 68.5, wr: 14.3, head: [172, 48.6, 14, 7] },
+    jp_mazda2:       { src: 'img/mobil/mazda2_19.webp?v=1',     dx: 14, dy: 15.8, dw: 172, dh: 67.0, wb: 40.4, wf: 154.6, wy: 68.5, wr: 14.3, head: [172, 48.6, 14, 7] },
+    serena19:        { src: 'img/mobil/serena19.webp?v=1',      dx: 7,  dy: 10.4, dw: 186, dh: 72.4, wb: 44.3, wf: 158.3, wy: 69.5, wr: 13.3, head: [179, 45.2, 14, 7] },
+    honda_nbox:      { src: 'img/mobil/honda_nbox.webp?v=1',    dx: 24, dy: -2.4, dw: 152, dh: 85.2, wb: 43.7, wf: 155.8, wy: 70.0, wr: 12.8, head: [162, 41.9, 14, 7] },
+    jp_hustler:      { src: 'img/mobil/jp_hustler.webp?v=1',    dx: 22, dy: 6.2,  dw: 156, dh: 76.6, wb: 42.0, wf: 155.6, wy: 69.6, wr: 13.2, head: [164, 44.5, 14, 7] },
+    jp_spacia:       { src: 'img/mobil/jp_spacia.webp?v=1',     dx: 23, dy: 0.8,  dw: 154, dh: 82.0, wb: 42.6, wf: 155.0, wy: 70.2, wr: 12.6, head: [163, 42.6, 14, 7] },
+    jp_solio:        { src: 'img/mobil/jp_solio.webp?v=1',      dx: 19, dy: 2.4,  dw: 162, dh: 80.4, wb: 44.5, wf: 152.0, wy: 70.0, wr: 12.8, head: [167, 41.8, 14, 7] },
+    jp_every:        { src: 'img/mobil/jp_every.webp?v=1',      dx: 23, dy: -1.9, dw: 154, dh: 84.7, wb: 48.3, wf: 158.1, wy: 69.9, wr: 12.9, head: [163, 43.8, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
