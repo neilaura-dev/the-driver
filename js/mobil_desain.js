@@ -1743,7 +1743,20 @@
     sienta19:        { src: 'img/mobil/sienta19.webp?v=1',        dx: 11, dy: 6.2,  dw: 178, dh: 76.6, wb: 39.7, wf: 157.7, wy: 67.3, wr: 15.5, head: [175, 46.0, 14, 7] },
     mobilio19:       { src: 'img/mobil/mobilio19.webp?v=1',       dx: 11, dy: 16.7, dw: 178, dh: 66.1, wb: 48.0, wf: 158.2, wy: 68.8, wr: 14.0, head: [175, 49.8, 14, 7] },
     yaris:           { src: 'img/mobil/yaris.webp?v=1',           dx: 14, dy: 19.2, dw: 172, dh: 63.6, wb: 48.9, wf: 152.4, wy: 69.0, wr: 13.8, head: [172, 52.3, 14, 7] },
-    vios:            { src: 'img/mobil/vios.webp?v=1',            dx: 11, dy: 21.1, dw: 178, dh: 61.7, wb: 48.5, wf: 154.7, wy: 70.5, wr: 12.3, head: [175, 53.2, 14, 7] }
+    vios:            { src: 'img/mobil/vios.webp?v=1',            dx: 11, dy: 21.1, dw: 178, dh: 61.7, wb: 48.5, wf: 154.7, wy: 70.5, wr: 12.3, head: [175, 53.2, 14, 7] },
+    /* P697: Mobil Jepang Batch 1 — 3/3 Pikap Jepang (100% Tuntas!) + 8 Keluarga Jepang 2019–2020 (+ alias karimun20) */
+    jp_carrytruck:   { src: 'img/mobil/jp_carrytruck.webp?v=1', dx: 16, dy: -5.1, dw: 168, dh: 87.9, wb: 50.3, wf: 143.8, wy: 68.6, wr: 14.2, head: [170, 44.1, 14, 7] },
+    jp_hijet:        { src: 'img/mobil/jp_hijet.webp?v=1',      dx: 15, dy: -7.4, dw: 170, dh: 90.2, wb: 49.0, wf: 145.1, wy: 68.2, wr: 14.6, head: [171, 43.1, 14, 7] },
+    jp_dyna:         { src: 'img/mobil/jp_dyna.webp?v=1',       dx: 3,  dy: 0.3,  dw: 194, dh: 82.5, wb: 54.0, wf: 156.8, wy: 68.1, wr: 14.7, head: [183, 49.0, 14, 7] },
+    ignis:           { src: 'img/mobil/ignis.webp?v=1',         dx: 17, dy: 4.5,  dw: 166, dh: 78.3, wb: 40.8, wf: 152.9, wy: 67.5, wr: 15.3, head: [169, 42.9, 14, 7] },
+    xpandercross:    { src: 'img/mobil/xpandercross.webp?v=1',  dx: 8,  dy: 9.5,  dw: 184, dh: 73.3, wb: 43.5, wf: 159.0, wy: 67.1, wr: 15.7, head: [178, 44.0, 14, 7] },
+    livina:          { src: 'img/mobil/livina.webp?v=1',        dx: 9,  dy: 10.3, dw: 182, dh: 72.5, wb: 43.7, wf: 159.9, wy: 67.9, wr: 14.9, head: [177, 45.8, 14, 7] },
+    datsungo:        { src: 'img/mobil/datsungo.webp?v=1',      dx: 13, dy: 16.3, dw: 174, dh: 66.5, wb: 46.3, wf: 158.0, wy: 68.7, wr: 14.1, head: [173, 49.6, 14, 7] },
+    wagonr:          { src: 'img/mobil/wagonr.webp?v=1',        dx: 18, dy: 6.1,  dw: 164, dh: 76.7, wb: 38.4, wf: 150.2, wy: 68.7, wr: 14.1, head: [168, 44.5, 14, 7] },
+    karimun20:       { src: 'img/mobil/wagonr.webp?v=1',        dx: 18, dy: 6.1,  dw: 164, dh: 76.7, wb: 38.4, wf: 150.2, wy: 68.7, wr: 14.1, head: [168, 44.5, 14, 7] },
+    sirion18:        { src: 'img/mobil/sirion18.webp?v=1',      dx: 14, dy: 9.1,  dw: 172, dh: 73.7, wb: 41.0, wf: 155.8, wy: 67.8, wr: 15.0, head: [172, 46.0, 14, 7] },
+    luxio19:         { src: 'img/mobil/luxio19.webp?v=1',       dx: 10, dy: -2.1, dw: 180, dh: 84.9, wb: 43.4, wf: 161.9, wy: 67.7, wr: 15.1, head: [176, 43.7, 14, 7] },
+    baleno20:        { src: 'img/mobil/baleno20.webp?v=1',      dx: 13, dy: 16.9, dw: 174, dh: 65.9, wb: 40.5, wf: 153.0, wy: 68.3, wr: 14.5, head: [173, 49.9, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
@@ -2552,23 +2565,7 @@
         cx.imageSmoothingEnabled = true;
         try { cx.imageSmoothingQuality = 'high'; } catch (e) {}
         cx.drawImage(srcSpr, sprM.dx, sprM.dy, sprM.dw, sprM.dh);
-        /* P680: Kilau clearcoat atap/bahu halus mengikuti sinar matahari atau senja (redup jika sangat kotor/malam) */
-        if (gpM < 0.55 && kLvSpr < 7) {
-          var kilauA = (1 - gpM * 1.5) * (1 - kLvSpr * 0.10) * (opt.mendung ? 0.35 : 1);
-          if (kilauA > 0.03) {
-            cx.save();
-            cx.globalCompositeOperation = 'lighter';
-            var rimX = sprM.dx + sprM.dw * (0.5 - sunDirM * 0.14);
-            var rimY = sprM.dy + sprM.dh * 0.24;
-            var grRim = cx.createRadialGradient(rimX, rimY, 2, rimX, rimY, sprM.dw * 0.28);
-            var rimRgb = opt.senja ? '255,204,132' : '255,252,240';
-            grRim.addColorStop(0, 'rgba(' + rimRgb + ',' + (0.18 * kilauA).toFixed(3) + ')');
-            grRim.addColorStop(1, 'rgba(' + rimRgb + ',0)');
-            cx.fillStyle = grRim;
-            cx.beginPath(); cx.ellipse(rimX, rimY, sprM.dw * 0.26, sprM.dh * 0.12, 0, 0, Math.PI * 2); cx.fill();
-            cx.restore();
-          }
-        }
+        /* P697: Kilau clearcoat atap/bahu sudah di-mask presisi source-atop di ambilSpriteMobilTinted agar tidak melayang di langit atas bak pikap/truk! */
         if (gerak) {
           gambarPutarRodaSprite(cx, sprM.wb, sprM.wy, sprM.wr, pt || 0);
           gambarPutarRodaSprite(cx, sprM.wf, sprM.wy, sprM.wr, pt || 0);
