@@ -1440,7 +1440,7 @@
     if (nama !== 'hp') return nama;
     return [
       'hp', app.nama || '', app.tab || '', app.kapalTab || '', app.bankTab || '', app.bankNegPilih || '', app.qrisTab || '',
-      app.garasiTab || '', app.motorTab || '', app.kelasMotor || '', app.kelasMobil || '', app.bekasTab || '',
+      app.garasiTab || '', app.motorTab || '', app.kelasMotor || '', app.kelasMobil || '', app.asalMotor || '', app.asalMobil || '', app.pasarMotor || '', app.pasarMobil || '', app.bekasTab || '',
       app.makanTab || '', app.makanCara || '', app.tokoMenu || '', app.tokoTab || '', app.tokoKat || '',
       app.gameTab || '', app.gameKonsolFilter || '', app.gadgetTab || '', app.merekGadget || '',
       app.apotekTab || '', app.kelTab || '', app.propTab || '', app.hunianKat || '', app.travelTab || '', app.trvPulau || '', app.trvRegion || '', app.trvNegara || '', app.trvIdPulau || '', app.trvFilter || '',
@@ -4984,22 +4984,51 @@
         return '<div style="margin-top:4px;font-size:12px">• ' + esc((it.bendera || '') + ' ' + it.nama) + ' <small>(dari ' + esc(it.asalNama) + ' → ' + esc(nmKt) + ' · <b>sisa ' + sisaH + ' hari</b>)</small></div>';
       }).join('') + '</div>';
   }
+  /* P693: tab negara asal kendaraan (bendera + nama) di dealer mobil/motor — negara tempatmu berada tampil paling depan */
+  function tabNegaraDealer(aksi, rilis, pilih, tipe) {
+    var PK = window.KK_PASAR_KEND, AI = (PK && PK.ASAL_INFO) || {};
+    var cnt = {}, neg = rilis.length ? rilis[0].inf.neg : 'id';
+    rilis.forEach(function (o) { cnt[o.inf.asal] = (cnt[o.inf.asal] || 0) + 1; });
+    var ks = Object.keys(cnt).sort(function (a, b) { return (a === neg ? -1 : b === neg ? 1 : 0) || (cnt[b] - cnt[a]); });
+    return '<div class="chip-baris tab-negara-kend">' + '<button type="button" class="chip-tombol' + (pilih === 'semua' ? ' pilih' : '') + '" data-aksi="' + aksi + ':semua">🌐 Semua (' + rilis.length + ')</button>' +
+      ks.map(function (k) {
+        var a = AI[k] || { nama: String(k).toUpperCase(), bendera: '🌐' };
+        return '<button type="button" class="chip-tombol' + (pilih === k ? ' pilih' : '') + '" data-aksi="' + aksi + ':' + k + '">' + a.bendera + ' ' + esc(a.nama) + ' (' + cnt[k] + ')</button>';
+      }).join('') + '</div>';
+  }
+  function ringkasNegaraDealer(asal, rilis, tipe) {
+    var PK = window.KK_PASAR_KEND, a = (PK && PK.ASAL_INFO && PK.ASAL_INFO[asal]) || { nama: String(asal).toUpperCase(), bendera: '🌐' };
+    var sub = rilis.filter(function (o) { return o.inf.asal === asal; });
+    var ev = sub.filter(function (o) { return o.x.bbm === 'listrik'; }).length;
+    var lokal = sub.filter(function (o) { return o.inf.lokal; }).length;
+    return '<p class="catatan"><b>' + a.bendera + ' ' + esc(a.nama) + '</b> · ' + sub.length + ' ' + tipe + ' dirilis · ⚡ ' + ev + ' listrik · 🏪 ' + lokal + ' stok lokal di negaramu saat ini · 🚢 ' + (sub.length - lokal) + ' via impor</p>';
+  }
   function layarDealerMotor() {
     var PK = window.KK_PASAR_KEND;
     var kls = app.kelasMotor || 'semua', pTab = app.pasarMotor || 'lokal', tM = KAL.tgl(S.hari), thnM = tM.y, blnM = tM.m;
     var blnNm = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    var rilisSemua = N.motor.filter(function (x) {
+    var rilisAktif = N.motor.filter(function (x) {
       var th = x.tahun || 2020, bl = x.bulanRilis || 1;
-      return (th < thnM || (th === thnM && bl <= blnM)) && (kls === 'semua' || (x.kelas || 'harian') === kls);
+      var akh = x.akhir;
+      if (akh && (thnM > akh[0] || (thnM === akh[0] && blnM >= akh[1]))) return false;
+      return th < thnM || (th === thnM && bl <= blnM);
     }).map(function (x) {
-      return { x: x, inf: PK ? PK.infoPasar(S, x, 'motor') : { lokal: true, impor: false, totalHarga: x.harga, hargaDasar: x.harga, pajakPct: 0, biayaPajak: 0, biayaOngkir: 0, hariInden: 0, labelStatus: '🏪 Lokal', asalNama: 'Lokal', bendera: '🇮🇩' } };
+      return { x: x, inf: PK ? PK.infoPasar(S, x, 'motor') : { lokal: true, impor: false, totalHarga: x.harga, hargaDasar: x.harga, pajakPct: 0, biayaPajak: 0, biayaOngkir: 0, hariInden: 0, labelStatus: '🏪 Lokal', asal: 'jp', asalNama: 'Lokal', bendera: '🇮🇩', neg: 'id' } };
+    });
+    var asalM = app.asalMotor || 'semua';
+    if (asalM !== 'semua' && !rilisAktif.some(function (o) { return o.inf.asal === asalM; })) asalM = 'semua';
+    var rilisSemua = rilisAktif.filter(function (o) {
+      var x = o.x;
+      if (kls === 'semua') return true;
+      if (kls === 'listrik') return x.bbm === 'listrik' || x.kelas === 'listrik';
+      return (x.kelas || 'harian') === kls;
     });
     var jmlLokal = rilisSemua.filter(function (o) { return o.inf.lokal; }).length;
     var jmlImpor = rilisSemua.length - jmlLokal;
-    var listMotor = rilisSemua.filter(function (o) { return pTab === 'semua' ? true : (pTab === 'impor' ? o.inf.impor : o.inf.lokal); });
+    var listMotor = asalM !== 'semua' ? rilisSemua.filter(function (o) { return o.inf.asal === asalM; }) : rilisSemua.filter(function (o) { return pTab === 'semua' ? true : (pTab === 'impor' ? o.inf.impor : o.inf.lokal); });
     var negLbl = PK ? PK.namaNegaraDealer(S) : '🇮🇩 Indonesia';
     return kepalaSub('🏍️ Agen Resmi Motor · ' + negLbl, 'Pasar ' + thnM + ' · ' + jmlLokal + ' stok lokal · ' + jmlImpor + ' bisa impor/inden', 'otomotif') +
-      segTab('pasarMotor', [['lokal', '🏪 Stok Lokal (' + jmlLokal + ')'], ['impor', '🚢 Impor/Inden (' + jmlImpor + ')'], ['semua', '🌐 Semua']], pTab) +
+      tabNegaraDealer('asalMotor', rilisAktif, asalM, 'motor') + (asalM !== 'semua' ? ringkasNegaraDealer(asalM, rilisAktif, 'motor') : segTab('pasarMotor', [['lokal', '🏪 Stok Lokal (' + jmlLokal + ')'], ['impor', '🚢 Impor/Inden (' + jmlImpor + ')'], ['semua', '🌐 Semua']], pTab)) +
       segTab('kelasMotor', [['semua', '📋 Semua'], ['harian', 'Harian'], ['sport', 'Sport'], ['moge', 'Moge'], ['listrik', '⚡ Listrik']], kls) + pesanApp() + htmlAntreanInden('motor') +
       (listMotor.length ? '<div class="grid-2">' + listMotor.map(function (o) {
         var x = o.x, inf = o.inf;
@@ -5021,22 +5050,29 @@
     var PK = window.KK_PASAR_KEND;
     var km2 = app.kelasMobil || 'semua', pTab = app.pasarMobil || 'lokal', tC = KAL.tgl(S.hari), thnC = tC.y, blnC = tC.m;
     var blnNm = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    var rilisSemua = N.mobil.filter(function (x) {
+    var rilisAktif = N.mobil.filter(function (x) {
       var th = x.tahun || 2020, bl = x.bulanRilis || 1;
       var akh = x.akhir; /* P221: model yang sudah berhenti dijual (mis. Jazz RS sejak Mar 2021) */
       if (akh && (thnC > akh[0] || (thnC === akh[0] && blnC >= akh[1]))) return false;
-      var rilisOk = th < thnC || (th === thnC && bl <= blnC);
-      return rilisOk && (km2 === 'semua' || x.kelas === km2);
+      return th < thnC || (th === thnC && bl <= blnC);
     }).map(function (x) {
-      return { x: x, inf: PK ? PK.infoPasar(S, x, 'mobil') : { lokal: true, impor: false, totalHarga: x.harga, hargaDasar: x.harga, pajakPct: 0, biayaPajak: 0, biayaOngkir: 0, hariInden: 0, labelStatus: '🏪 Lokal', asalNama: 'Lokal', bendera: '🇮🇩' } };
+      return { x: x, inf: PK ? PK.infoPasar(S, x, 'mobil') : { lokal: true, impor: false, totalHarga: x.harga, hargaDasar: x.harga, pajakPct: 0, biayaPajak: 0, biayaOngkir: 0, hariInden: 0, labelStatus: '🏪 Lokal', asal: 'jp', asalNama: 'Lokal', bendera: '🇮🇩', neg: 'id' } };
+    });
+    var asalC = app.asalMobil || 'semua';
+    if (asalC !== 'semua' && !rilisAktif.some(function (o) { return o.inf.asal === asalC; })) asalC = 'semua';
+    var rilisSemua = rilisAktif.filter(function (o) {
+      var x = o.x;
+      if (km2 === 'semua') return true;
+      if (km2 === 'listrik') return x.bbm === 'listrik';
+      return x.kelas === km2;
     });
     var jmlLokal = rilisSemua.filter(function (o) { return o.inf.lokal; }).length;
     var jmlImpor = rilisSemua.length - jmlLokal;
-    var listMobil = rilisSemua.filter(function (o) { return pTab === 'semua' ? true : (pTab === 'impor' ? o.inf.impor : o.inf.lokal); });
+    var listMobil = asalC !== 'semua' ? rilisSemua.filter(function (o) { return o.inf.asal === asalC; }) : rilisSemua.filter(function (o) { return pTab === 'semua' ? true : (pTab === 'impor' ? o.inf.impor : o.inf.lokal); });
     var negLbl = PK ? PK.namaNegaraDealer(S) : '🇮🇩 Indonesia';
     return kepalaSub('🚗 Agen Resmi Mobil · ' + negLbl, 'Pasar ' + thnC + ' · ' + jmlLokal + ' stok lokal · ' + jmlImpor + ' bisa impor/inden', 'otomotif') +
-      segTab('pasarMobil', [['lokal', '🏪 Stok Lokal (' + jmlLokal + ')'], ['impor', '🚢 Impor/Inden (' + jmlImpor + ')'], ['semua', '🌐 Semua']], pTab) +
-      segTab('kelasMobil', [['semua', '📋 Semua'], ['pikap', 'Pikap'], ['keluarga', 'Keluarga'], ['mewah', 'Mewah'], ['sultan', 'Sultan']], km2) + pesanApp() + htmlAntreanInden('mobil') +
+      tabNegaraDealer('asalMobil', rilisAktif, asalC, 'mobil') + (asalC !== 'semua' ? ringkasNegaraDealer(asalC, rilisAktif, 'mobil') : segTab('pasarMobil', [['lokal', '🏪 Stok Lokal (' + jmlLokal + ')'], ['impor', '🚢 Impor/Inden (' + jmlImpor + ')'], ['semua', '🌐 Semua']], pTab)) +
+      segTab('kelasMobil', [['semua', '📋 Semua'], ['pikap', 'Pikap'], ['keluarga', 'Keluarga'], ['mewah', 'Mewah'], ['sultan', 'Sultan'], ['listrik', '⚡ Listrik']], km2) + pesanApp() + htmlAntreanInden('mobil') +
       (listMobil.length ? '<div class="grid-2">' + listMobil.map(function (o) {
         var x = o.x, inf = o.inf;
         var pnpM = x.bentuk === 'pikap' ? 0 : Math.max(0, (x.kursi || (N.bisnisMobil && N.bisnisMobil.kapasitas[x.bentuk]) || 5) - 1);
@@ -8984,6 +9020,7 @@
           if (itemM.sehat) dM.kesehatan = Math.min(100, (dM.kesehatan == null ? 100 : dM.kesehatan) + itemM.sehat);
           if (itemM.bersih) dM.kebersihan = Math.max(0, Math.min(100, (dM.kebersihan == null ? 80 : dM.kebersihan) + itemM.bersih));
           if (itemM.stres && typeof dM.stres === 'number') dM.stres = Math.max(0, dM.stres + itemM.stres);
+          if (itemM.id === 'gym_visit' && S.eko) S.eko.gymTerakhir = S.hari;
           if (itemM.menit) lompatWaktu(itemM.menit);
           hasilAksi(true, '✅ ' + itemM.nama + ' selesai dinikmati di Grand Mall Kota!');
         }
@@ -9436,6 +9473,8 @@
     else if (nama === 'bukaTokoMenu') { app.nama = 'toko'; app.tokoMenu = nilai; app.hpSub = ''; app.fashionSub = ''; app.secHal = 0; app.cobaFashionId = ''; app.pesan = ''; }
     else if (nama === 'pasarMotor') { app.pasarMotor = nilai; app.pesan = ''; }
     else if (nama === 'pasarMobil') { app.pasarMobil = nilai; app.pesan = ''; }
+    else if (nama === 'asalMotor') { app.asalMotor = nilai; app.pesan = ''; }
+    else if (nama === 'asalMobil') { app.asalMobil = nilai; app.pesan = ''; }
     else if (nama === 'kelasMotor') { app.kelasMotor = nilai; app.pesan = ''; }
     else if (nama === 'kelasMobil') { app.kelasMobil = nilai; app.pesan = ''; }
     else if (nama === 'tunaiMobil') { var rtm = MOBIL.beliTunai(S, nilai, 'bank'); if (rtm && rtm.inden) { hasilAksi(true, '🚢 Pesanan impor ' + rtm.nama + ' (' + rtm.asalNama + ') berhasil! Estimasi tiba di garasi dalam ' + rtm.hariInden + ' hari.'); } else { if (rtm === true && S.mobil) S.mobil.kotaLokasi = kotaAktifSekarang(); hasilAksi(rtm, 'Mobil masuk Garasi di lokasi ini! Bisa langsung dipakai sekarang.'); if (rtm === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } } }
@@ -17970,7 +18009,7 @@
     var rata = bagian.reduce(function (a, b) { return a + (f[b[0]] || 0); }, 0) / bagian.length;
     return '<h3 class="subjudul">🏋️ Progres Gym & Tubuh</h3><div class="kartu-item" style="display:block;margin-bottom:8px">' +
       '<div class="ki-top"><span class="ki-tag ' + (aktif ? 'milik' : '') + '">' + (aktif ? 'Member · sisa ' + sisa + ' hari' : 'Belum member / habis') + '</span><span class="ki-tag">' + (ek.gymHari === S.hari ? 'Sudah latihan hari ini' : 'Belum latihan hari ini') + '</span>' + (aktif ? '<span class="ki-tag ' + (autoGym ? 'milik' : '') + '">' + (autoGym ? '🔄 Auto-Perpanjang' : '⏹️ Auto Mati') + '</span>' : '') + '</div>' +
-      '<p class="catatan" style="margin:6px 0">Bentuk tubuh ' + Math.round(rata * 100) + '% sempurna · stamina maks ' + Math.round(KK_STAMINA_MAKS(S)) + '% dari 300%.' + (aktif ? (autoGym ? ' Perpanjangan otomatis Rp350rb/bln via autodebit bank aktif.' : ' Perpanjangan otomatis dibatalkan — berhenti setelah masa habis.') : ' Tanpa langganan, progres turun pelan 1% per hari.') + '</p>' +
+      '<p class="catatan" style="margin:6px 0">Bentuk tubuh ' + Math.round(rata * 100) + '% sempurna · stamina maks ' + Math.round(KK_STAMINA_MAKS(S)) + '% dari 300%.' + (aktif ? (autoGym ? ' Perpanjangan otomatis Rp350rb/bln via autodebit bank aktif.' : ' Perpanjangan otomatis dibatalkan — berhenti setelah masa habis.') : ' Hasil latihan bersifat permanen — tidak perlu berlangganan terus. Baru menyusut jika 5 tahun sama sekali tidak latihan.') + '</p>' +
       bagian.map(function (b) { var v = Math.round((f[b[0]] || 0) * 100); return '<div style="display:grid;grid-template-columns:62px 1fr 38px 64px;gap:6px;align-items:center;font-size:12px;margin:4px 0"><span>' + b[1] + '</span>' + persenBar(v) + '<b style="text-align:right">' + v + '%</b>' + (aktif ? '<button type="button" class="chip-tombol pilih" style="padding:5px 4px;font-size:11px;justify-content:center"' + (ek.gymHari === S.hari ? ' disabled' : '') + ' data-hud="gymLatih:' + b[0] + '">Latih</button>' : '<span></span>') + '</div>'; }).join('') +
       '<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' + (aktif ? '<small>Latihan 1 jam, satu bagian per hari. Membership 30 hari Rp350rb.</small><button type="button" class="chip-tombol ' + (autoGym ? 'bahaya-kecil' : 'pilih') + '" data-hud="gymAutoToggle">' + (autoGym ? 'Batalkan Perpanjangan Otomatis' : 'Aktifkan Auto-Perpanjang') + '</button>' : '<button type="button" class="aksi" data-hud="gymDaftar">Daftar Member Gym · Rp350rb / 30 hari</button>') + '</div></div>';
   }
@@ -20393,7 +20432,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=133').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=135').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }

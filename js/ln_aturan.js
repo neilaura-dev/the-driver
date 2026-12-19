@@ -455,6 +455,11 @@
       if (nDr && nDr !== 'id') return nDr;
     }
     if (S.kunjunganIstriLn && S.kunjunganIstriLn.negaraId && S.kunjunganIstriLn.negaraId !== 'id') return S.kunjunganIstriLn.negaraId;
+    var kRum = S.kota || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId);
+    if (kRum) {
+      var nRum = negaraKab(kRum);
+      if (nRum && nRum !== 'id') return nRum;
+    }
     return 'id';
   }
   var NAMA_NEGARA_ID = {

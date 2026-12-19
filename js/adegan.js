@@ -173,54 +173,80 @@
     siapkanRuko();
   }
 
-  /* ---------- warna langit ---------- */
+  /* ---------- warna langit & astronomi matahari 100% realistis (berbasis elevasi sudut matahari nyata dari lintang & tanggal) ---------- */
   var KF = [[0, '#0b1430', '#1c2a55'], [300, '#101b3d', '#2b3a6b'], [345, '#3d4f8f', '#f0a37f'], [390, '#79b7e6', '#f6d1a8'],
     [480, '#5fb2ea', '#bfe4f6'], [900, '#5aaee6', '#c6e8f5'], [1005, '#6c9fd6', '#f6c58c'], [1065, '#4a4f8e', '#f08a63'],
     [1110, '#1d2550', '#5a3f6e'], [1170, '#0e1736', '#1d2b55'], [1440, '#0b1430', '#1c2a55']];
+  /* P694: Tabel warna langit fisik berdasarkan elevasi matahari asli (derajat -18°..+75°)
+     - Malam kutub (<-6°): gelap berbintang / biru kutub redup
+     - Senja sipil / arktik (-6°..0°): biru gelap keunguan, matahari tidak nampak di atas cakrawala
+     - Matahari sangat rendah (0°..14°, mis. Jerman/Eropa Utara musim dingin atau Greenland): cahaya miring lembut & langit pucat dingin (bukan siang tropis terang!)
+     - Matahari sedang-tinggi (35°..75°, mis. musim panas atau khatulistiwa): biru cerah terang */
+  var KF_ALT = [
+    [-18, '#081028', '#152246'],
+    [-10, '#0f1b3d', '#233564'],
+    [-4,  '#1e2e5d', '#544673'],
+    [-0.8,'#34477d', '#d98964'],
+    [2.5, '#4f6fa3', '#ebb282'],
+    [8,   '#648ec0', '#e5c8a6'],
+    [16,  '#6999ca', '#cfe0ef'],
+    [28,  '#5ea8df', '#c6e4f4'],
+    [45,  '#55ace6', '#c0e5f6'],
+    [75,  '#45a0e5', '#b9e3f8']
+  ];
   function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
   function campur(a, b, t) { var A = hex(a), B = hex(b); return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(A[i] + (B[i] - A[i]) * t); }).join(',') + ')'; }
   var _matAktif = null;
+  function elevasiMatahariDeg(m, matOpt) {
+    var mat = matOpt || _matAktif;
+    var mm = ((m % 1440) + 1440) % 1440;
+    if (!mat || mat.lat == null || mat.decl == null) {
+      /* Fallback khatulistiwa (0° lintang, 0° deklinasi) */
+      var hFb = ((mm - 720) / 4) * (Math.PI / 180);
+      return Math.asin(Math.max(-1, Math.min(1, Math.cos(hFb)))) * (180 / Math.PI);
+    }
+    var RAD = Math.PI / 180;
+    var latR = mat.lat * RAD, declR = mat.decl * RAD;
+    var noon = mat.noon != null ? mat.noon : 720;
+    var H = ((mm - noon) / 4) * RAD;
+    var sinA = Math.sin(latR) * Math.sin(declR) + Math.cos(latR) * Math.cos(declR) * Math.cos(H);
+    return Math.asin(Math.max(-1, Math.min(1, sinA))) / RAD;
+  }
   function mSolar(m, matOpt) {
     var mat = matOpt || _matAktif;
     if (!mat) return m;
-    if (mat.midnightSun) return 600;
-    if (mat.polarNight) return 60;
-    var tb = mat.terbit, tn = mat.terbenam;
-    var durSiang = Math.max(60, tn - tb);
-    var durMalam = Math.max(60, 1440 - durSiang);
-    if (m >= tb && m <= tn) return 360 + ((m - tb) / durSiang) * 720;
-    var jauhMalam = m > tn ? (m - tn) : (m + 1440 - tn);
-    return (1080 + (jauhMalam / durMalam) * 720) % 1440;
+    var alt = elevasiMatahariDeg(m, mat);
+    if (alt <= -12) return 60;
+    if (alt >= 35) return 720;
+    return Math.round(300 + ((alt + 12) / 47) * 420);
   }
   function sedangSenja(m, matOpt) {
-    var ms = mSolar(m, matOpt);
-    return (ms >= 325 && ms <= 425) || (ms >= 995 && ms <= 1120);
+    var alt = elevasiMatahariDeg(m, matOpt);
+    return alt >= -5.5 && alt <= 11.5;
   }
   function langit(m) {
-    var ms = mSolar(m);
-    for (var i = 0; i < KF.length - 1; i++) if (ms >= KF[i][0] && ms <= KF[i + 1][0]) {
-      var t = (ms - KF[i][0]) / (KF[i + 1][0] - KF[i][0]);
-      return [campur(KF[i][1], KF[i + 1][1], t), campur(KF[i][2], KF[i + 1][2], t)];
+    var alt = elevasiMatahariDeg(m, _matAktif);
+    if (alt <= KF_ALT[0][0]) return [KF_ALT[0][1], KF_ALT[0][2]];
+    var last = KF_ALT[KF_ALT.length - 1];
+    if (alt >= last[0]) return [last[1], last[2]];
+    for (var i = 0; i < KF_ALT.length - 1; i++) {
+      if (alt >= KF_ALT[i][0] && alt <= KF_ALT[i + 1][0]) {
+        var t = (alt - KF_ALT[i][0]) / (KF_ALT[i + 1][0] - KF_ALT[i][0]);
+        return [campur(KF_ALT[i][1], KF_ALT[i + 1][1], t), campur(KF_ALT[i][2], KF_ALT[i + 1][2], t)];
+      }
     }
-    return [KF[0][1], KF[0][2]];
+    return [KF_ALT[0][1], KF_ALT[0][2]];
   }
   function gelap(m, matOpt) {
-    var mat = matOpt || _matAktif;
-    if (!mat) {
-      if (m < 330 || m > 1140) return 1;
-      if (m < 420) return 1 - (m - 330) / 90;
-      if (m > 1050) return (m - 1050) / 90;
-      return 0;
-    }
-    if (mat.midnightSun) return 0;
-    if (mat.polarNight) return 0.92;
-    var tw = mat.tw || 45;
-    var tb = mat.terbit, tn = mat.terbenam;
-    var fajar0 = tb - tw, fajar1 = tb + tw * 0.65;
-    var senja0 = tn - tw * 0.35, senja1 = tn + tw;
-    if (m < fajar0 || m > senja1) return 1;
-    if (m < fajar1) return Math.max(0, Math.min(1, 1 - (m - fajar0) / Math.max(15, fajar1 - fajar0)));
-    if (m > senja0) return Math.max(0, Math.min(1, (m - senja0) / Math.max(15, senja1 - senja0)));
+    /* P694: Kegelapan & intensitas pencahayaan 100% mengikuti sudut elevasi matahari nyata!
+       - Polar night (mis. Svalbard/Tromsø/Greenland Utara Des): alt < 0° sepanjang 24 jam → gelap/remang kutub seharian, lampu & sorot aktif!
+       - Musim dingin lintang menengah (mis. Jerman Des–Feb, alt maks ~14°–24°): tidak pernah seterang siang khatulistiwa, tetap terasa redup & miring!
+       - Midnight sun (Kutub musim panas): alt rendah di tengah malam (~3°–11°) → remang keemasan (bukan siang terik & bukan malam gelap!). */
+    var alt = elevasiMatahariDeg(m, matOpt);
+    if (alt <= -12) return 1;
+    if (alt <= -6) return 0.80 + ((-6 - alt) / 6) * 0.20;
+    if (alt <= 0) return 0.46 + ((0 - alt) / 6) * 0.34;
+    if (alt < 34) return 0.46 * Math.pow(1 - alt / 34, 1.45);
     return 0;
   }
 
@@ -244,23 +270,36 @@
   function rgbStr3(c) { return Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]); }
   function faktorSenjaAstronomi(m, s) {
     var mat = (s && s.matahari) || _matAktif;
-    if (mat && (mat.midnightSun || mat.polarNight)) return mat.midnightSun ? 0.25 : 0;
-    var tb = mat ? mat.terbit : 345, tn = mat ? mat.terbenam : 1095;
-    var win = 75;
-    var pagi = (m >= tb - 35 && m <= tb + win) ? Math.sin(((m - (tb - 35)) / (win + 35)) * Math.PI) : 0;
-    var sore = (m >= tn - win && m <= tn + 35) ? Math.sin(((m - (tn - win)) / (win + 35)) * Math.PI) : 0;
-    return Math.max(0, Math.min(1, Math.max(pagi, sore)));
+    var alt = elevasiMatahariDeg(m, mat);
+    /* P694: Puncak golden-hour terjadi ketika matahari rendah di dekat cakrawala (-4°..+14°); nol saat malam gelap / polar night dalam */
+    if (alt <= -5.5 || alt >= 18) return 0;
+    if (alt < 2) return Math.max(0, (alt + 5.5) / 7.5);
+    return Math.max(0, 1 - (alt - 2) / 16);
   }
   function posisiMatahariAstronomi(m, s) {
     var matS = (s && s.matahari) || _matAktif;
-    var tbS = matS ? matS.terbit : 345, tnS = matS ? matS.terbenam : 1095;
-    var elevSkala = matS ? (0.42 + 0.58 * (matS.elevMax || 1)) : 1;
-    var siang = matS ? (matS.midnightSun || (!matS.polarNight && m >= tbS && m <= tnS)) : (m >= 345 && m <= 1095);
-    if (!siang) return { siang: false, p: 0.5, elev: 0, x: W * 0.5, y: H * 0.45, dir: 0 };
-    var p = (matS && matS.midnightSun) ? ((m / 1440 + 0.5) % 1) : ((m - tbS) / Math.max(30, tnS - tbS));
+    var altDeg = elevasiMatahariDeg(m, matS);
+    /* P694: Matahari hanya muncul jika benar-benar di atas cakrawala (altDeg > -0.833° karena refraksi atmosfer).
+       Tinggi matahari proporsional langsung dengan sin(altDeg) TANPA batas minimal palsu!
+       - Jerman Des (alt maks 14°): matahari tetap rendah dekat cakrawala (y ≈ 0.37H), tak pernah di atas kepala.
+       - Greenland Nuuk Des (alt maks 2.4°): matahari nyaris menyentuh cakrawala (y ≈ 0.45H).
+       - Svalbard / Tromsø / Ilulissat Des (alt < -0.833°): siang = false sepanjang 24 jam (Malam Kutub asli!). */
+    var siang = altDeg > -0.833;
+    if (!siang) return { siang: false, p: 0.5, elev: 0, altDeg: altDeg, x: W * 0.5, y: H * 0.48, dir: 0 };
+    var elev = Math.max(0, Math.min(1, Math.sin(Math.max(0, altDeg) * Math.PI / 180)));
+    var tbS = matS ? matS.terbit : 360, tnS = matS ? matS.terbenam : 1080;
+    var noon = (matS && matS.noon != null) ? matS.noon : 720;
+    var mm = ((m % 1440) + 1440) % 1440;
+    var p;
+    if (matS && matS.midnightSun) {
+      /* Sweep horizontal kontinu sepanjang 24 jam pada Midnight Sun: titik terendah di pinggir, puncak noon di tengah */
+      var diffN = ((mm - noon + 720) % 1440 + 1440) % 1440; /* 0 di tengah malam solar, 720 di solar noon */
+      p = diffN / 1440;
+    } else {
+      p = (mm - tbS) / Math.max(30, tnS - tbS);
+    }
     var pc = Math.max(0, Math.min(1, p));
-    var elev = Math.sin(pc * Math.PI) * elevSkala;
-    return { siang: true, p: pc, elev: elev, x: 24 + pc * (W - 48), y: H * 0.44 - elev * H * 0.33, dir: (pc - 0.5) * 2 };
+    return { siang: true, p: pc, elev: elev, altDeg: altDeg, x: 24 + pc * (W - 48), y: H * 0.465 - elev * H * 0.375, dir: (pc - 0.5) * 2 };
   }
   function updateAtmSmooth(s, dt) {
     var m = ((s && s.menit) || 600) % 1440;
@@ -565,6 +604,33 @@
         cx.fillStyle = 'rgba(255,255,240,' + (starVis * 0.92 * kel).toFixed(3) + ')';
         cx.fillRect(acak(i + 50) * W, acak(i + 90) * H * 0.48, (i % 5 === 0) ? 2.1 : 1.4, (i % 5 === 0) ? 2.1 : 1.4);
       }
+      /* P694: Aurora Borealis / Australis alami di lintang kutub (|lat| >= 62°) saat langit gelap & cerah (termasuk Malam Kutub!) */
+      var matAu = (s && s.matahari) || _matAktif;
+      if (matAu && Math.abs(matAu.lat || 0) >= 62 && gp > 0.60 && mendung < 0.55) {
+        var auVis = Math.min(1, (gp - 0.60) / 0.32) * (1 - mendung * 1.45);
+        if (auVis > 0.04) {
+          cx.save();
+          for (var ai = 0; ai < 3; ai++) {
+            var yBase = H * (0.10 + ai * 0.065);
+            var gAu = cx.createLinearGradient(0, yBase - 24, 0, yBase + 42);
+            gAu.addColorStop(0, 'rgba(52,211,153,0)');
+            gAu.addColorStop(0.45, ai === 1 ? ('rgba(56,189,248,' + (auVis * 0.16).toFixed(3) + ')') : ('rgba(52,211,153,' + (auVis * 0.22).toFixed(3) + ')'));
+            gAu.addColorStop(0.75, 'rgba(167,139,250,' + (auVis * 0.10).toFixed(3) + ')');
+            gAu.addColorStop(1, 'rgba(52,211,153,0)');
+            cx.fillStyle = gAu;
+            cx.beginPath();
+            cx.moveTo(0, yBase + 36);
+            for (var ax = 0; ax <= W; ax += 28) {
+              var wave = Math.sin(ax * 0.014 + t * 0.00045 + ai * 1.9) * 14 + Math.cos(ax * 0.007 - t * 0.00028 + ai) * 8;
+              cx.lineTo(ax, yBase + wave);
+            }
+            cx.lineTo(W, yBase + 40);
+            cx.closePath();
+            cx.fill();
+          }
+          cx.restore();
+        }
+      }
       /* bintang jatuh halus sesekali di langit malam cerah */
       if (gp > 0.65 && mendung < 0.3) {
         var bjPhase = ((t / 9500) % 1);
@@ -671,7 +737,7 @@
         var climK = _atmSmooth.init
           ? [_atmSmooth.gurun.toFixed(2), _atmSmooth.dingin.toFixed(2), _atmSmooth.salju.toFixed(2), _atmSmooth.gugur.toFixed(2), _atmSmooth.semi.toFixed(2), _atmSmooth.panas.toFixed(2), _atmSmooth.senjaF.toFixed(2)].join('|')
           : '0';
-        var kunci = cv.width + ',' + cv.height + ',' + W + ',' + Math.round(H) + ',' + Math.floor(m * 4) + ',' + mdS.toFixed(2) + ',' + climK + ',' + (matK ? (Math.round(matK.terbit) + '|' + Math.round(matK.terbenam) + '|' + (matK.midnightSun ? 'S' : matK.polarNight ? 'N' : '0')) : '-') + ',' + (fbS ? fbS.fase + '|' + fbS.iluminasi + '|' + fbS.waxing : '-');
+        var kunci = cv.width + ',' + cv.height + ',' + W + ',' + Math.round(H) + ',' + Math.floor(m * 4) + ',' + mdS.toFixed(2) + ',' + climK + ',' + (matK ? (Math.round(matK.terbit) + '|' + Math.round(matK.terbenam) + '|' + Math.round((matK.lat || 0) * 2) + '|' + Math.round((matK.decl || 0) * 2) + '|' + (matK.midnightSun ? 'S' : matK.polarNight ? 'N' : '0')) : '-') + ',' + (fbS ? fbS.fase + '|' + fbS.iluminasi + '|' + fbS.waxing : '-');
         if (kunci !== skyKey || bintangJatuh || t < skyT || (malamBintang && (t - skyT) > 110)) {
           if (skyCv.width !== cv.width || skyCv.height !== cv.height) { skyCv.width = cv.width; skyCv.height = cv.height; }
           var cxAsli = cx; cx = skyCx;
@@ -10502,6 +10568,11 @@
       { id: 'toyota_crown', bentuk: 'sedan', asli: true }, { id: 'kia_carnival', bentuk: 'mpv', asli: true },
       { id: 'lexusux19', bentuk: 'suv', asli: true },
       { id: 'gr86', bentuk: 'sport', asli: true }, { id: 'mazda3', bentuk: 'hatch', asli: true },
+      { id: 'cx5_19', bentuk: 'suv', asli: true }, { id: 'cx9_19', bentuk: 'suv', asli: true },
+      { id: 'xtrail19', bentuk: 'suv', asli: true }, { id: 'forester19', bentuk: 'suv', asli: true },
+      { id: 'eclipsecross', bentuk: 'suv', asli: true }, { id: 'sienta19', bentuk: 'mpv', asli: true },
+      { id: 'mobilio19', bentuk: 'mpv', asli: true }, { id: 'yaris', bentuk: 'hatch', asli: true },
+      { id: 'vios', bentuk: 'sedan', asli: true },
       { id: 'ioniq5', bentuk: 'suv', asli: true }, { id: 'hiace', bentuk: 'mpv', asli: true },
       { id: 'bydseal', bentuk: 'sedan', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true }
     ],

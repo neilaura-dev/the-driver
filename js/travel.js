@@ -531,10 +531,41 @@
     if (!rOne) return 'Saldo QRIS ' + sp.nama + ' masih 0.';
     return { ok: true, jml: rOne.jml, neg: rOne.neg, im: rOne.im, teks: 'Berhasil tarik ' + fmtLok(rOne.jml, rOne.im) + ' dari ' + sp.nama + ' ke ' + rOne.tujuanLabel + '!' };
   }
+  /* P694: Tarif & kapasitas rit supir travel karyawan realistis:
+     - Rute otomatis wajib antarkota nyata (45–380 km), bukan bolak-balik 12 km dalam kota yang sama!
+     - Jika rute sangat dekat (<45 km) tetap dipilih manual, tarif proporsional jarak (tidak diberi minimal antarkota × pengali sultan).
+     - Pengali kelas mobil untuk shuttle reguler supir dibatasi realistis (1,00×..1,38×), ada tapering jarak jauh (>180 km),
+       biaya BBM+tol memperhitungkan perjalanan pulang ke pool (1,65×), dan potongan komisi agen/pool/terminal 18%. */
+  function faktorKelasSupir(m) {
+    var raw = (R && R.pengaliKelasMobil) ? R.pengaliKelasMobil(m) : 1;
+    if (raw <= 1.05) return 1.0;
+    if (raw <= 1.60) return 1.18;
+    if (raw <= 2.20) return 1.38;
+    return 1.60;
+  }
+  function tarifKursiSupirRealistis(S, j, m, neg, ctxS) {
+    var km = Math.max(5, +(j && j.km) || 50);
+    /* Distance tapering realistis seperti shuttle/FlixBus: >180 km makin ekonomis per km */
+    var kmEf = km > 180 ? (180 + (km - 180) * 0.52) : km;
+    var jEf = Object.assign({}, j, { km: Math.round(kmEf) });
+    var tarifDasarRp = (neg !== 'id' && g.KK_LN && g.KK_LN.tarifTravelNegara)
+      ? g.KK_LN.tarifTravelNegara(ctxS, jEf, null)
+      : R.tarifStandar(jEf, null, ctxS);
+    /* Jika jarak sangat pendek (<45 km, bolak-balik dalam kota / aglomerasi), skalakan proporsional agar tidak meledak! */
+    if (km < 45) {
+      tarifDasarRp = Math.round(tarifDasarRp * Math.max(0.28, km / 45) / 1000) * 1000;
+    }
+    return Math.max(5000, Math.round(tarifDasarRp * faktorKelasSupir(m) / 1000) * 1000);
+  }
+  function maksTripSupirPerHari(km, puas, poolLv) {
+    if (km > 420) return 1; /* jarak sangat jauh: maks 1 rit, lalu jeda 1 hari */
+    if (km > 180) return 1; /* antarkota menengah-jauh (mis. >180 km): maks 1 rit/hari */
+    return puas >= 70 ? (poolLv >= 1 ? 2 : (Math.random() < 0.6 ? 2 : 1)) : 1;
+  }
   function ruteUntukSupir(S, kotaAsalOpt) {
     var asal = kotaAsalOpt || ((g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota);
     var infA = infoNegaraKota(S, asal);
-    var kAsal = R.kota[asal], out = [];
+    var kAsal = R.kota[asal], outSemua = [];
     var ctxS = Object.assign({}, S, { kota: asal });
     Object.keys(R.kota).forEach(function (id) {
       if (id === asal) return;
@@ -543,11 +574,12 @@
       var j = R.jalur(asal, id);
       if (!j || j.km > 1200) return; /* rute travel supir realistis maks 1.200 km */
       var samaNeg = (g.KK_LN && g.KK_LN.negaraKab) ? (g.KK_LN.negaraKab(id) === infA.neg) : true;
-      var tarifRp = (infA.neg !== 'id' && g.KK_LN && g.KK_LN.tarifTravelNegara)
-        ? g.KK_LN.tarifTravelNegara(ctxS, j, null)
-        : R.tarifStandar(j, null, ctxS);
-      out.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaNeg: samaNeg, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: tarifRp, tarifLokal: rpKeLok(S, tarifRp, infA.im), im: infA.im });
+      var tarifRp = tarifKursiSupirRealistis(S, j, null, infA.neg, ctxS);
+      outSemua.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaNeg: samaNeg, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: tarifRp, tarifLokal: rpKeLok(S, tarifRp, infA.im), im: infA.im });
     });
+    /* Utamakan rute antarkota asli (>= 35 km) agar supir travel tidak bolak-balik 12 km dalam kota; fallback hanya utk negara kota */
+    var outAntarkota = outSemua.filter(function (r) { return r.km >= 35; });
+    var out = outAntarkota.length >= 3 ? outAntarkota : outSemua;
     out.sort(function (a, b) {
       if (a.samaNeg !== b.samaNeg) return a.samaNeg ? -1 : 1;
       if (a.samaPulau !== b.samaPulau) return a.samaPulau ? -1 : 1;
@@ -583,16 +615,23 @@
       tujuanId = null;
     }
     if (!tujuanId) {
-      var candNeg = Object.keys(R.kota).filter(function (id) {
+      /* P694: Pilih rute antarkota realistis (45–380 km dalam negara yang sama); hindari bolak-balik 12 km dalam kota maupun 800 km sehari! */
+      var candIdeal = Object.keys(R.kota).filter(function (id) {
         if (id === asal) return false;
         var jC = R.jalur(asal, id);
-        if (!jC || jC.km > 800) return false;
+        if (!jC || jC.km < 45 || jC.km > 380) return false;
+        return (g.KK_LN && g.KK_LN.negaraKab) ? (g.KK_LN.negaraKab(id) === neg) : (R.kota[id].pulau === (R.kota[asal] && R.kota[asal].pulau));
+      });
+      var candNeg = candIdeal.length ? candIdeal : Object.keys(R.kota).filter(function (id) {
+        if (id === asal) return false;
+        var jC = R.jalur(asal, id);
+        if (!jC || jC.km < 25 || jC.km > 550) return false;
         return (g.KK_LN && g.KK_LN.negaraKab) ? (g.KK_LN.negaraKab(id) === neg) : (R.kota[id].pulau === (R.kota[asal] && R.kota[asal].pulau));
       });
       var cand = candNeg.length ? candNeg : Object.keys(R.kota).filter(function (id) {
         if (id === asal) return false;
         var jC = R.jalur(asal, id);
-        return !!(jC && jC.km <= 1200 && R.kota[id].pulau === (R.kota[asal] && R.kota[asal].pulau));
+        return !!(jC && jC.km <= 650 && R.kota[id].pulau === (R.kota[asal] && R.kota[asal].pulau));
       });
       if (!cand.length) cand = Object.keys(R.kota).filter(function (id) { return id !== asal && !!R.jalur(asal, id); });
       if (!cand.length) { sp.statusHariIni = '⚠️ Tidak ada rute darat dari ' + R.nama(asal); return null; }
@@ -600,22 +639,30 @@
     }
     var j = R.jalur(asal, tujuanId);
     if (!j) return null;
+    /* Rute ultra-jauh (>420 km) butuh 1 hari istirahat/kembali sebelum trip berikutnya */
+    if (j.km > 420 && sp.hariTripJauh != null && (nHari - sp.hariTripJauh) < 2) {
+      sp.statusHariIni = '🛣️ Sedang perjalanan kembali dari ' + R.nama(tujuanId);
+      return null;
+    }
     var poolInfH = infoPool(S);
     var krs = kursi(S, m) || Math.max(2, (m.bentuk === 'mpv' ? 7 : m.bentuk === 'suv' ? 7 : 4));
-    var occMin = 0.55 + (poolInfH.level * 0.08);
-    var pnp = Math.max(1, Math.min(krs, Math.round(krs * (occMin + Math.random() * (1 - occMin)))));
-    /* Hitung tarif & BBM/tol sesuai negara operasi supir (Jerman = EUR, Indonesia = IDR, Afrika Selatan = ZAR, dst.) */
+    var puasNow = kepuasanSupir(S, sp);
+    var occBase = 0.42 + (poolInfH.level * 0.06) + Math.min(0.12, ((puasNow || 60) / 100) * 0.12);
+    var occMax = Math.min(0.84, occBase + 0.24);
+    var pnp = Math.max(1, Math.min(krs, Math.round(krs * (occBase + Math.random() * Math.max(0.08, occMax - occBase)))));
+    /* Hitung tarif & BBM/tol/operasional PO realistis sesuai negara operasi supir */
     var ctxS = Object.assign({}, S, { kota: asal });
-    var tarifDasarRp = (neg !== 'id' && g.KK_LN && g.KK_LN.tarifTravelNegara)
-      ? g.KK_LN.tarifTravelNegara(ctxS, j, m)
-      : R.tarifStandar(j, m, ctxS);
-    var tfRp = Math.round(tarifDasarRp * (T.mult || 1) * (1 + (poolInfH.bonusOmzetSupir || 0)) / 1000) * 1000;
+    var tarifDasarRp = tarifKursiSupirRealistis(S, j, m, neg, ctxS);
+    var multEf = Math.max(0.75, Math.min(1.25, T.mult || 1));
+    var tfRp = Math.round(tarifDasarRp * multEf * (1 + Math.min(0.20, poolInfH.bonusOmzetSupir || 0)) / 1000) * 1000;
     var indHarga = (neg !== 'id' && g.KK_LN && g.KK_LN.indeksHargaNegara) ? g.KK_LN.indeksHargaNegara(S, neg) : 1;
     var hargaBbmDasar = (M().hargaBbm ? M().hargaBbm(S, m.bbm || 'pertalite') : 10000) || 10000;
-    var bbmRp = Math.round((j.km / Math.max(1, m.kml || 12)) * hargaBbmDasar * indHarga);
+    /* Biaya BBM & Tol realistis (1,15x jarak untuk jemput/antar kota + 1x tol), plus komisi pool/agen 12% */
+    var bbmRp = Math.round(((j.km * 1.15) / Math.max(1, m.kml || 12)) * hargaBbmDasar * indHarga);
     var tolRp = Math.round((j.tol || 0) * indHarga);
-    var opsRp = bbmRp + tolRp;
     var kotorRp = pnp * tfRp;
+    var komisiPoRp = Math.round(kotorRp * 0.12);
+    var opsRp = bbmRp + tolRp + komisiPoRp;
     var upahJalanRp = (sp.periode === 'jalan' ? (sp.gajiPokok || 0) : 0) + ((sp.tripHariIni || 0) === 0 ? (sp.uangMakan || 0) : 0) + (sp.insentif || 0);
 
     var kotorLok = rpKeLok(S, kotorRp, im);
@@ -658,14 +705,17 @@
     sp.totalBersih = (sp.totalBersih || 0) + bersihRp;
     sp.profitKemarin = bersihRp;
     sp.profitKemarinLokal = bersihLok;
-    sp.ruteTerakhir = R.nama(asal) + ' → ' + R.nama(tujuanId);
+    sp.ruteTerakhir = R.nama(asal) + ' → ' + R.nama(tujuanId) + ' (' + Math.round(j.km) + ' km)';
+    sp.kmRuteTerakhir = Math.round(j.km);
+    if (j.km > 420) sp.hariTripJauh = nHari;
     sp.tripHariIni = (sp.tripHariIni || 0) + 1;
-    sp.statusHariIni = '🚐 ' + sp.tripHariIni + ' trip hari ini · ' + R.nama(asal) + ' → ' + R.nama(tujuanId);
+    sp.statusHariIni = '🚐 ' + sp.tripHariIni + ' trip hari ini · ' + R.nama(asal) + ' → ' + R.nama(tujuanId) + ' (' + Math.round(j.km) + ' km)';
     return {
-      teks: '🚐 Supir ' + sp.nama + ' (' + m.nama + ' · ' + im.namaNegara + ') narik ' + R.nama(asal) + ' → ' + R.nama(tujuanId) + ' (' + pnp + ' pnp): +' + fmtLok(setorLok, im) + ' masuk QRIS Supir · BBM/Tol ' + fmtLok(opsLok, im) + (dariKasLok >= opsLok ? ' (Kas Travel)' : ' (potong ongkos)') + '.'
+      km: Math.round(j.km),
+      teks: '🚐 Supir ' + sp.nama + ' (' + m.nama + ' · ' + im.namaNegara + ') narik ' + R.nama(asal) + ' → ' + R.nama(tujuanId) + ' (' + Math.round(j.km) + ' km · ' + pnp + ' pnp): +' + fmtLok(setorLok, im) + ' bersih QRIS · Ops/BBM/Tol ' + fmtLok(opsLok, im) + '.'
     };
   }
-  /* P678: Proses real-time supir travel di siang hari (jam 10:00 & 16:00) agar supir langsung jalan & menghasilkan uang saat pemain beraktivitas! */
+  /* P678 + P694: Proses real-time supir travel di siang hari (jam 10:00 & 16:00) dengan batas rit realistis sesuai jarak rute! */
   function prosesSupirSiang(S) {
     var T = siapkan(S), kabar = [];
     if (!T.supir || !T.supir.length) return kabar;
@@ -679,12 +729,21 @@
       if (sp.hariJalan !== hariKini) { sp.hariJalan = hariKini; sp.slotJalan = 0; sp.tripHariIni = 0; }
       if ((sp.slotJalan || 0) >= slotTarget) return;
       var puas = kepuasanSupir(S, sp);
-      var maksTripHari = puas >= 70 ? (poolInfS.level >= 1 ? 2 : (Math.random() < 0.7 ? 2 : 1)) : 1;
+      var kmRef = sp.kmRuteTerakhir || 150;
+      if (sp.ruteId && sp.ruteId !== 'otomatis') {
+        var infSpR = infoNegaraSupir(S, sp);
+        var jRef = R.jalur(infSpR.kota, sp.ruteId);
+        if (jRef) kmRef = jRef.km;
+      }
+      var maksTripHari = maksTripSupirPerHari(kmRef, puas, poolInfS.level || 0);
       while ((sp.slotJalan || 0) < slotTarget) {
         sp.slotJalan = (sp.slotJalan || 0) + 1;
         if ((sp.tripHariIni || 0) < maksTripHari) {
           var resT = jalankanSatuTripSupir(S, sp, hariKini);
-          if (resT && resT.teks) kabar.push(resT.teks);
+          if (resT && resT.teks) {
+            kabar.push(resT.teks);
+            if (resT.km > 180) maksTripHari = 1; /* jika trip pertama >180 km, tidak ada trip ke-2 di hari yang sama */
+          }
         }
       }
     });
@@ -742,12 +801,19 @@
       var sudahJalanKemarin = (sp.hariJalan === nLama && (sp.tripHariIni || 0) > 0);
       if (sp.aktif && !sudahJalanKemarin) {
         var poolInfH = infoPool(S);
-        var targetTrip = puas >= 70 ? (Math.random() < (0.55 + (poolInfH.level >= 2 ? 0.2 : 0)) ? 2 : 1) : 1;
+        var kmRefH = sp.kmRuteTerakhir || 150;
+        if (sp.ruteId && sp.ruteId !== 'otomatis') {
+          var jRefH = R.jalur(infSp.kota, sp.ruteId);
+          if (jRefH) kmRefH = jRefH.km;
+        }
+        var targetTrip = maksTripSupirPerHari(kmRefH, puas, poolInfH.level || 0);
         sp.tripHariIni = 0;
         for (var tt = 0; tt < targetTrip; tt++) {
           var rTr = jalankanSatuTripSupir(S, sp, nLama);
-          if (rTr && rTr.teks) kabar.push(rTr.teks);
-          else break;
+          if (rTr && rTr.teks) {
+            kabar.push(rTr.teks);
+            if (rTr.km > 180) break;
+          } else break;
         }
         sp.hariAktif = (sp.hariAktif || 0) + (sp.tripHariIni > 0 ? 1 : 0);
       } else if (sudahJalanKemarin) {

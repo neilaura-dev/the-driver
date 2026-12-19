@@ -49,7 +49,8 @@
 
   daftar('gl_greenland', 'Greenland (Nuuk–Ilulissat Icefjord–Kangerlussuaq)', {
     gl_nuuk: bangun('Greenland (Nuuk–Ilulissat–Qaqortoq–Pulau Terbesar Dunia)', 'Nuuk, Ilulissat Icefjord UNESCO, Sisimiut, Kangerlussuaq & Qaqortoq', [
-      ['gl_goh_kota', 'Nuuk (Ibu Kota Greenland), Ilulissat, Sisimiut & Qaqortoq', 64.1814, -51.7216, 'gunung', 'Nuuk Old Harbour & Katuaq|Nuuk Fjord|Ilulissat Icefjord UNESCO (Disko Bay)|Gunung Es Eqi Glacier|Sisimiut|Kangerlussuaq (Lapisan Es Greenland)|Qaqortoq (Greenland Selatan)|Narsarsuaq (Reruntuhan Viking)|Tasiilaq (Greenland Timur)']
+      ['gl_goh_kota', 'Nuuk (Ibu Kota Greenland), Kangerlussuaq & Qaqortoq', 64.1814, -51.7216, 'gunung', 'Nuuk Old Harbour & Katuaq|Nuuk Fjord|Sisimiut|Kangerlussuaq (Lapisan Es Greenland)|Qaqortoq (Greenland Selatan)|Narsarsuaq (Reruntuhan Viking)|Tasiilaq (Greenland Timur)'],
+      ['gl_jav_kota', 'Ilulissat Icefjord (69°LU · Arktik), Disko Bay & Qaanaaq', 69.2198, -51.0986, 'gunung', 'Ilulissat Icefjord UNESCO (Disko Bay)|Gunung Es Eqi Glacier|Uummannaq Fjord (70°LU)|Upernavik (72°LU)|Qaanaaq (77°LU · Kota Paling Utara Greenland)']
     ])
   }, 'gl', { gl_nuuk: 56800 });
 

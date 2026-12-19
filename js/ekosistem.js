@@ -475,6 +475,7 @@
     if (e.gymHari === S.hari) return 'Kamu sudah latihan Gym hari ini.';
     if (GYM_BAGIAN.indexOf(bagian) < 0 || !tp) return 'Pilih bagian tubuh yang mau dilatih dulu.';
     e.gymHari = S.hari;
+    e.gymTerakhir = S.hari;
     tp.gymFokus[bagian] = Math.min(1, tp.gymFokus[bagian] + 0.05);
     e.burnout = false;
     e.paru = Math.min(100, e.paru + 5);
@@ -1136,10 +1137,14 @@
         kabar.push('⚠️ Perpanjangan otomatis Membership Gym gagal karena saldo debit/bank tidak mencukupi (' + rp(biayaGym) + '). Langganan dihentikan.');
       }
     }
-    /* Gym: setelah langganan habis, bentuk tubuh turun perlahan (1%/hari), stamina maks ikut turun pelan */
+    /* P693: hasil gym PERMANEN (tidak perlu berlangganan terus). Baru menyusut jika 5 tahun (1.825 hari) sama sekali tidak latihan */
     var fkGym = fokusGym(S);
-    if ((e.gymSampai || -1) < nBaru && fkGym) {
-      GYM_BAGIAN.forEach(function (k) { fkGym[k] = Math.max(0, (fkGym[k] || 0) * 0.99); });
+    if (fkGym) {
+      if (typeof e.gymTerakhir !== 'number') e.gymTerakhir = nBaru; /* save lama: mulai hitung dari sekarang */
+      if (nBaru - e.gymTerakhir > 1825) {
+        GYM_BAGIAN.forEach(function (k) { fkGym[k] = Math.max(0, (fkGym[k] || 0) * 0.995); });
+        if (nBaru - e.gymTerakhir === 1826) kabar.push('💤 Sudah 5 tahun kamu tidak latihan gym sama sekali — massa otot & stamina maksimal mulai menyusut pelan. Latihan lagi untuk menghentikannya!');
+      }
     }
     if (S.diri && S.diri.stamina > staminaMaks(S)) S.diri.stamina = staminaMaks(S);
     if (e.macetHari === nBaru) kabar.push('🚧 Info Lalu Lintas: Ada demo/macet padat di jalan utama hari ini, waktu tempuh sedikit lebih lama.');

@@ -1733,7 +1733,17 @@
     landrover_def:   { src: 'img/mobil/landrover_def.webp?v=1',   dx: 8,  dy: 9.2,  dw: 184, dh: 73.6, wb: 48.1, wf: 163.1, wy: 66.2, wr: 16.6, head: [178, 42.3, 14, 7] },
     toyota_crown:    { src: 'img/mobil/toyota_crown.webp?v=1',    dx: 7,  dy: 22.7, dw: 186, dh: 60.1, wb: 46.5, wf: 156.6, wy: 67.4, wr: 15.4, head: [179, 47.9, 14, 7] },
     kia_carnival:    { src: 'img/mobil/kia_carnival.webp?v=1',    dx: 4,  dy: 3.6,  dw: 192, dh: 79.2, wb: 42.5, wf: 162.6, wy: 67.1, wr: 15.7, head: [182, 43.2, 14, 7] },
-    lexusux19:       { src: 'img/mobil/lexusux19.webp?v=1',       dx: 11, dy: 19.9, dw: 178, dh: 62.9, wb: 44.3, wf: 153.6, wy: 67.6, wr: 15.2, head: [175, 48.2, 14, 7] }
+    lexusux19:       { src: 'img/mobil/lexusux19.webp?v=1',       dx: 11, dy: 19.9, dw: 178, dh: 62.9, wb: 44.3, wf: 153.6, wy: 67.6, wr: 15.2, head: [175, 48.2, 14, 7] },
+    /* P693: 9 sprite Asia (SUV/MPV/hatch/sedan Jepang) */
+    cx5_19:          { src: 'img/mobil/cx5_19.webp?v=1',          dx: 9,  dy: 12.6, dw: 182, dh: 70.2, wb: 42.3, wf: 155.9, wy: 65.1, wr: 17.7, head: [177, 45.6, 14, 7] },
+    cx9_19:          { src: 'img/mobil/cx9_19.webp?v=1',          dx: 5,  dy: 13.9, dw: 190, dh: 68.9, wb: 43.4, wf: 160.9, wy: 66.0, wr: 16.8, head: [181, 45.6, 14, 7] },
+    xtrail19:        { src: 'img/mobil/xtrail19.webp?v=1',        dx: 8,  dy: 12.8, dw: 184, dh: 70.0, wb: 45.3, wf: 155.6, wy: 65.3, wr: 17.5, head: [178, 45.7, 14, 7] },
+    forester19:      { src: 'img/mobil/forester19.webp?v=1',      dx: 8,  dy: 11.8, dw: 184, dh: 71.0, wb: 45.0, wf: 155.0, wy: 65.1, wr: 17.7, head: [178, 45.2, 14, 7] },
+    eclipsecross:    { src: 'img/mobil/eclipsecross.webp?v=1',    dx: 9,  dy: 11.3, dw: 182, dh: 71.5, wb: 39.8, wf: 153.4, wy: 64.8, wr: 18.0, head: [177, 47.1, 14, 7] },
+    sienta19:        { src: 'img/mobil/sienta19.webp?v=1',        dx: 11, dy: 6.2,  dw: 178, dh: 76.6, wb: 39.7, wf: 157.7, wy: 67.3, wr: 15.5, head: [175, 46.0, 14, 7] },
+    mobilio19:       { src: 'img/mobil/mobilio19.webp?v=1',       dx: 11, dy: 16.7, dw: 178, dh: 66.1, wb: 48.0, wf: 158.2, wy: 68.8, wr: 14.0, head: [175, 49.8, 14, 7] },
+    yaris:           { src: 'img/mobil/yaris.webp?v=1',           dx: 14, dy: 19.2, dw: 172, dh: 63.6, wb: 48.9, wf: 152.4, wy: 69.0, wr: 13.8, head: [172, 52.3, 14, 7] },
+    vios:            { src: 'img/mobil/vios.webp?v=1',            dx: 11, dy: 21.1, dw: 178, dh: 61.7, wb: 48.5, wf: 154.7, wy: 70.5, wr: 12.3, head: [175, 53.2, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];

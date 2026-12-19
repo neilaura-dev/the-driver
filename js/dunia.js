@@ -115,7 +115,9 @@
     var lon = +koord.lon || 0;
     var t = (S && S.hari != null && KAL && KAL.tgl) ? KAL.tgl(S.hari) : { y: 2024, m: 6, d: 21 };
     var dayOfYear = Math.max(1, Math.min(366, Math.floor((Date.UTC(t.y, t.m - 1, t.d) - Date.UTC(t.y, 0, 0)) / 86400000)));
-    var tz = (tzOpt != null) ? +tzOpt : ((g.KK_LN && g.KK_LN.zonaWaktu && S) ? g.KK_LN.zonaWaktu(S, lon) : 7);
+    var kabAktM = (g.KK_DIRI && g.KK_DIRI.kabDi && S) ? g.KK_DIRI.kabDi(S) : (S && S.kota);
+    var negKoord = (kabAktM && g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kabAktM) : null;
+    var tz = (tzOpt != null) ? +tzOpt : ((g.KK_LN && g.KK_LN.zonaWaktu && S) ? g.KK_LN.zonaWaktu(S, lon, negKoord) : 7);
     /* Deklinasi matahari dari kemiringan sumbu Bumi 23.44° & Persamaan Waktu (EoT) */
     var B = (2 * Math.PI * (dayOfYear - 81)) / 365.2422;
     var declDeg = 23.44 * Math.sin(B);
@@ -123,13 +125,26 @@
     var noon = 720 + 60 * tz - 4 * lon - eotMin;
     var latR = lat * RAD, declR = declDeg * RAD;
     var cosW0 = (Math.sin(-0.833 * RAD) - Math.sin(latR) * Math.sin(declR)) / Math.max(1e-6, Math.cos(latR) * Math.cos(declR));
-    var tw = Math.max(32, Math.min(80, Math.round(36 / Math.max(0.38, Math.cos(Math.abs(latR))))));
-    var elevMax = Math.max(0.12, Math.min(1, Math.cos((lat - declDeg) * RAD)));
+    var tw = Math.max(32, Math.min(120, Math.round(36 / Math.max(0.28, Math.cos(Math.abs(latR))))));
+    /* Elevasi puncak & minimum matahari sesungguhnya dalam derajat (-90°..+90°), tanpa floor palsu! */
+    var elevMaxDeg = Math.round((90 - Math.abs(lat - declDeg)) * 10) / 10;
+    var elevMinDeg = Math.round((Math.abs(lat + declDeg) - 90) * 10) / 10;
+    var elevMax = elevMaxDeg <= 0 ? 0 : Math.round(Math.sin(Math.min(90, elevMaxDeg) * RAD) * 1000) / 1000;
     if (cosW0 <= -1) {
-      return { terbit: 0, terbenam: 1440, siangMenit: 1440, noon: noon, tw: tw, lat: lat, lon: lon, tz: tz, decl: declDeg, elevMax: elevMax, midnightSun: true, polarNight: false };
+      return {
+        terbit: 0, terbenam: 1440, siangMenit: 1440, noon: Math.round(noon), tw: tw,
+        lat: lat, lon: lon, tz: tz, decl: Math.round(declDeg * 100) / 100,
+        elevMax: elevMax, elevMaxDeg: elevMaxDeg, elevMinDeg: elevMinDeg,
+        midnightSun: true, polarNight: false
+      };
     }
     if (cosW0 >= 1) {
-      return { terbit: 720, terbenam: 720, siangMenit: 0, noon: noon, tw: tw, lat: lat, lon: lon, tz: tz, decl: declDeg, elevMax: 0.08, midnightSun: false, polarNight: true };
+      return {
+        terbit: 720, terbenam: 720, siangMenit: 0, noon: Math.round(noon), tw: tw,
+        lat: lat, lon: lon, tz: tz, decl: Math.round(declDeg * 100) / 100,
+        elevMax: 0, elevMaxDeg: elevMaxDeg, elevMinDeg: elevMinDeg,
+        midnightSun: false, polarNight: true
+      };
     }
     var w0Deg = Math.acos(Math.max(-1, Math.min(1, cosW0))) / RAD;
     var halfDay = w0Deg * 4;
@@ -138,9 +153,18 @@
     return {
       terbit: terbit, terbenam: terbenam, siangMenit: Math.max(0, terbenam - terbit),
       noon: Math.round(noon), tw: tw, lat: lat, lon: lon, tz: tz,
-      decl: Math.round(declDeg * 100) / 100, elevMax: Math.round(elevMax * 100) / 100,
+      decl: Math.round(declDeg * 100) / 100, elevMax: elevMax, elevMaxDeg: elevMaxDeg, elevMinDeg: elevMinDeg,
       midnightSun: false, polarNight: false
     };
+  }
+  function elevasiMatahari(S, menitOpt) {
+    var mat = matahariHariIni(S);
+    var m = ((menitOpt != null ? menitOpt : ((S && S.menit) || 720)) % 1440 + 1440) % 1440;
+    var RAD = Math.PI / 180;
+    var latR = mat.lat * RAD, declR = mat.decl * RAD;
+    var H = ((m - (mat.noon || 720)) / 4) * RAD;
+    var sinAlt = Math.max(-1, Math.min(1, Math.sin(latR) * Math.sin(declR) + Math.cos(latR) * Math.cos(declR) * Math.cos(H)));
+    return Math.round((Math.asin(sinAlt) / RAD) * 10) / 10;
   }
   function suhuLuarNegeri(S, neg, t, jam) {
     var gurunPanas = /^(ae|qa|kw|bh|sa|om|iq|eg|ly|sd|mr|ml|bf|ne|so|dj|td)$/.test(neg);
@@ -576,7 +600,7 @@
     return kabar;
   }
 
-  g.KK_DUNIA = { pasaran: pasaran, BIAYA: BIAYA, PROFIL_CUACA: PROFIL_CUACA, siapkan: siapkan, terapkanHarga: terapkanHarga, ubahHarga: ubahHarga, faktor: faktor, faktorAntar: faktorAntar, hujanSekarang: hujanSekarang, infoCuacaSekarang: infoCuacaSekarang, suhuSekarang: suhuSekarang, matahariHariIni: matahariHariIni, statusKeramaian: statusKeramaian, faktorKeramaian: faktorKeramaian,
+  g.KK_DUNIA = { pasaran: pasaran, BIAYA: BIAYA, PROFIL_CUACA: PROFIL_CUACA, siapkan: siapkan, terapkanHarga: terapkanHarga, ubahHarga: ubahHarga, faktor: faktor, faktorAntar: faktorAntar, hujanSekarang: hujanSekarang, infoCuacaSekarang: infoCuacaSekarang, suhuSekarang: suhuSekarang, matahariHariIni: matahariHariIni, elevasiMatahari: elevasiMatahari, statusKeramaian: statusKeramaian, faktorKeramaian: faktorKeramaian,
     catatPembeli: catatPembeli, catatPergi: catatPergi, catatKomplain: catatKomplain, rataMaps: rataMaps, daftarMaps: daftarMaps, tambahFoto: tambahFoto, balas: balas,
     beliUlasan: beliUlasan, posting: posting, siaran: siaran, iklan: iklan, endorse: endorse, beliCekUang: beliCekUang, bersihkan: bersihkan, jalan: jalan, gantiHari: gantiHari };
 })(window);
