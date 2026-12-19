@@ -1752,6 +1752,16 @@
     if (!m || typeof Image === 'undefined') return null;
     if (!_sprImgCache[id]) {
       var im = new Image();
+      im._retried = 0;
+      im.onerror = function () {
+        if (im._retried < 2) {
+          im._retried++;
+          var base = String(m.src || '').split('?')[0];
+          setTimeout(function () { im.src = base + (im._retried === 1 ? '' : ('?r=' + Date.now())); }, 350 * im._retried);
+        } else {
+          delete _sprImgCache[id];
+        }
+      };
       im.src = m.src;
       _sprImgCache[id] = im;
     }
@@ -2118,7 +2128,7 @@
       var safeW = warnaKustom ? String(warnaKustom).replace(/[^#a-zA-Z0-9]/g, '') : '';
       var onld = (safeW && !sudahCat) ? ' onload="if(window.KK_MOBIL_DESAIN&&KK_MOBIL_DESAIN.terapkanPreviewCat)KK_MOBIL_DESAIN.terapkanPreviewCat(this)"' : '';
       return '<div style="height:68px;display:flex;align-items:center;justify-content:center;margin:2px auto 4px;padding:0 4px">' +
-        '<img src="' + imgSrc + '" alt="' + sp.bid + '" data-spr-id="' + sp.bid + '"' + (safeW ? (' data-spr-warna="' + safeW + '"') : '') + (sudahCat ? ' data-spr-done="1"' : '') + onld + ' style="max-height:64px;max-width:100%;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,0.62))"/>' +
+        '<img src="' + imgSrc + '" alt="' + sp.bid + '" data-spr-id="' + sp.bid + '"' + (safeW ? (' data-spr-warna="' + safeW + '"') : '') + (sudahCat ? ' data-spr-done="1"' : '') + onld + ' onerror="if(!this.dataset.rt){this.dataset.rt=1;this.src=this.src.split(\'?\')[0];}" style="max-height:64px;max-width:100%;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,0.62))"/>' +
         '</div>';
     }
     var w = warnaKustom || sp.w || '#cbd5e1';
