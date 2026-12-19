@@ -881,13 +881,18 @@
     var m = unit || (S && S.mobil);
     if (!m || !g.KK_MOBIL || m.bentuk === 'pikap') return 0;
     var kap = g.KK_MOBIL.kapasitasPenumpang(S, m);
-    /* P669: Aturan 1 baris = 3 orang:
-       - MPV/SUV/Mewah 3 baris (Alphard, Innova, Avanza, Xpander, Fortuner, dll.): 1 sebelah supir + 3 tengah + 3 belakang = 7 kursi PNP!
-       - Sedan/Hatchback 2 baris: 1 sebelah supir + 3 belakang = 4 kursi PNP!
-       - Minibus/HiAce: tetap sesuai kapasitas tinggi. */
+    /* P669 + P699: Kapasitas kursi realistis 100%:
+       - Supercar/Roadster 2-seater asli (Aventador, Huracan, Ferrari F8, McLaren 720S, dll.): 1 kursi PNP (Private VVIP)!
+       - Coupe 2+2 / Limousine 4-seater (Phantom VIII, Bentley Continental, Portofino, 911, Taycan): 3 kursi PNP!
+       - MPV/SUV 3 baris sejati (kap >= 7: Alphard, Innova, Avanza, Xpander, Fortuner, dll.): 1 depan + 3 tengah + 3 belakang = 7 kursi PNP!
+       - Sedan/Hatchback/SUV 2 baris (kap 5–6: Urus, Cullinan, HR-V, Yaris, Civic, Lexus LM 5-seat): 1 depan + 3 belakang = 4 kursi PNP!
+       - Minibus/HiAce (kap >= 10): sesuai kapasitas tinggi. */
     var idL = String(m.id || '').toLowerCase();
-    var tigaBaris = m.bentuk === 'mpv' || m.bentuk === 'suv' || /alphard|vellfire|lexuslm|staria|innova|zenix|avanza|veloz|xpander|ertiga|xl7|brv|rush|terios|calya|sigra|stargazer|fortuner|pajerosport|palisade|landcruiser|crv/.test(idL);
     if (m.bentuk === 'minibus' || kap >= 10) return Math.max(0, kap - 1);
+    if (kap <= 2) return 1;
+    if (kap === 3) return 2;
+    if (kap === 4) return 3;
+    var tigaBaris = kap >= 7 && (m.bentuk === 'mpv' || m.bentuk === 'van' || m.bentuk === 'suv' || /alphard|vellfire|staria|innova|zenix|avanza|veloz|xpander|ertiga|xl7|brv|rush|terios|calya|sigra|stargazer|fortuner|pajerosport|palisade|landcruiser/.test(idL));
     if (tigaBaris) return Math.max(7, kap - 1);
     return Math.max(4, kap - 1);
   }

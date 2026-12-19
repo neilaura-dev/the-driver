@@ -1463,7 +1463,7 @@
     }
     var rpDasar = negA === negB ? hitungSatu(negA) : Math.round((hitungSatu(negA) + hitungSatu(negB)) / 2 / 1000) * 1000;
     if (!mobil) return rpDasar;
-    var peng = (g.KK_RUTE && g.KK_RUTE.pengaliKelasMobil) ? g.KK_RUTE.pengaliKelasMobil(mobil) : 1;
+    var peng = (g.KK_RUTE && g.KK_RUTE.pengaliTravelMobil) ? g.KK_RUTE.pengaliTravelMobil(mobil) : ((g.KK_RUTE && g.KK_RUTE.pengaliKelasMobil) ? g.KK_RUTE.pengaliKelasMobil(mobil) : 1);
     return Math.max(5000, Math.round(rpDasar * peng / 1000) * 1000);
   }
   function faktorTarifTransport(S, negOpt) {

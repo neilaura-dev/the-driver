@@ -6761,13 +6761,33 @@
   }
   function bulat5k(n) { return Math.round(n / 5000) * 5000; }
   /* tarif standar per kursi. Jakarta–Bandung ±Rp105.000, Jakarta–Semarang ±Rp265.000 */
-  /* P79 (Fase 4 - Poin 13): Dampak nyata & terukur untuk setiap tier Mobil & Motor (tarif, tip, stamina, karisma, konten, & ketahanan banjir) */
+  /* P79 + P699: Dampak nyata & terukur tiap tier Mobil (Tier Hypercar/Royal VVIP & Private Supercar Chauffeur 1 pnp!) */
+  function cariKursiAsliMobil(k) {
+    if (!k) return 0;
+    if (typeof k.kursi === 'number' && k.kursi > 0) return k.kursi;
+    var id = k.id;
+    if (!id) return 0;
+    try {
+      var list = g.KK_NYATA && g.KK_NYATA.mobil;
+      if (Array.isArray(list)) {
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id && list[i].kursi > 0) return list[i].kursi;
+      }
+      var bek = g.KK_NYATA && g.KK_NYATA.mobilBekas;
+      if (Array.isArray(bek)) {
+        for (var j = 0; j < bek.length; j++) if (bek[j] && bek[j].id === id && bek[j].kursi > 0) return bek[j].kursi;
+      }
+    } catch (e) {}
+    return 0;
+  }
   function infoDampakMobil(k) {
-    if (!k) return { pengali: 1, tarifMult: 1, label: 'Reguler', hematStamina: 0, tipMult: 1, karisma: 0, kontenBonus: 0, ratingBonus: 0, tahanBanjir: false };
+    if (!k) return { pengali: 1, pengaliTravel: 1, tarifMult: 1, privateVvip: false, privateMult: 1, label: 'Reguler', hematStamina: 0, tipMult: 1, karisma: 0, kontenBonus: 0, ratingBonus: 0, tahanBanjir: false };
     var h = +(k.harga || 180e6), b = k.bentuk || 'mpv';
     var pengali = 1.0, label = 'Reguler', hemat = 0, tip = 1.0, kar = 6, knt = 0, rat = 0;
-    if (h >= 10000e6) { pengali = 5.20; label = 'Hypercar VVIP'; hemat = 0.48; tip = 6.5; kar = 150; knt = 0.85; rat = 0.30; }
-    else if (h >= 3800e6) { pengali = 3.95; label = 'Supercar VIP'; hemat = 0.42; tip = 5.0; kar = 105; knt = 0.65; rat = 0.25; }
+    if (h >= 20000e6) { pengali = 10.80; label = 'Royal Flagship VVIP'; hemat = 0.54; tip = 8.5; kar = 185; knt = 0.95; rat = 0.35; }
+    else if (h >= 16000e6) { pengali = 8.00; label = (b === 'sport' ? 'Hypercar VVIP' : 'Ultra-Luxury VVIP'); hemat = 0.50; tip = 7.5; kar = 165; knt = 0.90; rat = 0.32; }
+    else if (h >= 10000e6) { pengali = 6.50; label = 'Hypercar VVIP'; hemat = 0.48; tip = 6.5; kar = 148; knt = 0.85; rat = 0.30; }
+    else if (h >= 6500e6) { pengali = 5.00; label = 'Exotic Supercar'; hemat = 0.45; tip = 5.8; kar = 128; knt = 0.74; rat = 0.28; }
+    else if (h >= 3800e6) { pengali = 4.00; label = 'Supercar VIP'; hemat = 0.42; tip = 5.0; kar = 105; knt = 0.65; rat = 0.25; }
     else if (h >= 2200e6) { pengali = 3.20; label = 'First-Class VIP'; hemat = 0.38; tip = 4.0; kar = 75; knt = 0.48; rat = 0.22; }
     else if (h >= 1100e6 || k.kelas === 'sultan') { pengali = 2.50; label = 'VIP Sultan'; hemat = 0.32; tip = 3.2; kar = 52; knt = 0.35; rat = 0.20; }
     else if (h >= 650e6 || k.kelas === 'mewah') { pengali = 1.95; label = 'Luxe Executive'; hemat = 0.25; tip = 2.3; kar = 32; knt = 0.22; rat = 0.16; }
@@ -6775,10 +6795,19 @@
     else if (h >= 250e6) { pengali = 1.25; label = 'Comfort'; hemat = 0.12; tip = 1.35; kar = 12; knt = 0.05; rat = 0.08; }
     var bonusUpg = (k.upg && k.upg.mesin) ? k.upg.mesin * 0.05 : 0;
     var pFinal = Math.round((pengali + bonusUpg) * 100) / 100;
+    /* P699: Supercar/Hypercar 2-seater asli (1 pnp) adalah Private Chauffeur VVIP (sewa eksklusif 1 mobil penuh, bukan patungan kursi!) */
+    var krsAsli = cariKursiAsliMobil(k);
+    var isPrivate = b !== 'pikap' && krsAsli > 0 && krsAsli <= 2;
+    var privateMult = !isPrivate ? 1 : (h >= 16000e6 ? 2.80 : h >= 10000e6 ? 2.70 : h >= 6500e6 ? 2.60 : h >= 3800e6 ? 2.50 : h >= 1100e6 ? 2.20 : 1.80);
+    var pTravel = Math.round(pFinal * privateMult * 100) / 100;
+    var lblFinal = isPrivate ? ('Private ' + label) : label;
     return {
       pengali: pFinal,
+      pengaliTravel: pTravel,
       tarifMult: pFinal,
-      label: label,
+      privateVvip: isPrivate,
+      privateMult: privateMult,
+      label: lblFinal,
       hematStamina: hemat,
       tipMult: tip,
       karisma: kar,
@@ -6812,6 +6841,10 @@
   function pengaliKelasMobil(k) {
     return infoDampakMobil(k).pengali;
   }
+  function pengaliTravelMobil(k) {
+    var d = infoDampakMobil(k);
+    return d.pengaliTravel || d.pengali || 1;
+  }
   function labelKelasLayanan(k) {
     return infoDampakMobil(k).label;
   }
@@ -6823,7 +6856,7 @@
     var t = (Math.max(DASAR.minimal, j.km * DASAR.perKm + DASAR.tetap) + (j.laut ? DASAR.tambahLaut : 0)) * fh;
     var base = bulat5k(t);
     if (!mobil) return base;
-    return Math.round(base * pengaliKelasMobil(mobil) / 1000) * 1000;
+    return Math.round(base * pengaliTravelMobil(mobil) / 1000) * 1000;
   }
   /* kondisi jalan asli: memengaruhi kecepatan efektif, batas aman realistis jalan (vMaxJalan km/j), konsumsi BBM, dan risiko ban bocor */
   var KONDISI_JALAN = {
@@ -6837,5 +6870,5 @@
     var k = (r && r.kondisi) || (r && r.tol > 0 ? 'tol' : 'mulus');
     return KONDISI_JALAN[k] || KONDISI_JALAN.mulus;
   }
-  g.KK_RUTE = { kota: KOTA, ruas: RUAS, kondisiJalan: KONDISI_JALAN, infoKondisi: infoKondisi, gigi: GIGI, gigiMotor: GIGI_MOTOR, gigiEfektif: gigiEfektif, gigiInfo: gigiInfo, bolehKhususJalan: bolehKhususJalan, vmax: VMAX, vmaxKendaraan: vmaxKendaraan, nyaman: nyaman, infoDampakMobil: infoDampakMobil, infoDampakMotor: infoDampakMotor, pengaliKelasMobil: pengaliKelasMobil, labelKelasLayanan: labelKelasLayanan, istirahat: ISTIRAHAT, dasar: DASAR, nama: nama, tetangga: tetangga, ruasAntara: ruasAntara, jalur: jalur, jalurOpsi: jalurOpsi, semuaJalur: semuaJalur, tarifStandar: tarifStandar };
+  g.KK_RUTE = { kota: KOTA, ruas: RUAS, kondisiJalan: KONDISI_JALAN, infoKondisi: infoKondisi, gigi: GIGI, gigiMotor: GIGI_MOTOR, gigiEfektif: gigiEfektif, gigiInfo: gigiInfo, bolehKhususJalan: bolehKhususJalan, vmax: VMAX, vmaxKendaraan: vmaxKendaraan, nyaman: nyaman, infoDampakMobil: infoDampakMobil, infoDampakMotor: infoDampakMotor, pengaliKelasMobil: pengaliKelasMobil, pengaliTravelMobil: pengaliTravelMobil, labelKelasLayanan: labelKelasLayanan, istirahat: ISTIRAHAT, dasar: DASAR, nama: nama, tetangga: tetangga, ruasAntara: ruasAntara, jalur: jalur, jalurOpsi: jalurOpsi, semuaJalur: semuaJalur, tarifStandar: tarifStandar };
 })(window);
