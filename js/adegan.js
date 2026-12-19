@@ -96,38 +96,187 @@
     }
   }
 
-  var texAspalHD = null, texTanahHD = null;
+  var texAspalHD = null, texTanahHD = null, texTrotoarHD = null;
+  var texAwanCumulus = [], texAwanCirrus = [], _awanTintCache = {}, _awanTintKeys = [];
+  function siapkanTeksturAwanHD() {
+    if (texAwanCumulus.length || typeof document === 'undefined' || !document.createElement) return;
+    try {
+      /* P701: 5 awan cumulus volumetrik fotorealistis (tanpa lingkaran kartun!) */
+      for (var ci = 0; ci < 5; ci++) {
+        var cw = 320, ch = 128;
+        var cvC = document.createElement('canvas'); cvC.width = cw; cvC.height = ch;
+        var gc = cvC.getContext && cvC.getContext('2d');
+        if (!gc) continue;
+        var sd = ci * 97 + 19;
+        /* Lapisan dasar lembut & bayangan bawah awan */
+        var puffs = [];
+        var nP = 26 + (ci % 3) * 6;
+        for (var k = 0; k < nP; k++) {
+          var u = (k / Math.max(1, nP - 1)) * 2 - 1; /* -1..1 */
+          var arch = Math.max(0.12, 1 - u * u * 0.92);
+          var px = cw * 0.5 + u * (cw * 0.34) + (acak(sd + k * 7) - 0.5) * 34;
+          var py = ch * 0.68 - arch * (ch * (0.28 + acak(sd + k * 11) * 0.22)) + (acak(sd + k * 13) - 0.5) * 14;
+          var rx = (22 + arch * 34) * (0.75 + acak(sd + k * 17) * 0.55);
+          var ry = rx * (0.46 + acak(sd + k * 23) * 0.24);
+          puffs.push({ x: px, y: py, rx: rx, ry: ry, top: (ch * 0.72 - py) / (ch * 0.55) });
+        }
+        /* Sort bawah-ke-atas agar puncak awan terang menumpuk lembut di atas dasar berbayang */
+        puffs.sort(function (a, b) { return b.y - a.y; });
+        for (var pi = 0; pi < puffs.length; pi++) {
+          var pf = puffs[pi];
+          var topF = Math.max(0, Math.min(1, pf.top));
+          var shade = Math.round(174 + topF * 78);
+          var shadeB = Math.round(188 + topF * 66);
+          gc.save();
+          gc.translate(pf.x, pf.y);
+          gc.scale(1, pf.ry / Math.max(1, pf.rx));
+          var gP = gc.createRadialGradient(0, -pf.rx * 0.22, pf.rx * 0.08, 0, 0, pf.rx);
+          gP.addColorStop(0, 'rgba(' + Math.min(255, shade + 12) + ',' + Math.min(255, shade + 12) + ',' + Math.min(255, shadeB + 8) + ',0.38)');
+          gP.addColorStop(0.52, 'rgba(' + shade + ',' + shade + ',' + shadeB + ',0.24)');
+          gP.addColorStop(1, 'rgba(' + shade + ',' + shade + ',' + shadeB + ',0)');
+          gc.fillStyle = gP;
+          gc.beginPath(); gc.arc(0, 0, pf.rx, 0, Math.PI * 2); gc.fill();
+          gc.restore();
+        }
+        /* Dasar awan datar atmosferik lembut (cloud base condensation level) */
+        gc.globalCompositeOperation = 'source-atop';
+        var gBase = gc.createLinearGradient(0, ch * 0.14, 0, ch * 0.90);
+        gBase.addColorStop(0, 'rgba(255,254,250,0.42)');
+        gBase.addColorStop(0.52, 'rgba(232,240,248,0.12)');
+        gBase.addColorStop(0.84, 'rgba(130,148,172,0.44)');
+        gBase.addColorStop(1, 'rgba(108,126,152,0.56)');
+        gc.fillStyle = gBase; gc.fillRect(0, 0, cw, ch);
+        gc.globalCompositeOperation = 'source-over';
+        texAwanCumulus.push(cvC);
+      }
+      /* 3 awan cirrus tinggi berserat halus seperti sapuan kuas atmosfer */
+      for (var ri = 0; ri < 3; ri++) {
+        var rw = 360, rh = 56;
+        var cvR = document.createElement('canvas'); cvR.width = rw; cvR.height = rh;
+        var grc = cvR.getContext && cvR.getContext('2d');
+        if (!grc) continue;
+        var sdr = ri * 61 + 7;
+        for (var st = 0; st < 16; st++) {
+          var sx = 40 + acak(sdr + st * 5) * (rw - 80);
+          var sy = 16 + acak(sdr + st * 9) * (rh - 32);
+          var srx = 46 + acak(sdr + st * 13) * 62;
+          var sry = 3.5 + acak(sdr + st * 17) * 5.5;
+          grc.save(); grc.translate(sx, sy); grc.rotate((acak(sdr + st * 19) - 0.5) * 0.14); grc.scale(1, sry / srx);
+          var gSr = grc.createRadialGradient(0, 0, 2, 0, 0, srx);
+          gSr.addColorStop(0, 'rgba(255,255,255,0.22)');
+          gSr.addColorStop(0.55, 'rgba(240,247,255,0.10)');
+          gSr.addColorStop(1, 'rgba(240,247,255,0)');
+          grc.fillStyle = gSr; grc.beginPath(); grc.arc(0, 0, srx, 0, Math.PI * 2); grc.fill();
+          grc.restore();
+        }
+        texAwanCirrus.push(cvR);
+      }
+    } catch (eAw) {}
+  }
+  function ambilAwanTint(tipe, idx, cTop, cBot) {
+    var src = tipe === 'cirrus' ? texAwanCirrus[idx % texAwanCirrus.length] : texAwanCumulus[idx % texAwanCumulus.length];
+    if (!src) return null;
+    /* Kuantisasi warna ke kelipatan 12 agar cache tetap hemat & transisi halus */
+    var q = function (v) { return Math.round(v / 12) * 12; };
+    var rt = q(cTop[0]), gt = q(cTop[1]), bt = q(cTop[2]);
+    var rb = q(cBot[0]), gb = q(cBot[1]), bb = q(cBot[2]);
+    var key = tipe + '|' + (idx % 5) + '|' + rt + ',' + gt + ',' + bt + '|' + rb + ',' + gb + ',' + bb;
+    if (_awanTintCache[key]) return _awanTintCache[key];
+    var cvT = document.createElement('canvas'); cvT.width = src.width; cvT.height = src.height;
+    var gT = cvT.getContext && cvT.getContext('2d');
+    if (!gT) return src;
+    gT.drawImage(src, 0, 0);
+    gT.globalCompositeOperation = 'source-atop';
+    var grT = gT.createLinearGradient(0, src.height * 0.12, 0, src.height * 0.88);
+    grT.addColorStop(0, 'rgba(' + rt + ',' + gt + ',' + bt + ',0.78)');
+    grT.addColorStop(1, 'rgba(' + rb + ',' + gb + ',' + bb + ',0.84)');
+    gT.fillStyle = grT; gT.fillRect(0, 0, src.width, src.height);
+    gT.globalCompositeOperation = 'source-over';
+    if (_awanTintKeys.length >= 48) { delete _awanTintCache[_awanTintKeys.shift()]; }
+    _awanTintKeys.push(key); _awanTintCache[key] = cvT;
+    return cvT;
+  }
   function siapkanTeksturHD() {
+    siapkanTeksturAwanHD();
     if (texAspalHD || typeof document === 'undefined' || !document.createElement) return;
     try {
-      var ca = document.createElement('canvas'); ca.width = 160; ca.height = 96;
+      /* P701: Tekstur aspal HD 320x160 realistis: butiran agregat basalt/granit, alur ban karet gelap 2 lajur & retak tar tipis */
+      var aw = 320, ah = 160;
+      var ca = document.createElement('canvas'); ca.width = aw; ca.height = ah;
       var ga = ca.getContext && ca.getContext('2d');
       if (ga && typeof ga.createImageData === 'function') {
-        var im = ga.createImageData(160, 96);
-        for (var i = 0; i < im.data.length; i += 4) {
-          var r = acak(i * 0.13 + 7);
-          var v = r < 0.15 ? 24 : r > 0.86 ? 228 : (92 + Math.floor(r * 78));
-          im.data[i] = v; im.data[i + 1] = v; im.data[i + 2] = v;
-          im.data[i + 3] = (r < 0.15 || r > 0.86) ? 34 : 16;
+        var im = ga.createImageData(aw, ah);
+        for (var y = 0; y < ah; y++) {
+          var yf = y / ah;
+          /* Alur ban karet gelap alami di tiap lajur (atas: 0.16 & 0.34, bawah: 0.64 & 0.84) */
+          var rut = Math.exp(-Math.pow((yf - 0.17) / 0.055, 2))
+            + Math.exp(-Math.pow((yf - 0.35) / 0.055, 2))
+            + Math.exp(-Math.pow((yf - 0.64) / 0.058, 2))
+            + Math.exp(-Math.pow((yf - 0.83) / 0.058, 2));
+          var rutDark = Math.min(1, rut) * 26;
+          for (var x = 0; x < aw; x++) {
+            var idxP = (y * aw + x) * 4;
+            var r1 = acak((y * 331 + x * 17) * 0.17 + 3.1);
+            var r2 = acak((Math.floor(y / 2) * 197 + Math.floor(x / 2) * 29) * 0.23 + 11.7);
+            var grit = r1 * 0.65 + r2 * 0.35;
+            var v = grit < 0.16 ? 18 : grit > 0.88 ? 205 : (62 + Math.floor(grit * 66));
+            v = Math.max(8, Math.min(230, Math.round(v - rutDark)));
+            /* Sedikit nuansa hangat granit agar tidak abu-abu digital mati */
+            im.data[idxP] = Math.min(255, v + (grit > 0.78 ? 6 : 0));
+            im.data[idxP + 1] = v;
+            im.data[idxP + 2] = Math.max(0, v - (grit > 0.78 ? 2 : -4));
+            im.data[idxP + 3] = (grit < 0.16 || grit > 0.88) ? 54 : (26 + Math.round(Math.min(1, rut) * 28));
+          }
         }
         ga.putImageData(im, 0, 0);
-        ga.strokeStyle = 'rgba(14,18,24,0.40)'; ga.lineWidth = 0.9;
+        /* Alur ban karet halus memanjang */
+        [0.17, 0.35, 0.64, 0.83].forEach(function (ry) {
+          var gR = ga.createLinearGradient(0, ah * (ry - 0.06), 0, ah * (ry + 0.06));
+          gR.addColorStop(0, 'rgba(8,11,16,0)');
+          gR.addColorStop(0.5, 'rgba(8,11,16,0.16)');
+          gR.addColorStop(1, 'rgba(8,11,16,0)');
+          ga.fillStyle = gR; ga.fillRect(0, ah * (ry - 0.06), aw, ah * 0.12);
+        });
+        /* Retakan aspal tipis tersegel tar */
+        ga.strokeStyle = 'rgba(10,13,18,0.42)'; ga.lineWidth = 0.85;
         ga.beginPath();
-        ga.moveTo(16, 20); ga.lineTo(34, 29); ga.lineTo(44, 47); ga.moveTo(34, 29); ga.lineTo(54, 25);
-        ga.moveTo(104, 56); ga.lineTo(122, 65); ga.lineTo(140, 58); ga.moveTo(122, 65); ga.lineTo(129, 78);
+        ga.moveTo(22, 26); ga.lineTo(48, 38); ga.lineTo(66, 33); ga.lineTo(84, 52);
+        ga.moveTo(48, 38); ga.lineTo(54, 62);
+        ga.moveTo(192, 96); ga.lineTo(224, 112); ga.lineTo(256, 104); ga.lineTo(278, 128);
+        ga.moveTo(224, 112); ga.lineTo(214, 136);
         ga.stroke();
         texAspalHD = ca;
       }
-      var ct = document.createElement('canvas'); ct.width = 160; ct.height = 96;
+      /* Tekstur trotoar beton berbutir realistis 240x48 */
+      var ctr = document.createElement('canvas'); ctr.width = 240; ctr.height = 48;
+      var gtr = ctr.getContext && ctr.getContext('2d');
+      if (gtr && typeof gtr.createImageData === 'function') {
+        var imtr = gtr.createImageData(240, 48);
+        for (var kt = 0; kt < imtr.data.length; kt += 4) {
+          var rtr = acak(kt * 0.17 + 29);
+          var vt = 135 + Math.floor(rtr * 62);
+          imtr.data[kt] = vt + 4; imtr.data[kt + 1] = vt + 1; imtr.data[kt + 2] = vt - 6;
+          imtr.data[kt + 3] = (rtr < 0.2 || rtr > 0.82) ? 44 : 22;
+        }
+        gtr.putImageData(imtr, 0, 0);
+        gtr.strokeStyle = 'rgba(28,32,38,0.28)'; gtr.lineWidth = 1;
+        for (var sxT = 48; sxT < 240; sxT += 48) {
+          gtr.beginPath(); gtr.moveTo(sxT, 0); gtr.lineTo(sxT, 48); gtr.stroke();
+          gtr.strokeStyle = 'rgba(255,255,255,0.16)'; gtr.beginPath(); gtr.moveTo(sxT + 1, 0); gtr.lineTo(sxT + 1, 48); gtr.stroke();
+          gtr.strokeStyle = 'rgba(28,32,38,0.28)';
+        }
+        texTrotoarHD = ctr;
+      }
+      var ct = document.createElement('canvas'); ct.width = 320; ct.height = 160;
       var gt = ct.getContext && ct.getContext('2d');
       if (gt && typeof gt.createImageData === 'function') {
-        var imt = gt.createImageData(160, 96);
+        var imt = gt.createImageData(320, 160);
         for (var j = 0; j < imt.data.length; j += 4) {
           var rt = acak(j * 0.19 + 41);
-          imt.data[j] = rt < 0.25 ? 58 : rt > 0.8 ? 168 : 118;
-          imt.data[j + 1] = rt < 0.25 ? 36 : rt > 0.8 ? 116 : 74;
-          imt.data[j + 2] = rt < 0.25 ? 18 : rt > 0.8 ? 68 : 40;
-          imt.data[j + 3] = (rt < 0.2 || rt > 0.82) ? 44 : 22;
+          imt.data[j] = rt < 0.25 ? 54 : rt > 0.82 ? 174 : 118;
+          imt.data[j + 1] = rt < 0.25 ? 32 : rt > 0.82 ? 118 : 72;
+          imt.data[j + 2] = rt < 0.25 ? 16 : rt > 0.82 ? 68 : 38;
+          imt.data[j + 3] = (rt < 0.2 || rt > 0.82) ? 58 : 28;
         }
         gt.putImageData(imt, 0, 0);
         texTanahHD = ct;
@@ -385,61 +534,53 @@
       cx.fillStyle = grStr;
       cx.fillRect(0, 0, W, H * 0.58);
     }
-    /* 2. Awan latar jauh (bergerak pelan, menyatu halus dengan warna cakrawala) */
-    var cJ = lerpRgb3([226, 238, 248], [242, 198, 174], senjaF * 0.9);
-    cJ = lerpRgb3(cJ, [122, 132, 148], Math.min(1, mendung * 1.1));
-    cJ = lerpRgb3(cJ, [40, 52, 80], Math.min(1, gp * 1.15));
-    var nJauh = Math.max(2, Math.round(2 + awan * 4));
+    /* 2. Awan cirrus tinggi berserat halus (pre-baked volumetrik, nol lingkaran kartun!) */
+    siapkanTeksturAwanHD();
+    var cJ = lerpRgb3([236, 245, 254], [252, 208, 174], senjaF * 0.92);
+    cJ = lerpRgb3(cJ, [126, 138, 154], Math.min(1, mendung * 1.1));
+    cJ = lerpRgb3(cJ, [42, 56, 86], Math.min(1, gp * 1.15));
+    var nJauh = Math.max(2, Math.round(2 + awan * 3));
     for (var cj = 0; cj < nJauh; cj++) {
       var sj = cj * 43 + 11;
-      var xj = (((acak(sj) * (W + 180) + t * (0.0018 + angin * 0.008)) % (W + 190)) - 95);
-      var yj = H * 0.24 + acak(sj + 2) * (H * 0.14);
-      var wj = 56 + acak(sj + 4) * 50 + mendung * 28;
-      var grJ = cx.createLinearGradient(xj, yj - 18, xj, yj + 16);
-      grJ.addColorStop(0, 'rgba(' + rgbStr3(cJ) + ',' + (0.28 + awan * 0.22).toFixed(2) + ')');
-      grJ.addColorStop(1, 'rgba(' + rgbStr3(cJ) + ',0)');
-      cx.fillStyle = grJ;
-      cx.beginPath();
-      cx.ellipse(xj, yj, wj, 14 + mendung * 8, 0, 0, Math.PI * 2);
-      cx.ellipse(xj - wj * 0.35, yj - 4, wj * 0.55, 11 + mendung * 6, 0, 0, Math.PI * 2);
-      cx.ellipse(xj + wj * 0.35, yj - 2, wj * 0.5, 10 + mendung * 6, 0, 0, Math.PI * 2);
-      cx.fill();
+      var xj = (((acak(sj) * (W + 320) + t * (0.0014 + angin * 0.006)) % (W + 340)) - 170);
+      var yj = 14 + acak(sj + 2) * (H * 0.20);
+      var wj = 165 + acak(sj + 4) * 125 + mendung * 40;
+      var hj = wj * 0.16;
+      var spCir = ambilAwanTint('cirrus', cj, cJ, cJ);
+      if (spCir) {
+        cx.save(); cx.globalAlpha = Math.min(0.62, (0.28 + awan * 0.24) * (1 - gp * 0.45));
+        cx.drawImage(spCir, xj - wj * 0.5, yj - hj * 0.5, wj, hj);
+        cx.restore();
+      }
     }
-    /* 3. Awan cumulus / cumulonimbus depan dengan gradien atas-bawah halus selaras langit */
-    var cFTBase = lerpRgb3([242, 248, 254], [250, 208, 178], senjaF * 0.9);
-    cFTBase = lerpRgb3(cFTBase, [54, 66, 94], Math.min(1, gp * 1.15));
-    var cFBBase = lerpRgb3([196, 216, 232], [208, 162, 148], senjaF * 0.9);
-    cFBBase = lerpRgb3(cFBBase, [34, 44, 70], Math.min(1, gp * 1.15));
-    var nAwan = Math.max(2, Math.round(2 + awan * 6));
-    var spd = 0.0035 + angin * 0.02;
+    /* 3. Awan cumulus / cumulonimbus volumetrik fotorealistis dengan pencahayaan puncak matahari & dasar berbayang */
+    var cFTBase = lerpRgb3([250, 252, 255], [255, 214, 174], senjaF * 0.95);
+    cFTBase = lerpRgb3(cFTBase, [56, 68, 98], Math.min(1, gp * 1.15));
+    var cFBBase = lerpRgb3([186, 208, 228], [198, 146, 138], senjaF * 0.95);
+    cFBBase = lerpRgb3(cFBBase, [30, 40, 66], Math.min(1, gp * 1.15));
+    var nAwan = Math.max(3, Math.round(3 + awan * 5));
+    var spd = 0.0032 + angin * 0.018;
     for (var ci = 0; ci < nAwan; ci++) {
       var seed = ci * 31 + 7;
-      var cx0 = (((acak(seed) * (W + 150) + t * spd * (0.65 + (ci % 3) * 0.22)) % (W + 160)) - 80);
-      var cy0 = 46 + acak(seed + 3) * (H * 0.20) + (ci % 2) * 12;
-      var sk = 0.78 + acak(seed + 5) * 0.68 + mendung * 0.32;
+      var cx0 = (((acak(seed) * (W + 260) + t * spd * (0.62 + (ci % 3) * 0.22)) % (W + 280)) - 140);
+      var cy0 = 36 + acak(seed + 3) * (H * 0.22) + (ci % 2) * 10;
+      var sk = 0.58 + acak(seed + 5) * 0.54 + mendung * 0.26;
       var gelapW = Math.min(1, mendung * ((cw && cw.kode === 'sebagian_mendung' && ci % 2 !== 0) ? 0.45 : 1.15));
       var cFT = lerpRgb3(cFTBase, [Math.max(28, 128 - mendung * 44 - gp * 44), Math.max(32, 136 - mendung * 45 - gp * 44), Math.max(42, 150 - mendung * 40 - gp * 38)], gelapW);
-      var cFB = lerpRgb3(cFBBase, [Math.max(20, cFT[0] - 34), Math.max(24, cFT[1] - 32), Math.max(34, cFT[2] - 26)], gelapW);
-      var rT = Math.round(cFT[0]), gT = Math.round(cFT[1]), bT = Math.round(cFT[2]);
-      var rB = Math.round(cFB[0]), gB = Math.round(cFB[1]), bB = Math.round(cFB[2]);
-      var isGelap = gelapW > 0.45;
-      var aC = lerpN(Math.min(0.76, 0.42 + awan * 0.28), 0.32, gp) * (1 - gelapW * 0.15) + gelapW * Math.min(0.84, 0.44 + mendung * 0.36) * 0.32;
-      aC = Math.min(0.84, aC);
-      cx.save(); cx.translate(cx0, cy0); cx.scale(sk, sk * (0.74 + gelapW * 0.14));
-      var grCl = cx.createLinearGradient(0, -24, 0, 22);
-      grCl.addColorStop(0, 'rgba(' + rT + ',' + gT + ',' + bT + ',' + aC.toFixed(2) + ')');
-      grCl.addColorStop(0.68, 'rgba(' + rB + ',' + gB + ',' + bB + ',' + (aC * 0.82).toFixed(2) + ')');
-      grCl.addColorStop(1, 'rgba(' + rB + ',' + gB + ',' + bB + ',0)');
-      cx.fillStyle = grCl;
-      cx.beginPath();
-      cx.arc(-25, 3, 16, 0, Math.PI * 2);
-      cx.arc(-9, -8, 22, 0, Math.PI * 2);
-      cx.arc(13, -5, 20, 0, Math.PI * 2);
-      cx.arc(28, 4, 15, 0, Math.PI * 2);
-      cx.ellipse(2, 10, 38, 12, 0, 0, Math.PI * 2);
-      if (isGelap) cx.arc(2, -16, 15, 0, Math.PI * 2);
-      cx.fill();
-      cx.restore();
+      var cFB = lerpRgb3(cFBBase, [Math.max(20, cFT[0] - 36), Math.max(24, cFT[1] - 34), Math.max(34, cFT[2] - 28)], gelapW);
+      var aC = lerpN(Math.min(0.88, 0.52 + awan * 0.30), 0.36, gp) * (1 - gelapW * 0.10) + gelapW * Math.min(0.88, 0.48 + mendung * 0.34) * 0.28;
+      var spCum = ambilAwanTint('cumulus', ci, cFT, cFB);
+      if (spCum) {
+        var dwC = 225 * sk, dhC = 90 * sk * (0.86 + gelapW * 0.16);
+        cx.save(); cx.globalAlpha = Math.min(0.92, aC);
+        if (ci % 2 === 1) {
+          cx.translate(cx0, cy0); cx.scale(-1, 1);
+          cx.drawImage(spCum, -dwC * 0.5, -dhC * 0.5, dwC, dhC);
+        } else {
+          cx.drawImage(spCum, cx0 - dwC * 0.5, cy0 - dhC * 0.5, dwC, dhC);
+        }
+        cx.restore();
+      }
     }
   }
   /* Pengaruh atmosfer mendung/awan tebal pada seluruh latar kota/desa agar pencahayaan dunia terasa nyata & menyatu */
@@ -537,9 +678,29 @@
     var mendung = _atmSmooth.init ? _atmSmooth.mendung : (cw ? (cw.mendung || 0) : 0);
     var su = infoSuasanaDunia(s);
     var gp0 = _atmSmooth.init ? _atmSmooth.gp : gelap(m);
-    var gr = cx.createLinearGradient(0, 0, 0, H * 0.75);
-    gr.addColorStop(0, l[0]); gr.addColorStop(1, l[1]);
+    /* P701: Gradien langit Rayleigh 4-lapis realistis (zenith dalam -> biru tengah cerah -> kabut cahaya horizon) */
+    function parseRgbStr(cs) {
+      if (!cs) return [90, 170, 230];
+      if (cs.charAt(0) === '#') return hex(cs);
+      var mt = String(cs).match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+      return mt ? [+mt[1], +mt[2], +mt[3]] : [90, 170, 230];
+    }
+    var rgbL0 = parseRgbStr(l[0]), rgbL1 = parseRgbStr(l[1]);
+    var gr = cx.createLinearGradient(0, 0, 0, H * 0.72);
+    gr.addColorStop(0, l[0]);
+    gr.addColorStop(0.46, 'rgb(' + rgbStr3(lerpRgb3(rgbL0, rgbL1, 0.38)) + ')');
+    gr.addColorStop(0.80, 'rgb(' + rgbStr3(lerpRgb3(rgbL0, rgbL1, 0.82)) + ')');
+    gr.addColorStop(1, l[1]);
     cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+    /* Lapisan kabut cahaya atmosfer horizon siang hari (Rayleigh scattering) */
+    if (gp0 < 0.45 && mendung < 0.72) {
+      var hzSiang = (1 - gp0 * 2.1) * (1 - mendung * 0.65);
+      var gRay = cx.createLinearGradient(0, H * 0.32, 0, H * 0.66);
+      gRay.addColorStop(0, 'rgba(235,246,255,0)');
+      gRay.addColorStop(0.68, 'rgba(228,242,255,' + (hzSiang * 0.24).toFixed(3) + ')');
+      gRay.addColorStop(1, 'rgba(244,250,255,' + (hzSiang * 0.36).toFixed(3) + ')');
+      cx.fillStyle = gRay; cx.fillRect(0, H * 0.32, W, H * 0.36);
+    }
     /* P614 + P680: Warna udara & langit realistis bertransisi 100% smooth mengikuti bobot iklim/musim */
     if (gp0 < 0.78) {
       var siangF = Math.max(0, 1 - gp0 * 1.18);
@@ -599,10 +760,23 @@
     var gp = gp0;
     if (gp > 0.3 && mendung < 0.75) {
       var starVis = (gp - 0.3) * (1 - mendung * 0.85);
-      for (var i = 0; i < 48; i++) {
-        var kel = 0.45 + 0.55 * Math.sin(t / 700 + i * 3.1);
-        cx.fillStyle = 'rgba(255,255,240,' + (starVis * 0.92 * kel).toFixed(3) + ')';
-        cx.fillRect(acak(i + 50) * W, acak(i + 90) * H * 0.48, (i % 5 === 0) ? 2.1 : 1.4, (i % 5 === 0) ? 2.1 : 1.4);
+      /* P701: Pita samar Bima Sakti + bintang multi-warna & magnitudo alami */
+      if (gp > 0.58 && mendung < 0.35) {
+        cx.save(); cx.translate(W * 0.48, H * 0.20); cx.rotate(-0.28);
+        var gMw = cx.createRadialGradient(0, 0, 12, 0, 0, W * 0.48);
+        gMw.addColorStop(0, 'rgba(186,208,248,' + (starVis * 0.08).toFixed(3) + ')');
+        gMw.addColorStop(0.55, 'rgba(148,176,228,' + (starVis * 0.04).toFixed(3) + ')');
+        gMw.addColorStop(1, 'rgba(148,176,228,0)');
+        cx.scale(1, 0.26); cx.fillStyle = gMw; cx.beginPath(); cx.arc(0, 0, W * 0.48, 0, Math.PI * 2); cx.fill();
+        cx.restore();
+      }
+      for (var i = 0; i < 64; i++) {
+        var kel = 0.48 + 0.52 * Math.sin(t / 680 + i * 3.1);
+        var stCol = i % 7 === 0 ? '255,232,196' : i % 5 === 0 ? '210,232,255' : '255,255,248';
+        var sxSt = acak(i + 50) * W, sySt = acak(i + 90) * H * 0.50;
+        var szSt = (i % 9 === 0) ? 1.55 : (i % 3 === 0 ? 1.05 : 0.72);
+        cx.fillStyle = 'rgba(' + stCol + ',' + (starVis * (i % 9 === 0 ? 0.95 : 0.72) * kel).toFixed(3) + ')';
+        cx.beginPath(); cx.arc(sxSt, sySt, szSt, 0, Math.PI * 2); cx.fill();
       }
       /* P694: Aurora Borealis / Australis alami di lintang kutub (|lat| >= 62°) saat langit gelap & cerah (termasuk Malam Kutub!) */
       var matAu = (s && s.matahari) || _matAktif;
@@ -8546,11 +8720,13 @@
       gedungTinggiKhas(230, dasar - 8, 36, 168, '#475569', gp, t, 'led');
       gedungTinggiKhas(310, dasar - 8, 32, 142, '#334155', gp, t, 'spire');
     }
-    /* Kabut atmosfer tipis di dasar skyline agar menyatu lembut di belakang ruko */
-    var grKab = cx.createLinearGradient(0, dasar - 72, 0, dasar);
-    grKab.addColorStop(0, 'rgba(203,213,225,0)');
-    grKab.addColorStop(1, malam ? 'rgba(15,23,42,0.48)' : 'rgba(226,232,240,0.42)');
-    cx.fillStyle = grKab; cx.fillRect(0, dasar - 72, W, 72);
+    /* P701: Perspektif udara (aerial perspective) pada skyline jauh agar menyatu halus dengan kabut langit */
+    var fgSkRgb = _atmSmooth.init ? rgbStr3(_atmSmooth.fgRgb) : (malam ? '15,23,42' : '216,230,244');
+    var grKab = cx.createLinearGradient(0, dasar - 175, 0, dasar);
+    grKab.addColorStop(0, 'rgba(' + fgSkRgb + ',' + (malam ? '0.18' : '0.26') + ')');
+    grKab.addColorStop(0.55, 'rgba(' + fgSkRgb + ',' + (malam ? '0.32' : '0.36') + ')');
+    grKab.addColorStop(1, 'rgba(' + fgSkRgb + ',' + (malam ? '0.58' : '0.56') + ')');
+    cx.fillStyle = grKab; cx.fillRect(0, dasar - 175, W, 175);
     cx.restore();
   }
 
@@ -8896,9 +9072,10 @@
       : (iklim === 'asia_timur' && musim === 'semi') ? 'pohon_sakura'
       : (iklim === 'eropa' || iklim === 'amerika') ? 'hutan_pinus'
       : 'pohon_tropis';
-    var pwPk = idPk === 'pohon_sabana' ? 62 : (idPk === 'hutan_pinus' || idPk === 'pohon_salju') ? 56 : idPk === 'pohon_kurma' ? 40 : 48;
-    var phPk = idPk === 'pohon_kurma' ? 68 : idPk === 'pohon_sabana' ? 42 : 56;
-    if (gambarSpriteLingkungan(idPk, -pwPk * 0.5, 2, pwPk, phPk, gp, { fitAspect: true })) {
+    var pwPk = idPk === 'pohon_sabana' ? 76 : (idPk === 'hutan_pinus' || idPk === 'pohon_salju') ? 66 : idPk === 'pohon_kurma' ? 48 : 62;
+    var phPk = idPk === 'pohon_kurma' ? 80 : idPk === 'pohon_sabana' ? 50 : 70;
+    var flpP = (Math.abs(Math.round(x * 0.13 + d)) % 2) === 1;
+    if (gambarSpriteLingkungan(idPk, -pwPk * 0.5, 2, pwPk, phPk, gp, { fitAspect: true, flipX: flpP })) {
       cx.restore();
       return;
     }
@@ -9032,38 +9209,29 @@
             } else {
               gambarRukoHDIsi(10, 230, slot, 234, gp, 0, 1);
             }
-            /* Integrasi atmosferik & warna seragam dengan mobil/motor di adegan (siang/senja/mendung/malam) */
-            gH.save();
-            gH.globalCompositeOperation = 'source-atop';
-            var grAt = gH.createLinearGradient(0, 16, 0, 230);
-            if (modeB === 'malam') {
-              grAt.addColorStop(0, 'rgba(14,24,48,0.34)');
-              grAt.addColorStop(1, 'rgba(12,20,40,0.22)');
-            } else if (modeB === 'senja') {
-              grAt.addColorStop(0, 'rgba(255,186,122,0.18)');
-              grAt.addColorStop(1, 'rgba(116,126,162,0.14)');
-            } else if (modeB === 'mendung') {
-              grAt.addColorStop(0, 'rgba(164,180,198,0.20)');
-              grAt.addColorStop(1, 'rgba(140,156,176,0.18)');
-            } else {
-              grAt.addColorStop(0, 'rgba(255,244,218,0.09)');
-              grAt.addColorStop(1, 'rgba(186,208,228,0.15)');
+            /* P701: Hanya beri tint ekstra pada imB lama (sprite lingkungan sudah ter-tint presisi di ambilSpriteLingkunganTinted!) */
+            if (imB) {
+              gH.save(); gH.globalCompositeOperation = 'source-atop';
+              var grAt = gH.createLinearGradient(0, 16, 0, 230);
+              if (modeB === 'malam') { grAt.addColorStop(0, 'rgba(14,24,48,0.34)'); grAt.addColorStop(1, 'rgba(12,20,40,0.22)'); }
+              else if (modeB === 'senja') { grAt.addColorStop(0, 'rgba(255,186,122,0.18)'); grAt.addColorStop(1, 'rgba(116,126,162,0.14)'); }
+              else if (modeB === 'mendung') { grAt.addColorStop(0, 'rgba(164,180,198,0.20)'); grAt.addColorStop(1, 'rgba(140,156,176,0.18)'); }
+              else { grAt.addColorStop(0, 'rgba(255,244,218,0.06)'); grAt.addColorStop(1, 'rgba(186,208,228,0.10)'); }
+              gH.fillStyle = grAt; gH.fillRect(0, 0, 110, 236);
+              gH.restore();
             }
-            gH.fillStyle = grAt;
-            gH.fillRect(0, 0, 110, 236);
-            gH.restore();
             _cacheRukoHD[kH] = cvH;
           } finally { cx = cxL; }
         }
       }
       if (_cacheRukoHD[kH]) {
         cx.drawImage(_cacheRukoHD[kH], x - 10, y - 230, 110, 236);
-        /* Pantulan hangat lampu toko/etalase di aspal basah saat hujan */
-        if (wet > 0.12) {
-          var neonR = ['#ef4444', '#38bdf8', '#f59e0b', '#10b981', '#fb923c', '#0ea5e9', '#a855f7'][slot];
-          cx.save(); cx.globalAlpha = Math.min(0.30, wet * 0.24 * kotaA);
-          cx.fillStyle = malam ? '#fde68a' : neonR; cx.fillRect(x + 8, roadTop + 4, 64, 26);
-          cx.restore();
+        /* P701: Pantulan halus lampu etalase di aspal basah (gradien lembut vertikal, bukan kotak solid!) */
+        if (wet > 0.14 && malam) {
+          var gRefR = cx.createLinearGradient(0, roadTop + 2, 0, roadTop + 34);
+          gRefR.addColorStop(0, 'rgba(255,222,148,' + Math.min(0.22, wet * 0.22 * kotaA).toFixed(3) + ')');
+          gRefR.addColorStop(1, 'rgba(255,222,148,0)');
+          cx.fillStyle = gRefR; cx.fillRect(x + 12, roadTop + 2, 52, 32);
         }
         return;
       }
@@ -9363,16 +9531,30 @@
       cx.restore();
     }
 
-    /* 3. Bukit Berkabut 2 Lapis & Lautan Pesisir */
+    /* 3. P701: Pegunungan & Perbukitan Organik 3-Oktaf + Kabut Atmosferik Berjenjang */
     if (bioCur.bukit > 0.02 || bioCur.hutan > 0.02) {
-      cx.save(); cx.globalAlpha = Math.min(1, Math.max(bioCur.bukit, bioCur.hutan * 0.72));
-      cx.fillStyle = hdRgb(bioCur.hill1, 0.80);
+      cx.save(); cx.globalAlpha = Math.min(1, Math.max(bioCur.bukit, bioCur.hutan * 0.78));
+      var grH1 = cx.createLinearGradient(0, hor - 95, 0, hor);
+      grH1.addColorStop(0, hdRgb(bioCur.hill1, 0.88));
+      grH1.addColorStop(1, 'rgba(' + rgbStr3(_atmSmooth.fgRgb) + ',0.55)');
+      cx.fillStyle = grH1;
       cx.beginPath(); cx.moveTo(0, hor);
-      for (var hx1 = 0; hx1 <= W + 20; hx1 += 20) cx.lineTo(hx1, hor - (34 + bioCur.bukit * 52) * (0.5 + 0.5 * Math.sin((hx1 + HS * 0.09) / 48)));
+      for (var hx1 = 0; hx1 <= W + 16; hx1 += 14) {
+        var u1 = hx1 + HS * 0.08;
+        var h1 = (28 + bioCur.bukit * 54) * (0.42 + 0.30 * Math.sin(u1 / 72) + 0.17 * Math.sin(u1 / 29 + 1.1) + 0.11 * Math.cos(u1 / 13 + 2.4));
+        cx.lineTo(hx1, hor - Math.max(6, h1));
+      }
       cx.lineTo(W, hor); cx.closePath(); cx.fill();
-      cx.fillStyle = hdRgb(bioCur.hill2, 0.94);
+      var grH2 = cx.createLinearGradient(0, hor - 55, 0, hor);
+      grH2.addColorStop(0, hdRgb(bioCur.hill2, 0.96));
+      grH2.addColorStop(1, hdRgb([bioCur.hill2[0] * 0.72, bioCur.hill2[1] * 0.76, bioCur.hill2[2] * 0.72], 0.95));
+      cx.fillStyle = grH2;
       cx.beginPath(); cx.moveTo(0, hor);
-      for (var hx2 = 0; hx2 <= W + 20; hx2 += 20) cx.lineTo(hx2, hor - (18 + bioCur.bukit * 28) * (0.5 + 0.5 * Math.sin((hx2 + HS * 0.18) / 30 + 1.4)));
+      for (var hx2 = 0; hx2 <= W + 14; hx2 += 12) {
+        var u2 = hx2 + HS * 0.16;
+        var h2 = (14 + bioCur.bukit * 28) * (0.44 + 0.28 * Math.sin(u2 / 46 + 1.4) + 0.18 * Math.sin(u2 / 19 + 0.6) + 0.10 * Math.cos(u2 / 9.5));
+        cx.lineTo(hx2, hor - Math.max(4, h2));
+      }
       cx.lineTo(W, hor); cx.closePath(); cx.fill();
       cx.restore();
     }
@@ -9408,38 +9590,48 @@
       cx.setLineDash([]);
       cx.restore();
     }
-    cx.fillStyle = hdRgb(bioCur.road); cx.fillRect(0, jt, W, roadH * 0.55);
-    cx.fillStyle = hdRgb([bioCur.road[0] * 0.78, bioCur.road[1] * 0.78, bioCur.road[2] * 0.78]); cx.fillRect(0, jt + roadH * 0.55, W, roadH * 0.45);
-    /* Garis tepi jalan atas/bawah & bahu rumput bawah (100% seragam 2 lajur + transisi warna halus!) */
-    kotak(0, jt + 2, W, 2, 'rgba(255,255,255,.22)');
-    kotak(0, jt + roadH - 3, W, 2, 'rgba(255,255,255,.20)');
-    var cKerb = lerpRgb3(lvlHujan > 0 ? [38, 43, 48] : [110, 106, 98], [203, 213, 225], _atmSmooth.salju);
-    kotak(0, jt + roadH, W, 5, 'rgb(' + rgbStr3(cKerb) + ')');
-    cx.fillStyle = 'rgb(' + rgbStr3(_atmSmooth.rumputRgb) + ')'; cx.fillRect(0, jt + roadH + 5, W, H - (jt + roadH + 5) + 40);
-    /* P523 + P671: trotoar berpaving ter-batch (1 fillStyle di luar loop) */
-    var tpY = jt + roadH + 5, tpH = 9, ubinW = 46;
-    cx.fillStyle = lvlHujan > 0 ? '#3a3f44' : '#b9b2a3'; cx.fillRect(0, tpY, W, tpH);
-    cx.fillStyle = 'rgba(0,0,0,0.14)'; cx.fillRect(0, tpY + tpH - 1.5, W, 1.5);
-    cx.fillStyle = 'rgba(0,0,0,0.18)';
-    for (var ut = -1; ut < W / ubinW + 2; ut++) {
-      var uxs = ((ut * ubinW - HS) % (W + ubinW) + (W + ubinW)) % (W + ubinW) - ubinW;
-      cx.fillRect(uxs, tpY, 1, tpH);
+    /* P701: Permukaan aspal kontinu realistis (tanpa garis belah dua warna kaku!) dengan profil crown & bayangan selokan/kanstin */
+    var rdTop = [bioCur.road[0] * 0.86, bioCur.road[1] * 0.86, bioCur.road[2] * 0.88];
+    var rdMid = [bioCur.road[0] * 0.98, bioCur.road[1] * 0.98, bioCur.road[2] * 1.00];
+    var rdBot = [bioCur.road[0] * 0.74, bioCur.road[1] * 0.74, bioCur.road[2] * 0.76];
+    var gRoad = cx.createLinearGradient(0, jt, 0, jt + roadH);
+    gRoad.addColorStop(0, hdRgb(rdTop));
+    gRoad.addColorStop(0.10, hdRgb(rdMid));
+    gRoad.addColorStop(0.50, hdRgb([rdMid[0] * 0.94, rdMid[1] * 0.94, rdMid[2] * 0.96]));
+    gRoad.addColorStop(0.90, hdRgb(rdBot));
+    gRoad.addColorStop(1, hdRgb([rdBot[0] * 0.82, rdBot[1] * 0.82, rdBot[2] * 0.84]));
+    cx.fillStyle = gRoad; cx.fillRect(0, jt, W, roadH);
+    /* Bayangan AO selokan tepi atas & bawah tempat aspal bertemu kanstin */
+    var gGut = cx.createLinearGradient(0, jt, 0, jt + 8);
+    gGut.addColorStop(0, 'rgba(6,10,16,0.36)'); gGut.addColorStop(1, 'rgba(6,10,16,0)');
+    cx.fillStyle = gGut; cx.fillRect(0, jt, W, 8);
+    /* Kanstin beton 3D (bevel terang di atas + wajah vertikal gelap + sambungan blok) */
+    var cKerb = lerpRgb3(lvlHujan > 0 ? [44, 49, 55] : [132, 128, 120], [203, 213, 225], _atmSmooth.salju);
+    var cKerbHi = lerpRgb3(lvlHujan > 0 ? [68, 74, 82] : [176, 172, 162], [232, 238, 246], _atmSmooth.salju);
+    kotak(0, jt + roadH, W, 2, 'rgb(' + rgbStr3(cKerbHi) + ')');
+    kotak(0, jt + roadH + 2, W, 4, 'rgb(' + rgbStr3(cKerb) + ')');
+    /* Bahu rumput bawah + gradasi kedalaman foreground */
+    var gRumB = cx.createLinearGradient(0, jt + roadH + 6, 0, H);
+    gRumB.addColorStop(0, 'rgb(' + rgbStr3(_atmSmooth.rumputRgb) + ')');
+    gRumB.addColorStop(1, 'rgb(' + rgbStr3([_atmSmooth.rumputRgb[0] * 0.72, _atmSmooth.rumputRgb[1] * 0.72, _atmSmooth.rumputRgb[2] * 0.72]) + ')');
+    cx.fillStyle = gRumB; cx.fillRect(0, jt + roadH + 6, W, H - (jt + roadH + 6) + 40);
+    /* Trotoar beton bertekstur realistis (pre-baked texTrotoarHD + sambungan ubin halus) */
+    var tpY = jt + roadH + 6, tpH = 11;
+    cx.fillStyle = lvlHujan > 0 ? '#393f46' : (gp > 0.45 ? '#525760' : '#b8b1a2'); cx.fillRect(0, tpY, W, tpH);
+    if (texTrotoarHD) {
+      var txTr0 = -pmod(HS * 1.75, 240);
+      for (var txTr = txTr0 - 240; txTr < W + 240; txTr += 240) cx.drawImage(texTrotoarHD, txTr, tpY, 240, tpH);
     }
-
-    /* P520 + P671: tekstur aspal ter-batch 2 pass (hemat state switching untuk 60 FPS HP) */
-    var gAs = cx.createLinearGradient(0, jt, 0, jt + roadH); gAs.addColorStop(0, 'rgba(255,255,255,0.06)'); gAs.addColorStop(1, 'rgba(0,0,0,0.20)');
-    cx.fillStyle = gAs; cx.fillRect(0, jt, W, roadH);
-    var nAsp = Math.round(34 * pf60), spAsp = W + 80;
-    cx.fillStyle = 'rgba(0,0,0,0.15)';
-    for (var ak = 0; ak < nAsp; ak += 2) {
-      var axs = (acak(ak * 7 + 3) * spAsp - HS * (0.9 + acak(ak) * 0.5)) % spAsp; if (axs < 0) axs += spAsp;
-      cx.fillRect(axs - 10, jt + 8 + acak(ak * 3 + 11) * (roadH - 16), 5 + acak(ak + 5) * 9, 1.3);
+    cx.fillStyle = 'rgba(0,0,0,0.22)'; cx.fillRect(0, tpY + tpH - 1.5, W, 1.5);
+    if (texTrotoarHD && bioCur.kota > 0.15 && bioCur.mud < 0.7) {
+      cx.save(); cx.globalAlpha = Math.min(0.65, bioCur.kota * 0.65) * (1 - bioCur.mud);
+      var txUp0 = -pmod(HS * 0.9, 240);
+      for (var txUp = txUp0 - 240; txUp < W + 240; txUp += 240) cx.drawImage(texTrotoarHD, txUp, hor + 2, 240, Math.max(4, jt - hor - 6));
+      cx.restore();
     }
-    cx.fillStyle = 'rgba(255,255,255,0.08)';
-    for (var ak2 = 1; ak2 < nAsp; ak2 += 2) {
-      var axs2 = (acak(ak2 * 7 + 3) * spAsp - HS * (0.9 + acak(ak2) * 0.5)) % spAsp; if (axs2 < 0) axs2 += spAsp;
-      cx.fillRect(axs2 - 10, jt + 8 + acak(ak2 * 3 + 11) * (roadH - 16), 5 + acak(ak2 + 5) * 9, 1.3);
-    }
+    /* Garis tepi jalan termoplastik realistis */
+    kotak(0, jt + 3, W, 2.0, 'rgba(241,245,249,' + (0.34 * (1 - bioCur.mud * 0.9)).toFixed(2) + ')');
+    kotak(0, jt + roadH - 4, W, 2.2, 'rgba(241,245,249,' + (0.32 * (1 - bioCur.mud * 0.9)).toFixed(2) + ')');
 
     /* P521 + P671: rumpun rumput tepi jalan ter-batch 2 path (dari 60 draw call -> 2 draw call, +20 FPS di HP!) */
     var nRmp = Math.round(44 * pf60), rTop = jt + roadH + 20, rsp = W + 60;
@@ -9620,8 +9812,9 @@
     /* 6. Tekstur Agregat Aspal Kasar & Retakan Halus (Pre-Baked Offscreen 120 FPS!) */
     var texUse = bioCur.mud > 0.55 ? (texTanahHD || texAspalHD) : texAspalHD;
     if (texUse) {
-      var gx0 = -pmod(HS * 1.75, 160);
-      for (var gx = gx0 - 160; gx < W + 160; gx += 160) cx.drawImage(texUse, gx, jt, 160, Math.min(220, roadH));
+      var twU = texUse.width || 320;
+      var gx0 = -pmod(HS * 1.75, twU);
+      for (var gx = gx0 - twU; gx < W + twU; gx += twU) cx.drawImage(texUse, gx, jt, twU, Math.min(220, roadH));
     }
 
     /* P252 + P671: Marka & Patok Pinggir Jalan Autentik Per Kawasan Dunia (ID / Eropa / Asia Timur / Timteng / Afrika) */
@@ -9629,8 +9822,19 @@
       cx.save(); cx.globalAlpha = Math.max(0, (1 - bioCur.mud * 1.25) * (1 - bioCur.holes * 0.52));
       var markaTengah = (bioCur.tol > 0.4 || su.iklim === 'asia_timur' || su.iklim === 'amerika' || su.iklim === 'latam') ? '#fde047' : '#f1f5f9';
       cx.fillStyle = markaTengah;
-      var mOff = pmod(HS * 1.75, 66);
-      for (var mx = -66; mx < W + 66; mx += 66) cx.fillRect(mx - mOff, jt + 48, 32, 3);
+      var mOff = pmod(HS * 1.75, 72);
+      for (var mx = -72; mx < W + 72; mx += 72) {
+        var mrx = mx - mOff;
+        cx.fillStyle = markaTengah; cx.fillRect(mrx, jt + 47.5, 34, 3.2);
+        /* Mata kucing / cat's-eye reflektor jalan (mengilap emas/putih saat senja & malam!) */
+        var studX = mrx + 53;
+        cx.fillStyle = gp > 0.25 ? (markaTengah === '#fde047' ? '#fde047' : '#e0f2fe') : '#94a3b8';
+        cx.fillRect(studX - 2, jt + 48, 4, 2.4);
+        if (gp > 0.25) {
+          cx.fillStyle = markaTengah === '#fde047' ? ('rgba(253,224,71,' + (0.42 * gp).toFixed(2) + ')') : ('rgba(224,242,254,' + (0.40 * gp).toFixed(2) + ')');
+          cx.beginPath(); cx.arc(studX, jt + 49.2, 4.8, 0, Math.PI * 2); cx.fill();
+        }
+      }
       if (bioCur.tol > 0.4 || su.iklim === 'afrika' || su.iklim === 'eropa') {
         cx.fillStyle = su.iklim === 'afrika' ? 'rgba(250,204,21,0.82)' : 'rgba(255,255,255,0.75)';
         cx.fillRect(0, jt + 4, W, 2.2); cx.fillRect(0, jt + roadH - 6, W, 2.2);
@@ -10376,7 +10580,7 @@
     if (!im || typeof document === 'undefined' || !document.createElement) return im;
     var key = id + '|' + mode + '|' + depth;
     if (_sprLingTinted[key]) return _sprLingTinted[key];
-    var sw = Math.max(48, Math.min(depth === 'far' ? 420 : 260, im.naturalWidth));
+    var sw = Math.max(48, Math.min(depth === 'far' ? 560 : 400, im.naturalWidth));
     var sh = Math.max(24, Math.round(sw * (im.naturalHeight / Math.max(1, im.naturalWidth))));
     var cv = document.createElement('canvas');
     cv.width = sw; cv.height = sh;
@@ -10413,26 +10617,42 @@
     g.fillStyle = gr;
     g.fillRect(0, 0, sw, sh);
 
-    /* Cahaya jendela hangat menyala saat malam pada bangunan kota & rumah */
+    /* P701: Cahaya jendela malam REALISTIS — deteksi piksel kaca gelap asli pada foto gedung (bukan tempel kotak kuning di tembok!) */
     if (mode === 'malam' && SPRITE_LING_GEDUNG[id]) {
-      var stepX = Math.max(10, Math.round(sw / 7));
-      var stepY = Math.max(12, Math.round(sh / 10));
       var hSeed = hashTeksKota(id);
-      for (var wy = Math.round(sh * 0.16); wy < sh * 0.84; wy += stepY) {
-        for (var wx = Math.round(sw * 0.14); wx < sw * 0.86; wx += stepX) {
-          var vRnd = acak(hSeed + wx * 13 + wy * 7);
-          if (vRnd > 0.56) {
-            g.fillStyle = vRnd > 0.82 ? 'rgba(255,236,158,0.68)' : 'rgba(254,215,120,0.48)';
-            g.fillRect(wx, wy, Math.max(3, Math.round(stepX * 0.42)), Math.max(4, Math.round(stepY * 0.46)));
+      try {
+        var gSrc = document.createElement('canvas'); gSrc.width = sw; gSrc.height = sh;
+        var gs = gSrc.getContext && gSrc.getContext('2d');
+        if (gs) {
+          gs.drawImage(im, 0, 0, sw, sh);
+          var dP = gs.getImageData(0, 0, sw, sh).data;
+          var cell = Math.max(5, Math.round(sw / 28));
+          for (var wy = Math.round(sh * 0.14); wy < sh * 0.80; wy += cell) {
+            for (var wx = Math.round(sw * 0.08); wx < sw * 0.92; wx += cell) {
+              var iC = (wy * sw + wx) * 4;
+              if (dP[iC + 3] < 200) continue;
+              var rC = dP[iC], gC = dP[iC + 1], bC = dP[iC + 2];
+              var lumC = 0.299 * rC + 0.587 * gC + 0.114 * bC;
+              /* Deteksi kaca jendela gelap/biru-abu khas gedung asli */
+              var isGlass = (lumC < 72 && Math.abs(rC - bC) < 42) || (lumC < 105 && bC >= rC + 8);
+              if (!isGlass) continue;
+              var roomKey = Math.floor(wx / (cell * 2.4)) * 31 + Math.floor(wy / (cell * 2.4)) * 17;
+              var vRnd = acak(hSeed + roomKey);
+              if (vRnd > 0.44) {
+                var warm = vRnd > 0.78 ? 'rgba(255,238,176,0.72)' : vRnd > 0.60 ? 'rgba(254,214,126,0.56)' : 'rgba(204,232,255,0.34)';
+                g.fillStyle = warm;
+                g.fillRect(wx - cell * 0.45, wy - cell * 0.45, cell * 0.9, cell * 0.9);
+              }
+            }
           }
         }
-      }
-      /* Pendar hangat etalase lantai dasar di malam hari */
-      var gShop = g.createLinearGradient(0, sh * 0.78, 0, sh);
-      gShop.addColorStop(0, 'rgba(255,214,122,0)');
-      gShop.addColorStop(1, 'rgba(255,214,122,0.24)');
+      } catch (eWin) {}
+      /* Pendar hangat lembut etalase lantai dasar & lampu fasad di malam hari */
+      var gShop = g.createLinearGradient(0, sh * 0.76, 0, sh);
+      gShop.addColorStop(0, 'rgba(255,214,128,0)');
+      gShop.addColorStop(1, 'rgba(255,214,128,0.28)');
       g.fillStyle = gShop;
-      g.fillRect(0, sh * 0.78, sw, sh * 0.22);
+      g.fillRect(0, sh * 0.76, sw, sh * 0.24);
     }
     g.globalCompositeOperation = 'source-over';
     if (_sprLingTintedKeys.length >= 64) {
@@ -10484,22 +10704,25 @@
     return true;
   }
   function gambarAwanParalaks25D(horY, gp, su, offX, mendung) {
-    var spanC = Math.max(W + 240, 680);
-    var nC = 5;
+    siapkanTeksturAwanHD();
+    if (!texAwanCumulus.length) return;
+    var spanC = Math.max(W + 320, 760);
+    var nC = 4;
     var malam = gp > 0.45;
     var senja = !!_cahayaAdegan.senja;
+    var cT = malam ? [46, 58, 86] : senja ? [255, 206, 166] : (mendung > 0.45 ? [168, 178, 192] : [250, 252, 255]);
+    var cB = malam ? [26, 34, 58] : senja ? [196, 146, 138] : (mendung > 0.45 ? [116, 126, 142] : [192, 212, 232]);
     cx.save();
     for (var ci = 0; ci < nC; ci++) {
-      var cxP = pmod(ci * (spanC / nC) + 30 - (offX || 0) * (0.014 + (ci % 2) * 0.008), spanC) - 100;
-      var cyP = 26 + (ci % 3) * 22;
-      var cwP = 54 + (ci % 3) * 22;
-      cx.globalAlpha = malam ? 0.14 : Math.min(0.46, 0.24 + (mendung || 0) * 0.22);
-      cx.fillStyle = malam ? '#334155' : senja ? '#fed7aa' : (mendung > 0.45 ? '#cbd5e1' : '#ffffff');
-      cx.beginPath();
-      cx.ellipse(cxP, cyP, cwP * 0.5, 11, 0, 0, Math.PI * 2);
-      cx.ellipse(cxP - cwP * 0.28, cyP + 3, cwP * 0.34, 8.5, 0, 0, Math.PI * 2);
-      cx.ellipse(cxP + cwP * 0.26, cyP + 2.5, cwP * 0.36, 9, 0, 0, Math.PI * 2);
-      cx.fill();
+      var cxP = pmod(ci * (spanC / nC) + 45 - (offX || 0) * (0.014 + (ci % 2) * 0.008), spanC) - 160;
+      var cyP = 24 + (ci % 3) * 18;
+      var cwP = 175 + (ci % 3) * 46;
+      var chP = cwP * 0.40;
+      var spA = ambilAwanTint('cumulus', ci + 1, cT, cB);
+      if (spA) {
+        cx.globalAlpha = malam ? 0.18 : Math.min(0.56, 0.30 + (mendung || 0) * 0.24);
+        cx.drawImage(spA, cxP - cwP * 0.5, cyP - chP * 0.5, cwP, chP);
+      }
     }
     cx.restore();
   }
