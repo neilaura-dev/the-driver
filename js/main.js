@@ -5033,8 +5033,10 @@
     if (asalM !== 'semua' && !rilisAktif.some(function (o) { return o.inf.asal === asalM; })) asalM = 'semua';
     var rilisSemua = rilisAktif.filter(function (o) {
       var x = o.x;
+      var isEv = x.bbm === 'listrik' || x.kelas === 'listrik';
       if (kls === 'semua') return true;
-      if (kls === 'listrik') return x.bbm === 'listrik' || x.kelas === 'listrik';
+      if (kls === 'listrik') return isEv;
+      if (isEv) return false; /* P696: mobil/motor listrik hanya tampil di tab Listrik & Semua, tidak duplikasi di kategori bensin/solar */
       return (x.kelas || 'harian') === kls;
     });
     var jmlLokal = rilisSemua.filter(function (o) { return o.inf.lokal; }).length;
@@ -5076,8 +5078,10 @@
     if (asalC !== 'semua' && !rilisAktif.some(function (o) { return o.inf.asal === asalC; })) asalC = 'semua';
     var rilisSemua = rilisAktif.filter(function (o) {
       var x = o.x;
+      var isEv = x.bbm === 'listrik';
       if (km2 === 'semua') return true;
-      if (km2 === 'listrik') return x.bbm === 'listrik';
+      if (km2 === 'listrik') return isEv;
+      if (isEv) return false; /* P696: mobil listrik tidak duplikasi di Pikap/Keluarga/Mewah/Sultan */
       return x.kelas === km2;
     });
     var jmlLokal = rilisSemua.filter(function (o) { return o.inf.lokal; }).length;
@@ -20450,7 +20454,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=141').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=142').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }
