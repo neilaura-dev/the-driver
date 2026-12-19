@@ -36,7 +36,7 @@
     if (!Array.isArray(S.travel.ulasan)) S.travel.ulasan = [];
     if (!S.travel.pool || typeof S.travel.pool !== 'object') S.travel.pool = { jadwal: 'bebas', minPnp: 1, tarifCustom: 0, level: 0, namaPO: '' };
     if (!S.travel.pool.jadwal) S.travel.pool.jadwal = 'bebas';
-    if (typeof S.travel.pool.minPnp !== 'number' || isNaN(S.travel.pool.minPnp)) S.travel.pool.minPnp = 1;
+    S.travel.pool.minPnp = 1; /* P565: aturan tetap — minimal berangkat 1 penumpang (simpanan lama ikut terkoreksi) */
     if (typeof S.travel.pool.tarifCustom !== 'number' || isNaN(S.travel.pool.tarifCustom)) S.travel.pool.tarifCustom = 0;
     if (typeof S.travel.pool.level !== 'number' || isNaN(S.travel.pool.level)) S.travel.pool.level = 0;
     if (typeof S.travel.pool.namaPO !== 'string') S.travel.pool.namaPO = '';
@@ -940,6 +940,15 @@
     });
     return out;
   }
+  /* P565: syarat minimal penumpang Pool — dipakai tombol Berangkat & pesan alasan agar sama persis */
+  function minPnpBelumTerpenuhi(S) {
+    var T = siapkan(S);
+    var min = (T.pool && T.pool.minPnp) ? T.pool.minPnp : 0;
+    var pa = pendampingAktif(S);
+    if (min > 0 && T.antri.length < min && !(pa && pa.jumlah > 0)) return { min: min, sekarang: T.antri.length };
+    return null;
+  }
+
   function pendampingAktif(S) {
     var T = siapkan(S);
     if (T.trip && T.status !== 'tunggu') {
@@ -1842,10 +1851,7 @@
     var T = siapkan(S);
     if (!cfg || typeof cfg !== 'object') return false;
     if (cfg.jadwal && JADWAL_POOL.some(function (x) { return x.id === cfg.jadwal; })) T.pool.jadwal = cfg.jadwal;
-    if (cfg.minPnp != null) {
-      var mk = Math.max(7, kursiDasar(S));
-      T.pool.minPnp = Math.max(0, Math.min(mk, Math.round(+cfg.minPnp || 0)));
-    }
+    T.pool.minPnp = 1; /* P565: aturan tetap 1 penumpang, pengaturan minimum dihapus */
     if (cfg.mult != null) {
       T.mult = Math.max(0.75, Math.min(1.5, Math.round((+cfg.mult || 1) * 100) / 100));
       T.pool.tarifCustom = 0;
@@ -2252,9 +2258,9 @@
       }
     }
     var paBrk = pendampingAktif(S);
-    var minPnpRule = (T.pool && T.pool.minPnp) ? T.pool.minPnp : 0;
-    if (minPnpRule > 0 && T.antri.length < minPnpRule && !(paBrk && paBrk.jumlah > 0)) {
-      return '📋 Aturan Pool Travel: minimal ' + minPnpRule + ' penumpang baru diizinkan berangkat (sekarang ' + T.antri.length + ' pnp). Tunggu/Jemput penumpang atau ubah aturan di ⚙️ Atur Pool.';
+    var kurangPnp = minPnpBelumTerpenuhi(S);
+    if (kurangPnp) {
+      return '📋 Pool minimal ' + kurangPnp.min + ' penumpang untuk berangkat (sekarang ' + kurangPnp.sekarang + '). Jemput dulu atau turunkan syarat di Atur Pool.';
     }
     var sgBrk = paBrk && paBrk.supirGanti ? paBrk.supirGanti : null;
     var upahSg = (sgBrk && sgBrk.upah > 0) ? sgBrk.upah : 0;
@@ -3172,7 +3178,7 @@
     return totalJam;
   }
 
-  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, setModeAcKabin: setModeAcKabin, toggleKipasKabin: toggleKipasKabin, ubahSuhuAcKabin: ubahSuhuAcKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, segarUdaraKabin: segarUdaraKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
+  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, minPnpBelumTerpenuhi: minPnpBelumTerpenuhi, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, setModeAcKabin: setModeAcKabin, toggleKipasKabin: toggleKipasKabin, ubahSuhuAcKabin: ubahSuhuAcKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, segarUdaraKabin: segarUdaraKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
     setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, tidurDiKapal: tidurDiKapal, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
     infoSurge: infoSurge, cobaMunculEventJalan: cobaMunculEventJalan, jawabEventJalan: jawabEventJalan,
     JADWAL_POOL: JADWAL_POOL, infoJadwalPool: infoJadwalPool, aturPool: aturPool,

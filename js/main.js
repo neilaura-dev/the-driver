@@ -101,7 +101,6 @@
     if ($('layar-hunian')) $('layar-hunian').hidden = nama !== 'hunian';
     $('layar-qris').hidden = nama !== 'qris';
     $('layar-bank').hidden = nama !== 'bank';
-    $('layar-lokasi').hidden = nama !== 'lokasi';
     $('hud').hidden = $('bawah').hidden = nama !== 'main';
     if ($('b-hud-bersih')) $('b-hud-bersih').hidden = nama !== 'main';
     if (nama !== 'main' && $('app')) { _hudBersih = false; $('app').classList.remove('hud-bersih'); }
@@ -111,10 +110,6 @@
     if (nama === 'hunian') isiHunianAwal();
     if (nama === 'qris') isiQris();
     if (nama === 'bank') isiBank();
-    if (nama === 'lokasi') $('lokasi-daftar').innerHTML = Object.keys(USAHA.LOKASI).map(function (id) {
-      var L = USAHA.LOKASI[id];
-      return '<button type="button" class="kota" data-lokasi="' + id + '"><b>' + esc(L.nama) + '</b><span class="ciri">' + esc(L.ket) + '</span></button>';
-    }).join('');
     if (nama === 'main') { aksiCepatBuka = false; perbaruiHUD(true); perbaruiAksi(); perbaruiPesanan(); }
   }
   /* P112: progres gym (gymFokus) harus selamat dari semua rebuild tampilan */
@@ -1390,6 +1385,7 @@
     toast(awal ? 'Kedai ditutup pukul ' + jam(S.menit) + '. Kamu bebas lanjut beraktivitas.' : 'Semua pelanggan selesai dilayani. Kedai tutup pukul ' + jam(S.menit) + '.');
     setTimeout(function () { if (S && S.fase === 'malam' && layar === 'main' && !lembar) bukaLaporan(); }, 700);
   }
+  window.KK_PULANG_BESOK = function (b) { return besok(b); };
   function besok(bangun, lanjutDiJalan) {
     var h = S.hariIni; h.tenagaKerja = STAF.biayaHarian(S); h.sewaHarian = sewaHarian(); h.rating = S.dunia.ratingHari.n ? S.dunia.ratingHari.total / S.dunia.ratingHari.n : 0;
     var drvMode = !!(S.usaha && S.usaha.berhentiSewa);
@@ -1682,8 +1678,8 @@
     if (aksiCepatBuka) { aksiCepatBuka = false; kosLainnya = false; perbaruiAksi(); return true; }
     if (layar !== 'main' && layar !== 'awal') {
       if (layar === 'bank') tampil(kotaDipilih ? 'qris' : 'awal');
-      else if (layar === 'qris') tampil(kotaDipilih ? (modeDriver ? 'hunian' : 'lokasi') : 'awal');
-      else if (layar === 'hunian' || layar === 'lokasi') tampil('kota');
+      else if (layar === 'qris') tampil(kotaDipilih ? 'hunian' : 'awal');
+      else if (layar === 'hunian') tampil('kota');
       else if (layar === 'kota') tampil('karakter');
       else if (layar === 'karakter') tampil('awal');
       return true;
@@ -3712,6 +3708,23 @@
       kartuSubApk({ app: 'agenMobilBekas', warna: '#d97706', ikon: '🚙', nama: 'Agen Mobil Bekas', sub: listMblB.length + ' unit siap pakai', badge: listMblB.length ? String(listMblB.length) : '' }) +
       '</div>';
   }
+  function listMobilAktif() { return S.armadaMobil || (S.mobil ? [S.mobil] : []); }
+  /* P568: kendaraan yang tertinggal di kota lain — ambil sendiri atau kirim pulang */
+  function htmlPulangMobil() {
+    if (!window.KK_PULANG || !S) return '';
+    var lst = KK_PULANG.daftarTertinggal(S);
+    if (!lst.length) return '';
+    return '<details class="kartu-lipat" open><summary>🧭 Mobil Tertinggal di Kota Lain (' + lst.length + ')</summary>' + lst.map(function (x) {
+      var nmT = esc(x.mb.nama), lokT = esc(KK_PULANG.namaKota(x.mb.kotaLokasi || S.kota));
+      if (x.mb.kirim) return '<div class="kartu-item"><div><span class="ki-tag">Dikirim</span><b>' + nmT + '</b><small>Dari ' + lokT + ', tiba dalam ' + Math.max(0, x.mb.kirim.tiba - S.hari) + ' hari lagi.</small></div></div>';
+      var hT = KK_PULANG.hitung(S, x.idx);
+      if (!hT) return '<div class="kartu-item"><div><b>' + nmT + '</b><small>Di ' + lokT + '. Tidak ada rute ke kota rumahmu.</small></div></div>';
+      return '<div class="kartu-item"><div><b>' + nmT + '</b><small>Posisi: ' + lokT + ' · ' + hT.km + ' km' + (hT.laut ? ' · lewat laut' : '') + '</small>' +
+        '<small>🚗 Sopir sendiri: ' + rupiah(hT.biayaSopir) + ' · ~' + Math.round(hT.menitSopir / 60) + ' jam pergi-pulang</small>' +
+        '<small>🚚 Kirim pulang: ' + rupiah(hT.biayaKirim) + ' · ~' + hT.hariKirim + ' hari</small></div>' +
+        '<div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="pulangMobilSopir:' + x.idx + '">Sopir Sendiri</button><button type="button" class="chip-tombol" data-aksi="pulangMobilKirim:' + x.idx + '">Kirim Pulang</button></div></div>';
+    }).join('') + '</details>';
+  }
   function layarMotor() {
     var armadaM = S.armadaMotor || (S.motor ? [S.motor] : []), armadaC = S.armadaMobil || (S.mobil ? [S.mobil] : []);
     var gTab = app.garasiTab || (armadaM.length ? 'motor' : armadaC.length ? 'mobil' : 'motor');
@@ -3796,6 +3809,7 @@
         return [String(idx), (idx + 1) + '. ' + mb.nama + (swC ? ' 🔑' : idx === (S.mobilAktif || 0) ? ' ★' : '')];
       }), String(S.mobilAktif || 0));
     }
+    html += htmlPulangMobil();
     var cDisewakan = MOBIL.disewakan && MOBIL.disewakan(S);
     var pj = MOBIL.tagihanPajak(S), intSrvM = (MOBIL.intervalServis ? MOBIL.intervalServis(c) : N.rawatMobil.servisKm), svm = intSrvM - (c.km - c.kmServis), banKmC = N.rawatMobil.banKm || 90000, sisaBanC = banKmC - (c.km - (c.kmBan || 0)), cEv = c.bbm === 'listrik';
     var lamaC = Math.max(0, S.hari - (c.dibeli == null ? S.hari : c.dibeli));
@@ -8625,6 +8639,9 @@
       var pbm3 = nilai.split('|'), listBm = pbm3[0] === 'mobil' ? HIDUP.BAN_MOBIL : HIDUP.BAN_MOTOR;
       var bm3 = listBm.filter(function (x) { return x.id === pbm3[1]; })[0];
       if (bm3) return { ket: 'Ganti Ban: ' + bm3.nama, nominal: bm3.harga };
+    } else if ((nama === 'pulangMobilSopir' || nama === 'pulangMobilKirim') && window.KK_PULANG) {
+      var ipmB = +nilai, hpmB = KK_PULANG.hitung(S, ipmB);
+      if (hpmB && !KK_PULANG.cekBisa(S, ipmB)) return { ket: (nama === 'pulangMobilSopir' ? 'Sopir pulang: ' : 'Kirim pulang: ') + (listMobilAktif()[ipmB] ? listMobilAktif()[ipmB].nama : 'mobil'), nominal: nama === 'pulangMobilSopir' ? hpmB.biayaSopir : hpmB.biayaKirim };
     } else if (nama === 'cuciSteam') return { ket: 'Cuci Steam ' + (nilai === 'mobil' ? 'Mobil' : 'Motor'), nominal: nilai === 'mobil' ? 45000 : 15000 };
     else if (nama === 'beliPakaian' && HIDUP) { var pk3 = HIDUP.PAKAIAN.filter(function (x) { return x.id === nilai; })[0]; if (pk3 && !(S.pakaian && S.pakaian.milik && S.pakaian.milik[nilai])) return { ket: 'Mall: ' + pk3.nama, nominal: pk3.harga }; }
     else if (nama === 'beliAksDrv' && HIDUP) { var ak3 = HIDUP.AKS_DRIVER.filter(function (x) { return x.id === nilai; })[0]; if (ak3) return { ket: 'Mall: ' + ak3.nama, nominal: ak3.harga }; }
@@ -8796,6 +8813,12 @@
           try { aksiHP(nama, nilai, true); } finally { delete S._metodeBayar; }
         }, { tanpaKredit: !!infoB.tanpaKredit, rp: !!infoB.rp, tanpaIndeks: !!infoB.tanpaIndeks });
       }
+    }
+    if (nama === 'pulangMobilSopir' || nama === 'pulangMobilKirim') {
+      var rpmA = nama === 'pulangMobilSopir' ? KK_PULANG.sopirPulang(S, +nilai, S._metodeBayar) : KK_PULANG.kirimPulang(S, +nilai, S._metodeBayar);
+      app.garasiTab = 'mobil';
+      hasilAksi(rpmA.ok ? true : rpmA.teks, rpmA.teks);
+      return bukaHP('motor');
     }
     var v = nilai === 'semua' ? Infinity : +nilai;
     if (nama === 'tab') { app.tab = nilai; app.pesan = ''; }
@@ -13237,7 +13260,7 @@
       var mblDiSini = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk !== 'pikap' && (x.kotaLokasi || S.kota) === kotaAktN; });
       if (!mblDiSini.length) {
         var msgMbl = kotaAktN !== S.kota
-          ? ('🚫 Kamu belum punya mobil di ' + nmKotaAktN + '! Mobil pribadimu tertinggal di ' + nmKotaDomN + '. Beli mobil di Dealer ' + nmKotaAktN + ' dulu untuk narik GoCar/GrabCar di sini.')
+          ? ('🚫 Kamu belum punya mobil di ' + nmKotaAktN + '! Mobil pribadimu tertinggal di ' + nmKotaDomN + '. Ambil atau kirim pulang lewat Garasi, atau beli mobil di Dealer ' + nmKotaAktN + ' dulu untuk narik GoCar/GrabCar di sini.')
           : 'Kamu belum memiliki mobil penumpang untuk narik GoCar / GrabCar.';
         toast(msgMbl, 3600); app.pesan = msgMbl; app.salah = true; return bukaHP('driver');
       }
@@ -14406,7 +14429,7 @@
             '</div>' +
           '</div>' +
           '<div class="ojek-tombol trv-bawah">' +
-            '<button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ' pnp' + (paKota.jumlah ? ' +' + paKota.jumlah : '') + ')' : (paKota.jumlah ? 'Berangkat (' + paKota.jumlah + ' ikut)' : 'Berangkat')) + '</button>' +
+            '<button type="button" class="aksi" data-trv="berangkat"' + (rc && !(TRAVEL.minPnpBelumTerpenuhi && TRAVEL.minPnpBelumTerpenuhi(S)) ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ' pnp' + (paKota.jumlah ? ' +' + paKota.jumlah : '') + ')' : (paKota.jumlah ? 'Berangkat (' + paKota.jumlah + ' ikut)' : 'Berangkat')) + '</button>' +
             (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">🏠 Parkir</button>') +
             tMini +
           '</div></div>';
@@ -15411,10 +15434,7 @@
         (TRAVEL.JADWAL_POOL || []).map(function (j) {
           return '<button type="button" class="chip-tombol' + (jdwP.id === j.id ? ' pilih' : '') + '" data-trv="poolJadwal:' + j.id + '">' + esc(j.nama) + '</button>';
         }).join('') + '</div>' +
-        '<h3 class="subjudul">👥 Minimal Penumpang Diizinkan Berangkat (Sekarang: ' + (jdwP.minPnp === 0 ? 'Bebas' : (jdwP.minPnp + ' org')) + ')</h3><div class="chip-baris" style="margin-bottom:8px">' +
-        [0, 1, 2, 3, 4, 5, 6, 7].filter(function (n) { return n <= kD; }).map(function (n) {
-          return '<button type="button" class="chip-tombol' + (jdwP.minPnp === n ? ' pilih' : '') + '" data-trv="poolMinPnp:' + n + '">' + (n === 0 ? 'Bebas (0)' : (n + ' pnp')) + '</button>';
-        }).join('') + '</div>' +
+        '<h3 class="subjudul">👥 Minimal Penumpang Berangkat: 1 org</h3><p class="catatan" style="margin:0 0 8px">Pool langsung berangkat begitu ada 1 penumpang.</p>' +
         '<h3 class="subjudul">💰 Atur Tarif Per Kursi' + (rcP ? (' (Saat ini: ' + formatUangAktif(rcP.tarif) + ')') : '') + '</h3><div class="chip-baris" style="margin-bottom:6px">' +
         [[0.85, 'Promo −15%'], [1.0, 'Standar 100%'], [1.15, 'Nyaman +15%'], [1.30, 'Eksekutif +30%']].map(function (t) {
           var onT = !jdwP.tarifCustom && Math.abs((jdwP.mult || 1) - t[0]) < 0.01;
@@ -15444,9 +15464,9 @@
     else if (nama === 'jemput') { r = TRAVEL.jemput(S); if (r && r.ok) { lompatWaktu(r.menit); toast(r.teks, 2400); } else toast(r, 2200); }
     else if (nama === 'berangkat') {
       var jmlPendBrk = (TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S).jumlah : 0);
-      var minPnpBrk = (S.travel && S.travel.pool && S.travel.pool.minPnp) || 0;
-      if (minPnpBrk > 0 && S.travel.antri.length < minPnpBrk && !jmlPendBrk) {
-        return toast('📋 Aturan Pool Travel: minimal ' + minPnpBrk + ' penumpang baru diizinkan berangkat (sekarang ' + S.travel.antri.length + ' pnp). Tunggu/Jemput penumpang atau ubah aturan di ⚙️ Pool.', 3400);
+      var kurangBrk = TRAVEL.minPnpBelumTerpenuhi ? TRAVEL.minPnpBelumTerpenuhi(S) : null;
+      if (kurangBrk) {
+        return toast('📋 Pool minimal ' + kurangBrk.min + ' penumpang untuk berangkat (sekarang ' + kurangBrk.sekarang + '). Jemput dulu atau turunkan syarat di Atur Pool.', 3400);
       }
       if (!S.travel.antri.length && !jmlPendBrk && !kosongKonfirm) { kosongKonfirm = true; return toast('Belum ada penumpang. Tekan Berangkat lagi kalau mau jalan kosong, atau tunggu kursi terisi.', 3200); }
       kosongKonfirm = false;
@@ -18686,7 +18706,7 @@
     return kabar;
   }
   /* P196: kait uji otomatis, hanya aktif bila URL memuat ?uji=1 */
-  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { bukaHP: function (n) { return bukaHP(n); }, S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v) { return aksiHP(n, v); }, aksiDiri: function (n, v) { return aksiDiri(n, v); }, panelKabinDock: function (p) { return panelKabinDock(p); }, perbaruiHUD: function (p) { return perbaruiHUD(p); } };
+  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { bukaHP: function (n) { return bukaHP(n); }, S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v, c) { return aksiHP(n, v, c); }, aksiDiri: function (n, v) { return aksiDiri(n, v); }, panelKabinDock: function (p) { return panelKabinDock(p); }, perbaruiHUD: function (p) { return perbaruiHUD(p); } };
   function aksiPesanan(nama, id) {
     var r, kabar;
     if (nama === 'terima') r = ANTAR.terima(S, id);
@@ -19553,7 +19573,7 @@
     $('b-kembali').onclick = function () { tampil('karakter'); };
     $('b-lanjut').onclick = function () { var d = SIMPAN.baca(); if (d) lanjut(d); };
     if ($('b-load-save')) $('b-load-save').onclick = function () { bukaLoadSave(); };
-    $('kota-daftar').onclick = function (e) { var b = e.target.closest('[data-kota]'); if (b) { kotaDipilih = b.dataset.kota; if (modeDriver) { lokasiDipilih = 'jalan'; tampil('hunian'); } else tampil('lokasi'); } };
+    $('kota-daftar').onclick = function (e) { var b = e.target.closest('[data-kota]'); if (b) { kotaDipilih = b.dataset.kota; lokasiDipilih = 'jalan'; tampil('hunian'); } };
     if ($('hunian-tab')) $('hunian-tab').onclick = function (e) {
       var tb = e.target.closest('[data-hunian-kat]');
       if (tb) { hunianKatFilter = tb.dataset.hunianKat; isiHunianAwal(); }
@@ -19563,8 +19583,6 @@
       if (hb) { hunianDipilih = hb.dataset.hunian; tampil('qris'); }
     };
     if ($('b-kembali-hunian')) $('b-kembali-hunian').onclick = function () { tampil('kota'); };
-    $('lokasi-daftar').onclick = function (e) { var b = e.target.closest('[data-lokasi]'); if (b) { lokasiDipilih = b.dataset.lokasi; tampil('qris'); } };
-    $('b-kembali-lokasi').onclick = function () { tampil('kota'); };
     $('qris-daftar').onclick = function (e) {
       var b = e.target.closest('[data-qris]'); if (!b) return;
       qrisDipilih = b.dataset.qris;
@@ -19577,7 +19595,7 @@
       else if (S) { UANG.siapkan(S, b.dataset.bank); simpan(); lanjut(S); }
     };
     $('b-kembali-bank').onclick = function () { tampil(kotaDipilih ? 'qris' : 'awal'); };
-    $('b-kembali-qris').onclick = function () { tampil(kotaDipilih ? (modeDriver ? 'hunian' : 'lokasi') : 'awal'); };
+    $('b-kembali-qris').onclick = function () { tampil(kotaDipilih ? 'hunian' : 'awal'); };
     $('b-aksi').onclick = function () {
       if (!S || !S.diri) return;
       if (S.diri.posisi === 'kos') {
@@ -20432,7 +20450,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=135').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=140').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }

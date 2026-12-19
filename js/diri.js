@@ -5536,6 +5536,8 @@
     }
     /* P563: visa tinggal, kewarganegaraan & hari tinggal di luar negeri */
     if (g.KK_VISA && g.KK_VISA.tickHari) g.KK_VISA.tickHari(S, nBaru, kabar);
+    /* P568: mobil yang dikirim pulang sampai di rumah */
+    if (g.KK_PULANG && g.KK_PULANG.tick) g.KK_PULANG.tick(S, nBaru, kabar);
     /* P563: sewa hunian lama yang ditinggal saat pindah (pesawat/kapal) tetap dibayar tiap tanggal yang sama */
     var rlSewa = S.rumahLama;
     if (rlSewa && rlSewa.sewa > 0 && t.d === rlSewa.tempo) {
