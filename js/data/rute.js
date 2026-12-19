@@ -6553,13 +6553,37 @@
   var VMAX = { hatch: 160, mpv: 170, suv: 180, van: 185, sedan: 205, sport: 226, pikap: 135 };
   var VMAX_MOBIL = {
     granmax: 130, carry: 130, hilux: 145, l300: 130, traga: 135, triton: 145,
+    t120ss: 125, dfsksupercab: 130, tatasuperace: 125, formo_pu: 125, dfskdiesel: 130, k2700: 135,
+    dmax_sc: 170, navara_sc: 175, ranger_xl: 175, colorado_lt: 175,
+    jp_carrytruck: 120, jp_hijet: 120, jp_dyna: 125, kr_porter: 135, kr_bongo: 135,
     calya: 160, sigra: 160, ayla: 155, agya: 160, brio: 165, airev: 100, binguoev: 130, cloudev: 150,
-    xenia: 170, avanza: 170, ertiga: 170, terios: 170, rush: 170, xl7: 170, veloz: 175, xpander: 175, stargazer: 175,
-    raize: 175, brv: 180, yariscross: 180, atto3: 160, hiace: 160,
-    bydm6: 180, creta: 180, hrv: 180, innova: 175, zenix: 180, jimny: 145, hiluxdc: 175,
-    fortuner: 185, pajerosport: 190, civicrs: 200, bydseal: 180, crv: 190, ioniq5: 185, camry: 210, gr86: 226,
-    staria: 185, palisade: 195, model3: 261, bmw330i: 250,
-    alphard: 180, vellfire: 185, lexuslm: 190, landcruiser: 210, porsche911: 308, mercg63: 240
+    xenia: 170, avanza: 170, avanzahev27: 175, ertiga: 170, terios: 170, rush: 170, xl7: 170, veloz: 175, xpander: 175, xpandercross: 170, livina: 170, stargazer: 175,
+    datsungo: 160, wagonr: 155, karimun20: 155, ignis: 170, sirion18: 170, luxio19: 155, baleno20: 175, jazzrs: 185, cityhb: 185, wrv: 175,
+    raize: 175, rocky: 175, brv: 180, yariscross: 180, atto3: 160, hiace: 160, sprinter_van: 160,
+    bydm6: 180, creta: 180, hrv: 180, hrvhev26: 180, innova: 175, zenix: 180, zenix27: 180, jimny: 145, hiluxdc: 175,
+    fortuner: 185, fortuner28: 195, pajerosport: 190, civicrs: 200, civichb20: 205, bydseal: 180, sealion7: 215, crv: 190, ioniq5: 185, konaev20: 167, camry: 210, gr86: 226,
+    staria: 185, palisade: 195, model3: 261, bmw330i: 250, omoda5: 195, omoda_e5: 172,
+    alphard: 180, vellfire: 185, lexuslm: 190, landcruiser: 210, porsche911: 308, mercg63: 240,
+    /* Eropa, Amerika & Asia Premium / Supercar / Hypercar (real-world top speed km/j) */
+    vw_golf8: 216, skoda_octavia: 215, vw_passat: 220, vw_id4: 160, peugeot_208: 188, renault_clio: 187,
+    fiat_500e: 150, seat_leon: 215, dacia_duster: 174, tiguan19: 212, golfgti19: 250,
+    merc_c200: 239, mercc300: 250, merce300: 250, mercs450: 250, bmwx1_19: 223, bmw530i: 250,
+    audi_a4: 240, audiq5_19: 237, minicooper19: 225, alfa_giulia: 240, volvo_xc60: 220,
+    bmwz4_19: 250, macans19: 254, cayman718: 290, bmwm4_19: 250, panamera19: 278, bmwi8_19: 250,
+    taycan20: 260, rangerover19: 250, landrover_def: 191, astonvantage: 314, amggtr: 318, audir8_19: 331,
+    urus19: 305, bentleymul: 333, portofino19: 320, huracanevo: 325, mclaren720s: 341,
+    ferrarif8: 340, ferrari488pista: 340, cullinan19: 250, aventadorsvj: 350, phantom19: 250,
+    /* Asia / Jepang / Korea spesifik */
+    toyota_crown: 210, kia_carnival: 190, lexusux19: 177, cx5_19: 200, cx9_19: 210, xtrail19: 190,
+    forester19: 193, eclipsecross: 200, sienta19: 170, mobilio19: 170, yaris: 180, vios: 185,
+    mazda3: 208, mazda2_19: 188, jp_mazda2: 188, corollacross: 180, serena19: 175, kicks20: 180, corollaaltis20: 195, mux20: 175,
+    honda_nbox: 140, jp_hustler: 140, jp_spacia: 140, jp_alto: 140, jp_wagonrsmile: 140, jp_xbee: 165, jp_solio: 165, jp_every: 135,
+    jp_tanto: 140, jp_taft: 140, jp_hijetcargo: 130, jp_dayz: 140, jp_roox: 140, jp_ekx: 140, jp_nwgn: 140, jp_none: 140, jp_nvan: 135, jp_nbox23: 140,
+    jp_jimnykei: 140, jp_copen: 140, jp_s660: 140, jp_sakura: 130, jp_ekxev: 130,
+    jp_swiftsport: 210, jp_gryaris: 230, jp_supra: 250, jp_civictyper: 272, jp_civictyper23: 275,
+    jp_fairladyz: 250, jp_skyline400r: 250, jp_mx5: 204, jp_brz: 226, jp_wrx: 230, jp_levorg: 215,
+    jp_nsx: 308, jp_gtr: 315, jp_ls500: 250, jp_lc500: 270, jp_rcf: 270, jp_rx22: 210, jp_lx600: 210, jp_lc300: 210, jp_century: 210,
+    kr_ioniq5n: 260, kr_ev6gt: 260, kr_stinger: 270, kr_elantran: 250, kr_g70: 270, kr_g80: 240, kr_g90: 250, kr_gv80: 240, kr_gv70: 240
   };
   var VMAX_MOTOR = {
     dazz: 90, revo: 95, mio: 95, beat: 95, 'beat-bekas': 92, gear: 100, supra: 105, 'supra-bekas': 102,
@@ -6568,19 +6592,44 @@
     vespa: 108, vespasprint: 110, vespagts: 135, vespa946: 112, xmax250: 145, forza250: 145,
     satriafu: 142, cb150r: 138, klx150: 115, w175: 118, crf150l: 115, wr155r: 128, gsxr150: 148,
     cbr150: 142, r15: 145, r15m: 148, mt25: 168, cbr250: 179, cbr250sp: 182, 'cbr250-bekas': 176, ninja250: 175, r25: 175, zx25r: 187, zx25rr: 192,
-    rxking: 140, r6: 260, zx4rr: 220, zx6r: 265, zx10r: 299, harleysport: 220, r1m: 299, cbr1000: 299, h2: 300, s1000rr: 303, panigalev4: 308
+    rxking: 140, r6: 260, zx4rr: 220, zx6r: 265, zx10r: 299, harleysport: 220, r1m: 299, cbr1000: 299, h2: 300, s1000rr: 303, panigalev4: 308,
+    jp_hayabusa: 299, jp_zx10r: 299, jp_cbr1000rrr: 299, jp_yzfr1: 299, jp_gsxr1000r: 299, jp_h2sx: 299, jp_mt10: 265, jp_katana: 245, jp_goldwing: 180
   };
-  function vmaxKendaraan(S, jenis) {
+  /* P700: Estimasi top speed realistis untuk SEMUA model (termasuk katalog Jepang/Korea & dealer sebelum dibeli) */
+  function vmaxModel(obj, jenis) {
+    if (!obj) return jenis === 'mobil' ? 170 : 100;
+    var id = String(obj.id || '').replace(/-bekas$/, '');
     if (jenis === 'mobil') {
-      var c = S && S.mobil;
-      var dasar = (c && VMAX_MOBIL[c.id]) || VMAX[(c && c.bentuk) || 'mpv'] || 170;
-      var bonusMesin = (c && c.upg && c.upg.mesin) ? c.upg.mesin * 12 : 0;
-      var bonusMod = (c && c.modif) ? ((c.modif.cvt_boreup ? 10 : 0) + (c.modif.knalpot_racing ? 6 : 0)) : 0;
+      var dasar = VMAX_MOBIL[obj.id] || VMAX_MOBIL[id];
+      if (!dasar) {
+        var nm = String(obj.nama || '');
+        var h = +(obj.harga || 0), b = obj.bentuk || 'mpv';
+        if (/kei\b/i.test(nm) || (b === 'pikap' && h < 240e6)) dasar = b === 'pikap' ? 120 : 140;
+        else if (obj.bbm === 'listrik') dasar = h >= 2500e6 ? 250 : h >= 900e6 ? 200 : h >= 450e6 ? 175 : 145;
+        else if (b === 'sport') dasar = h >= 14000e6 ? 340 : h >= 8000e6 ? 315 : h >= 3500e6 ? 280 : h >= 1200e6 ? 250 : 215;
+        else if (h >= 12000e6) dasar = 250;
+        else if (h >= 3500e6) dasar = b === 'suv' ? 245 : 250;
+        else if (h >= 1200e6) dasar = b === 'sedan' ? 235 : b === 'suv' ? 215 : 195;
+        else if (h >= 550e6) dasar = b === 'sedan' ? 215 : b === 'suv' ? 195 : 185;
+        else dasar = VMAX[b] || 170;
+      }
+      var bonusMesin = (obj.upg && obj.upg.mesin) ? obj.upg.mesin * 12 : 0;
+      var bonusMod = obj.modif ? ((obj.modif.cvt_boreup ? 10 : 0) + (obj.modif.knalpot_racing ? 6 : 0)) : 0;
       return dasar + bonusMesin + bonusMod;
     }
-    var m = S && S.motor;
-    var bonusModM = (m && m.modif) ? ((m.modif.cvt_boreup ? 8 : 0) + (m.modif.knalpot_racing ? 5 : 0)) : 0;
-    return ((m && VMAX_MOTOR[m.id]) || 100) + ((m && m.upg && m.upg.mesin) ? m.upg.mesin * 5 : 0) + bonusModM;
+    var dM = VMAX_MOTOR[obj.id] || VMAX_MOTOR[id];
+    if (!dM) {
+      var nmM = String(obj.nama || ''), kls = obj.kelas || 'harian', hM = +(obj.harga || 0);
+      if (obj.bbm === 'listrik') dM = hM >= 80e6 ? 115 : hM >= 35e6 ? 95 : 65;
+      else if (kls === 'moge') dM = /1000|1100|1300|h2|hayabusa/i.test(nmM) ? 295 : /600|650|750|800|900/i.test(nmM) ? 235 : 195;
+      else if (kls === 'sport') dM = /400/i.test(nmM) ? 195 : /250|300/i.test(nmM) ? 175 : 142;
+      else dM = /250|300|350/i.test(nmM) ? 142 : /150|155|160/i.test(nmM) ? 120 : /125/i.test(nmM) ? 105 : 95;
+    }
+    var bonusModM = obj.modif ? ((obj.modif.cvt_boreup ? 8 : 0) + (obj.modif.knalpot_racing ? 5 : 0)) : 0;
+    return dM + ((obj.upg && obj.upg.mesin) ? obj.upg.mesin * 5 : 0) + bonusModM;
+  }
+  function vmaxKendaraan(S, jenis) {
+    return vmaxModel(jenis === 'mobil' ? (S && S.mobil) : (S && S.motor), jenis);
   }
   /* skor kenyamanan kendaraan (1.0 = standar, >1 = penumpang tetap mau walau tarif lebih tinggi) */
   function nyaman(k, jenis) {
@@ -6860,7 +6909,7 @@
   }
   /* kondisi jalan asli: memengaruhi kecepatan efektif, batas aman realistis jalan (vMaxJalan km/j), konsumsi BBM, dan risiko ban bocor */
   var KONDISI_JALAN = {
-    tol: { nama: 'Jalan Tol Mulus', faktorV: 1.0, vMaxJalan: 285, boros: 0.96, risikoBan: 0.6 },
+    tol: { nama: 'Jalan Tol Mulus', faktorV: 1.0, vMaxJalan: 360, boros: 0.96, risikoBan: 0.6 },
     mulus: { nama: 'Aspal Mulus', faktorV: 0.92, vMaxJalan: 115, boros: 1.0, risikoBan: 1.0 },
     bergelombang: { nama: 'Aspal Bergelombang / Tambalan', faktorV: 0.62, vMaxJalan: 60, boros: 1.08, risikoBan: 1.65 },
     rusak: { nama: 'Jalan Rusak / Berlubang Berat', faktorV: 0.48, vMaxJalan: 45, boros: 1.18, risikoBan: 2.8 },
@@ -6870,5 +6919,5 @@
     var k = (r && r.kondisi) || (r && r.tol > 0 ? 'tol' : 'mulus');
     return KONDISI_JALAN[k] || KONDISI_JALAN.mulus;
   }
-  g.KK_RUTE = { kota: KOTA, ruas: RUAS, kondisiJalan: KONDISI_JALAN, infoKondisi: infoKondisi, gigi: GIGI, gigiMotor: GIGI_MOTOR, gigiEfektif: gigiEfektif, gigiInfo: gigiInfo, bolehKhususJalan: bolehKhususJalan, vmax: VMAX, vmaxKendaraan: vmaxKendaraan, nyaman: nyaman, infoDampakMobil: infoDampakMobil, infoDampakMotor: infoDampakMotor, pengaliKelasMobil: pengaliKelasMobil, pengaliTravelMobil: pengaliTravelMobil, labelKelasLayanan: labelKelasLayanan, istirahat: ISTIRAHAT, dasar: DASAR, nama: nama, tetangga: tetangga, ruasAntara: ruasAntara, jalur: jalur, jalurOpsi: jalurOpsi, semuaJalur: semuaJalur, tarifStandar: tarifStandar };
+  g.KK_RUTE = { kota: KOTA, ruas: RUAS, kondisiJalan: KONDISI_JALAN, infoKondisi: infoKondisi, gigi: GIGI, gigiMotor: GIGI_MOTOR, gigiEfektif: gigiEfektif, gigiInfo: gigiInfo, bolehKhususJalan: bolehKhususJalan, vmax: VMAX, vmaxModel: vmaxModel, vmaxKendaraan: vmaxKendaraan, nyaman: nyaman, infoDampakMobil: infoDampakMobil, infoDampakMotor: infoDampakMotor, pengaliKelasMobil: pengaliKelasMobil, pengaliTravelMobil: pengaliTravelMobil, labelKelasLayanan: labelKelasLayanan, istirahat: ISTIRAHAT, dasar: DASAR, nama: nama, tetangga: tetangga, ruasAntara: ruasAntara, jalur: jalur, jalurOpsi: jalurOpsi, semuaJalur: semuaJalur, tarifStandar: tarifStandar };
 })(window);

@@ -5051,9 +5051,10 @@
         var spek = x.bbm === 'listrik' ? ('EV ' + x.jarakPenuh + ' km') : (x.kml + ' km/L · ' + N.bbm.nama[x.bbm]);
         var dpMin = Math.round(inf.totalHarga * 0.1 / 100000) * 100000;
         var dm = (RUTE && RUTE.infoDampakMotor) ? RUTE.infoDampakMotor(x) : null;
+        var vmaxMtr = (RUTE && RUTE.vmaxModel) ? RUTE.vmaxModel(x, 'motor') : 100;
         var dampakTxt = dm ? ('⚡ ' + dm.label + (dm.cepatBonus ? ' · Cepat +' + Math.round(dm.cepatBonus * 100) + '%' : '') + (dm.hematStamina ? ' · Stamina −' + Math.round(dm.hematStamina * 100) + '%' : '') + ' · ✨+' + dm.karisma + (dm.tahanBanjir ? ' · 🛡️Banjir' : '')) : '';
         var imporTxt = inf.impor ? ('🚢 Impor ' + inf.asalNama + ': Pajak ' + Math.round(inf.pajakPct * 100) + '% (' + formatUangAktifPendek(inf.biayaPajak, { tanpaIndeks: true }) + ') + Ongkir ' + formatUangAktifPendek(inf.biayaOngkir, { tanpaIndeks: true }) + ' · Inden ' + inf.hariInden + ' hr') : '';
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (inf.impor ? 'promo' : 'milik') + '">' + esc(inf.labelStatus) + '</span><span class="ki-tag">' + esc(spek) + '</span><span class="ki-tag' + (x.tahun >= thnM ? ' milik' : '') + '">' + (blnNm[(x.bulanRilis || 1) - 1] || 'Jan') + ' ' + (x.tahun || 2020) + '</span></div>' +
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (inf.impor ? 'promo' : 'milik') + '">' + esc(inf.labelStatus) + '</span><span class="ki-tag">🏁 ' + vmaxMtr + ' km/j</span><span class="ki-tag">' + esc(spek) + '</span><span class="ki-tag' + (x.tahun >= thnM ? ' milik' : '') + '">' + (blnNm[(x.bulanRilis || 1) - 1] || 'Jan') + ' ' + (x.tahun || 2020) + '</span></div>' +
           ((ADEGAN && ADEGAN.svgMotor) ? ADEGAN.svgMotor(x.id) : '') +
           '<b>' + esc(x.nama) + '</b><small>' + esc(x.kelebihan) + '</small>' +
           (imporTxt ? '<small style="color:#b45309;font-weight:700">' + esc(imporTxt) + '</small>' : '') +
@@ -5096,9 +5097,10 @@
         var pnpM = x.bentuk === 'pikap' ? 0 : Math.max(0, (x.kursi || (N.bisnisMobil && N.bisnisMobil.kapasitas[x.bentuk]) || 5) - 1);
         var tag = x.bbm === 'listrik' ? ('EV ' + x.tangki + ' kWh') : (N.bbm.nama[x.bbm] + ' · ' + x.tangki + 'L');
         var dc = (RUTE && RUTE.infoDampakMobil) ? RUTE.infoDampakMobil(x) : null;
+        var vmaxMbl = (RUTE && RUTE.vmaxModel) ? RUTE.vmaxModel(x, 'mobil') : 170;
         var dampakC = dc ? ('💎 ' + dc.label + (dc.privateVvip ? (' · GoCar ×' + dc.pengali.toFixed(2).replace('.', ',') + ' · Travel Private ×' + dc.pengaliTravel.toFixed(2).replace('.', ',')) : (' · Tarif ×' + dc.pengali.toFixed(2).replace('.', ','))) + (dc.hematStamina ? ' · Stamina −' + Math.round(dc.hematStamina * 100) + '%' : '') + ' · ✨+' + dc.karisma + (dc.kontenBonus ? ' · 🎥+' + Math.round(dc.kontenBonus * 100) + '%' : '') + (dc.tahanBanjir ? ' · 🛡️Kebal Banjir' : '')) : '';
         var imporTxt = inf.impor ? ('🚢 Impor ' + inf.asalNama + ': Pajak ' + Math.round(inf.pajakPct * 100) + '% (' + formatUangAktifPendek(inf.biayaPajak, { tanpaIndeks: true }) + ') + Ongkir ' + formatUangAktifPendek(inf.biayaOngkir, { tanpaIndeks: true }) + ' · Inden ' + inf.hariInden + ' hr') : '';
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (inf.impor ? 'promo' : 'milik') + '">' + esc(inf.labelStatus) + '</span><span class="ki-tag">' + esc(tag) + '</span>' + (pnpM ? '<span class="ki-tag milik">' + pnpM + ' pnp</span>' : '') + '<span class="ki-tag' + (x.tahun >= thnC ? ' promo' : '') + '">' + (blnNm[(x.bulanRilis || 1) - 1] || 'Jan') + ' ' + (x.tahun || 2020) + '</span></div>' +
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (inf.impor ? 'promo' : 'milik') + '">' + esc(inf.labelStatus) + '</span><span class="ki-tag">🏁 ' + vmaxMbl + ' km/j</span><span class="ki-tag">' + esc(tag) + '</span>' + (pnpM ? '<span class="ki-tag milik">' + pnpM + ' pnp</span>' : '') + '<span class="ki-tag' + (x.tahun >= thnC ? ' promo' : '') + '">' + (blnNm[(x.bulanRilis || 1) - 1] || 'Jan') + ' ' + (x.tahun || 2020) + '</span></div>' +
           ((ADEGAN && ADEGAN.svgMobil) ? ADEGAN.svgMobil(x.id, x.bentuk) : '') +
           '<b>' + esc(x.nama) + '</b><small>' + esc(x.kelebihan) + '</small>' +
           (imporTxt ? '<small style="color:#b45309;font-weight:700">' + esc(imporTxt) + '</small>' : '') +
@@ -5119,7 +5121,8 @@
       return html + '<div class="grid-2">' + listMtr.map(function (u, i) {
         var b = N.motorBekas.filter(function (x) { return x.id === u.id; })[0]; if (!b) return '';
         var kdCls = u.kondisi === 'baik' ? 'milik' : u.kondisi === 'kurang' ? 'promo' : '';
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + u.tahun + '</span><span class="ki-tag ' + kdCls + '">' + esc(u.kondisi) + '</span></div>' +
+        var vmaxMB = (RUTE && RUTE.vmaxModel) ? RUTE.vmaxModel(b, 'motor') : 100;
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + u.tahun + '</span><span class="ki-tag">🏁 ' + vmaxMB + ' km/j</span><span class="ki-tag ' + kdCls + '">' + esc(u.kondisi) + '</span></div>' +
           ((ADEGAN && ADEGAN.svgMotor) ? ADEGAN.svgMotor(b.id) : '') +
           '<b>' + esc(b.nama.replace(' (bekas)', '')) + '</b>' +
           '<small>' + u.km.toLocaleString('id-ID') + ' km · ' + b.kml + ' km/L</small>' +
@@ -5132,7 +5135,8 @@
       var b = (N.mobilBekas || []).filter(function (x) { return x.id === u.id; })[0]; if (!b) return '';
       var pnp = b.bentuk === 'pikap' ? 'Pikap' : Math.max(1, (b.kursi || 5) - 1) + ' pnp';
       var kdCls = u.kondisi === 'baik' ? 'milik' : u.kondisi === 'kurang' ? 'promo' : '';
-      return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + u.tahun + ' · ' + pnp + '</span><span class="ki-tag ' + kdCls + '">' + esc(u.kondisi) + '</span></div>' +
+      var vmaxCB = (RUTE && RUTE.vmaxModel) ? RUTE.vmaxModel(b, 'mobil') : 170;
+      return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + u.tahun + ' · ' + pnp + '</span><span class="ki-tag">🏁 ' + vmaxCB + ' km/j</span><span class="ki-tag ' + kdCls + '">' + esc(u.kondisi) + '</span></div>' +
         ((ADEGAN && ADEGAN.svgMobil) ? ADEGAN.svgMobil(b.id, b.bentuk) : '') +
         '<b>' + esc(b.nama.replace(' (bekas)', '')) + '</b>' +
         '<small>' + u.km.toLocaleString('id-ID') + ' km · ' + N.bbm.nama[b.bbm] + '</small>' +
@@ -15727,7 +15731,7 @@
       var kenLyr = (MOBIL && MOBIL.infoKen) ? MOBIL.infoKen(S) : null;
       return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#3e2c82,#6a4fd8)"><small>Armada Aktif · ' + (m ? esc(klsTrv) : 'Belum ada mobil') + (surgeLyr.aktif ? ' · <span class="trv-surge-pill">' + (surgeLyr.ikon || '🔥') + ' Tarif Ramai +' + surgeLyr.pct + '% (' + esc(surgeLyr.label) + ')</span>' : '') + '</small><b>' + (m ? esc(m.nama) : 'Beli mobil penumpang dulu') + '</b></div>' +
       '<div class="stat-grid-2">' +
-      '<div class="stat-box"><small>Kursi PNP · Rating</small><b>' + (m ? (paLyr.jumlah ? TRAVEL.kursi(S) + '/' + kursiDasarLyr : TRAVEL.kursi(S)) + ' (+' + (TRAVEL.maksEkstraSepaket ? TRAVEL.maksEkstraSepaket(S) : 2) + ' pkt)' : '—') + ' · ★' + T.rating.toLocaleString('id-ID') + '</b></div>' +
+      '<div class="stat-box"><small>Kursi PNP · Rating</small><b>' + (m ? (paLyr.jumlah ? TRAVEL.kursi(S) + '/' + kursiDasarLyr : TRAVEL.kursi(S)) + ((TRAVEL.maksEkstraSepaket && TRAVEL.maksEkstraSepaket(S) > 0) ? (' (+' + TRAVEL.maksEkstraSepaket(S) + ' pkt)') : (kursiDasarLyr === 1 ? ' (Private VVIP)' : '')) : '—') + ' · ★' + T.rating.toLocaleString('id-ID') + '</b></div>' +
       '<div class="stat-box"><small>Saldo Kas Travel</small><b>' + rupiahPendek(T.kas || 0) + '</b></div>' +
       '<div class="stat-box"><small>Hari Ini</small><b>' + T.hariIni.trip + ' trip · ' + rupiahPendek(T.hariIni.bersih) + '</b></div>' +
       '<div class="stat-box"><small>Total Travel</small><b>' + T.total.trip + ' trip · ' + rupiahPendek(T.total.bersih) + '</b></div></div>' +
@@ -20454,7 +20458,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=145').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=146').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }

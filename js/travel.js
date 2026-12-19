@@ -2109,7 +2109,7 @@
       return '🚫 Mobilmu (' + S.mobil.nama + ') terparkir di ' + nmMobT + ', bukan di ' + nmSkT + '. Ambil/kirim mobil dulu atau ganti mobil yang ada di kota ini.';
     }
     if (g.KK_MOBIL && g.KK_MOBIL.disewakan && g.KK_MOBIL.disewakan(S)) return 'Mobil utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau pilih mobil lain di Garasi.';
-    if (kursiDasar(S) < 2) return 'Mobil ini kurang cocok untuk travel (kursi penumpang kurang dari 2). Pakai hatchback, sedan, MPV, atau SUV.';
+    if (kursiDasar(S) < 1) return 'Mobil pikap tidak memiliki kursi penumpang untuk travel. Gunakan untuk Jasa Angkutan / Ekspedisi.';
     if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu.';
     if (!(S.usaha && S.usaha.berhentiSewa) && S.fase === 'buka') return 'Tutup kedai dulu sebelum jalan.';
     if (S.mobil.kredit && S.mobil.kredit.tunggakan > 0) return 'Mobil masih menunggak cicilan. Lunasi tunggakan dulu.';
