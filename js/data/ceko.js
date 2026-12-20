@@ -69,7 +69,19 @@
   };
   var IBADAH_CZ = {
     cz_prg_kota: ['Islamic Center Prague (Černý Most)', 'St. Vitus Cathedral Prague'],
-    cz_jhm_kota: ['Brno Mosque', 'Cathedral of St. Peter and Paul Brno']
+    cz_stc_kota: ['St. Barbara\'s Church Kutná Hora (UNESCO)'],
+    cz_jhc_kota: ['St. Nicholas Cathedral České Budějovice'],
+    cz_plz_kota: ['Cathedral of St. Bartholomew Plzeň'],
+    cz_kv_kota: ['Church of St. Mary Magdalene Karlovy Vary'],
+    cz_ust_kota: ['Church of the Assumption Ústí nad Labem', 'Teplice Mosque'],
+    cz_lib_kota: ['St. Anthony Church Liberec'],
+    cz_khk_kota: ['Holy Spirit Cathedral Hradec Králové'],
+    cz_par_kota: ['St. Bartholomew Church Pardubice'],
+    cz_vys_kota: ['Basilica of St. Procopius Třebíč (UNESCO)'],
+    cz_jhm_kota: ['Brno Mosque', 'Cathedral of St. Peter and Paul Brno'],
+    cz_olo_kota: ['Saint Wenceslas Cathedral Olomouc'],
+    cz_zln_kota: ['Basilica of Velehrad (Zlín)'],
+    cz_msk_kota: ['Cathedral of the Divine Saviour Ostrava']
   };
 
   function daftar(id, nama, data) {

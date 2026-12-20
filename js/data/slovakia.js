@@ -47,6 +47,14 @@
   };
   var IBADAH_SK = {
     sk_bts_kota: ['Cordoba Islamic Center Bratislava', 'St. Martin\'s Cathedral Bratislava'],
+    sk_trn_kota: ['St. John the Baptist Cathedral Trnava'],
+    sk_tre_kota: ['Parish Church of the Nativity Trenčín'],
+    sk_nit_kota: ['St. Emmeram\'s Cathedral Nitra'],
+    sk_zil_kota: ['Holy Trinity Cathedral Žilina'],
+    sk_zil_liptov: ['St. Nicholas Church Liptovský Mikuláš'],
+    sk_bb_kota: ['St. Francis Xavier Cathedral Banská Bystrica'],
+    sk_pre_kota: ['Co-Cathedral of St. Nicholas Prešov'],
+    sk_pre_tatras: ['Basilica of St. James Levoča (UNESCO)'],
     sk_kos_kota: ['Cathedral of St. Elizabeth Košice']
   };
 

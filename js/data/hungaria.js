@@ -91,8 +91,25 @@
   };
   var IBADAH_HU = {
     hu_bud_kota: ['Gül Baba Tomb & Shrine Budapest', 'Budapest Mosque (Fehérvári út)', 'St. Stephen\'s Basilica Budapest'],
+    hu_pes_kota: ['Blagovestenska Church Szentendre'],
+    hu_nog_kota: ['St. Joseph Church Salgótarján'],
+    hu_hev_kota: ['Eger Minaret (Kethüda)', 'Eger Basilica'],
+    hu_bor_kota: ['Minorite Church Miskolc'],
+    hu_kom_kota: ['Esztergom Basilica'],
+    hu_fej_kota: ['St. Stephen Basilica Székesfehérvár'],
+    hu_gyo_kota: ['Győr Basilica', 'Pannonhalma Archabbey (UNESCO)'],
+    hu_vas_kota: ['Szombathely Cathedral'],
+    hu_zal_kota: ['Parish Church of Mary Magdalene Zalaegerszeg'],
+    hu_ves_kota: ['St. Michael\'s Cathedral Veszprém', 'Tihany Abbey'],
+    hu_som_kota: ['Assumption Cathedral Kaposvár'],
+    hu_tol_kota: ['Szekszárd Church'],
     hu_bar_kota: ['Mosque of Pasha Qasim Pécs', 'Yakovalı Hasan Paşa Mosque Pécs'],
-    hu_hev_kota: ['Eger Minaret (Kethüda)', 'Eger Basilica']
+    hu_bac_kota: ['Kecskemét Great Church'],
+    hu_cso_kota: ['Votive Church Szeged (Dóm)', 'Szeged Mosque'],
+    hu_bek_kota: ['Békéscsaba Great Church'],
+    hu_jas_kota: ['Our Lady Church Szolnok'],
+    hu_haj_kota: ['Reformed Great Church Debrecen', 'Debrecen Mosque'],
+    hu_sza_kota: ['Co-Cathedral of Our Lady Nyíregyháza']
   };
 
   function daftar(id, nama, data) {

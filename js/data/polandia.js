@@ -84,9 +84,26 @@
   };
   var IBADAH_PL = {
     pl_waw_kota: ['Warsaw Mosque (Wilanów)', 'Muslim Cultural Centre Ochota', 'St. John\'s Archcathedral Warsaw'],
+    pl_waw_mazovia: ['Radom Cathedral'],
+    pl_ldz_kota: ['Archcathedral Basilica of St. Stanislaus Kostka Łódź'],
+    pl_kce_kota: ['Kielce Cathedral Basilica'],
+    pl_krk_kota: ['Wawel Cathedral Kraków', 'St. Mary\'s Basilica Kraków'],
+    pl_krk_tatras: ['Shrine of Our Lady of Fatima Zakopane'],
+    pl_ktw_kota: ['Cathedral of Christ the King Katowice'],
+    pl_ktw_beskidy: ['Jasna Góra Monastery Częstochowa'],
+    pl_rze_kota: ['Sacred Heart Cathedral Rzeszów'],
+    pl_opo_kota: ['Cathedral of the Holy Cross Opole'],
+    pl_wro_kota: ['Wrocław Cathedral (Ostrów Tumski)', 'Wrocław Islamic Centre'],
+    pl_wro_sudety: ['Church of Peace Świdnica (UNESCO)'],
+    pl_poz_kota: ['Poznań Archcathedral', 'Poznań Islamic Centre'],
+    pl_lub_kota: ['St. Hedwig Co-Cathedral Zielona Góra'],
+    pl_szz_kota: ['Cathedral Basilica of St. James Szczecin'],
     pl_gdn_kota: ['Gdańsk Mosque (Oliwa)', 'St. Mary\'s Church Gdańsk'],
+    pl_gdn_kaszuby: ['St. Mary\'s Church Malbork'],
+    pl_tor_kota: ['Toruń Cathedral', 'Bydgoszcz Cathedral'],
+    pl_ols_kota: ['Co-Cathedral Basilica of St. James Olsztyn'],
     pl_bia_kota: ['Kruszyniany Historic Tatar Mosque', 'Bohoniki Tatar Mosque'],
-    pl_krk_kota: ['Wawel Cathedral Kraków', 'St. Mary\'s Basilica Kraków']
+    pl_lbl_kota: ['Archcathedral of St. John the Baptist Lublin']
   };
 
   function daftar(id, nama, data) {
