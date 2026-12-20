@@ -21,9 +21,11 @@
   var P_UTARA = 'Pesisir Tengah & Kabylia (13 Wilaya)';
   var DZ_UTARA = {
     /* 16 Alger */
-    dz_algiers: bangun(P_UTARA, 'Algiers / Al-Jaza\'ir (16 · Ibu Kota Aljazair)', [
-      ['dz_alg_kota', 'Algiers Pusat (Casbah, Hydra & Djamaa el Djazaïr)', 36.7538, 3.0588, 'kota', 'Casbah Algiers (UNESCO)|Djamaa el Djazaïr (Masjid Agung)|Bab El Oued|Hydra|El Biar|Hussein Dey|Kouba|Maqam Echahid'],
-      ['dz_alg_est', 'Bab Ezzouar, Dar El Beïda (ALG) & Zéralda', 36.7213, 3.1829, 'tol', 'Bab Ezzouar|Houari Boumediene Airport (ALG)|Dar El Beïda|Rouïba|Réghaïa|Zéralda|Staouéli|Draria|Baraki']
+    dz_algiers: bangun(P_UTARA, 'Algiers / Al-Jaza\'ir (16 · 13/13 Daïra Lengkap)', [
+      ['dz_alg_kota', 'Algiers Pusat (Sidi M\'Hamed, Bab El Oued & Casbah)', 36.7538, 3.0588, 'kota', 'Casbah Algiers (UNESCO)|Djamaa el Djazaïr (Masjid Agung)|Bab El Oued|Sidi M\'Hamed|Bologhine|Hydra|El Biar|Maqam Echahid'],
+      ['dz_alg_sud', 'Hussein Dey, El Harrach, Birkhadem & Kouba', 36.7200, 3.1200, 'kota', 'Hussein Dey|El Harrach|Kouba|Birkhadem|Bir Mourad Raïs|Bouzaréah|Baraki'],
+      ['dz_alg_est', 'Bab Ezzouar, Dar El Beïda (ALG) & Rouïba', 36.7213, 3.1829, 'tol', 'Bab Ezzouar|Houari Boumediene Airport (ALG)|Dar El Beïda|Rouïba|Réghaïa|Oued Smar'],
+      ['dz_alg_ouest', 'Chéraga, Draria, Zéralda & Birtouta', 36.7667, 2.9500, 'mulus', 'Chéraga|Draria|Zéralda|Staouéli|Birtouta|Dely Ibrahim|Sidi Abdellah']
     ]),
     /* 09 Blida & 26 Médéa */
     dz_blida: bangun(P_UTARA, 'Blida, Chréa & Médéa (09/26)', [
@@ -212,7 +214,9 @@
   /* Tempat ibadah bersejarah nyata di seluruh 37 hub (40/40 distrik — 100%!) */
   var IBADAH_DZ = {
     dz_alg_kota: ['Djamaa el Djazaïr (Masjid Agung Aljazair)', 'Masjid Ketchaoua Algiers'],
+    dz_alg_sud: ['Masjid El-Badr Kouba', 'Masjid Al-Sunna El Harrach'],
     dz_alg_est: ['Masjid El-Feth Bab Ezzouar'],
+    dz_alg_ouest: ['Masjid Agung Chéraga'],
     dz_alg_blida: ['Masjid El-Kawthar Blida', 'Masjid Al-Nour Médéa'],
     dz_tip_kota: ['Masjid Agung Tipaza'],
     dz_bmd_kota: ['Masjid Agung Boumerdès'],
