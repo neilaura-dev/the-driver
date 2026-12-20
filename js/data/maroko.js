@@ -43,7 +43,7 @@
       ['ma_or_oujda', 'Oujda, Berkane, Saïdia & Ahfir', 34.6814, -1.9086, 'mulus', 'Oujda Medina|Zouj Beghal (↔ Maghnia Aljazair)|Oujda Angads Airport (OUD)|Berkane|Saïdia Marina|Ahfir|Saidia Beach']
     ]),
     ma_nador: bangun(P_UTARA, 'Nador, Beni Ansar & Marchica (↔ Melilla)', [
-      ['ma_or_nador', 'Nador, Beni Ansar, Selouane & Driouch', 35.1681, -2.9335, 'pesisir', 'Nador|Beni Ansar Port (↔ Almería/Motril/Sète)|Pos Melilla|Marchica Lagoon|Selouane|Al Aroui (NDR)|Driouch|Ras El Ma']
+      ['ma_or_nador', 'Nador, Beni Ansar, Selouane & Driouch', 35.1681, -2.9335, 'pesisir', 'Nador|Beni Ansar Port (↔ Almería/Motril/Sète)|Pos Melilla|Marchica Lagoon|Selouane|Al Aroui (NDR)|Driouch|Zaio|Ras El Ma']
     ]),
     ma_figuig: bangun(P_UTARA, 'Figuig, Bouarfa, Taourirt & Guercif', [
       ['ma_fig_kota', 'Taourirt, Guercif, Jerada & Oasis Figuig', 32.1089, -1.2286, 'tanah', 'Oasis Figuig|Bouarfa|Jerada|Taourirt|Guercif|El Aïoun Sidi Mellouk|Tendrara']
@@ -72,7 +72,7 @@
     ma_casablanca: bangun(P_TENGAH, 'Casablanca (Dar El-Beida · 8 Prefektur), Mohammedia & CMN', [
       ['ma_cas_kota', 'Anfa, Maârif, Ain Diab & Masjid Hassan II', 33.5731, -7.5898, 'kota', 'Masjid Hassan II|Corniche Ain Diab|Anfa|Maârif|Sidi Belyout|Habous Quarter|Old Medina Casablanca|Casa-Port'],
       ['ma_cas_timur', 'Hay Hassani, Ain Chock & Sidi Bernoussi', 33.5550, -7.6550, 'kota', 'Hay Hassani|Ain Chock|Sidi Bernoussi|Ben M\'Sick|Moulay Rachid|Al Fida-Mers Sultan|Hay Mohammadi|Ain Sebaâ'],
-      ['ma_cas_metro', 'Mohammedia, Bouskoura & Bandara Mohammed V (CMN)', 33.6866, -7.3830, 'tol', 'Mohammedia|Bouskoura|Nouaceur|Mohammed V International Airport (CMN)|Dar Bouazza|Tit Mellil|Médiouna']
+      ['ma_cas_metro', 'Mohammedia, Bouskoura & Bandara Mohammed V (CMN)', 33.6866, -7.3830, 'tol', 'Mohammedia|Ain Harrouda|Bouskoura|Nouaceur|Mohammed V International Airport (CMN)|Dar Bouazza|Tit Mellil|Médiouna']
     ]),
     ma_eljadida: bangun(P_TENGAH, 'El Jadida (Mazagan UNESCO) & Azemmour', [
       ['ma_cas_eljadida', 'El Jadida, Azemmour & Sidi Bennour', 33.2316, -8.5007, 'pesisir', 'El Jadida (Mazagan UNESCO)|Portuguese Cistern|Sidi Bouzid|Azemmour|Sidi Bennour|Bir Jdid|Moulay Abdellah']
@@ -97,10 +97,10 @@
 
     /* 6. BÉNI MELLAL-KHÉNIFRA (3 Hub) */
     ma_benimellal: bangun(P_TENGAH, 'Béni Mellal & Dataran Tadla', [
-      ['ma_bm_kota', 'Béni Mellal, Kasba Tadla & Fquih Ben Salah', 32.3373, -6.3498, 'gunung', 'Béni Mellal|Ain Asserdoun|Kasba Tadla|Fquih Ben Salah|Souk Sebt|Zaouiat Cheikh']
+      ['ma_bm_kota', 'Béni Mellal, Kasba Tadla & Fquih Ben Salah', 32.3373, -6.3498, 'gunung', 'Béni Mellal|Ain Asserdoun|Kasba Tadla|Fquih Ben Salah|Oulad Ayad|Souk Sebt|Zaouiat Cheikh']
     ]),
     ma_azilal: bangun(P_TENGAH, 'Azilal, Air Terjun Ouzoud & Bin el Ouidane', [
-      ['ma_azi_kota', 'Azilal, Ouzoud, Demnate & Bin el Ouidane', 31.9616, -6.5711, 'gunung', 'Air Terjun Ouzoud|Azilal|Danau Bin el Ouidane|Demnate|Imi-n-Ifri|Aït Bouguemez Valley']
+      ['ma_azi_kota', 'Azilal, Ouzoud, Demnate & Bin el Ouidane', 31.9616, -6.5711, 'gunung', 'Air Terjun Ouzoud|Azilal|Danau Bin el Ouidane|Demnate|Imilchil|Imi-n-Ifri|Aït Bouguemez Valley']
     ]),
     ma_khenifra: bangun(P_TENGAH, 'Khénifra, Khouribga & Oued Zem', [
       ['ma_khn_kota', 'Khénifra, Khouribga & Oued Zem', 32.9340, -5.6675, 'bukit', 'Khénifra|Aguelmam Azegza|M\'rirt|Khouribga|Oued Zem|Bejaâd']
@@ -139,12 +139,12 @@
       ['ma_zag_kota', 'Zagora, Agdz, M\'Hamid & Erg Chigaga', 30.3324, -5.8384, 'tanah', 'Zagora (52 Days to Timbuktu)|Agdz|Tamnougalt|Tamegroute|M\'Hamid El Ghizlane|Bukit Pasir Erg Chigaga']
     ]),
     ma_merzouga: bangun(P_SELATAN, 'Merzouga (Erg Chebbi), Erfoud, Errachidia & Midelt', [
-      ['ma_dr_merzouga', 'Errachidia, Erfoud, Rissani & Merzouga', 31.0994, -4.0127, 'tanah', 'Merzouga (Erg Chebbi Dunes)|Rissani|Erfoud|Errachidia|Ziz Valley|Goulmima|Midelt|Rich']
+      ['ma_dr_merzouga', 'Errachidia, Erfoud, Rissani & Merzouga', 31.0994, -4.0127, 'tanah', 'Merzouga (Erg Chebbi Dunes)|Rissani|Erfoud|Errachidia|Boudnib|Tinejdad|Ziz Valley|Goulmima|Midelt|Rich']
     ]),
 
     /* 9. SOUSS-MASSA (3 Hub) */
     ma_souss: bangun(P_SELATAN, 'Agadir, Taghazout & Inezgane (Souss-Massa)', [
-      ['ma_ag_agadir', 'Agadir, Taghazout, Inezgane & Aït Melloul', 30.4278, -9.5981, 'pesisir', 'Pantai Agadir|Kasbah Agadir Oufella|Souk El Had|Taghazout|Tamraght|Inezgane|Aït Melloul|Agadir Al Massira Airport (AGA)|Souss-Massa National Park']
+      ['ma_ag_agadir', 'Agadir, Taghazout, Inezgane & Aït Melloul', 30.4278, -9.5981, 'pesisir', 'Pantai Agadir|Kasbah Agadir Oufella|Souk El Had|Taghazout|Tamraght|Inezgane|Dcheira|Drarga|Aït Melloul|Lqliaa|Biougra|Agadir Al Massira Airport (AGA)|Souss-Massa National Park']
     ]),
     ma_taroudant: bangun(P_SELATAN, 'Taroudant, Taliouine & Tata', [
       ['ma_tar_kota', 'Taroudant, Oulad Teima & Tata', 30.4703, -8.8770, 'bukit', 'Tembok Kota Taroudant|Oulad Teima|Taliouine (Saffron)|Tizi n\'Test Pass|Tata|Foum Zguid']
@@ -206,6 +206,7 @@
   /* Tempat ibadah bersejarah nyata di seluruh 12 region Maroko */
   var IBADAH_MA = {
     ma_tng_kota: ['Masjid Agung Tangier', 'Masjid Mohammed V Tangier'],
+    ma_tng_port: ['Masjid Al-Muhajirin Tanger-Med'],
     ma_tng_tetouan: ['Masjid Agung Tétouan', 'Masjid Al-Quds Fnideq'],
     ma_che_kota: ['Masjid Agung Chefchaouen (Masjid El-Aâdam)'],
     ma_alh_kota: ['Masjid Agung Al Hoceïma'],
@@ -232,6 +233,7 @@
     ma_khn_kota: ['Masjid Agung Khénifra', 'Masjid Agung Khouribga'],
     ma_rak_kota: ['Masjid Koutoubia Marrakech', 'Masjid Ben Youssef Marrakech'],
     ma_rak_gueliz: ['Masjid Al-Anwar Guéliz'],
+    ma_rak_atlas: ['Masjid Imlil (Pegunungan Toubkal)'],
     ma_rak_essaouira: ['Masjid Ben Youssef Essaouira'],
     ma_saf_kota: ['Masjid Agung Safi'],
     ma_bgr_kota: ['Masjid Agung Ben Guerir'],
