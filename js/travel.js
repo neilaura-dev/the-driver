@@ -1635,6 +1635,8 @@
     var vmax = R.vmaxKendaraan ? R.vmaxKendaraan(S, 'mobil') : (R.vmax[m ? m.bentuk : 'mpv'] || 170);
     var kdJ = R.infoKondisi ? R.infoKondisi(r) : { faktorV: 0.92, vMaxJalan: 100, nama: 'Aspal Mulus' };
     var kId = (r && r.kondisi) || (r && r.tol > 0 ? 'tol' : 'mulus');
+    var batasR = (r && typeof r.batasKmh === 'number' && r.batasKmh > 0) ? r.batasKmh : 0;
+    var tanpaBatasTol = !!(r && r.tanpaBatas === true && kId === 'tol');
     var isSuvT = !!(m && (m.bentuk === 'suv' || m.bentuk === 'pikap'));
     var wave = pakaiVariasi ? (0.5 + 0.5 * Math.sin(S.menit / 3.5)) : 0.5;
     var kmPos = kmRuasPos != null ? kmRuasPos : (pakaiVariasi && S.travel && S.travel.trip ? S.travel.trip.kmRuas : null);
@@ -1701,11 +1703,17 @@
       }
     }
     var batasJalan = Math.min(vmax, maxJ);
+    if (batasR > 0 && batasR < batasJalan) batasJalan = batasR * (isHujan ? (kId === 'tol' ? 0.85 : 0.88) : 1);
     if (v > batasJalan) v = batasJalan;
+    if (tanpaBatasTol && !tk.tikungan && pakaiVariasi) {
+      ket = isHujan ? 'Autobahn hujan (hati-hati aquaplaning!)' : 'Autobahn tanpa batas kecepatan!';
+    } else if (batasR > 0 && !tk.tikungan && pakaiVariasi) {
+      ket = (kId === 'tol' ? 'Autobahn/Tol' : 'Jalan Raya') + ' (batas ' + batasR + ' km/j' + (isHujan ? ' · hujan' : '') + ')';
+    }
     if (kId === 'tanah' || kId === 'rusak' || kId === 'bergelombang') {
       ket = kdJ.nama + (tk.tikungan ? ' (' + tk.alasan.toLowerCase() + ')' : (kId === 'tanah' && isHujan ? ' (lumpur licin!)' : kId === 'rusak' && isHujan ? ' (lubang berair!)' : ''));
     }
-    return { kmh: Math.max(8, Math.round(v * 10) / 10), gigi: n, ket: ket, batasJalan: batasJalan, vmax: vmax, tikungan: !!tk.tikungan };
+    return { kmh: Math.max(8, Math.round(v * 10) / 10), gigi: n, ket: ket, batasJalan: Math.round(batasJalan), vmax: vmax, tikungan: !!tk.tikungan };
   }
 
   /* ---------- rencana perjalanan (mendukung jalur alternatif pilihan pemain & tujuan spesifik kecamatan/desa seluruh provinsi terpetakan) ---------- */
