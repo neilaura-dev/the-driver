@@ -109,7 +109,7 @@
       ['es_mad_21', 'Barajas (Aeropuerto Adolfo Suárez MAD)', 40.4730, -3.5778, 'tol', 'Madrid-Barajas Airport (MAD)|Alameda de Osuna|Corralejos|Timón']
     ]),
     es_madrid_metro: bangun(ST, 'Alcalá, Aranjuez, El Escorial & Metro Madrid', [
-      ['es_mad_metro', 'Alcalá, Getafe, Móstoles & El Escorial', 40.4820, -3.3635, 'tol', 'Alcalá de Henares (UNESCO)|San Lorenzo de El Escorial (UNESCO)|Aranjuez (UNESCO)|Getafe|Móstoles|Leganés|Alcorcón|Fuenlabrada|Alcobendas|Torrejón de Ardoz|Chinchón|Navacerrada']
+      ['es_mad_metro', 'Alcalá, Getafe, Móstoles & El Escorial', 40.4820, -3.3635, 'tol', 'Alcalá de Henares (UNESCO)|San Lorenzo de El Escorial (UNESCO)|Aranjuez (UNESCO)|Getafe|Móstoles|Leganés|Alcorcón|Fuenlabrada|Parla|Coslada|Las Rozas|Pozuelo|Alcobendas|Torrejón de Ardoz|Chinchón|Navacerrada']
     ]),
 
     /* 9. CASTILLA Y LEÓN (9/9 Provinsi: Valladolid, Palencia, Burgos, León, Salamanca, Zamora, Segovia, Ávila, Soria) */
@@ -166,7 +166,7 @@
       ['es_bcn_8', 'Nou Barris', 41.4416, 2.1773, 'kota', 'Nou Barris|Roquetes|Prosperitat (Barcelona)|Canyelles'],
       ['es_bcn_9', 'Sant Andreu', 41.4354, 2.1898, 'kota', 'Sant Andreu|La Sagrera|El Congrés|Bon Pastor'],
       ['es_bcn_10', 'Sant Martí (Poblenou & Diagonal Mar)', 41.4050, 2.2015, 'pesisir', 'Poblenou|22@ District|Diagonal Mar|Glòries|El Clot'],
-      ['es_bcn_metro', 'Área Metropolitana (Hospitalet, Badalona, Sitges & Montserrat)', 41.3597, 2.0997, 'tol', 'L\'Hospitalet de Llobregat|Badalona|Sabadell|Terrassa|Mataró|Sitges|Vilanova i la Geltrú|Montserrat|El Prat Airport (BCN)']
+      ['es_bcn_metro', 'Área Metropolitana (Hospitalet, Badalona, Sitges & Montserrat)', 41.3597, 2.0997, 'tol', 'L\'Hospitalet de Llobregat|Badalona|Santa Coloma|Cornellà|Sant Cugat|Sabadell|Terrassa|Mataró|Sitges|Vilanova i la Geltrú|Montserrat|El Prat Airport (BCN)']
     ]),
     es_girona: bangun(ST, 'Girona, Costa Brava & La Jonquera (↔ Prancis)', [
       ['es_cat_girona', 'Girona, Figueres & Costa Brava', 41.9794, 2.8214, 'pesisir', 'Girona Old Town|Figueres Dalí Museum|La Jonquera / Le Perthus AP-7 (↔ Prancis)|Lloret de Mar|Tossa de Mar|Cadaqués|Roses|Blanes|Olot|Vic']
