@@ -73,7 +73,7 @@
       ['me_ber_kota', 'Berane, Buče, Polica, Lubnice & Jelovica', 42.8425, 19.8733, 'gunung', 'Berane|Đurđevi Stupovi|Buče|Polica|Lubnice|Jelovica|Šekular']
     ]),
     me_rozaje: bangun(MU, 'Rožaje (Rožaje, Bać, Bukovica & Celah Kula)', [
-      ['me_roz_kota', 'Rožaje, Ibarac, Bać, Kalače & Kula Pass', 42.8328, 20.1664, 'gunung', 'Rožaje|Ibarac|Kalače|Bać|Bukovica|Dračenovac (↔ Serbia)|Kula Pass']
+      ['me_roz_kota', 'Rožaje, Ibarac, Bać, Kalače & Kula Pass', 42.8328, 20.1664, 'gunung', 'Rožaje|Ibarac|Kalače|Bać|Bukovica (Rožaje)|Dračenovac (↔ Serbia)|Kula Pass']
     ]),
     me_plav: bangun(MU, 'Plav & Gusinje (Danau Plav, Murino, Gusinje & Grebaje)', [
       ['me_pla_kota', 'Plav, Brezojevice, Murino, Gusinje & Vusanje', 42.5969, 19.9456, 'gunung', 'Plav Lake|Brezojevice|Murino|Gusinje|Ali Pasha Springs|Vusanje|Grebaje Prokletije']
@@ -85,7 +85,7 @@
       ['me_plz_kota', 'Plužine, Goransko, Trsa & Šćepan Polje', 43.1528, 18.8394, 'gunung', 'Plužine Piva Lake|Piva Monastery|Goransko|Trsa|Mratinje Dam|Šćepan Polje (↔ Bosnia)']
     ]),
     me_savnik: bangun(MU, 'Šavnik (Šavnik, Boan, Komarnica & Ngarai Nevidio)', [
-      ['me_sav_kota', 'Šavnik, Boan, Pošćenje & Komarnica', 42.9564, 19.0967, 'gunung', 'Šavnik|Pošćenje|Nevidio Canyon|Komarnica|Boan|Bukovica']
+      ['me_sav_kota', 'Šavnik, Boan, Pošćenje & Komarnica', 42.9564, 19.0967, 'gunung', 'Šavnik|Pošćenje|Nevidio Canyon|Komarnica|Boan|Bukovica (Šavnik)']
     ])
   };
 
@@ -98,9 +98,27 @@
   };
   var IBADAH_ME = {
     me_tgd_kota: ['Osmanagić Mosque Podgorica', 'Starodoganjska Mosque'],
+    me_cet_kota: ['Cetinje Monastery'],
+    me_dan_kota: ['Ostrog Monastery Danilovgrad'],
+    me_nik_kota: ['Cathedral of St. Basil of Ostrog Nikšić'],
+    me_tuz_kota: ['Nizamska Mosque Tuzi'],
+    me_kot_kota: ['Cathedral of Saint Tryphon Kotor'],
+    me_tiv_kota: ['St. Sava Church Tivat'],
+    me_hn_kota: ['Savina Monastery Herceg Novi'],
+    me_bud_kota: ['Holy Trinity Church Budva'],
     me_bar_kota: ['Islamic Cultural Center Bar'],
+    me_ulc_kota: ['Sailors\' Mosque Ulcinj'],
+    me_zab_kota: ['Holy Transfiguration Church Žabljak'],
     me_plj_kota: ['Husein-paša Mosque Pljevlja'],
-    me_ulc_kota: ['Sailors\' Mosque Ulcinj']
+    me_bp_kota: ['Gušmirska Mosque Bijelo Polje'],
+    me_kol_kota: ['Morača Monastery Kolašin'],
+    me_moj_kota: ['Holy Ascension Church Mojkovac'],
+    me_ber_kota: ['Đurđevi Stupovi Monastery Berane'],
+    me_roz_kota: ['Sultan Murat II Mosque Rožaje'],
+    me_pla_kota: ['Redžepagića Mosque Plav'],
+    me_and_kota: ['St. Michael Church Andrijevica'],
+    me_plz_kota: ['Piva Monastery Plužine'],
+    me_sav_kota: ['Bijela Monastery Šavnik']
   };
 
   function daftar(id, nama, data) {

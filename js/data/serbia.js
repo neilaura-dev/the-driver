@@ -107,8 +107,30 @@
   };
   var IBADAH_RS = {
     rs_beg_kota: ['Bajrakli Mosque Belgrade', 'Church of Saint Sava Belgrade'],
+    rs_nvs_kota: ['Name of Mary Church Novi Sad', 'Novi Sad Islamic Centre'],
+    rs_sub_kota: ['St. Theresa of Avila Cathedral Subotica', 'Muhajir Mosque Subotica'],
+    rs_som_kota: ['St. George Church Sombor'],
+    rs_kik_kota: ['St. Nicholas Church Kikinda'],
+    rs_zre_kota: ['Cathedral of St. John of Nepomuk Zrenjanin'],
+    rs_pan_kota: ['Assumption Church Pančevo'],
+    rs_srm_kota: ['St. Demetrius Cathedral Sremska Mitrovica'],
+    rs_sab_kota: ['Sts. Peter & Paul Church Šabac'],
+    rs_val_kota: ['Church of the Resurrection Valjevo'],
+    rs_cac_kota: ['Ascension Church Čačak'],
+    rs_zla_kota: ['St. George Church Užice'],
+    rs_krg_kota: ['Cathedral Church Kragujevac'],
+    rs_jag_kota: ['Sts. Peter & Paul Church Jagodina'],
     rs_rsk_kota: ['Altun-Alem Mosque Novi Pazar', 'Studenica Monastery'],
-    rs_nis_kota: ['Islam-aga\'s Mosque Niš']
+    rs_kru_kota: ['Lazarica Church Kruševac'],
+    rs_smd_kota: ['St. George Church Smederevo'],
+    rs_poz_kota: ['Holy Archangels Church Požarevac'],
+    rs_bor_kota: ['St. George Church Bor'],
+    rs_zaj_kota: ['Nativity of the Theotokos Zaječar'],
+    rs_nis_kota: ['Islam-aga\'s Mosque Niš'],
+    rs_pro_kota: ['St. Procopius Church Prokuplje'],
+    rs_pir_kota: ['Nativity of Christ Church Pirot'],
+    rs_les_kota: ['Holy Trinity Cathedral Leskovac'],
+    rs_vra_kota: ['Holy Trinity Church Vranje']
   };
 
   function daftar(id, nama, data) {

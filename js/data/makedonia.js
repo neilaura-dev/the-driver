@@ -46,7 +46,12 @@
   var IBADAH_MK = {
     mk_skp_kota: ['Mustafa Pasha Mosque Skopje', 'Sultan Murad Mosque Skopje'],
     mk_pol_kota: ['Šarena Džamija (Painted Mosque) Tetovo'],
-    mk_pel_kota: ['Ishak Çelebi Mosque Bitola']
+    mk_sw_kota: ['Church of St. Sophia Ohrid', 'Ali Pasha Mosque Ohrid'],
+    mk_pel_kota: ['Ishak Çelebi Mosque Bitola'],
+    mk_var_kota: ['Church of St. Panteleimon Veles'],
+    mk_se_kota: ['Orta Mosque Strumica'],
+    mk_est_kota: ['Husamedin Pasha Mosque Štip'],
+    mk_ne_kota: ['Tatar Sinan Beg Mosque Kumanovo']
   };
 
   function daftar(id, nama, data) {

@@ -14,7 +14,7 @@
   var BF = 'Federasi Bosnia & Herzegovina (10 Kanton)';
   var BA_FBIH = {
     ba_sarajevo: bangun(BF, 'Kanton Sarajevo (Ibu Kota · 9 Munisipalitas & Pegunungan Olimpik)', [
-      ['ba_sjj_kota', 'Stari Grad, Centar, Ilidža, Vogošća & Hadžići', 43.8563, 18.4131, 'kota', 'Baščaršija|Gazi Husrev-beg Mosque|Centar|Novo Sarajevo|Novi Grad|Ilidža Vrelo Bosne|Vogošća|Ilijaš|Hadžići|Trnovo Bjelašnica']
+      ['ba_sjj_kota', 'Stari Grad, Centar, Ilidža, Vogošća & Hadžići', 43.8563, 18.4131, 'kota', 'Baščaršija|Gazi Husrev-beg Mosque|Centar|Novo Sarajevo|Novi Grad (Sarajevo)|Ilidža Vrelo Bosne|Vogošća|Ilijaš|Hadžići|Trnovo Bjelašnica']
     ]),
     ba_tuzla: bangun(BF, 'Kanton Tuzla (Tuzla, Živinice, Gračanica, Gradačac & Srebrenik)', [
       ['ba_tuz_kota', 'Tuzla, Lukavac, Živinice, Gračanica & Gradačac', 44.5384, 18.6671, 'kota', 'Tuzla Pannonian Lakes|Lukavac|Živinice|Banovići|Kalesija|Srebrenik|Gračanica|Gradačac Castle|Kladanj']
@@ -48,7 +48,7 @@
   var BR = 'Republika Srpska & Distrik Brčko (2 Entitas)';
   var BA_RS_BRCKO = {
     ba_banjaluka: bangun(BR, 'Republika Srpska (Banja Luka, Prijedor, Doboj, Bijeljina, Višegrad & Trebinje)', [
-      ['ba_bnx_kota', 'Banja Luka, Prijedor, Gradiška, Laktaši & Doboj (Barat)', 44.7722, 17.1910, 'kota', 'Banja Luka Kastel|Ferhadija Mosque|Laktaši|Gradiška (↔ Kroasia)|Prijedor|Kozarska Dubica|Novi Grad|Prnjavor|Derventa|Doboj|Teslić'],
+      ['ba_bnx_kota', 'Banja Luka, Prijedor, Gradiška, Laktaši & Doboj (Barat)', 44.7722, 17.1910, 'kota', 'Banja Luka Kastel|Ferhadija Mosque|Laktaši|Gradiška (↔ Kroasia)|Prijedor|Kozarska Dubica|Novi Grad (RS)|Prnjavor|Derventa|Doboj|Teslić'],
       ['ba_vsg_timur', 'Bijeljina, Zvornik, Istočno Sarajevo, Foča, Višegrad & Trebinje (Timur)', 43.7826, 19.2926, 'gunung', 'Bijeljina|Zvornik (↔ Serbia)|Pale Jahorina|Višegrad Mehmed Paša Bridge (UNESCO)|Srebrenica|Foča|Sutjeska Tjentište|Gacko|Nevesinje|Bileća|Trebinje']
     ]),
     ba_brcko: bangun(BR, 'Distrik Brčko (Brčko, Gornji Rahić & Pelabuhan Sungai Sava)', [
@@ -63,9 +63,18 @@
   };
   var IBADAH_BA = {
     ba_sjj_kota: ['Gazi Husrev-beg Mosque Sarajevo', 'Emperor\'s Mosque Sarajevo', 'King Fahd Mosque Sarajevo'],
+    ba_tuz_kota: ['Turalibegova Mosque Tuzla', 'Šarena Džamija Tuzla'],
+    ba_zen_kota: ['Sultan Ahmed Mosque Zenica'],
+    ba_trv_kota: ['Sulejmanija (Šarena) Mosque Travnik'],
     ba_mos_kota: ['Koski Mehmed Pasha Mosque Mostar', 'Karadjoz Bey Mosque Mostar'],
+    ba_bih_kota: ['Fethija Mosque Bihać'],
+    ba_gor_kota: ['Kayseri Mosque Goražde'],
+    ba_ora_kota: ['Azizija Mosque Orašje'],
+    ba_ljb_kota: ['Humac Franciscan Monastery Ljubuški'],
+    ba_liv_kota: ['Glavica Mosque Livno'],
     ba_bnx_kota: ['Ferhadija Mosque Banja Luka'],
-    ba_trv_kota: ['Sulejmanija (Šarena) Mosque Travnik']
+    ba_vsg_timur: ['Emperor\'s Mosque Višegrad', 'Aladža Mosque Foča'],
+    ba_brc_kota: ['Bijela Džamija Brčko']
   };
 
   function daftar(id, nama, data) {

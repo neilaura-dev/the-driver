@@ -39,7 +39,10 @@
   };
   var IBADAH_CY = {
     cy_nic_kota: ['Selimiye Mosque Nicosia', 'St. John Cathedral Nicosia'],
+    cy_kyr_kota: ['Ağa Cafer Pasha Mosque Kyrenia'],
+    cy_lim_kota: ['Grand Mosque of Limassol (Cami Kebir)'],
     cy_lar_kota: ['Hala Sultan Tekke Larnaca', 'Church of Saint Lazarus'],
+    cy_paf_kota: ['Ayios Georgios Cathedral Paphos', 'Cami Kebir Paphos'],
     cy_fam_kota: ['Lala Mustafa Pasha Mosque Famagusta']
   };
 

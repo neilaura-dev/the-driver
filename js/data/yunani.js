@@ -72,8 +72,21 @@
   };
   var IBADAH_GR = {
     gr_ath_kota: ['Votanikos Mosque Athens', 'Metropolitan Cathedral Athens'],
+    gr_ath_attica: ['Church of St. Nicholas Piraeus'],
+    gr_ytg_kota: ['Hosios Loukas Monastery (UNESCO)'],
+    gr_ybr_kota: ['Cathedral of Saint Andrew Patras'],
+    gr_pel_kota: ['Church of Agios Spyridon Nafplio'],
+    gr_ths_kota: ['Meteora Monasteries (UNESCO)', 'Metropolitan Cathedral Larissa'],
     gr_ath_thessaloniki: ['Church of Saint Demetrius Thessaloniki', 'Alaca Imaret Thessaloniki'],
-    gr_emt_kota: ['Eski Mosque Komotini', 'Yeni Mosque Komotini']
+    gr_cmt_utara: ['Zincirli Mosque Serres'],
+    gr_emt_kota: ['Eski Mosque Komotini', 'Yeni Mosque Komotini'],
+    gr_wmc_kota: ['Church of St. Nicholas Kozani'],
+    gr_epi_kota: ['Aslan Pasha Mosque Ioannina'],
+    gr_kre_kota: ['St. Minas Cathedral Heraklion'],
+    gr_ags_kota: ['Orthodox Metropolitan Cathedral Fira (Santorini)'],
+    gr_ags_rhodes: ['Suleymaniye Mosque Rhodes'],
+    gr_agu_kota: ['Yeni Mosque Mytilene (Lesbos)'],
+    gr_ion_kota: ['Church of Saint Spyridon Corfu']
   };
 
   function daftar(id, nama, data) {

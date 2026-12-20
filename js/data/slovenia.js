@@ -62,7 +62,17 @@
   };
   var IBADAH_SI = {
     si_lju_kota: ['Ljubljana Muslim Cultural Center', 'Ljubljana Cathedral'],
-    si_pod_kota: ['Maribor Cathedral']
+    si_gor_kota: ['Church of the Assumption Lake Bled'],
+    si_grk_kota: ['Nova Gorica Parish Church'],
+    si_oba_kota: ['Koper Cathedral (Assumption)', 'St. George Piran'],
+    si_not_kota: ['St. Stephen Church Postojna'],
+    si_jvg_kota: ['Novo Mesto Cathedral'],
+    si_pod_kota: ['Maribor Cathedral'],
+    si_sav_kota: ['Celje Cathedral'],
+    si_pom_kota: ['Murska Sobota Cathedral'],
+    si_kor_kota: ['St. Elizabeth Church Slovenj Gradec'],
+    si_zas_kota: ['St. Martin Church Trbovlje'],
+    si_pos_kota: ['St. John the Evangelist Krško']
   };
 
   function daftar(id, nama, data) {

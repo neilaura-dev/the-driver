@@ -58,9 +58,17 @@
   };
   var IBADAH_AL = {
     al_tia_kota: ['Et\'hem Bey Mosque Tirana', 'Namazgah Great Mosque Tirana'],
-    al_ber_kota: ['Lead Mosque Berat', 'King Mosque Berat'],
+    al_dur_kota: ['Great Mosque of Durrës', 'St. Lucia Co-Cathedral'],
     al_shk_kota: ['Ebu Bekr Mosque Shkodër', 'Lead Mosque Shkodër'],
-    al_kor_kota: ['Iljaz Mirahori Mosque Korçë']
+    al_lez_kota: ['Church of St. Nicholas Lezhë', 'Lezhë Mosque'],
+    al_kuk_kota: ['Kukës Great Mosque'],
+    al_dib_kota: ['Peshkopi Great Mosque'],
+    al_elb_kota: ['King Mosque Elbasan', 'Naziresha Mosque'],
+    al_fie_kota: ['Fier Great Mosque', 'St. George Church Fier'],
+    al_ber_kota: ['Lead Mosque Berat', 'King Mosque Berat'],
+    al_kor_kota: ['Iljaz Mirahori Mosque Korçë'],
+    al_vlo_kota: ['Muradie Mosque Vlorë'],
+    al_gjr_kota: ['Bazaar Mosque Gjirokastër']
   };
 
   function daftar(id, nama, data) {

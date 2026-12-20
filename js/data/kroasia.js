@@ -95,8 +95,27 @@
   };
   var IBADAH_HR = {
     hr_zag_kota: ['Zagreb Cathedral', 'Zagreb Mosque (Islamic Center)'],
+    hr_zgb_kota: ['St. Anastasia Church Samobor'],
+    hr_krp_kota: ['Basilica of Our Lady of Bistrica'],
+    hr_var_kota: ['Varaždin Cathedral'],
+    hr_med_kota: ['St. Nicholas Church Čakovec'],
+    hr_kop_kota: ['St. Nicholas Church Koprivnica'],
+    hr_bje_kota: ['Bjelovar Cathedral'],
+    hr_sis_kota: ['Islamic Cultural Center Sisak'],
+    hr_kar_kota: ['Church of the Holy Trinity Karlovac'],
+    hr_lik_kota: ['Gospić Cathedral'],
+    hr_vir_kota: ['St. Roch Church Virovitica'],
+    hr_poz_kota: ['Požega Cathedral'],
+    hr_brd_kota: ['Holy Trinity Church Slavonski Brod'],
+    hr_osi_kota: ['Co-Cathedral of St. Peter & Paul Osijek', 'Đakovo Cathedral'],
+    hr_vuk_kota: ['Church of Saints Philip and James Vukovar'],
+    hr_ist_kota: ['Euphrasian Basilica Poreč (UNESCO)', 'Pula Mosque'],
     hr_rij_kota: ['Rijeka Islamic Center Mosque'],
-    hr_sis_kota: ['Islamic Cultural Center Sisak']
+    hr_zad_kota: ['St. Donatus & Zadar Cathedral'],
+    hr_sib_kota: ['Cathedral of St. James Šibenik (UNESCO)'],
+    hr_spl_kota: ['Cathedral of Saint Domnius Split'],
+    hr_spl_otoci: ['St. Stephen Cathedral Hvar'],
+    hr_dub_kota: ['Dubrovnik Cathedral', 'Dubrovnik Islamic Centre']
   };
 
   function daftar(id, nama, data) {
