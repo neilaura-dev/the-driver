@@ -10808,6 +10808,11 @@
       { id: 'jp_fronx', bentuk: 'suv', asli: true }, { id: 'jp_tanto', bentuk: 'mpv', asli: true },
       { id: 'jp_taft', bentuk: 'suv', asli: true }, { id: 'jp_hijetcargo', bentuk: 'mpv', asli: true },
       { id: 'jp_roomy', bentuk: 'mpv', asli: true },
+      { id: 'jp_dayz', bentuk: 'hatch', asli: true }, { id: 'jp_roox', bentuk: 'mpv', asli: true },
+      { id: 'jp_ekx', bentuk: 'suv', asli: true }, { id: 'jp_nwgn', bentuk: 'hatch', asli: true },
+      { id: 'jp_none', bentuk: 'hatch', asli: true }, { id: 'jp_nvan', bentuk: 'mpv', asli: true },
+      { id: 'jp_nbox23', bentuk: 'mpv', asli: true }, { id: 'jp_yaris20', bentuk: 'hatch', asli: true },
+      { id: 'jp_corolla', bentuk: 'sedan', asli: true },
       { id: 'ioniq5', bentuk: 'suv', asli: true }, { id: 'hiace', bentuk: 'mpv', asli: true },
       { id: 'bydseal', bentuk: 'sedan', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true }
     ],

@@ -1776,7 +1776,17 @@
     jp_tanto:        { src: 'img/mobil/jp_tanto.webp?v=1',       dx: 24, dy: 1.9,  dw: 152, dh: 80.9, wb: 43.6, wf: 153.3, wy: 70.2, wr: 12.6, head: [162, 43.2, 14, 7] },
     jp_taft:         { src: 'img/mobil/jp_taft.webp?v=1',        dx: 22, dy: 7.9,  dw: 156, dh: 74.9, wb: 41.3, wf: 154.6, wy: 68.9, wr: 13.9, head: [164, 44.6, 14, 7] },
     jp_hijetcargo:   { src: 'img/mobil/jp_hijetcargo.webp?v=1',  dx: 22, dy: -2.7, dw: 156, dh: 85.5, wb: 47.6, wf: 159.0, wy: 69.5, wr: 13.3, head: [164, 43.5, 14, 7] },
-    jp_roomy:        { src: 'img/mobil/jp_roomy.webp?v=1',       dx: 19, dy: 3.2,  dw: 162, dh: 79.6, wb: 43.3, wf: 152.4, wy: 69.6, wr: 13.2, head: [167, 43.0, 14, 7] }
+    jp_roomy:        { src: 'img/mobil/jp_roomy.webp?v=1',       dx: 19, dy: 3.2,  dw: 162, dh: 79.6, wb: 43.3, wf: 152.4, wy: 69.6, wr: 13.2, head: [167, 43.0, 14, 7] },
+    /* P704: Mobil Jepang Batch 4 — 9 Keluarga Jepang (Total 112/197 mobil Jepang!) */
+    jp_dayz:         { src: 'img/mobil/jp_dayz.webp?v=1',        dx: 23, dy: 9.9,  dw: 154, dh: 72.9, wb: 43.2, wf: 153.9, wy: 70.6, wr: 12.2, head: [163, 46.4, 14, 7] },
+    jp_roox:         { src: 'img/mobil/jp_roox.webp?v=1',        dx: 23, dy: 4.7,  dw: 154, dh: 78.1, wb: 42.7, wf: 153.9, wy: 70.6, wr: 12.2, head: [163, 44.5, 14, 7] },
+    jp_ekx:          { src: 'img/mobil/jp_ekx.webp?v=1',         dx: 23, dy: 2.8,  dw: 154, dh: 80.0, wb: 43.0, wf: 154.1, wy: 69.0, wr: 13.8, head: [163, 42.8, 14, 7] },
+    jp_nwgn:         { src: 'img/mobil/jp_nwgn.webp?v=1',        dx: 23, dy: 5.2,  dw: 154, dh: 77.6, wb: 42.8, wf: 156.1, wy: 69.8, wr: 13.0, head: [163, 44.0, 14, 7] },
+    jp_none:         { src: 'img/mobil/jp_none.webp?v=1',        dx: 24, dy: 7.9,  dw: 152, dh: 74.9, wb: 44.0, wf: 155.1, wy: 69.3, wr: 13.5, head: [162, 45.4, 14, 7] },
+    jp_nvan:         { src: 'img/mobil/jp_nvan.webp?v=1',        dx: 23, dy: -3.0, dw: 154, dh: 85.8, wb: 42.5, wf: 156.5, wy: 69.9, wr: 12.9, head: [163, 42.5, 14, 7] },
+    jp_nbox23:       { src: 'img/mobil/jp_nbox23.webp?v=1',      dx: 23, dy: -3.0, dw: 154, dh: 85.8, wb: 44.5, wf: 155.2, wy: 70.2, wr: 12.6, head: [163, 40.8, 14, 7] },
+    jp_yaris20:      { src: 'img/mobil/jp_yaris20.webp?v=1',     dx: 15, dy: 17.5, dw: 170, dh: 65.3, wb: 39.8, wf: 151.3, wy: 69.4, wr: 13.4, head: [171, 50.2, 14, 7] },
+    jp_corolla:      { src: 'img/mobil/jp_corolla.webp?v=1',     dx: 8,  dy: 23.7, dw: 184, dh: 59.1, wb: 45.6, wf: 156.3, wy: 70.1, wr: 12.7, head: [178, 53.8, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
