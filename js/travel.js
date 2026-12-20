@@ -1708,7 +1708,7 @@
     if (tanpaBatasTol && !tk.tikungan && pakaiVariasi) {
       ket = isHujan ? 'Autobahn hujan (hati-hati aquaplaning!)' : 'Autobahn tanpa batas kecepatan!';
     } else if (batasR > 0 && !tk.tikungan && pakaiVariasi) {
-      ket = (kId === 'tol' ? 'Autobahn/Tol' : 'Jalan Raya') + ' (batas ' + batasR + ' km/j' + (isHujan ? ' · hujan' : '') + ')';
+      ket = (kId === 'tol' ? 'Jalan Tol' : 'Jalan Raya') + ' (batas ' + batasR + ' km/j' + (isHujan ? ' · hujan' : '') + ')';
     }
     if (kId === 'tanah' || kId === 'rusak' || kId === 'bergelombang') {
       ket = kdJ.nama + (tk.tikungan ? ' (' + tk.alasan.toLowerCase() + ')' : (kId === 'tanah' && isHujan ? ' (lumpur licin!)' : kId === 'rusak' && isHujan ? ' (lubang berair!)' : ''));
