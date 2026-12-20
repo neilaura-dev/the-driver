@@ -47,11 +47,11 @@
       ['fr_ver_92', 'La Défense, Nanterre & Boulogne (92)', 48.8924, 2.2380, 'kota', 'La Défense|Nanterre|Boulogne-Billancourt|Neuilly-sur-Seine|Courbevoie|Issy-les-Moulineaux|Levallois-Perret|Asnières|Colombes|Rueil-Malmaison']
     ]),
     fr_roissy_cdg: bangun(FU, 'Roissy CDG, Saint-Denis & Val-d\'Oise (93/95)', [
-      ['fr_cdg_93', 'Saint-Denis, Roissy CDG & Bobigny (93)', 48.9362, 2.3574, 'tol', 'Stade de France|Basilique Saint-Denis|Bobigny|Aubervilliers|Montreuil|Noisy-le-Grand|Le Bourget Airport|Aulnay-sous-Bois'],
+      ['fr_cdg_93', 'Saint-Denis, Roissy CDG & Bobigny (93)', 48.9362, 2.3574, 'tol', 'Stade de France|Basilique Saint-Denis|Bobigny|Aubervilliers|Montreuil|Noisy-le-Grand|Le Bourget Airport|Aulnay-sous-Bois|Épinay-sur-Seine|Drancy'],
       ['fr_cdg_95', 'Airport CDG, Cergy & Pontoise (95)', 49.0097, 2.5479, 'tol', 'Paris Charles de Gaulle Airport (CDG)|Roissy-en-France|Cergy|Pontoise|Argenteuil|Sarcelles|Enghien-les-Bains|Auvers-sur-Oise']
     ]),
     fr_fontainebleau: bangun(FU, 'Marne-la-Vallée, Créteil & Fontainebleau (77/91/94)', [
-      ['fr_ftb_77', 'Disneyland Paris, Meaux, Melun & Fontainebleau (77)', 48.4047, 2.7016, 'mulus', 'Château de Fontainebleau (UNESCO)|Melun|Meaux|Disneyland Paris (Chessy)|Marne-la-Vallée|Provins (UNESCO)|Coulommiers|Nemours'],
+      ['fr_ftb_77', 'Disneyland Paris, Meaux, Melun & Fontainebleau (77)', 48.4047, 2.7016, 'mulus', 'Château de Fontainebleau (UNESCO)|Melun|Meaux|Chelles|Disneyland Paris (Chessy)|Marne-la-Vallée|Provins (UNESCO)|Coulommiers|Nemours'],
       ['fr_ftb_94', 'Créteil, Orly Airport & Évry (91/94)', 48.7904, 2.4556, 'tol', 'Créteil|Paris Orly Airport (ORY)|Vitry-sur-Seine|Champigny-sur-Marne|Saint-Maur|Évry-Courcouronnes|Massy|Palaiseau|Étampes|Corbeil-Essonnes']
     ]),
 
@@ -97,7 +97,8 @@
       ['fr_sml_kota', 'Saint-Malo, Dinard & Côtes-d\'Armor (22)', 48.6493, -2.0257, 'pesisir', 'Saint-Malo Walled City (↔ Portsmouth UK)|Dinard|Cancale|Dinan|Saint-Brieuc (22)|Lannion|Perros-Guirec (Côte de Granit Rose)|Guingamp']
     ]),
     fr_brest: bangun(FU, 'Brest, Roscoff & Finistère Utara (29)', [
-      ['fr_brs_kota', 'Brest, Morlaix & Roscoff (29)', 48.3904, -4.4861, 'pesisir', 'Brest Naval Port|Océanopolis|Landerneau|Morlaix|Roscoff Ferry (↔ Plymouth/Cork)|Île d\'Ouessant|Crozon Peninsula', 0]
+      ['fr_brs_kota', 'Brest, Morlaix & Roscoff (29)', 48.3904, -4.4861, 'pesisir', 'Brest Naval Port|Océanopolis|Landerneau|Morlaix|Roscoff Ferry (↔ Plymouth/Cork)|Crozon Peninsula'],
+      ['fr_brs_ouessant', 'Île d\'Ouessant & Molène (29)', 48.4581, -5.0956, 'pesisir', 'Île d\'Ouessant|Lampaul|Phare du Créac\'h|Île-Molène', 1]
     ]),
     fr_quimper: bangun(FU, 'Quimper, Concarneau & Pointe du Raz (29)', [
       ['fr_qui_kota', 'Quimper, Concarneau & Douarnenez (29)', 47.9975, -4.0979, 'pesisir', 'Quimper Cathedral|Concarneau Ville Close|Douarnenez|Pointe du Raz|Bénodet|Pont-Aven|Quimperlé']
@@ -185,8 +186,16 @@
     ]),
 
     /* 9. AUVERGNE-RHÔNE-ALPES (12/12 Departemen · 8 Hub) */
-    fr_auvergne: bangun(FT, 'Lyon & Métropole de Lyon (Rhône 69)', [
-      ['fr_ara_kota', 'Lyon, Villeurbanne & Beaujolais (69)', 45.7640, 4.8357, 'kota', 'Vieux-Lyon (UNESCO)|Place Bellecour|Presqu\'île|Croix-Rousse|Confluence|Part-Dieu|Villeurbanne|Lyon Saint-Exupéry (LYS)|Villefranche-sur-Saône|Vienne']
+    fr_auvergne: bangun(FT, 'Lyon (9/9 Arrondissements) & Métropole de Lyon (69)', [
+      ['fr_ara_kota', 'Lyon 1er–2e (Presqu\'île & Place Bellecour)', 45.7578, 4.8320, 'kota', 'Place Bellecour|Hôtel de Ville (Lyon)|Terreaux|Opéra de Lyon|Confluence|Perrache'],
+      ['fr_lyo_3', 'Lyon 3e (Part-Dieu & Préfecture)', 45.7606, 4.8559, 'kota', 'Part-Dieu|Préfecture|Montchat|Cours Lafayette|La Villette (Lyon)'],
+      ['fr_lyo_4', 'Lyon 4e (Croix-Rousse)', 45.7755, 4.8280, 'bukit', 'La Croix-Rousse|Mur des Canuts|Plateau|Gros Caillou'],
+      ['fr_lyo_5', 'Lyon 5e (Vieux-Lyon & Fourvière)', 45.7623, 4.8226, 'bukit', 'Vieux-Lyon (UNESCO)|Basilique de Fourvière|Cathédrale Saint-Jean|Théâtre Gallo-Romain|Point du Jour'],
+      ['fr_lyo_6', 'Lyon 6e (Parc de la Tête d\'Or & Brotteaux)', 45.7745, 4.8550, 'kota', 'Parc de la Tête d\'Or|Brotteaux|Foch|Masséna|Cité Internationale'],
+      ['fr_lyo_7', 'Lyon 7e (Guillotière, Gerland & Jean-Macé)', 45.7368, 4.8350, 'kota', 'La Guillotière|Gerland|Jean-Macé|Musée des Confluences Sud|Debourg'],
+      ['fr_lyo_8', 'Lyon 8e (Monplaisir & États-Unis)', 45.7347, 4.8712, 'kota', 'Monplaisir|Institut Lumière|Mermoz|Bachut|Grande Mosquée de Lyon'],
+      ['fr_lyo_9', 'Lyon 9e (Vaise & Valmy)', 45.7768, 4.8053, 'kota', 'Vaise|Valmy|Gorge de Loup|La Duchère|Île Barbe'],
+      ['fr_lyo_metro', 'Métropole de Lyon (Villeurbanne, Vénissieux & LYS)', 45.7667, 4.8800, 'tol', 'Villeurbanne|Vénissieux|Vaulx-en-Velin|Caluire|Bron|Lyon Saint-Exupéry (LYS)|Villefranche-sur-Saône|Vienne']
     ]),
     fr_saintetienne: bangun(FT, 'Saint-Étienne, Roanne & Le Puy (42/43)', [
       ['fr_ste_kota', 'Saint-Étienne, Roanne & Haute-Loire (42/43)', 45.4397, 4.3872, 'bukit', 'Saint-Étienne (42)|Roanne|Montbrison|Firminy|Le Puy-en-Velay (43)|Brioude|Yssingeaux']
@@ -264,12 +273,17 @@
     ]),
 
     /* 12. PROVENCE-ALPES-CÔTE D'AZUR (6/6 Departemen · 6 Hub) */
-    fr_marseille: bangun(FS, 'Marseille & Aix-en-Provence (13)', [
-      ['fr_mrs_kota', 'Marseille, Cassis & Aubagne (13)', 43.2965, 5.3698, 'pesisir', 'Vieux-Port Marseille|Notre-Dame de la Garde|Le Panier|Cassis Calanques|Aubagne|La Ciotat|Martigues|Salon-de-Provence'],
+    fr_marseille: bangun(FS, 'Marseille (16/16 Arrondissements) & Aix-en-Provence (13)', [
+      ['fr_mrs_kota', 'Marseille 1er–2e (Vieux-Port & Le Panier)', 43.2965, 5.3698, 'pesisir', 'Vieux-Port Marseille|Le Panier|Mucem|La Canebière|Noailles|Joliette'],
+      ['fr_mrs_3_6', 'Marseille 3e–6e (Belle-de-Mai, Castellane & Cours Julien)', 43.2896, 5.3834, 'kota', 'Belle-de-Mai|Saint-Charles|Cinq Avenues|Castellane|Cours Julien|Préfecture (Marseille)'],
+      ['fr_mrs_7_9', 'Marseille 7e–9e (Notre-Dame, Prado & Calanques)', 43.2595, 5.3980, 'pesisir', 'Notre-Dame de la Garde|Vallon des Auffes|Corniche Kennedy|Prado|Vélodrome|Cassis Calanques|Mazargues'],
+      ['fr_mrs_10_12', 'Marseille 10e–12e (La Valentine, Aubagne & La Ciotat)', 43.2908, 5.4420, 'mulus', 'La Capelette|La Valentine|Saint-Barnabé|Aubagne|La Ciotat|Allauch'],
+      ['fr_mrs_13_16', 'Marseille 13e–16e (L\'Estaque, Martigues & Salon)', 43.3568, 5.3370, 'pesisir', 'L\'Estaque|Château-Gombert|Plan-de-Cuques|Martigues|Salon-de-Provence|Port-de-Bouc'],
       ['fr_mrs_aix', 'Aix-en-Provence & Sainte-Victoire (13)', 43.5297, 5.4474, 'bukit', 'Aix-en-Provence Cours Mirabeau|Montagne Sainte-Victoire|Marignane (MRS)|Istres|Pertuis']
     ]),
-    fr_toulon: bangun(FS, 'Toulon, Hyères & Saint-Tropez (Var 83)', [
-      ['fr_tou_83', 'Toulon, Saint-Tropez & Porquerolles (83)', 43.1242, 5.9280, 'pesisir', 'Toulon Rade|Hyères|Île de Porquerolles|Saint-Tropez|Sainte-Maxime|Draguignan|Brignoles|Bandol']
+    fr_toulon: bangun(FS, 'Toulon, Hyères, Saint-Tropez & Porquerolles (Var 83)', [
+      ['fr_tou_83', 'Toulon, Saint-Tropez & Draguignan (83)', 43.1242, 5.9280, 'pesisir', 'Toulon Rade|Hyères|Saint-Tropez|Sainte-Maxime|Draguignan|Brignoles|Bandol'],
+      ['fr_tou_porquerolles', 'Île de Porquerolles & Îles d\'Hyères (83)', 43.0005, 6.2058, 'pesisir', 'Île de Porquerolles|Port-Cros National Park|Île du Levant|Plage Notre-Dame', 1]
     ]),
     fr_nice: bangun(FS, 'Nice, Villefranche & Menton (06 ↔ MC/IT)', [
       ['fr_mrs_nice', 'Nice, Èze & Menton (06)', 43.7102, 7.2620, 'pesisir', 'Nice Promenade des Anglais|Vieux-Nice|Nice Airport (NCE)|Villefranche-sur-Mer|Èze|Cap-Ferrat|Menton (↔ Monako/Ventimiglia IT)']

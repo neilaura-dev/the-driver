@@ -409,6 +409,8 @@
     { id: 'hendaye_fr_es', nama: 'Biarritz/Hendaye A63 (Prancis) ↔ Irún/San Sebastián (Spanyol)', luar: ['fr_biarritz', 'fr_bia_kota'], luar2: ['es_paisvasco', 'es_pva_gipuzkoa'], neg: 'fr', neg2: 'es', biayaRp: 0 },
     { id: 'badajoz_es_pt', nama: 'Badajoz (Spanyol) ↔ Elvas/Lisbon (Portugal)', luar: ['es_madrid', 'es_mad_kota'], luar2: ['pt_lisbon', 'pt_lis_kota'], neg: 'es', neg2: 'pt', biayaRp: 0 },
     { id: 'calais_dover', nama: 'Eurotunnel / Feri Calais (Prancis) ↔ Folkestone/Dover (Inggris)', luar: ['fr_calais', 'fr_cal_kota'], luar2: ['gb_southeast', 'gb_se_kota'], neg: 'fr', neg2: 'gb', biayaRp: 850000 },
+    { id: 'cherbourg_rosslare_fr_ie', nama: 'Feri Cherbourg (Prancis) ↔ Rosslare Europort (Irlandia)', luar: ['fr_cherbourg', 'fr_che_kota'], luar2: ['ie_wexford', 'ie_wex_kota'], neg: 'fr', neg2: 'ie', biayaRp: 580000 },
+    { id: 'roscoff_cork_fr_ie', nama: 'Feri Roscoff (Prancis) ↔ Cork Ringaskiddy (Irlandia)', luar: ['fr_brest', 'fr_brs_kota'], luar2: ['ie_cork', 'ie_cor_kota'], neg: 'fr', neg2: 'ie', biayaRp: 560000 },
     { id: 'holyhead_dublin', nama: 'Feri Holyhead (UK) ↔ Dublin Port (Irlandia)', luar: ['gb_london', 'gb_lon_kota'], luar2: ['ie_dublin', 'ie_dub_kota'], neg: 'gb', neg2: 'ie', biayaRp: 520000 },
     { id: 'oresund_dk_se', nama: 'Jembatan Øresund Copenhagen (Denmark) ↔ Malmö/Stockholm (Swedia)', luar: ['dk_kopenhagen', 'dk_cph_kota'], luar2: ['se_stockholm', 'se_sto_kota'], neg: 'dk', neg2: 'se', biayaRp: 95000 },
     { id: 'svinesund_se_no', nama: 'Svinesund (Swedia) ↔ Oslo (Norwegia)', luar: ['se_stockholm', 'se_sto_kota'], luar2: ['no_oslo', 'no_osl_kota'], neg: 'se', neg2: 'no', biayaRp: 0 },
