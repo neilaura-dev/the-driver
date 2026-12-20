@@ -1766,7 +1766,17 @@
     jp_hustler:      { src: 'img/mobil/jp_hustler.webp?v=1',    dx: 22, dy: 6.2,  dw: 156, dh: 76.6, wb: 42.0, wf: 155.6, wy: 69.6, wr: 13.2, head: [164, 44.5, 14, 7] },
     jp_spacia:       { src: 'img/mobil/jp_spacia.webp?v=1',     dx: 23, dy: 0.8,  dw: 154, dh: 82.0, wb: 42.6, wf: 155.0, wy: 70.2, wr: 12.6, head: [163, 42.6, 14, 7] },
     jp_solio:        { src: 'img/mobil/jp_solio.webp?v=1',      dx: 19, dy: 2.4,  dw: 162, dh: 80.4, wb: 44.5, wf: 152.0, wy: 70.0, wr: 12.8, head: [167, 41.8, 14, 7] },
-    jp_every:        { src: 'img/mobil/jp_every.webp?v=1',      dx: 23, dy: -1.9, dw: 154, dh: 84.7, wb: 48.3, wf: 158.1, wy: 69.9, wr: 12.9, head: [163, 43.8, 14, 7] }
+    jp_every:        { src: 'img/mobil/jp_every.webp?v=1',      dx: 23, dy: -1.9, dw: 154, dh: 84.7, wb: 48.3, wf: 158.1, wy: 69.9, wr: 12.9, head: [163, 43.8, 14, 7] },
+    /* P702: Mobil Jepang Batch 3 — 9 Keluarga Jepang (tembus >100 sprite Jepang!) */
+    jp_alto:         { src: 'img/mobil/jp_alto.webp?v=1',        dx: 24, dy: 8.2,  dw: 152, dh: 74.6, wb: 43.4, wf: 154.0, wy: 70.0, wr: 12.8, head: [162, 45.5, 14, 7] },
+    jp_wagonrsmile:  { src: 'img/mobil/jp_wagonrsmile.webp?v=1', dx: 23, dy: 5.0,  dw: 154, dh: 77.8, wb: 42.9, wf: 155.0, wy: 70.4, wr: 12.4, head: [163, 44.7, 14, 7] },
+    jp_xbee:         { src: 'img/mobil/jp_xbee.webp?v=1',        dx: 19, dy: 2.1,  dw: 162, dh: 80.7, wb: 44.2, wf: 152.5, wy: 67.6, wr: 15.2, head: [167, 41.6, 14, 7] },
+    jp_swift24:      { src: 'img/mobil/jp_swift24.webp?v=1',     dx: 15, dy: 10.2, dw: 170, dh: 72.6, wb: 40.9, wf: 152.2, wy: 67.7, wr: 15.1, head: [171, 46.5, 14, 7] },
+    jp_fronx:        { src: 'img/mobil/jp_fronx.webp?v=1',       dx: 12, dy: 12.7, dw: 176, dh: 70.1, wb: 39.6, wf: 154.0, wy: 67.8, wr: 15.0, head: [174, 45.6, 14, 7] },
+    jp_tanto:        { src: 'img/mobil/jp_tanto.webp?v=1',       dx: 24, dy: 1.9,  dw: 152, dh: 80.9, wb: 43.6, wf: 153.3, wy: 70.2, wr: 12.6, head: [162, 43.2, 14, 7] },
+    jp_taft:         { src: 'img/mobil/jp_taft.webp?v=1',        dx: 22, dy: 7.9,  dw: 156, dh: 74.9, wb: 41.3, wf: 154.6, wy: 68.9, wr: 13.9, head: [164, 44.6, 14, 7] },
+    jp_hijetcargo:   { src: 'img/mobil/jp_hijetcargo.webp?v=1',  dx: 22, dy: -2.7, dw: 156, dh: 85.5, wb: 47.6, wf: 159.0, wy: 69.5, wr: 13.3, head: [164, 43.5, 14, 7] },
+    jp_roomy:        { src: 'img/mobil/jp_roomy.webp?v=1',       dx: 19, dy: 3.2,  dw: 162, dh: 79.6, wb: 43.3, wf: 152.4, wy: 69.6, wr: 13.2, head: [167, 43.0, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
@@ -2813,6 +2823,7 @@
   }
   g.KK_MOBIL_DESAIN = {
     SPEK: SPEK,
+    punyaSprite: function (id) { return !!SPRITE_MOBIL[id]; },
     titikLampu: titikLampu,
     terapkanPreviewCat: terapkanPreviewCat,
     htmlPreview: htmlPreview,

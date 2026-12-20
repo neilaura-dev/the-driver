@@ -10803,6 +10803,11 @@
       { id: 'serena19', bentuk: 'mpv', asli: true }, { id: 'honda_nbox', bentuk: 'hatch', asli: true },
       { id: 'jp_hustler', bentuk: 'suv', asli: true }, { id: 'jp_spacia', bentuk: 'mpv', asli: true },
       { id: 'jp_solio', bentuk: 'mpv', asli: true }, { id: 'jp_every', bentuk: 'mpv', asli: true },
+      { id: 'jp_alto', bentuk: 'hatch', asli: true }, { id: 'jp_wagonrsmile', bentuk: 'mpv', asli: true },
+      { id: 'jp_xbee', bentuk: 'suv', asli: true }, { id: 'jp_swift24', bentuk: 'hatch', asli: true },
+      { id: 'jp_fronx', bentuk: 'suv', asli: true }, { id: 'jp_tanto', bentuk: 'mpv', asli: true },
+      { id: 'jp_taft', bentuk: 'suv', asli: true }, { id: 'jp_hijetcargo', bentuk: 'mpv', asli: true },
+      { id: 'jp_roomy', bentuk: 'mpv', asli: true },
       { id: 'ioniq5', bentuk: 'suv', asli: true }, { id: 'hiace', bentuk: 'mpv', asli: true },
       { id: 'bydseal', bentuk: 'sedan', asli: true }, { id: 'civicrs', bentuk: 'sedan', asli: true }
     ],
@@ -10843,9 +10848,9 @@
       { id: 'renault_clio', bentuk: 'hatch', asli: true }
     ],
     asean: [
-      { id: 'avanza', bentuk: 'mpv' }, { id: 'innova', bentuk: 'mpv' }, { id: 'brio', bentuk: 'hatch', asli: true },
-      { id: 'fortuner', bentuk: 'suv' }, { id: 'pajerosport', bentuk: 'suv' }, { id: 'xpander', bentuk: 'mpv' },
-      { id: 'hrv', bentuk: 'suv' }, { id: 'granmax', bentuk: 'pikap' }, { id: 'bus_damri', bentuk: 'bus', sk: 1.08, asli: true },
+      { id: 'avanza', bentuk: 'mpv', asli: true }, { id: 'innova', bentuk: 'mpv', asli: true }, { id: 'brio', bentuk: 'hatch', asli: true },
+      { id: 'fortuner', bentuk: 'suv', asli: true }, { id: 'pajerosport', bentuk: 'suv', asli: true }, { id: 'xpander', bentuk: 'mpv', asli: true },
+      { id: 'hrv', bentuk: 'suv', asli: true }, { id: 'granmax', bentuk: 'pikap', asli: true }, { id: 'bus_damri', bentuk: 'bus', sk: 1.08, asli: true },
       { id: 'hino_idf', bentuk: 'truk', sk: 1.06, asli: true }
     ]
   };
@@ -10856,7 +10861,9 @@
     var daftar = TRAFFIC_REGIONAL[ik] || TRAFFIC_REGIONAL.asean;
     var idx = ((Math.floor(siklus || 0) % daftar.length) + daftar.length) % daftar.length;
     var item = daftar[idx];
-    var noTint = !!(item.asli || item.bentuk === 'bus' || item.bentuk === 'truk');
+    /* P702: Mobil NPC yang sudah punya sprite .webp TIDAK BOLEH diwarnai ulang acak (emas/merah/biru/hijau) agar foto sprite tetap tajam & asli! */
+    var punyaSpr = !!(g.KK_MOBIL_DESAIN && g.KK_MOBIL_DESAIN.punyaSprite && g.KK_MOBIL_DESAIN.punyaSprite(item.id));
+    var noTint = !!(item.asli || punyaSpr || item.bentuk === 'bus' || item.bentuk === 'truk');
     var cat = noTint ? null : TRAFFIC_CAT[(idx * 3 + (su ? su.seedKota : 0)) % TRAFFIC_CAT.length];
     return { id: item.id, bentuk: item.bentuk, sk: item.sk || 1, cat: cat };
   }
@@ -10961,8 +10968,9 @@
       cx.save();
       cx.translate(ex, ey);
       cx.scale(0.56, 0.56);
+      var sprDar = !!(g.KK_MOBIL_DESAIN && g.KK_MOBIL_DESAIN.punyaSprite && g.KK_MOBIL_DESAIN.punyaSprite(idDarurat));
       gambarMobil(0, 0, btkDarurat, idDarurat, true, tm * 0.03, gp, false, {
-        warnaCat: isPolisi ? (ikD === 'eropa' ? '#1e3a8a' : '#1e293b') : '#f8fafc', kotor: ktDar.kotor, jenisKotor: ktDar.jenisKotor, lunturHujan: ktDar.lunturHujan, adaSupir: true, baju: '#1e293b'
+        warnaCat: sprDar ? null : (isPolisi ? (ikD === 'eropa' ? '#1e3a8a' : '#1e293b') : '#f8fafc'), kotor: ktDar.kotor, jenisKotor: ktDar.jenisKotor, lunturHujan: ktDar.lunturHujan, adaSupir: true, baju: '#1e293b'
       });
       cx.restore();
       /* Strobo merah-biru di atas atap + pantulan di aspal basah */

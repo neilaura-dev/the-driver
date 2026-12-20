@@ -58,7 +58,7 @@
           : ((kabOjT && kabOjT !== S.kota)
             ? kabOjT
             : (S.travel.di || kabOjT || S.kota))));
-    if (!S.travel.di || diRumahT || (!S.travel.aktif && !S.travel.trip && kotaFisikT !== S.kota)) S.travel.di = kotaFisikT;
+    if (!S.travel.di || (diRumahT && !S.travel.aktif && !S.travel.trip) || (!S.travel.aktif && !S.travel.trip && kotaFisikT !== S.kota)) S.travel.di = kotaFisikT;
     var negPelTrv = (g.KK_LN && g.KK_LN.negaraKab && S.travel.di) ? g.KK_LN.negaraKab(S.travel.di) : ((g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id');
     if (!S.travel.pelamar || !S.travel.pelamar.length || (S.travel.pelamarNegara || 'id') !== negPelTrv) {
       S.travel.pelamar = buatPelamarSupir(S, negPelTrv);
@@ -2118,24 +2118,31 @@
   function mulai(S) {
     var e = bisaMulai(S); if (e) return e;
     var kotaFisikM = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
+    /* P702: Saat mulai travel berarti keluar dari rumah ('kos') agar lokasi fisik & zona waktu tidak terpental balik ke domisili saat parkir di negara lain! */
+    if (S.diri && S.diri.posisi === 'kos') S.diri.posisi = 'kedai';
     var T = siapkan(S); T.aktif = true; T.di = kotaFisikM; delete T._kelilingKota; T.status = 'tunggu'; T.tujuan = null; T.antri = []; T.jemput = 0; T.trip = null;
+    if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kotaFisikM);
     return true;
   }
   function selesaiParkir(S, paksa) {
+    /* P702: Baca lokasi aktual travel & keluar dari status 'kos' SEBELUM siapkan(S) agar tidak pernah di-reset balik ke kota rumah S.kota! */
+    var kDiSebelum = (S && S.travel && S.travel.di) || (S && S.kota);
+    if (kDiSebelum && S && kDiSebelum !== S.kota && S.diri && S.diri.posisi === 'kos') S.diri.posisi = 'kedai';
     var T = siapkan(S);
     if (T.status === 'jalan' || T.status === 'kapal') return 'Mobil sedang di jalan.';
-    var kDiParkir = T.di || S.kota; /* P540 + P595 + P637: selalu parkir di kota lokasi fisik sekarang (tidak pernah teleport balik ke kota domisili) */
+    var kDiParkir = kDiSebelum || T.di || S.kota; /* P540 + P595 + P637 + P702: selalu parkir di kota lokasi fisik sekarang (tidak pernah teleport balik ke kota domisili) */
     var kParkirMobil = kDiParkir;
     T.aktif = false; T.di = kParkirMobil; delete T._kelilingKota; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null;
+    /* P702: Jika parkir di kota/negara berbeda dari rumah S.kota, pastikan posisi TIDAK 'kos' agar kabDi/lokasiSekarang/zonaWaktu tetap di negara yg dikunjungi! */
+    if (kParkirMobil !== S.kota && S.diri && S.diri.posisi === 'kos') S.diri.posisi = 'kedai';
     if (S.mobil && S.mobil.bentuk !== 'pikap') S.mobil.kotaLokasi = kParkirMobil;
     if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && S.armadaMobil[S.mobilAktif || 0].bentuk !== 'pikap') S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kParkirMobil;
     if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kParkirMobil);
-    if (S.ojek) {
-      if (kParkirMobil !== S.kota && g.KK_WILAYAH && g.KK_WILAYAH.titikAwal) {
-        S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kParkirMobil);
-      } else if (g.KK_OJEK && g.KK_OJEK.lokasiRumah && (!S.ojek.lokasi || S.ojek.lokasi.kabId !== S.kota)) {
-        S.ojek.lokasi = g.KK_OJEK.lokasiRumah(S);
-      }
+    S.ojek = S.ojek || {};
+    if (kParkirMobil !== S.kota && g.KK_WILAYAH && g.KK_WILAYAH.titikAwal) {
+      S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kParkirMobil);
+    } else if (g.KK_OJEK && g.KK_OJEK.lokasiRumah && (!S.ojek.lokasi || S.ojek.lokasi.kabId !== S.kota)) {
+      S.ojek.lokasi = g.KK_OJEK.lokasiRumah(S);
     }
     return true;
   }
@@ -3055,6 +3062,12 @@
     if (S.ojek) { S.ojek.lokasi = lokasiPool(S, tujuan); S.ojek.pos = { x: 0, y: 0 }; }
     kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + (imAsal && imAsal.asing ? g.KK_LN.formatDariRp(S, total + tip, { neg: imAsal.neg }) + ' (masuk Dompet ' + imAsal.mata + ')' : (rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok)')) + '.' : '.'));
     T.di = tujuan; T._kelilingKota = (tujuan !== S.kota); T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
+    if (tujuan !== S.kota && S.diri && S.diri.posisi === 'kos') S.diri.posisi = 'kedai';
+    if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, tujuan);
+    if (tujuan !== S.kota && g.KK_WILAYAH && g.KK_WILAYAH.titikAwal) {
+      S.ojek = S.ojek || {};
+      S.ojek.lokasi = g.KK_WILAYAH.titikAwal(tujuan);
+    }
     return kabar;
   }
 

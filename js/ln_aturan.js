@@ -439,21 +439,18 @@
     if (!S) return 'id';
     if (S.travel && S.travel.aktif) {
       var kTr = (S.travel.trip && S.travel.trip.ruas && S.travel.trip.simpul && S.travel.trip.simpul[S.travel.trip.idx]) || S.travel.di;
-      var nTr = negaraKab(kTr);
-      if (nTr && nTr !== 'id') return nTr;
-      return 'id';
+      return negaraKab(kTr) || 'id';
     }
     if (S.ojek && S.ojek.online && S.ojek.lokasi && S.ojek.lokasi.kabId) {
-      var nOj = negaraKab(S.ojek.lokasi.kabId);
-      if (nOj && nOj !== 'id') return nOj;
+      return negaraKab(S.ojek.lokasi.kabId) || 'id';
+    }
+    /* P702: Saat berada di luar rumah (!=='kos'), selalu percayai kota fisik aktual kabDi(S) termasuk 'id' — jangan pernah jatuh balik ke domisili Eropa! */
+    if (S.diri && S.diri.posisi !== 'kos' && g.KK_DIRI && g.KK_DIRI.kabDi) {
+      var kDr = g.KK_DIRI.kabDi(S);
+      if (kDr) return negaraKab(kDr) || 'id';
     }
     if (S.sg && S.sg.diSG) return 'sg';
     if (S.ln && S.ln.neg && S.ln.neg !== 'id') return S.ln.neg;
-    if (S.diri && S.diri.posisi !== 'kos' && g.KK_DIRI && g.KK_DIRI.kabDi) {
-      var kDr = g.KK_DIRI.kabDi(S);
-      var nDr = kDr ? negaraKab(kDr) : 'id';
-      if (nDr && nDr !== 'id') return nDr;
-    }
     if (S.kunjunganIstriLn && S.kunjunganIstriLn.negaraId && S.kunjunganIstriLn.negaraId !== 'id') return S.kunjunganIstriLn.negaraId;
     var kRum = S.kota || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId);
     if (kRum) {

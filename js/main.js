@@ -735,6 +735,8 @@
     d.tahunOmzet = d.tahunOmzet || KAL.tgl(d.hari).y;
     if (EKO && EKO.siapkan) EKO.siapkan(d);
     if (REAL && REAL.siapkan) REAL.siapkan(d);
+    /* P702: Sembuhkan save lama yg masih 'kos' saat travel aktif di luar kota/negara */
+    if (d.diri && d.diri.posisi === 'kos' && d.travel && d.travel.aktif) d.diri.posisi = 'kedai';
     /* P341: sembuhkan save lama jika karakter sudah di rumah tetapi kotaLokasi kendaraan masih tertinggal di kab sebelah */
     if (d.diri && d.diri.posisi === 'kos' && !d.transit && !(d.travel && d.travel.aktif) && !(d.ekspedisi && d.ekspedisi.aktif)) {
       var kRmh = (d.rumah && d.rumah.wilayah && d.rumah.wilayah.kabId) || d.kota;
@@ -20458,7 +20460,7 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
         /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
-        navigator.serviceWorker.register('sw.js?v=147').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=148').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }
