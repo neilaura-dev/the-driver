@@ -52,8 +52,9 @@
     nl_drenthe: bangun(NT, 'Drenthe (Assen, Emmen, Meppel & Hunebedden)', [
       ['nl_dre_kota', 'Assen, Emmen & Hoogeveen', 52.9925, 6.5649, 'mulus', 'Assen TT Circuit|Rolde|Borger Hunebedden|Emmen|Coevorden|Hoogeveen|Meppel|Beilen|Roden']
     ]),
-    nl_friesland: bangun(NT, 'Friesland / Fryslân (Leeuwarden, Sneek, Harlingen & Afsluitdijk)', [
-      ['nl_fri_kota', 'Leeuwarden, Harlingen & Afsluitdijk', 53.2012, 5.7999, 'pesisir', 'Leeuwarden|Franeker|Harlingen Port|Afsluitdijk|Dokkum|Bolsward|Stavoren|Terschelling|Ameland'],
+    nl_friesland: bangun(NT, 'Friesland / Fryslân (Leeuwarden, Sneek, Harlingen & Wadden)', [
+      ['nl_fri_kota', 'Leeuwarden, Harlingen & Afsluitdijk', 53.2012, 5.7999, 'pesisir', 'Leeuwarden|Franeker|Harlingen Port|Afsluitdijk|Dokkum|Bolsward|Stavoren'],
+      ['nl_fri_eilanden', 'Kepulauan Wadden Friesland (Terschelling, Ameland, Vlieland & Schiermonnikoog)', 53.3970, 5.3490, 'pesisir', 'Terschelling|Vlieland|Ameland|Schiermonnikoog', 1],
       ['nl_fri_zuid', 'Sneek, Heerenveen & Drachten', 53.0329, 5.6589, 'mulus', 'Sneek Waterpoort|Heerenveen|Drachten|Joure|Lemmer|Wolvega|Sloten|Workum']
     ]),
     nl_groningen: bangun(NT, 'Groningen (Kota Groningen, Eemshaven & Perbatasan Jerman)', [
@@ -73,17 +74,40 @@
     ])
   };
 
+  /* Populasi nyata Belanda (CBS 2024): ~17.950.000 jiwa di seluruh 12/12 provinsi */
   var PENDUDUK_NL = {
-    nl_zuidholland: 3840000, nl_amsterdam: 2975000, nl_brabant: 2645000, nl_gelderland: 2145000,
-    nl_utrecht: 1395000, nl_overijssel: 1185000, nl_limburg: 1130000, nl_friesland: 660000,
-    nl_groningen: 600000, nl_drenthe: 505000, nl_flevoland: 452000, nl_zeeland: 392000
+    nl_zuidholland: 3845000, nl_amsterdam: 2980000, nl_brabant: 2650000, nl_gelderland: 2150000,
+    nl_utrecht: 1400000, nl_overijssel: 1188000, nl_limburg: 1132000, nl_friesland: 662000,
+    nl_groningen: 602000, nl_drenthe: 506000, nl_flevoland: 454000, nl_zeeland: 393000
   };
   var IBADAH_NL = {
     nl_ams_kota: ['Blauwe Moskee Amsterdam', 'Fatih Moskee Amsterdam', 'Westerkerk Amsterdam'],
+    nl_ams_haarlem: ['Grote Kerk Haarlem', 'Selimiye Moskee Zaandam'],
+    nl_ams_alkmaar: ['Grote Kerk Alkmaar'],
+    nl_ams_texel: ['De Burght Church Den Burg'],
     nl_zh_kota: ['Essalam Mosque Rotterdam', 'Laurenskerk Rotterdam'],
     nl_zh_denhaag: ['Masjid As-Soennah Den Haag', 'Grote Kerk Den Haag'],
+    nl_zh_leiden: ['Pieterskerk Leiden', 'Sint-Janskerk Gouda'],
     nl_utr_kota: ['Ulu Moskee Utrecht', 'Domkerk Utrecht'],
-    nl_nbr_kota: ['Al-Fourqaan Moskee Eindhoven', 'St. Catherine\'s Church Eindhoven']
+    nl_utr_amersfoort: ['Onze Lieve Vrouwetoren Amersfoort'],
+    nl_zee_kota: ['Lange Jan Middelburg'],
+    nl_zee_terneuzen: ['Grote Kerk Goes'],
+    nl_fle_kota: ['Omar Al-Farooq Moskee Almere'],
+    nl_fle_noordoost: ['Kerkje aan de Zee Urk'],
+    nl_gel_kota: ['St. Eusebius Arnhem', 'St. Stevenskerk Nijmegen'],
+    nl_gel_veluwe: ['Grote Kerk Apeldoorn'],
+    nl_gel_achterhoek: ['Walburgiskerk Zutphen'],
+    nl_ove_kota: ['Peperbus Zwolle'],
+    nl_ove_twente: ['Grote Kerk Enschede', 'Selimiye Moskee Deventer'],
+    nl_dre_kota: ['Jozefkerk Assen'],
+    nl_fri_kota: ['Oldehove / Grote Kerk Leeuwarden'],
+    nl_fri_eilanden: ['Brandaris / St. Jan Terschelling'],
+    nl_fri_zuid: ['Martinikerk Sneek'],
+    nl_gro_kota: ['Martinitoren Groningen', 'Ulu Moskee Groningen'],
+    nl_nbr_kota: ['Al-Fourqaan Moskee Eindhoven', 'St. Catherine\'s Church Eindhoven'],
+    nl_nbr_breda: ['Grote Kerk Breda', 'St. John\'s Cathedral Den Bosch'],
+    nl_lim_kota: ['Basilica of Saint Servatius Maastricht', 'Fatih Moskee Venlo'],
+    nl_lim_venlo: ['Munsterkerk Roermond']
   };
 
   function daftar(id, nama, data) {

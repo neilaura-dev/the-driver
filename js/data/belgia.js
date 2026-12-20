@@ -13,8 +13,9 @@
 
   var BF = 'Brussels & Flanders Utara (6 Wilayah)';
   var BE_FLANDERS = {
-    be_brussel: bangun(BF, 'Brussels-Capital Region (19 Komune Ibu Kota & Uni Eropa)', [
-      ['be_bru_kota', 'Brussels City, Ixelles, Schaerbeek & Anderlecht', 50.8503, 4.3517, 'kota', 'Grand Place|EU Quarter Etterbeek|Great Mosque Cinquantenaire|Ixelles|Saint-Gilles|Schaerbeek|Molenbeek|Anderlecht|Uccle|Laeken Atomium']
+    be_brussel: bangun(BF, 'Brussels-Capital Region (19/19 Komune Ibu Kota & Uni Eropa)', [
+      ['be_bru_kota', 'Brussels City, Ixelles, Etterbeek & Saint-Gilles', 50.8503, 4.3517, 'kota', 'Grand Place|EU Quarter Etterbeek|Great Mosque Cinquantenaire|Ixelles|Saint-Gilles|Koekelberg|Saint-Josse-ten-Noode|Laeken Atomium'],
+      ['be_bru_ring', 'Schaerbeek, Molenbeek, Anderlecht, Uccle & 8 Komune Lain', 50.8650, 4.3950, 'kota', 'Schaerbeek|Evere|Woluwe-Saint-Lambert|Woluwe-Saint-Pierre|Auderghem|Watermael-Boitsfort|Uccle|Forest|Anderlecht|Molenbeek-Saint-Jean|Jette|Ganshoren|Berchem-Sainte-Agathe']
     ]),
     be_antwerp: bangun(BF, 'Antwerp / Antwerpen (Antwerp, Mechelen & Turnhout)', [
       ['be_ant_kota', 'Antwerp, Port of Antwerp & Kempen', 51.2194, 4.4025, 'kota', 'Antwerp Centraal|Grote Markt|Port of Antwerp|Berchem|Deurne|Borgerhout|Boom|Lier'],
@@ -55,15 +56,28 @@
     ])
   };
 
+  /* Populasi nyata Belgia (Statbel 2024): ~11.825.000 jiwa di seluruh 11/11 wilayah */
   var PENDUDUK_BE = {
-    be_antwerp: 1925000, be_oostvlaanderen: 1570000, be_hainaut: 1360000, be_brussel: 1245000,
-    be_westvlaanderen: 1225000, be_vlaamsbrabant: 1195000, be_liege: 1120000, be_limburg: 900000,
-    be_namur: 504000, be_waalsbrabant: 414000, be_luxembourg: 295000
+    be_antwerp: 1926000, be_oostvlaanderen: 1572000, be_hainaut: 1361000, be_brussel: 1250000,
+    be_westvlaanderen: 1226000, be_vlaamsbrabant: 1197000, be_liege: 1122000, be_limburg: 901000,
+    be_namur: 505000, be_waalsbrabant: 415000, be_luxembourg: 296000
   };
   var IBADAH_BE = {
     be_bru_kota: ['Great Mosque of Brussels', 'Cathedral of St. Michael and St. Gudula'],
+    be_bru_ring: ['Basilica of the Sacred Heart (Koekelberg)', 'Al-Khalil Mosque Molenbeek'],
     be_ant_kota: ['Moskee Al-Iman Antwerpen', 'Cathedral of Our Lady Antwerp'],
-    be_lie_kota: ['Grande Mosquée de Liège', 'St. Paul\'s Cathedral Liège']
+    be_ant_mechelen: ['St. Rumbold\'s Cathedral Mechelen'],
+    be_ovl_kota: ['St. Bavo\'s Cathedral Ghent', 'Fatih Mosque Ghent'],
+    be_wvl_kota: ['Basilica of the Holy Blood Bruges'],
+    be_wvl_kortrijk: ['St. Martin\'s Church Kortrijk', 'Menin Gate Ypres'],
+    be_vbr_kota: ['St. Peter\'s Church Leuven'],
+    be_lim_kota: ['St. Quentin Cathedral Hasselt', 'Fatih Mosque Genk'],
+    be_wbr_kota: ['Collégiale Sainte-Gertrude Nivelles'],
+    be_hai_kota: ['Tournai Cathedral (UNESCO)', 'St. Waltrude Mons'],
+    be_nam_kota: ['St. Aubin\'s Cathedral Namur'],
+    be_lie_kota: ['Grande Mosquée de Liège', 'St. Paul\'s Cathedral Liège'],
+    be_lie_ardennes: ['St. Remacle Spa'],
+    be_lux_kota: ['St. Martin\'s Church Arlon']
   };
 
   function daftar(id, nama, data) {
