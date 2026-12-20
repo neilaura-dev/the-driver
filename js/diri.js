@@ -4841,28 +4841,73 @@
     return { ok: true, teks: '🧥 Jas Hujan Anti-Tembus (Rp85.000) berhasil dibeli! Sekarang otomatis terpakai di karakter & motor setiap kali hujan turun.' };
   }
   function siapkanEtoll(S) {
-    if (!S) return { saldo: 0 };
-    if (!S.etoll) S.etoll = { saldo: 0 };
+    if (!S) return { saldo: 0, internasional: true, riwayat: [] };
+    if (!S.etoll) S.etoll = { saldo: 0, internasional: true, riwayat: [] };
+    S.etoll.internasional = true;
+    if (!Array.isArray(S.etoll.riwayat)) S.etoll.riwayat = [];
+    if (typeof S.etoll.saldo !== 'number' || !isFinite(S.etoll.saldo)) S.etoll.saldo = 0;
     return S.etoll;
   }
-  function topupEtoll(S, nominal) {
+  function infoEtoll(S, negOpt) {
+    var et = siapkanEtoll(S);
+    var saldoRp = Math.max(0, Math.round(et.saldo || 0));
+    var LN = g.KK_LN;
+    var neg = negOpt || ((LN && LN.negaraAktif) ? LN.negaraAktif(S) : 'id') || 'id';
+    if (neg !== 'id' && LN && LN.infoMataUang && LN.dariRupiah && LN.formatNominalLokal) {
+      var im = LN.infoMataUang(S, neg);
+      if (im && im.asing) {
+        var lok = LN.dariRupiah(S, saldoRp, im);
+        var fmtLok = LN.formatNominalLokal(lok, im);
+        return {
+          internasional: true, saldoRp: saldoRp, neg: im.neg, mata: im.mata, simbol: im.simbol,
+          namaNegara: im.namaNegara, bendera: (LN.NEGARA && LN.NEGARA[im.neg] && LN.NEGARA[im.neg].bendera) || '🌍',
+          asing: true, saldoLokal: lok, formatLokal: fmtLok, formatRp: rp(saldoRp), im: im, riwayat: et.riwayat
+        };
+      }
+    }
+    return {
+      internasional: true, saldoRp: saldoRp, neg: 'id', mata: 'IDR', simbol: 'Rp',
+      namaNegara: 'Indonesia', bendera: '🇮🇩', asing: false,
+      saldoLokal: saldoRp, formatLokal: rp(saldoRp), formatRp: rp(saldoRp), im: null, riwayat: et.riwayat
+    };
+  }
+  function topupEtoll(S, nominal, opsi) {
     var et = siapkanEtoll(S);
     var jml = Math.max(10000, Math.round(+nominal || 50000));
-    var by = g.KK_UANG.bayarPilihan(S, jml, 'Top-Up Kartu E-Toll / E-Money', S._metodeBayar || 'bank');
-    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, jml, 'Top-Up Kartu E-Toll / E-Money', 'dompet');
+    var opsiB = Object.assign({ rp: true }, opsi || {});
+    var by = g.KK_UANG.bayarPilihan(S, jml, 'Top-Up E-Toll International', S._metodeBayar || 'bank', opsiB);
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, jml, 'Top-Up E-Toll International', 'dompet', opsiB);
     if (by !== true) return by;
-    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + jml;
-    et.saldo = (et.saldo || 0) + jml;
-    return { ok: true, saldo: et.saldo, teks: '💳 Top-Up Kartu E-Toll ' + rp(jml) + ' berhasil! Saldo E-Toll kini: ' + rp(et.saldo) + '.' };
+    if (S.hariIni) S.hariIni.pribadi = (S.hariIni.pribadi || 0) + jml;
+    et.saldo = Math.round((et.saldo || 0) + jml);
+    var inf = infoEtoll(S);
+    et.riwayat.unshift({ n: S.hari || 0, ket: 'Top-Up E-Toll Int\'l (' + inf.mata + ')', jmlRp: jml, neg: inf.neg, mata: inf.mata });
+    if (et.riwayat.length > 20) et.riwayat.length = 20;
+    var tksJml = inf.asing && g.KK_LN && g.KK_LN.formatDariRp ? (g.KK_LN.formatDariRp(S, jml, { neg: inf.neg }) + ' / ' + rp(jml)) : rp(jml);
+    return {
+      ok: true, saldo: et.saldo, info: inf,
+      teks: '🌐 Top-Up E-Toll International +' + tksJml + ' berhasil! Saldo kini: ' + inf.formatLokal + (inf.asing ? ' (≈ ' + inf.formatRp + ')' : '') + '.'
+    };
   }
   function pakaiEtoll(S, tarif, ket) {
     var et = siapkanEtoll(S);
-    tarif = Math.max(0, Math.round(+tarif || 0));
-    if ((et.saldo || 0) >= tarif) {
-      et.saldo -= tarif;
-      return { ok: true, dariEtoll: true, sisa: et.saldo, teks: '💳 Gerbang Tol (' + (ket || 'Tol') + '): −' + rp(tarif) + ' otomatis dari E-Toll (Sisa ' + rp(et.saldo) + ').' };
+    var inf = infoEtoll(S);
+    var tarifDasar = Math.max(0, Math.round(+tarif || 0));
+    var idxNeg = (inf.asing && g.KK_LN && g.KK_LN.indeksHargaNegara) ? g.KK_LN.indeksHargaNegara(S, inf.neg) : 1;
+    var tarifRp = Math.max(0, Math.round(tarifDasar * idxNeg));
+    if ((et.saldo || 0) >= tarifRp) {
+      et.saldo = Math.max(0, Math.round((et.saldo || 0) - tarifRp));
+      var infBaru = infoEtoll(S);
+      var tarifTeks = inf.asing && g.KK_LN && g.KK_LN.formatDariRp ? g.KK_LN.formatDariRp(S, tarifRp, { neg: inf.neg }) : rp(tarifRp);
+      et.riwayat.unshift({ n: S.hari || 0, ket: (inf.bendera + ' ' + (ket || 'Gerbang Tol')), jmlRp: -tarifRp, neg: inf.neg, mata: inf.mata });
+      if (et.riwayat.length > 20) et.riwayat.length = 20;
+      return {
+        ok: true, dariEtoll: true, internasional: true, tarifRp: tarifRp, sisa: et.saldo,
+        tarifTeks: tarifTeks, sisaTeks: infBaru.formatLokal, info: infBaru,
+        teks: '🌐 E-Toll International (' + (ket || 'Tol') + '): −' + tarifTeks + ' otomatis (Sisa ' + infBaru.formatLokal + ').'
+      };
     }
-    return { ok: false, sisa: et.saldo || 0 };
+    return { ok: false, sisa: et.saldo || 0, tarifRp: tarifRp, info: inf };
   }
   function siapkanKasbonPinjol(S) {
     if (!S) return { kasbon: { utang: 0, limit: 300000 }, pinjol: { pokok: 0, bunga: 0, totalTagihan: 0, limit: 15000000 } };
@@ -9529,7 +9574,7 @@
     PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, cariPhDunia: cariPhDunia, hitungEstimasiTerbangPh: hitungEstimasiTerbangPh, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, HOTEL_ROOM_SERVICE: HOTEL_ROOM_SERVICE, pasanganIkutTravel: pasanganIkutTravel, pasanganUntukHotel: pasanganUntukHotel, apakahPasanganSedangIkut: apakahPasanganSedangIkut, apakahPasanganBersamaPemain: apakahPasanganBersamaPemain, masukHotel: masukHotel, cekCheckoutHotel: cekCheckoutHotel, tidurDiHotel: tidurDiHotel, roomServiceHotel: roomServiceHotel, aktivitasHotel: aktivitasHotel, keluarHotel: keluarHotel, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
-    tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
+    tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, infoEtoll: infoEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
     ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,
     kirimPesanKeluarga: kirimPesanKeluarga, belanjaPasarPokok: belanjaPasarPokok,
     aturLokasiKeluarga: aturLokasiKeluarga, beriBiayaKeluarga: beriBiayaKeluarga, hapusKeluarga: hapusKeluarga,

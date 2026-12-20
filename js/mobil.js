@@ -254,7 +254,7 @@
     sinkronAktif(S);
   }
   function bayarDealer(S, jml, ket, cara) {
-    return g.KK_UANG.bayarPilihan(S, jml, 'Dealer Mobil: ' + ket, S._metodeBayar || cara || 'bank', { tanpaIndeks: true });
+    return g.KK_UANG.bayarPilihan(S, jml, 'Dealer Mobil: ' + ket, S._metodeBayar || cara || 'bank', { tanpaIndeks: true, rp: true });
   }
   function kotaBeliAktif(S) {
     return (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
@@ -342,16 +342,16 @@
     var k = m.kredit;
     if (k.tunggakan > 0) {
       var bT = Math.round(k.tunggakan + (k.denda || 0));
-      if (S.bank.saldo < bT) return 'Saldo rekening tidak cukup untuk bayar tunggakan + denda ' + rp(bT) + '.';
-      S.bank.saldo -= bT; M().catatBank(S, 'Bayar tunggakan cicilan ' + m.nama, -bT);
+      var rBt = g.KK_UANG && g.KK_UANG.bayarGlobalRp ? g.KK_UANG.bayarGlobalRp(S, bT, 'Bayar tunggakan cicilan ' + m.nama) : (S.bank.saldo >= bT ? (S.bank.saldo -= bT, M().catatBank(S, 'Bayar tunggakan cicilan ' + m.nama, -bT), true) : 'Saldo rekening tidak cukup untuk bayar tunggakan + denda ' + rp(bT) + '.');
+      if (rBt !== true) return rBt;
       k.tunggakan = 0; k.denda = 0; k.bulanTelat = 0;
       if (k.sisa <= 0) m.kredit = null;
       return { ok: true, jml: bT, teks: 'Tunggakan cicilan mobil ' + rp(bT) + ' berhasil dilunasi!' + (!m.kredit ? ' Kredit mobil LUNAS!' : '') };
     }
     if (k.sisa <= 0) { m.kredit = null; return { ok: true, jml: 0, teks: 'Kredit mobil sudah lunas.' }; }
     var bA = k.angsuran;
-    if (S.bank.saldo < bA) return 'Saldo rekening tidak cukup untuk bayar angsuran ' + rp(bA) + '.';
-    S.bank.saldo -= bA; M().catatBank(S, 'Bayar angsuran ' + KR.leasing + ' ' + m.nama, -bA);
+    var rBa = g.KK_UANG && g.KK_UANG.bayarGlobalRp ? g.KK_UANG.bayarGlobalRp(S, bA, 'Bayar angsuran ' + KR.leasing + ' ' + m.nama) : (S.bank.saldo >= bA ? (S.bank.saldo -= bA, M().catatBank(S, 'Bayar angsuran ' + KR.leasing + ' ' + m.nama, -bA), true) : 'Saldo rekening tidak cukup untuk bayar angsuran ' + rp(bA) + '.');
+    if (rBa !== true) return rBa;
     k.sisa--;
     var nb = blnTagih(S, k.tempo);
     k.terbayarSampai = Math.max(k.terbayarSampai || (nb - 1), nb - 1) + 1;
@@ -361,26 +361,24 @@
   function lunasi(S) {
     var m = S.mobil; if (!m || !m.kredit) return 'Tidak ada kredit mobil.';
     var k = m.kredit, sisa = Math.round((k.sisa * k.angsuran * 0.9 + k.tunggakan + k.denda) / 1000) * 1000;
-    if (S.bank.saldo < sisa) return 'Pelunasan ' + rp(sisa) + '. Saldo rekening tidak cukup.';
-    S.bank.saldo -= sisa; M().catatBank(S, 'Pelunasan kredit ' + m.nama, -sisa); m.kredit = null;
+    var rLn = g.KK_UANG && g.KK_UANG.bayarGlobalRp ? g.KK_UANG.bayarGlobalRp(S, sisa, 'Pelunasan kredit ' + m.nama) : (S.bank.saldo >= sisa ? (S.bank.saldo -= sisa, M().catatBank(S, 'Pelunasan kredit ' + m.nama, -sisa), true) : 'Pelunasan ' + rp(sisa) + '. Saldo rekening tidak cukup.');
+    if (rLn !== true) return rLn;
+    m.kredit = null;
     return { ok: true, jml: sisa };
   }
 
-  /* bensin / cas listrik SPKLU, servis, ban, dan pajak dibayar melalui Kas Travel (auto top-up dari bank < 50 jt) */
+  /* bensin / cas listrik SPKLU, servis, ban, dan pajak — mendukung Kartu Kredit BBM Global & Auto-FX lintas mata uang */
   function danaRawat(S) {
+    if (String(S._metodeBayar || '').indexOf('kkbbm') === 0) return g.KK_UANG && g.KK_UANG.totalDayaBeliKkBbm ? g.KK_UANG.totalDayaBeliKkBbm(S) : 0;
+    if (S._metodeBayar === 'kk') return g.KK_UANG.sisaLimitKk ? g.KK_UANG.sisaLimitKk(S) : 0;
+    if (String(S._metodeBayar || '').indexOf('paylater') === 0) return g.KK_UANG.sisaLimitPaylater ? g.KK_UANG.sisaLimitPaylater(S) : 0;
     var LN = g.KK_LN;
-    if (LN && LN.infoMataUang) {
-      var im = LN.infoMataUang(S);
-      if (im && im.asing) {
-        var bLnR = (S.eko && S.eko.bankLn && S.eko.bankLn[im.neg]) ? (S.eko.bankLn[im.neg].saldo || 0) : 0;
-        var idxH = (LN.indeksHargaNegara) ? (LN.indeksHargaNegara(S, im.neg) || 1) : 1;
-        return Math.floor(((im.saldo || 0) + bLnR) * (im.kurs || 1) / Math.max(0.1, idxH));
-      }
+    if (LN && LN.totalDanaGlobalRp) {
+      var kasR = (g.KK_TRAVEL && g.KK_TRAVEL.danaKas) ? g.KK_TRAVEL.danaKas(S) : 0;
+      return LN.totalDanaGlobalRp(S, false) + kasR;
     }
     if (S._metodeBayar === 'dompet') return (S.uang && S.uang.dompet) || 0;
     if (S._metodeBayar === 'ewallet' || S._metodeBayar === 'qris') return g.KK_UANG.tersedia ? g.KK_UANG.tersedia(S) : 0;
-    if (S._metodeBayar === 'kk') return g.KK_UANG.sisaLimitKk ? g.KK_UANG.sisaLimitKk(S) : 0;
-    if (String(S._metodeBayar || '').indexOf('paylater') === 0) return g.KK_UANG.sisaLimitPaylater ? g.KK_UANG.sisaLimitPaylater(S) : 0;
     if (S._metodeBayar === 'bank') return Math.max(0, (S.bank && S.bank.saldo) || 0);
     if (g.KK_TRAVEL && g.KK_TRAVEL.danaKas) return g.KK_TRAVEL.danaKas(S);
     return Math.max(0, (S.bank && S.bank.saldo) || 0);
@@ -388,35 +386,20 @@
   function bayarRawat(S, jml, ket, opsi) {
     jml = Math.round(jml || 0);
     if (jml <= 0) return 0;
-    var LN = g.KK_LN;
-    if (LN && LN.negaraAktif && LN.negaraAktif(S) !== 'id') {
-      return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet', opsi) === true ? jml : 0;
-    }
     if (S._metodeBayar) {
       return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar, opsi) === true ? jml : 0;
     }
-    /* P672: Atomic full-payment check (Kas Travel -> Bank -> Dompet) agar tidak pernah memotong parsial jika dana kurang */
+    var LN = g.KK_LN;
+    if (LN && LN.negaraAktif && LN.negaraAktif(S) !== 'id') {
+      return g.KK_UANG.bayarPilihan(S, jml, ket, 'bank', opsi) === true ? jml : 0;
+    }
+    /* Coba Kas Travel dulu, lalu bayarPilihan (otomatis Bank / Auto-FX lintas mata uang) */
     var kasAda = (g.KK_TRAVEL && g.KK_TRAVEL.danaKas) ? g.KK_TRAVEL.danaKas(S) : 0;
-    var bankAda = Math.max(0, (S.bank && S.bank.saldo) || 0);
-    var dompetAda = Math.max(0, (S.uang && S.uang.dompet) || 0);
-    var pakaiDompet = !!(opsi && opsi.fallbackDompet);
-    if (kasAda + bankAda + (pakaiDompet ? dompetAda : 0) < jml) return 0;
-    var sisa = jml;
-    if (kasAda > 0 && g.KK_TRAVEL && g.KK_TRAVEL.bayarKasTravel) {
-      sisa -= g.KK_TRAVEL.bayarKasTravel(S, sisa, ket, S.hari, false);
+    if (kasAda >= jml && g.KK_TRAVEL && g.KK_TRAVEL.bayarKasTravel) {
+      g.KK_TRAVEL.bayarKasTravel(S, jml, ket, S.hari, false);
+      return jml;
     }
-    if (sisa > 0 && bankAda > 0) {
-      var dariBank = Math.min(bankAda, sisa);
-      S.bank.saldo -= dariBank;
-      M().catatBank(S, ket, -dariBank);
-      sisa -= dariBank;
-    }
-    if (sisa > 0 && pakaiDompet && dompetAda > 0) {
-      var dariDomp = Math.min(dompetAda, sisa);
-      S.uang.dompet -= dariDomp;
-      sisa -= dariDomp;
-    }
-    return sisa <= 0 ? jml : 0;
+    return g.KK_UANG.bayarPilihan(S, jml, ket, 'bank', opsi) === true ? jml : 0;
   }
   function isiBensin(S, jenis, liter, pratinjau) {
     var m = S.mobil; if (!m) return 'Belum punya mobil.';
@@ -432,15 +415,15 @@
     var nomLokal = inf.asing ? (inf.des >= 2 ? Math.round(liter * inf.hargaLokal * 100) / 100 : Math.max(1, Math.round(liter * inf.hargaLokal))) : biaya;
     if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: liter, jenis: jenis, mataLokal: inf.mata, nominalLokal: nomLokal, asing: !!inf.asing, labelJenis: inf.labelJenis };
     var opsiB = inf.asing ? { mataLokal: inf.mata, nominalLokal: nomLokal } : null;
+    var ketBbmM = (listrik ? ('Cas ' + (inf.asing ? 'EV ' : 'SPKLU ') + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + (inf.labelJenis || N.bbm.nama[jenis]) + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama;
     if (inf.asing) {
-      var dib = bayarRawat(S, biaya, (listrik ? ('Cas EV ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + (inf.labelJenis || N.bbm.nama[jenis]) + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama, opsiB);
-      if (!dib) return 'Saldo dompet ' + inf.mata + ' tidak cukup untuk ' + (listrik ? 'cas ' : 'isi BBM ') + 'di ' + (listrik ? inf.ev : inf.spbu) + ' (' + g.KK_LN.formatNominalLokal(nomLokal, inf.infoMata) + '). Tukar Rupiah di Layanan Warga → Valas.';
+      var dib = bayarRawat(S, biaya, ketBbmM, opsiB);
+      if (!dib) return 'Saldo seluruh bank, dompet & Kartu BBM tidak cukup untuk ' + (listrik ? 'cas ' : 'isi BBM ') + 'di ' + (listrik ? inf.ev : inf.spbu) + ' (' + g.KK_LN.formatNominalLokal(nomLokal, inf.infoMata) + ').';
     } else if (S._metodeBayar) {
-      var dibMet = bayarRawat(S, biaya, (listrik ? ('Cas SPKLU ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama);
+      var dibMet = bayarRawat(S, biaya, ketBbmM);
       if (!dibMet) return 'Saldo metode pembayaran tidak cukup untuk ' + (listrik ? 'cas listrik ' : 'bensin ') + rp(biaya) + '.';
     } else {
-      if (danaRawat(S) < biaya) return 'Saldo Kas Travel & rekening tidak cukup untuk ' + (listrik ? 'cas listrik ' : 'bensin ') + rp(biaya) + '.';
-      bayarRawat(S, biaya, (listrik ? ('Cas SPKLU ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama);
+      if (!bayarRawat(S, biaya, ketBbmM)) return 'Saldo seluruh bank & kas tidak cukup untuk ' + (listrik ? 'cas listrik ' : 'bensin ') + rp(biaya) + '.';
     }
     m.isi = Math.min(1, m.isi + liter / Math.max(1, m.tangki || 40));
     S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;

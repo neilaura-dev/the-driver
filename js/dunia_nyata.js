@@ -378,11 +378,11 @@
         if (kAsT && kTjT && kAsT !== kTjT) { var jT = g.KK_RUTE.semuaJalur(kAsT, kTjT, 1); if (jT && jT[0]) tolHitung = jT[0].tol || 0; }
       } catch (eT) {}
     }
-    /* P666: Cek kecukupan saldo gabungan feri + tol sebelum memotong agar tidak ada potongan parsial jika gagal */
+    /* P666 + P703: Cek kecukupan saldo gabungan feri + tol (termasuk seluruh bank/valas global) sebelum memotong */
     var butuhFeriTol = Math.round(biayaFeri || 0) + (cara === 'mobil' && tolHitung > 0 ? Math.max(0, Math.round(tolHitung) - ((S.etoll && S.etoll.saldo) || 0)) : 0);
     if (butuhFeriTol > 0 && !diLn) {
-      var totalDanaL = ((S.bank && S.bank.saldo) || 0) + ((S.uang && S.uang.dompet) || 0) + (g.KK_UANG && g.KK_UANG.tersedia ? g.KK_UANG.tersedia(S) : 0);
-      if (totalDanaL < butuhFeriTol) return 'Saldo tidak cukup untuk biaya penyeberangan & tol (' + rp(butuhFeriTol) + ').';
+      var totalDanaL = (g.KK_LN && g.KK_LN.totalDanaGlobalRp) ? g.KK_LN.totalDanaGlobalRp(S, false) : (((S.bank && S.bank.saldo) || 0) + ((S.uang && S.uang.dompet) || 0) + (g.KK_UANG && g.KK_UANG.tersedia ? g.KK_UANG.tersedia(S) : 0));
+      if (totalDanaL < butuhFeriTol) return 'Saldo seluruh bank & dompet tidak cukup untuk biaya penyeberangan & tol (' + rp(butuhFeriTol) + ').';
     }
 
     var tarifBusBayar = 0;

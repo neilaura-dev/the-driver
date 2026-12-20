@@ -1530,11 +1530,14 @@
     if ((S.hari || 0) < ln.ban[ke]) return '🚫 Kamu dilarang masuk ' + N.nama + ' sampai hari ke-' + ln.ban[ke] + ' (' + (ln.ban[ke] - S.hari) + ' hari lagi) karena overstay.';
     return null;
   }
-  function bayarBus(S, km) { /* bus lokal dalam mata uang negara yang sedang dikunjungi */
+  function bayarBus(S, km) { /* bus lokal dalam mata uang negara yang sedang dikunjungi (auto-FX jika dompet lokal kosong) */
     var neg = S.ln && NEGARA[S.ln.neg]; if (!neg) return 'Bus lokal hanya di luar negeri.';
     var tarif = Math.round(Math.max(neg.tarifMin, km * neg.tarifKm) * 100) / 100;
     var by = g.KK_EKO.bayarLn(S, neg.mata, tarif, 'Bus ' + km.toFixed(1) + ' km');
-    return by === true ? tarif : by;
+    if (by === true) return tarif;
+    var rFxBus = bayarAutoFxUniversal(S, S.ln.neg, tarif, 'Bus ' + km.toFixed(1) + ' km', 'dompet');
+    if (rFxBus && rFxBus.ok) return tarif;
+    return by;
   }
   function lintas(S, idPos, arah) {
     var ln = siapkan(S), opsi = daftarPos(S).filter(function (o) { return o.pos.id === idPos && o.arah === arah; })[0];
@@ -2107,9 +2110,13 @@
     var kursDst = dstNeg === 'id' ? 1 : Math.max(0.05, dstInfo.kurs || 1);
     var kursSrc = srcNeg === 'id' ? 1 : Math.max(0.05, srcInfo.kurs || 1);
     var rpNilai = Math.max(100, Math.round(dstLok * kursDst));
-    var spreadPct = 0.0225; /* 2,25% spread kurs konversi debit/transfer lintas negara dunia nyata */
-    var adminRp = mode === 'atm' ? 25000 : 15000; /* biaya penanganan EDC/transfer int'l Rp15rb; tarik ATM int'l Rp25rb */
-    var biayaRp = Math.round(rpNilai * spreadPct) + adminRp;
+    /* P703: Sistem biaya konversi valas dunia nyata (1,75% spread kurs + 0,5% pajak/kliring valas + admin transaksi proporsional) */
+    var spreadPct = 0.0175;
+    var pajakPct = 0.005;
+    var adminRp = mode === 'atm' ? 25000 : Math.min(15000, Math.max(2500, Math.round(rpNilai * 0.004)));
+    var spreadRp = Math.round(rpNilai * spreadPct);
+    var pajakRp = Math.round(rpNilai * pajakPct);
+    var biayaRp = spreadRp + pajakRp + adminRp;
     var totalRp = rpNilai + biayaRp;
     var keSrc = function (rpV) {
       if (srcNeg === 'id') return Math.round(rpV);
@@ -2118,7 +2125,7 @@
     var srcPokok = keSrc(rpNilai);
     var biayaSrc = keSrc(biayaRp);
     var totalSrc = srcNeg === 'id' ? totalRp : (srcInfo.des >= 2 ? Math.round((srcPokok + biayaSrc) * 100) / 100 : Math.round(srcPokok + biayaSrc));
-    return { sama: false, srcNeg: srcNeg, dstNeg: dstNeg, srcInfo: srcInfo, dstInfo: dstInfo, dstLok: dstLok, srcPokok: srcPokok, biayaSrc: biayaSrc, totalSrc: totalSrc, biayaRp: biayaRp, totalRp: totalRp, spreadPct: 2.25, adminRp: adminRp };
+    return { sama: false, srcNeg: srcNeg, dstNeg: dstNeg, srcInfo: srcInfo, dstInfo: dstInfo, dstLok: dstLok, srcPokok: srcPokok, biayaSrc: biayaSrc, totalSrc: totalSrc, biayaRp: biayaRp, spreadRp: spreadRp, pajakRp: pajakRp, totalRp: totalRp, spreadPct: 1.75, pajakPct: 0.5, adminRp: adminRp };
   }
   function bayarLangsungLintasBank(S, srcNeg, srcBankId, dstNeg, targetDstLok, ket, mode) {
     srcNeg = srcNeg || 'id';
@@ -2241,6 +2248,129 @@
       });
     }
     return hasil;
+  }
+
+  /* P703: Daftar Dompet Tunai Multi-Mata Uang yang bisa dipakai bayar langsung (auto-convert FX) */
+  function daftarDompetSumberBayar(S, dstNeg, targetDstLok) {
+    dstNeg = dstNeg || 'id';
+    var dmv = daftarDompetMultiValas(S);
+    var out = [];
+    dmv.forEach(function (dm) {
+      if ((dm.saldo || 0) <= 0) return;
+      var est = estimasiBayarLintasMata(S, dm.neg, dstNeg, targetDstLok, 'bayar');
+      out.push({
+        srcNeg: dm.neg, mata: dm.mata, simbol: dm.simbol, namaNegara: dm.namaNegara,
+        saldo: dm.saldo || 0, lokal: dm.neg === dstNeg, est: est,
+        cukup: (dm.saldo || 0) + 1e-6 >= est.totalSrc
+      });
+    });
+    return out;
+  }
+  function bayarLangsungLintasDompet(S, srcNeg, dstNeg, targetDstLok, ket, kreditKeLok) {
+    srcNeg = srcNeg || 'id';
+    dstNeg = dstNeg || 'id';
+    var est = estimasiBayarLintasMata(S, srcNeg, dstNeg, targetDstLok, 'bayar');
+    var e = (g.KK_EKO && g.KK_EKO.siapkan) ? g.KK_EKO.siapkan(S) : (S.eko = S.eko || {});
+    if (srcNeg === 'id') {
+      S.uang = S.uang || { dompet: 0, kecil: 0, besar: 0 };
+      var sId = Math.max(0, Number(S.uang.dompet) || 0);
+      if (sId < est.totalSrc) return 'Saldo Dompet IDR tidak cukup (butuh Rp' + Math.round(est.totalSrc).toLocaleString('id-ID') + ').';
+      S.uang.dompet = Math.max(0, Math.round(sId - est.totalSrc));
+    } else {
+      var sLn = Math.max(0, Number(e[est.srcInfo.kunci]) || 0);
+      if (sLn + 1e-6 < est.totalSrc) return 'Saldo Dompet ' + est.srcInfo.mata + ' tidak cukup (butuh ' + formatNominalLokal(est.totalSrc, est.srcInfo) + ').';
+      e[est.srcInfo.kunci] = Math.max(0, Math.round((sLn - est.totalSrc) * 100) / 100);
+    }
+    if (kreditKeLok) {
+      if (dstNeg === 'id') {
+        S.uang = S.uang || { dompet: 0, kecil: 0, besar: 0 };
+        S.uang.dompet = Math.round((S.uang.dompet || 0) + est.dstLok);
+      } else {
+        e[est.dstInfo.kunci] = Math.round(((e[est.dstInfo.kunci] || 0) + est.dstLok) * 100) / 100;
+      }
+    }
+    if (g.KK_UANG && g.KK_UANG.catat && !est.sama) {
+      var potT = srcNeg === 'id' ? ('Rp' + Math.round(est.totalSrc).toLocaleString('id-ID')) : formatNominalLokal(est.totalSrc, est.srcInfo);
+      g.KK_UANG.catat(S, '💱 ' + (ket || 'Bayar Lintas Mata Uang') + ' · Dompet ' + est.srcInfo.mata + ' −' + potT + ' (FX+Pajak Rp' + est.biayaRp.toLocaleString('id-ID') + ')', 0);
+    }
+    return { ok: true, est: est, sumberNama: 'Dompet ' + est.srcInfo.mata };
+  }
+  /* P703: Mesin Pembayaran Universal Auto-FX — tidak pernah gagal/tertunda hanya karena beda mata uang! */
+  function bayarAutoFxUniversal(S, targetNeg, targetNomLok, ket, preferTipe) {
+    targetNeg = targetNeg || 'id';
+    var dstInfo = infoMataUniversal(S, targetNeg);
+    var nomDst = dstInfo.des >= 2 ? Math.round(Math.max(0.01, +targetNomLok || 0) * 100) / 100 : Math.max(1, Math.round(+targetNomLok || 0));
+    var kandidat = [];
+    /* 1. Semua rekening bank (lokal, Indonesia, luar negeri) */
+    var bankList = daftarBankSumberBayar(S, targetNeg, nomDst);
+    bankList.forEach(function (bk) {
+      if (!bk.cukup) return;
+      var prio = bk.lokal ? 10 : ((S.hudBank && S.hudBank.neg === bk.srcNeg && S.hudBank.id === bk.bankId) ? 20 : 30);
+      if (preferTipe === 'dompet') prio += 15;
+      kandidat.push({ tipe: 'bank', prio: prio, eqRp: Math.round((bk.saldo || 0) * Math.max(0.05, bk.est.srcInfo.kurs || 1)), data: bk });
+    });
+    /* 2. Semua dompet tunai multi-valas */
+    var domList = daftarDompetSumberBayar(S, targetNeg, nomDst);
+    domList.forEach(function (dm) {
+      if (!dm.cukup) return;
+      var prio = dm.lokal ? 12 : 45;
+      if (preferTipe === 'dompet') prio -= 10;
+      kandidat.push({ tipe: 'dompet', prio: prio, eqRp: Math.round((dm.saldo || 0) * Math.max(0.05, dm.est.srcInfo.kurs || 1)), data: dm });
+    });
+    kandidat.sort(function (a, b) { return a.prio !== b.prio ? (a.prio - b.prio) : (b.eqRp - a.eqRp); });
+    if (!kandidat.length) return { ok: false };
+    var pil = kandidat[0];
+    if (pil.tipe === 'bank') {
+      var bkP = pil.data;
+      var estB = bkP.est;
+      if (bkP.srcNeg === 'id') {
+        var lblM = (ket || 'Pembayaran') + (estB.sama ? '' : (' (Auto-FX → ' + estB.dstInfo.mata + ', biaya FX+admin Rp' + estB.biayaRp.toLocaleString('id-ID') + ')'));
+        var rbI = (g.KK_UANG && g.KK_UANG.bayarDariBankIndo) ? g.KK_UANG.bayarDariBankIndo(S, bkP.bankId, estB.totalSrc, lblM) : null;
+        if (rbI !== true && !(rbI && rbI.ok)) return { ok: false };
+      } else {
+        var bLnP = bankLnAktif(S, bkP.srcNeg);
+        var salN = (bLnP && bLnP.rekening && bLnP.rekening[bkP.bankId]) || 0;
+        if (salN + 1e-6 < estB.totalSrc) return { ok: false };
+        bLnP.rekening[bkP.bankId] = Math.max(0, Math.round((salN - estB.totalSrc) * 100) / 100);
+        if (bLnP.id === bkP.bankId) bLnP.saldo = bLnP.rekening[bkP.bankId];
+        if (g.KK_UANG && g.KK_UANG.catat) {
+          g.KK_UANG.catat(S, '💱 ' + (ket || 'Pembayaran') + ' · ' + bkP.nama + ' −' + formatNominalLokal(estB.totalSrc, estB.srcInfo) + (estB.sama ? '' : ' (Auto-FX → ' + estB.dstInfo.mata + ')'), 0);
+        }
+      }
+      var potB = bkP.srcNeg === 'id' ? ('Rp' + Math.round(estB.totalSrc).toLocaleString('id-ID')) : formatNominalLokal(estB.totalSrc, estB.srcInfo);
+      if (S) S._lastFxBayar = { sama: estB.sama, sumber: bkP.nama, potongan: potB, biayaRp: estB.biayaRp, srcMata: estB.srcInfo.mata, dstMata: estB.dstInfo.mata, ts: Date.now() };
+      return { ok: true, sama: estB.sama, sumber: bkP.nama, potongan: potB, est: estB };
+    } else {
+      var dmP = pil.data;
+      var rDm = bayarLangsungLintasDompet(S, dmP.srcNeg, targetNeg, nomDst, ket, false);
+      if (!rDm || !rDm.ok) return { ok: false };
+      var potD = dmP.srcNeg === 'id' ? ('Rp' + Math.round(rDm.est.totalSrc).toLocaleString('id-ID')) : formatNominalLokal(rDm.est.totalSrc, rDm.est.srcInfo);
+      if (S) S._lastFxBayar = { sama: rDm.est.sama, sumber: rDm.sumberNama, potongan: potD, biayaRp: rDm.est.biayaRp, srcMata: rDm.est.srcInfo.mata, dstMata: rDm.est.dstInfo.mata, ts: Date.now() };
+      return { ok: true, sama: rDm.est.sama, sumber: rDm.sumberNama, potongan: potD, est: rDm.est };
+    }
+  }
+  function totalDanaGlobalRp(S, includeEtoll) {
+    if (!S) return 0;
+    var tot = 0;
+    if (g.KK_UANG && g.KK_UANG.totalBankIndo) tot += g.KK_UANG.totalBankIndo(S);
+    else if (S.bank) tot += Math.max(0, S.bank.saldo || 0);
+    if (g.KK_UANG && g.KK_UANG.tersedia) tot += g.KK_UANG.tersedia(S);
+    var dmv = daftarDompetMultiValas(S);
+    dmv.forEach(function (dm) {
+      if ((dm.saldo || 0) > 0) tot += Math.round(dm.saldo * Math.max(0.05, dm.kurs || 1));
+    });
+    if (S.ln && S.ln.bankLn) {
+      Object.keys(S.ln.bankLn).forEach(function (nk) {
+        if (nk === 'id') return;
+        var imK = infoMataUang(S, nk);
+        var dRk = daftarRekeningBankNegara(S, nk);
+        dRk.forEach(function (rk) {
+          if ((rk.saldo || 0) > 0) tot += Math.round(rk.saldo * Math.max(0.05, imK.kurs || 1));
+        });
+      });
+    }
+    if (includeEtoll && S.etoll && S.etoll.saldo > 0) tot += Math.round(S.etoll.saldo);
+    return Math.max(0, Math.round(tot));
   }
 
   /* ---------- P669: Transfer Antar Bank Seluruh Dunia (Biaya Admin Asli) & Dompet Multi-Valas ---------- */
@@ -2477,6 +2607,7 @@
     daftarBankNegara: daftarBankNegara, daftarRekeningBankNegara: daftarRekeningBankNegara, bankLnAktif: bankLnAktif, pilihBankLn: pilihBankLn, transferAntarBankLn: transferAntarBankLn,
     estimasiTukarBankKeLn: estimasiTukarBankKeLn, transferBankIndoKeBankLn: transferBankIndoKeBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet, saldoTabunganBankLn: saldoTabunganBankLn, tabunganBankLn: tabunganBankLn,
     estimasiBayarLintasMata: estimasiBayarLintasMata, bayarLangsungLintasBank: bayarLangsungLintasBank, setorDompetLokalKeBankLain: setorDompetLokalKeBankLain, daftarBankSumberBayar: daftarBankSumberBayar,
+    daftarDompetSumberBayar: daftarDompetSumberBayar, bayarLangsungLintasDompet: bayarLangsungLintasDompet, bayarAutoFxUniversal: bayarAutoFxUniversal, totalDanaGlobalRp: totalDanaGlobalRp,
     biayaTransferGlobal: biayaTransferGlobal, maksTransferGlobal: maksTransferGlobal, transferGlobalBank: transferGlobalBank, daftarDompetMultiValas: daftarDompetMultiValas, tukarDompetMultiValas: tukarDompetMultiValas, setorDompetGlobal: setorDompetGlobal,
     zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, apakahDst: apakahDst, indeksHargaNegara: indeksHargaNegara,
     UMR_LOKAL_SERI: UMR_LOKAL_SERI, TARIF_TRAVEL_LOKAL: TARIF_TRAVEL_LOKAL, tahunGame: tahunGame,

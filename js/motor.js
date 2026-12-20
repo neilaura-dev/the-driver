@@ -154,7 +154,7 @@
     return null; /* bisa punya lebih dari 1 motor tanpa batas */
   }
   function bayarDealer(S, jml, ket, cara) {
-    return g.KK_UANG.bayarPilihan(S, jml, 'Dealer Motor: ' + ket, S._metodeBayar || cara || 'bank', { tanpaIndeks: true });
+    return g.KK_UANG.bayarPilihan(S, jml, 'Dealer Motor: ' + ket, S._metodeBayar || cara || 'bank', { tanpaIndeks: true, rp: true });
   }
   function kotaBeliMotor(S) {
     return (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
@@ -225,16 +225,16 @@
     var k = m.kredit;
     if (k.tunggakan > 0) {
       var bT = Math.round(k.tunggakan + (k.denda || 0));
-      if (S.bank.saldo < bT) return 'Saldo rekening tidak cukup untuk bayar tunggakan + denda ' + rp(bT) + '.';
-      S.bank.saldo -= bT; catatBank(S, 'Bayar tunggakan cicilan ' + m.nama, -bT);
+      var rBt = g.KK_UANG && g.KK_UANG.bayarGlobalRp ? g.KK_UANG.bayarGlobalRp(S, bT, 'Bayar tunggakan cicilan ' + m.nama) : (S.bank.saldo >= bT ? (S.bank.saldo -= bT, catatBank(S, 'Bayar tunggakan cicilan ' + m.nama, -bT), true) : 'Saldo rekening tidak cukup untuk bayar tunggakan + denda ' + rp(bT) + '.');
+      if (rBt !== true) return rBt;
       k.tunggakan = 0; k.denda = 0; k.bulanTelat = 0;
       if (k.sisa <= 0) m.kredit = null;
       return { ok: true, jml: bT, teks: 'Tunggakan cicilan motor ' + rp(bT) + ' berhasil dilunasi!' + (!m.kredit ? ' Kredit motor LUNAS!' : '') };
     }
     if (k.sisa <= 0) { m.kredit = null; return { ok: true, jml: 0, teks: 'Kredit motor sudah lunas.' }; }
     var bA = k.angsuran;
-    if (S.bank.saldo < bA) return 'Saldo rekening tidak cukup untuk bayar angsuran ' + rp(bA) + '.';
-    S.bank.saldo -= bA; catatBank(S, 'Bayar angsuran ' + KR.leasing + ' ' + m.nama, -bA);
+    var rBa = g.KK_UANG && g.KK_UANG.bayarGlobalRp ? g.KK_UANG.bayarGlobalRp(S, bA, 'Bayar angsuran ' + KR.leasing + ' ' + m.nama) : (S.bank.saldo >= bA ? (S.bank.saldo -= bA, catatBank(S, 'Bayar angsuran ' + KR.leasing + ' ' + m.nama, -bA), true) : 'Saldo rekening tidak cukup untuk bayar angsuran ' + rp(bA) + '.');
+    if (rBa !== true) return rBa;
     k.sisa--;
     var nb = blnTagih(S, k.tempo);
     k.terbayarSampai = Math.max(k.terbayarSampai || (nb - 1), nb - 1) + 1;
@@ -245,8 +245,9 @@
     var m = S.motor; if (!m || !m.kredit) return 'Tidak ada kredit motor.';
     var k = m.kredit, sisa = k.sisa * k.angsuran * 0.9 + k.tunggakan + k.denda; /* pelunasan dipercepat: diskon bunga, perkiraan */
     sisa = Math.round(sisa / 1000) * 1000;
-    if (S.bank.saldo < sisa) return 'Pelunasan ' + rp(sisa) + '. Saldo rekening tidak cukup.';
-    S.bank.saldo -= sisa; catatBank(S, 'Pelunasan kredit ' + m.nama, -sisa); m.kredit = null;
+    var rLn = g.KK_UANG && g.KK_UANG.bayarGlobalRp ? g.KK_UANG.bayarGlobalRp(S, sisa, 'Pelunasan kredit ' + m.nama) : (S.bank.saldo >= sisa ? (S.bank.saldo -= sisa, catatBank(S, 'Pelunasan kredit ' + m.nama, -sisa), true) : 'Pelunasan ' + rp(sisa) + '. Saldo rekening tidak cukup.');
+    if (rLn !== true) return rLn;
+    m.kredit = null;
     return { ok: true, jml: sisa };
   }
   function hitungKredit(harga, dp, tenor) {
@@ -321,20 +322,18 @@
      yang dianjurkan Pertamax) membuat mesin ngelitik: sedikit lebih sering mogok sampai diisi bensin yang sesuai */
   var RON = { pertalite: 90, pertamax: 92, turbo: 98 };
   function bayarTunaiMotor(S, biaya, ket, opsi) {
-    var LN = g.KK_LN;
-    if (LN && LN.negaraAktif && LN.negaraAktif(S) !== 'id') {
-      return g.KK_UANG.bayarPilihan(S, biaya, ket || 'Biaya kendaraan motor', S._metodeBayar || 'dompet', opsi) === true;
-    }
     if (S._metodeBayar) {
       return g.KK_UANG.bayarPilihan(S, biaya, ket || 'Biaya kendaraan motor', S._metodeBayar, opsi) === true;
     }
+    var LN = g.KK_LN;
+    if (LN && LN.negaraAktif && LN.negaraAktif(S) !== 'id') {
+      return g.KK_UANG.bayarPilihan(S, biaya, ket || 'Biaya kendaraan motor', 'dompet', opsi) === true;
+    }
     if (S.usaha && S.usaha.berhentiSewa) {
-      if (g.KK_UANG.bayarDompet && g.KK_UANG.bayarDompet(S, biaya, ket, opsi)) return true;
-      return false;
+      return g.KK_UANG.bayarPilihan(S, biaya, ket || 'Biaya kendaraan motor', 'dompet', opsi) === true;
     }
     if (g.KK_UANG.laci(S) >= biaya) { bayarLaci(S, biaya); return true; }
-    if (g.KK_UANG.bayarDompet && g.KK_UANG.bayarDompet(S, biaya, ket, opsi)) return true;
-    return false;
+    return g.KK_UANG.bayarPilihan(S, biaya, ket || 'Biaya kendaraan motor', 'dompet', opsi) === true;
   }
   function isiBensin(S, jenis, liter, pratinjau) {
     var m = S.motor; if (!m) return 'Belum punya motor.';
@@ -348,8 +347,8 @@
     if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: liter, jenis: jenis, mataLokal: inf.mata, nominalLokal: nomLokal, asing: !!inf.asing, labelJenis: inf.labelJenis };
     var opsiB = inf.asing ? { mataLokal: inf.mata, nominalLokal: nomLokal } : null;
     if (!bayarTunaiMotor(S, biaya, 'Bensin motor ' + (inf.labelJenis || N.bbm.nama[jenis]) + ' ' + liter.toLocaleString('id-ID') + ' L', opsiB)) {
-      if (inf.asing && g.KK_LN) return 'Saldo dompet ' + inf.mata + ' tidak cukup untuk beli bensin di ' + inf.spbu + ' (' + g.KK_LN.formatNominalLokal(nomLokal, inf.infoMata) + '). Tukar Rupiah di Layanan Warga → Valas.';
-      return 'Uang di dompet & rekening tidak cukup untuk bensin ' + rp(biaya) + '.';
+      if (inf.asing && g.KK_LN) return 'Saldo seluruh bank, dompet & Kartu BBM tidak cukup untuk beli bensin di ' + inf.spbu + ' (' + g.KK_LN.formatNominalLokal(nomLokal, inf.infoMata) + ').';
+      return 'Saldo seluruh dompet, bank & valas tidak cukup untuk bensin ' + rp(biaya) + '.';
     }
     m.isi = Math.min(m.tangki, m.isi + liter); S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;
     if (g.KK_TANKI && g.KK_TANKI.catatKml) g.KK_TANKI.catatKml(m, jenis);

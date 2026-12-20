@@ -1555,31 +1555,32 @@
   }
   function bolehKhusus(S) { return !!S.mobil && vvipAktif(S); }
 
-  /* ---------- uang (semua operasional Travel lewat Kas Travel, auto top-up dari bank < 5 juta) ---------- */
+  /* ---------- uang (semua operasional Travel lewat Kas Travel & Universal Auto-FX lintas mata uang) ---------- */
   function dana(S) {
     var LN = g.KK_LN;
-    if (LN && LN.infoMataUang) {
-      var im = LN.infoMataUang(S);
-      if (im && im.asing) {
-        var bLnD = LN.bankLnAktif ? LN.bankLnAktif(S, im.neg) : null;
-        var lokTot = (im.saldo || 0) + ((bLnD && bLnD.buka) ? (bLnD.saldo || 0) : 0);
-        return Math.floor(lokTot * (im.kurs || 1));
-      }
+    if (LN && LN.totalDanaGlobalRp) {
+      return LN.totalDanaGlobalRp(S, true) + danaKas(S);
     }
-    return danaKas(S) + Math.max(0, (S.uang && S.uang.dompet) || 0);
+    return danaKas(S) + Math.max(0, (S.uang && S.uang.dompet) || 0) + Math.max(0, (S.bank && S.bank.saldo) || 0);
   }
   function bayar(S, jml, ket, opsi) {
     var LN = g.KK_LN;
-    if (LN && LN.infoMataUang) {
-      var im = LN.infoMataUang(S);
-      if (im && im.asing && g.KK_UANG && g.KK_UANG.bayarPilihan) {
-        return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet', opsi) === true ? Math.round(jml) : 0;
-      }
-    }
     if (S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) {
       return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar, opsi) === true ? Math.round(jml) : 0;
     }
-    return bayarKasTravel(S, jml, ket, S.hari, true);
+    if (LN && LN.infoMataUang) {
+      var im = LN.infoMataUang(S);
+      if (im && im.asing && g.KK_UANG && g.KK_UANG.bayarPilihan) {
+        return g.KK_UANG.bayarPilihan(S, jml, ket, 'bank', opsi) === true ? Math.round(jml) : 0;
+      }
+    }
+    var dibK = bayarKasTravel(S, jml, ket, S.hari, true);
+    if (dibK >= Math.round(jml)) return dibK;
+    var sisaK = Math.max(0, Math.round(jml) - dibK);
+    if (sisaK > 0 && g.KK_UANG && g.KK_UANG.bayarPilihan) {
+      if (g.KK_UANG.bayarPilihan(S, sisaK, ket, 'bank', opsi) === true) return Math.round(jml);
+    }
+    return dibK;
   }
   function fmtUang(S, rpJml) {
     return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, rpJml) : rp(rpJml);
@@ -2360,15 +2361,15 @@
       T.status = 'jalan';
       if (r.tol > 0) {
         var ketTolT = 'Tol ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1]);
-        var diLuarTol = !!(g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.negaraAktif(S) !== 'id');
-        if (diLuarTol) {
-          var pTolLn = bayar(S, r.tol, ketTolT);
-          tr.tol += pTolLn;
-          kabar.push('Gerbang tol luar negeri: ' + fmtUang(S, r.tol) + ' dibayar pakai dompet mata uang negara setempat.');
+        /* P703: E-Toll International berlaku di tol seluruh 223 negara (saldo otomatis tampil & terpotong dalam mata uang negara yang dilintasi!) */
+        var rEt = (g.KK_DIRI && g.KK_DIRI.pakaiEtoll) ? g.KK_DIRI.pakaiEtoll(S, r.tol, ketTolT) : { ok: false };
+        if (rEt && rEt.ok) {
+          tr.tol += r.tol;
+          kabar.push(rEt.teks || ('🌐 E-Toll International: −' + fmtUang(S, r.tol) + ' otomatis.'));
         } else {
-          var rEt = (g.KK_DIRI && g.KK_DIRI.pakaiEtoll) ? g.KK_DIRI.pakaiEtoll(S, r.tol, ketTolT) : { ok: false };
-          if (rEt && rEt.ok) { tr.tol += r.tol; kabar.push('Gerbang tol: −' + rp(r.tol) + ' otomatis dari E-Toll (Sisa ' + rp(rEt.sisa) + ').'); }
-          else { var pt = bayar(S, r.tol, ketTolT); tr.tol += pt; kabar.push('Masuk tol, saldo E-Toll kurang, bayar ' + rp(pt) + ' dari kas.'); }
+          var pt = bayar(S, r.tol, ketTolT);
+          tr.tol += pt;
+          kabar.push('Gerbang tol (' + ketTolT + '): saldo E-Toll Int\'l kurang, bayar otomatis ' + fmtUang(S, r.tol) + ' dari bank/kas.');
         }
       }
     }

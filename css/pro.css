@@ -2252,3 +2252,344 @@
   background: rgba(15, 23, 42, 0.55);
   border: 1px solid rgba(148, 163, 184, 0.22);
 }
+
+/* ---------- P703: Executive Private Banking UI (Rapi, Terstruktur, Zero Capsule Clutter, Gelap & Terang) ---------- */
+#app#app .bk-hero {
+  border-radius: 20px !important;
+  padding: 14px 16px !important;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0d4f8b 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.65) !important;
+  margin-bottom: 10px !important;
+}
+#app#app .bk-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.88) !important;
+}
+#app#app .bk-hero-bal {
+  font-size: 26px !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+  margin: 4px 0 10px;
+  color: #ffffff !important;
+}
+#app#app .bk-hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+#app#app .bk-hero-m small {
+  display: block;
+  font-size: 10px !important;
+  color: rgba(203, 213, 225, 0.82) !important;
+  font-weight: 700;
+}
+#app#app .bk-hero-m b {
+  display: block;
+  font-size: 12.5px !important;
+  color: #ffffff !important;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app#app .bk-panel {
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 10px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.18) !important;
+}
+#app#app .bk-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#app#app .bk-panel-title {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  margin: 0 !important;
+}
+#app#app .bk-panel-sub {
+  font-size: 11px !important;
+  color: #64748b !important;
+  font-weight: 600;
+}
+#app#app .bk-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+@media (max-width: 520px) {
+  #app#app .bk-form-grid { grid-template-columns: 1fr; }
+}
+#app#app .bk-field label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #64748b !important;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+#app#app .bk-field select, #app#app .bk-field input {
+  width: 100%;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  border-radius: 11px !important;
+}
+#app#app .bk-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #eef2f7;
+  margin-bottom: 10px;
+}
+#app#app .bk-mode-btn {
+  border: 0 !important;
+  border-radius: 9px !important;
+  padding: 7px 6px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  background: transparent !important;
+  color: #475569 !important;
+  cursor: pointer;
+  text-align: center;
+}
+#app#app .bk-mode-btn.on {
+  background: #ffffff !important;
+  color: #1d4ed8 !important;
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.2) !important;
+}
+#app#app .bk-amt-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#app#app .bk-amt-btn {
+  border-radius: 10px !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  padding: 7px 4px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  text-align: center;
+}
+#app#app .bk-amt-btn.utama {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+#app#app .bk-amt-btn:active { transform: scale(0.97); }
+#app#app .bk-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+@media (max-width: 580px) {
+  #app#app .bk-card-grid { grid-template-columns: 1fr; }
+}
+#app#app .bk-vcard {
+  border-radius: 18px !important;
+  padding: 13px 14px !important;
+  color: #ffffff !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+#app#app .bk-vcard.etoll { background: linear-gradient(135deg, #0e7490 0%, #0284c7 55%, #0369a1 100%) !important; }
+#app#app .bk-vcard.bbm { background: linear-gradient(135deg, #064e3b 0%, #047857 58%, #b45309 100%) !important; }
+#app#app .bk-vcard.kk { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%) !important; }
+#app#app .bk-vcard.pl { background: linear-gradient(135deg, #581c87 0%, #7e22ce 60%, #9333ea 100%) !important; }
+#app#app .bk-vcard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+#app#app .bk-vcard-bal {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+#app#app .bk-vcard-sub {
+  font-size: 11px !important;
+  color: rgba(241, 245, 249, 0.85) !important;
+  line-height: 1.35;
+}
+#app#app .bk-vcard-foot {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+#app#app .bk-vbtn {
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  border-radius: 9px !important;
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+}
+#app#app .bk-vbtn.solid {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #ffffff !important;
+}
+#app#app .bk-list {
+  display: flex;
+  flex-direction: column;
+}
+#app#app .bk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 2px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+#app#app .bk-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+#app#app .bk-row-l { min-width: 0; flex: 1; }
+#app#app .bk-row-l b { display: block; font-size: 12.5px !important; font-weight: 800; color: #0f172a !important; }
+#app#app .bk-row-l small { display: block; font-size: 11px !important; color: #64748b !important; }
+#app#app .bk-row-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; text-align: right; }
+#app#app .bk-row-r b { font-size: 12.5px !important; font-weight: 800; color: #0f172a !important; }
+#app#app .bk-btn-sm {
+  border-radius: 9px !important;
+  border: 1px solid rgba(37, 99, 235, 0.25) !important;
+  background: rgba(37, 99, 235, 0.08) !important;
+  color: #1d4ed8 !important;
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#app#app .bk-summary-box {
+  border-radius: 12px;
+  padding: 9px 11px;
+  background: #f1f5f9;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #334155;
+  margin-bottom: 10px;
+}
+#app#app .bk-pay-box {
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+}
+#app#app .bk-pay-box.bbm-box {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.09), rgba(180, 83, 9, 0.08)) !important;
+  border-color: rgba(5, 150, 105, 0.35) !important;
+}
+#app#app .bk-pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  margin-bottom: 5px;
+}
+#app#app .bk-pay-row:last-child { margin-bottom: 0; }
+#app#app .bk-pay-row.aktif {
+  border-color: rgba(37, 99, 235, 0.35);
+  background: #eff6ff;
+}
+#app#app .bk-pay-row:disabled { opacity: 0.45; cursor: not-allowed; }
+#app#app .bk-pay-row small { display: block; font-size: 10.5px; font-weight: 600; color: #64748b; }
+
+/* Dark Mode Overrides untuk Executive Private Banking UI */
+#app#app#app.tema-gelap .bk-panel,
+#app#app#app.tema-gelap .bk-pay-box {
+  background: #141c2b !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+#app#app#app.tema-gelap .bk-pay-box.bbm-box {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(146, 64, 14, 0.25)) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+#app#app#app.tema-gelap .bk-panel-title,
+#app#app#app.tema-gelap .bk-row-l b,
+#app#app#app.tema-gelap .bk-row-r b { color: #f1f5f9 !important; }
+#app#app#app.tema-gelap .bk-panel-sub,
+#app#app#app.tema-gelap .bk-field label,
+#app#app#app.tema-gelap .bk-row-l small,
+#app#app#app.tema-gelap .bk-pay-row small { color: #94a3b8 !important; }
+#app#app#app.tema-gelap .bk-mode-bar { background: #0b1220 !important; }
+#app#app#app.tema-gelap .bk-mode-btn { color: #94a3b8 !important; }
+#app#app#app.tema-gelap .bk-mode-btn.on { background: #1e293b !important; color: #60a5fa !important; }
+#app#app#app.tema-gelap .bk-amt-btn {
+  background: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  color: #f1f5f9 !important;
+}
+#app#app#app.tema-gelap .bk-amt-btn.utama {
+  background: rgba(37, 99, 235, 0.24) !important;
+  border-color: rgba(96, 165, 250, 0.45) !important;
+  color: #93c5fd !important;
+}
+#app#app#app.tema-gelap .bk-row { border-bottom-color: rgba(148, 163, 184, 0.12) !important; }
+#app#app#app.tema-gelap .bk-btn-sm {
+  background: rgba(59, 130, 246, 0.18) !important;
+  border-color: rgba(96, 165, 250, 0.32) !important;
+  color: #93c5fd !important;
+}
+#app#app#app.tema-gelap .bk-summary-box {
+  background: #0f172a !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  color: #cbd5e1 !important;
+}
+#app#app#app.tema-gelap .bk-pay-row {
+  background: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  color: #f1f5f9 !important;
+}
+#app#app#app.tema-gelap .bk-pay-row.aktif {
+  background: rgba(37, 99, 235, 0.22) !important;
+  border-color: rgba(96, 165, 250, 0.45) !important;
+}

@@ -752,12 +752,18 @@
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Tukar S$' + jual + ' ke Rupiah', jml: cair });
     return { ok: true, teks: '🇸🇬 S$' + jual + ' ditukar jadi ' + rp(cair) + ' ke rekening bank!' };
   }
-  /* Bayar dengan SGD (dipakai fitur Singapura): true bila cukup, selain itu pesan gagal */
+  /* Bayar dengan SGD (dipakai fitur Singapura): true bila cukup; jika dompet SGD kurang, otomatis Auto-FX dari bank/mata uang lain */
   function bayarSgd(S, jmlSgd, ket) {
     var e = siapkan(S); jmlSgd = Math.round((+jmlSgd || 0) * 100) / 100;
-    if ((e.tabunganSgd || 0) < jmlSgd) return 'Saldo dompet SGD tidak cukup (butuh S$' + jmlSgd.toLocaleString('id-ID') + ', ada S$' + (Math.round((e.tabunganSgd || 0) * 100) / 100).toLocaleString('id-ID') + '). Tukar rupiah ke SGD dulu di Layanan Warga → Valas.';
-    e.tabunganSgd = Math.round(((e.tabunganSgd || 0) - jmlSgd) * 100) / 100;
-    return true;
+    if ((e.tabunganSgd || 0) >= jmlSgd) {
+      e.tabunganSgd = Math.round(((e.tabunganSgd || 0) - jmlSgd) * 100) / 100;
+      return true;
+    }
+    if (g.KK_LN && g.KK_LN.bayarAutoFxUniversal) {
+      var rFxSg = g.KK_LN.bayarAutoFxUniversal(S, 'sg', jmlSgd, ket || 'Transaksi Singapura', 'dompet');
+      if (rFxSg && rFxSg.ok) return true;
+    }
+    return 'Saldo seluruh bank & dompet tidak cukup untuk S$' + jmlSgd.toLocaleString('id-ID') + '.';
   }
   function terimaSgd(S, jmlSgd) { var e = siapkan(S); e.tabunganSgd = Math.round(((e.tabunganSgd || 0) + (+jmlSgd || 0)) * 100) / 100; return e.tabunganSgd; }
 

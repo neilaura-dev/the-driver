@@ -25,6 +25,192 @@
     if (!S.kk) S.kk = { status: 'tidak', limit: 0, pakai: 0, tagihan: 0, minBayar: 0, dibayarBulanIni: 0, denda: 0, sejak: 0, iuranTempo: 0, mutasi: [] };
     S.kk.mutasi = S.kk.mutasi || [];
     siapkanPaylater(S);
+    siapkanKkBbm(S);
+  }
+  /* ---------- P703: Kartu Kredit BBM Global (Berlaku Semua Negara · Daftar Rp300jt = Saldo Awal Rp300jt · Cicilan Maks 3 Bln) ---------- */
+  var HARGA_DAFTAR_KK_BBM = 300000000;
+  var LIMIT_KREDIT_KK_BBM = 300000000;
+  var TENOR_KK_BBM = [1, 2, 3];
+  var BUNGA_KK_BBM = 0.015;
+  var TEMPO_KK_BBM = 15;
+  function siapkanKkBbm(S) {
+    if (!S) return { aktif: false, saldo: 0, limitKredit: LIMIT_KREDIT_KK_BBM, tagihan: 0, pakaiKredit: 0, denda: 0, cicilan: [], mutasi: [], sejak: 0 };
+    if (!S.kkBbm) {
+      S.kkBbm = { aktif: false, saldo: 0, limitKredit: LIMIT_KREDIT_KK_BBM, tagihan: 0, pakaiKredit: 0, denda: 0, cicilan: [], mutasi: [], sejak: 0 };
+    }
+    var kb = S.kkBbm;
+    if (typeof kb.saldo !== 'number' || !isFinite(kb.saldo)) kb.saldo = 0;
+    if (typeof kb.limitKredit !== 'number' || kb.limitKredit < LIMIT_KREDIT_KK_BBM) kb.limitKredit = LIMIT_KREDIT_KK_BBM;
+    if (typeof kb.tagihan !== 'number' || !isFinite(kb.tagihan)) kb.tagihan = 0;
+    if (typeof kb.pakaiKredit !== 'number' || !isFinite(kb.pakaiKredit)) kb.pakaiKredit = 0;
+    if (typeof kb.denda !== 'number' || !isFinite(kb.denda)) kb.denda = 0;
+    if (!Array.isArray(kb.cicilan)) kb.cicilan = [];
+    if (!Array.isArray(kb.mutasi)) kb.mutasi = [];
+    return kb;
+  }
+  function catatKkBbm(S, ket, jml, n) {
+    var kb = siapkanKkBbm(S);
+    kb.mutasi.unshift({ n: n == null ? (S.hari || 0) : n, ket: ket, jml: Math.round(jml || 0) });
+    if (kb.mutasi.length > 35) kb.mutasi.length = 35;
+  }
+  function terpakaiKreditBbm(S) {
+    var kb = siapkanKkBbm(S);
+    var cc = (kb.cicilan || []).reduce(function (t, c) { return t + Math.round((c.pokok || 0) * (c.sisa || 0) / Math.max(1, c.n || 1)); }, 0);
+    return Math.max(0, Math.round((kb.tagihan || 0) + (kb.pakaiKredit || 0) + (kb.denda || 0) + cc));
+  }
+  function sisaLimitKkBbm(S) {
+    var kb = siapkanKkBbm(S);
+    if (!kb.aktif) return 0;
+    return Math.max(0, Math.round(kb.limitKredit - terpakaiKreditBbm(S)));
+  }
+  function totalDayaBeliKkBbm(S) {
+    var kb = siapkanKkBbm(S);
+    if (!kb.aktif) return 0;
+    return Math.max(0, Math.round((kb.saldo || 0) + sisaLimitKkBbm(S)));
+  }
+  function cicilanKkBbm(pokok, tenor) {
+    pokok = Math.max(0, Math.round(+pokok || 0));
+    tenor = Math.max(1, Math.min(3, Math.round(+tenor || 1)));
+    if (tenor <= 1) return Math.ceil(pokok / 100) * 100; /* 1 bulan = bebas bunga 0% */
+    var r = BUNGA_KK_BBM;
+    return Math.ceil((pokok * r / (1 - Math.pow(1 + r, -tenor))) / 100) * 100;
+  }
+  function infoKkBbm(S, negOpt) {
+    var kb = siapkanKkBbm(S);
+    var LN = g.KK_LN;
+    var neg = negOpt || ((LN && LN.negaraAktif) ? LN.negaraAktif(S) : 'id') || 'id';
+    var fmt = function (rpV) {
+      if (neg !== 'id' && LN && LN.formatDariRp) return LN.formatDariRp(S, rpV, { neg: neg });
+      return rp(rpV);
+    };
+    var im = (neg !== 'id' && LN && LN.infoMataUang) ? LN.infoMataUang(S, neg) : null;
+    var sisaLim = sisaLimitKkBbm(S);
+    var terp = terpakaiKreditBbm(S);
+    return {
+      aktif: !!kb.aktif, saldoRp: Math.round(kb.saldo || 0), limitRp: kb.limitKredit,
+      sisaLimitRp: sisaLim, terpakaiRp: terp, tagihanRp: Math.round((kb.tagihan || 0) + (kb.denda || 0)),
+      pakaiKreditRp: Math.round(kb.pakaiKredit || 0), totalDayaRp: totalDayaBeliKkBbm(S),
+      hargaDaftarRp: HARGA_DAFTAR_KK_BBM, neg: neg, mata: (im && im.mata) || 'IDR', asing: !!(im && im.asing),
+      saldoLokal: fmt(kb.saldo || 0), limitLokal: fmt(kb.limitKredit), sisaLimitLokal: fmt(sisaLim),
+      hargaDaftarLokal: fmt(HARGA_DAFTAR_KK_BBM), tagihanLokal: fmt((kb.tagihan || 0) + (kb.denda || 0)),
+      cicilan: kb.cicilan, mutasi: kb.mutasi
+    };
+  }
+  function daftarKkBbm(S, metode) {
+    var kb = siapkanKkBbm(S);
+    if (kb.aktif) return 'Kartu Kredit BBM Global sudah aktif.';
+    var by = bayarPilihan(S, HARGA_DAFTAR_KK_BBM, 'Aktivasi Kartu Kredit BBM Global (+Saldo Rp300jt)', metode || S._metodeBayar || 'bank', { rp: true });
+    if (by !== true) return by;
+    kb.aktif = true;
+    kb.saldo = HARGA_DAFTAR_KK_BBM;
+    kb.limitKredit = LIMIT_KREDIT_KK_BBM;
+    kb.sejak = S.hari || 0;
+    catatKkBbm(S, 'Aktivasi Kartu Kredit BBM Global (Saldo Awal Rp300jt)', HARGA_DAFTAR_KK_BBM);
+    var inf = infoKkBbm(S);
+    return {
+      ok: true, info: inf,
+      teks: '⛽ Kartu Kredit BBM Global AKTIF! Saldo awal ' + inf.saldoLokal + (inf.asing ? ' (Rp300jt)' : '') + ' langsung masuk + Plafon Kredit BBM ' + inf.limitLokal + ' (cicilan maks 3 bln, berlaku di semua negara)!'
+    };
+  }
+  function topupKkBbm(S, nominalRp, metode) {
+    var kb = siapkanKkBbm(S);
+    if (!kb.aktif) return 'Aktifkan dulu Kartu Kredit BBM Global (daftar Rp300jt → langsung jadi saldo).';
+    var jml = Math.max(100000, Math.round(+nominalRp || 0));
+    var by = bayarPilihan(S, jml, 'Isi Saldo Kartu Kredit BBM Global', metode || S._metodeBayar || 'bank', { rp: true });
+    if (by !== true) return by;
+    kb.saldo = Math.round((kb.saldo || 0) + jml);
+    catatKkBbm(S, 'Isi Saldo Kartu BBM Global', jml);
+    var inf = infoKkBbm(S);
+    return {
+      ok: true, jml: jml, info: inf,
+      teks: '⛽ Isi Saldo Kartu Kredit BBM +' + rp(jml) + ' berhasil! Saldo BBM kini: ' + inf.saldoLokal + (inf.asing ? ' (≈ ' + rp(kb.saldo) + ')' : '') + '.'
+    };
+  }
+  function pakaiKkBbm(S, jmlRp, ket, modeAtauTenor) {
+    var kb = siapkanKkBbm(S);
+    if (!kb.aktif) return 'Belum punya Kartu Kredit BBM Global. Daftar di HP → Bank → Kartu (Rp300jt langsung masuk saldo).';
+    jmlRp = Math.max(0, Math.round(+jmlRp || 0));
+    if (jmlRp <= 0) return true;
+    var tenor = 0;
+    if (typeof modeAtauTenor === 'number' && modeAtauTenor >= 1) tenor = Math.min(3, Math.round(modeAtauTenor));
+    else if (typeof modeAtauTenor === 'string' && modeAtauTenor.indexOf(':') >= 0) {
+      var tp = +modeAtauTenor.split(':')[1] || 0;
+      if (tp >= 1) tenor = Math.min(3, Math.round(tp));
+    }
+    var infNeg = infoKkBbm(S);
+    var labelNeg = infNeg.asing ? (' [' + infNeg.mata + ']') : '';
+    if (tenor >= 1) {
+      /* Mode Cicilan Kredit BBM (1–3 bulan maks) */
+      var sisaL = sisaLimitKkBbm(S);
+      if (jmlRp > sisaL) return 'Limit kredit Kartu BBM tidak cukup (butuh ' + rp(jmlRp) + ', sisa limit ' + rp(sisaL) + ').';
+      var per = cicilanKkBbm(jmlRp, tenor);
+      kb.cicilan.push({ ket: (ket || 'BBM Global') + labelNeg, pokok: jmlRp, n: tenor, sisa: tenor, per: per, mulai: S.hari || 0 });
+      catatKkBbm(S, (ket || 'BBM Global') + labelNeg + ' (Cicilan ' + tenor + '× ' + rp(per) + '/bln)', -jmlRp);
+      return true;
+    }
+    /* Mode Default: Potong Saldo BBM dulu; kalau kurang, otomatis tutup kekurangan pakai Plafon Kredit BBM! */
+    if ((kb.saldo || 0) >= jmlRp) {
+      kb.saldo = Math.max(0, Math.round(kb.saldo - jmlRp));
+      catatKkBbm(S, (ket || 'BBM Global') + labelNeg + ' (Saldo)', -jmlRp);
+      return true;
+    }
+    var kurang = jmlRp - Math.max(0, Math.round(kb.saldo || 0));
+    var sisaK = sisaLimitKkBbm(S);
+    if (kurang > sisaK) {
+      return 'Saldo & limit kredit Kartu BBM tidak cukup (butuh ' + rp(jmlRp) + ', saldo ' + rp(kb.saldo || 0) + ', sisa limit ' + rp(sisaK) + '). Isi saldo dulu di Bank → Kartu.';
+    }
+    var pakaiSal = Math.max(0, Math.round(kb.saldo || 0));
+    kb.saldo = 0;
+    kb.pakaiKredit = Math.round((kb.pakaiKredit || 0) + kurang);
+    catatKkBbm(S, (ket || 'BBM Global') + labelNeg + (pakaiSal > 0 ? ' (Saldo ' + rp(pakaiSal) + ' + Kredit ' + rp(kurang) + ')' : ' (Kredit BBM)'), -jmlRp);
+    return true;
+  }
+  function cicilKkBbm(S, tenor) {
+    var kb = siapkanKkBbm(S);
+    tenor = Math.max(1, Math.min(3, Math.round(+tenor || 1)));
+    if (!kb.aktif) return 'Kartu Kredit BBM Global belum aktif.';
+    var dasar = Math.round((kb.tagihan || 0) + (kb.pakaiKredit || 0));
+    if (dasar < 50000) return 'Pemakaian kredit BBM minimal Rp50.000 untuk diubah ke cicilan.';
+    var per = cicilanKkBbm(dasar, tenor);
+    kb.cicilan.push({ ket: 'Cicilan Tagihan BBM (' + tenor + ' bln)', pokok: dasar, n: tenor, sisa: tenor, per: per, mulai: S.hari || 0 });
+    kb.tagihan = 0;
+    kb.pakaiKredit = 0;
+    catatKkBbm(S, 'Ubah tagihan ' + rp(dasar) + ' jadi cicilan ' + tenor + '× ' + rp(per) + '/bln', 0);
+    return { ok: true, tenor: tenor, per: per, pokok: dasar };
+  }
+  function bayarKkBbm(S, mode) {
+    var kb = siapkanKkBbm(S);
+    if (!kb.aktif) return 'Kartu Kredit BBM Global belum aktif.';
+    var totTagih = Math.round((kb.tagihan || 0) + (kb.denda || 0));
+    var sisaCc = (kb.cicilan || []).reduce(function (t, c) { return t + Math.round((c.pokok || 0) * (c.sisa || 0) / Math.max(1, c.n || 1)); }, 0);
+    var jml = mode === 'semua' ? (totTagih + Math.round(kb.pakaiKredit || 0) + sisaCc) : totTagih;
+    if (jml <= 0) return 'Tidak ada tagihan kredit BBM yang perlu dibayar.';
+    var rBy = bayarGlobalRp(S, jml, mode === 'semua' ? 'Pelunasan penuh Kartu Kredit BBM Global' : 'Bayar tagihan Kartu Kredit BBM Global');
+    if (rBy !== true) return rBy;
+    kb.tagihan = 0; kb.denda = 0;
+    if (mode === 'semua') { kb.pakaiKredit = 0; kb.cicilan = []; }
+    catatKkBbm(S, mode === 'semua' ? 'Pelunasan penuh kredit BBM' : 'Pembayaran tagihan bulan ini', jml);
+    return { ok: true, jml: jml };
+  }
+  /* P703: Bayar kewajiban berbasis IDR secara otomatis dari bank aktif atau konversi otomatis mata uang lain */
+  function bayarGlobalRp(S, jmlRp, ket) {
+    jmlRp = Math.max(0, Math.round(+jmlRp || 0));
+    if (jmlRp <= 0) return true;
+    if (S.bank && (S.bank.saldo || 0) >= jmlRp) {
+      S.bank.saldo -= jmlRp;
+      sinkronRekeningIndo(S);
+      catat(S, ket || 'Pembayaran', -jmlRp);
+      return true;
+    }
+    if (g.KK_LN && g.KK_LN.bayarAutoFxUniversal) {
+      var rFx = g.KK_LN.bayarAutoFxUniversal(S, 'id', jmlRp, ket || 'Pembayaran', 'bank');
+      if (rFx && rFx.ok) return true;
+    }
+    if (S.uang && (S.uang.dompet || 0) >= jmlRp) {
+      S.uang.dompet -= jmlRp;
+      return true;
+    }
+    return 'Saldo seluruh rekening & dompet tidak mencukupi untuk ' + rp(jmlRp) + '.';
   }
   function siapkanPaylater(S) {
     var PL = N.paylater || { limitAwal: 3000000, limitMaks: 1000000000, bungaBulan: 0.0295, jatuhTempo: 5, dendaPersen: 0.05 };
@@ -76,9 +262,8 @@
     var sisaPokokCc = (p.cicilan || []).reduce(function (t, c) { return t + Math.round((c.pokok || 0) * (c.sisa || 0) / Math.max(1, c.n || 1)); }, 0);
     var jml = mode === 'semua' ? (totTagih + sisaPokokCc) : totTagih;
     if (jml <= 0) return 'Belum ada tagihan PayLater yang perlu dibayar.';
-    if (S.bank.saldo < jml) return 'Saldo rekening tidak cukup untuk bayar PayLater (' + rp(jml) + ').';
-    S.bank.saldo -= jml;
-    catat(S, 'Bayar tagihan PayLater', -jml);
+    var rByPl = bayarGlobalRp(S, jml, 'Bayar tagihan PayLater');
+    if (rByPl !== true) return rByPl;
     catatPaylater(S, mode === 'semua' ? 'Pelunasan penuh PayLater' : 'Bayar tagihan bulan ini', jml);
     p.tagihan = 0; p.denda = 0;
     if (mode === 'semua') p.cicilan = [];
@@ -185,6 +370,7 @@
       if ((S.paylater.denda || 0) > 0) S.paylater.denda = 0;
       if (S.paylater.status === 'beku') S.paylater.status = 'aktif';
     }
+    if (S.kkBbm && (S.kkBbm.denda || 0) > 0) S.kkBbm.denda = 0;
     (S.armadaMotor || (S.motor ? [S.motor] : [])).forEach(function (m) {
       if (m && m.kredit) { m.kredit.tunggakan = 0; m.kredit.denda = 0; m.kredit.bulanTelat = 0; }
     });
@@ -252,11 +438,22 @@
     if (im && g.KK_EKO && g.KK_EKO.bayarLn) {
       var nomInd = (!opsi.mataLokal && !opsi.tanpaIndeks && g.KK_LN.indeksHargaNegara) ? Math.round(jml * g.KK_LN.indeksHargaNegara(S, im.neg)) : jml;
       var nomL = (opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomInd, im);
-      return g.KK_EKO.bayarLn(S, im.mata, nomL, ket) === true;
+      if (g.KK_EKO.bayarLn(S, im.mata, nomL, ket) === true) return true;
+      if (g.KK_LN && g.KK_LN.bayarAutoFxUniversal) {
+        var rFxD = g.KK_LN.bayarAutoFxUniversal(S, im.neg, nomL, ket || 'Transaksi', 'dompet');
+        if (rFxD && rFxD.ok) return true;
+      }
+      return false;
     }
-    if (!S.uang || (S.uang.dompet || 0) < jml) return false;
-    S.uang.dompet -= jml;
-    return true;
+    if (S.uang && (S.uang.dompet || 0) >= jml) {
+      S.uang.dompet -= jml;
+      return true;
+    }
+    if (g.KK_LN && g.KK_LN.bayarAutoFxUniversal) {
+      var rFxId = g.KK_LN.bayarAutoFxUniversal(S, 'id', jml, ket || 'Transaksi', 'dompet');
+      if (rFxId && rFxId.ok) return true;
+    }
+    return false;
   }
   /* P293/P607: Fungsi resmi tambahDompet & tambahBank (otomatis ke mata uang/bank negara aktif saat di luar negeri) */
   function tambahDompet(S, jml, ket, opsi) {
@@ -297,21 +494,39 @@
     catat(S, ket || 'Pemasukan rekening', jml);
     return true;
   }
-  /* Pembayaran sesuai pilihan konfirmasi pemain: 'dompet' (Cash) | 'ewallet' (Dompet Digital/QRIS) | 'bank' (Transfer Bank) | 'kk' (Kartu Kredit) | 'paylater' (PayLater 1/3/6/12 bln).
-     Saat karakter berada di luar negeri (!opsi.rp), seluruh pengeluaran lokal WAJIB dibayar memakai mata uang negara tersebut via Dompet Valas. */
+  /* P703: Pembayaran Universal Lintas Mata Uang — mendukung Kartu Kredit BBM Global (0% FX di semua negara),
+     Kartu Kredit & PayLater Internasional, serta konversi otomatis real-time dari bank/dompet mata uang manapun (dengan biaya FX + pajak/admin realistis). */
   function bayarPilihan(S, jml, ket, metode, opsi) {
     opsi = opsi || {};
     var m = metode || (S && S._metodeBayar) || 'bank';
     jml = Math.max(0, Math.round(+jml || 0));
     if (jml <= 0) return true;
     var im = infoAsingAktif(S, opsi);
+    var nomIndP = (im && !opsi.mataLokal && !opsi.tanpaIndeks && g.KK_LN && g.KK_LN.indeksHargaNegara) ? Math.round(jml * g.KK_LN.indeksHargaNegara(S, im.neg)) : jml;
+    var nomAsing = (im && g.KK_LN) ? ((opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomIndP, im)) : jml;
+    var rpNilaiEfektif = (im && opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? Math.max(100, Math.round(opsi.nominalLokal * Math.max(0.05, im.kurs || 1))) : nomIndP;
+
+    /* 1. Kartu Kredit BBM Global — berlaku di seluruh 223 negara (0% FX markup!) */
+    if (String(m).indexOf('kkbbm') === 0) {
+      return pakaiKkBbm(S, rpNilaiEfektif, ket || 'Pengisian BBM Global', m);
+    }
+    /* 2. Kartu Kredit Utama — berlaku di Indonesia & seluruh dunia (biaya FX kartu int'l 2,25% saat di LN) */
+    if (m === 'kk') {
+      var rpKk = im ? Math.round(rpNilaiEfektif * 1.0225) : jml;
+      return pakaiKk(S, rpKk, (ket || 'Transaksi') + (im ? ' (Int\'l ' + im.mata + ' +FX 2,25%)' : ''));
+    }
+    /* 3. PayLater — berlaku di Indonesia & luar negeri (+FX 2,25% saat di LN) */
+    if (String(m).indexOf('paylater') === 0) {
+      var tn = +(String(m).split(':')[1] || 3);
+      var rpPl = im ? Math.round(rpNilaiEfektif * 1.0225) : jml;
+      return pakaiPaylater(S, rpPl, (ket || 'Belanja PayLater') + (im ? ' (' + im.mata + ')' : ''), tn);
+    }
+    /* 4. Pembayaran Luar Negeri: coba mata uang lokal (0% FX), lalu AUTO-CONVERT dari bank/dompet mata uang manapun! */
     if (im && g.KK_EKO && g.KK_EKO.bayarLn) {
-      var nomIndP = (!opsi.mataLokal && !opsi.tanpaIndeks && g.KK_LN.indeksHargaNegara) ? Math.round(jml * g.KK_LN.indeksHargaNegara(S, im.neg)) : jml;
-      var nomAsing = (opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomIndP, im);
       var bLnU = g.KK_LN && g.KK_LN.bankLnAktif ? g.KK_LN.bankLnAktif(S, im.neg) : null;
       var pakaiBankLnDulu = (m === 'bankln' || m === 'bank');
       var cobaBankLn = function () {
-        if (bLnU && bLnU.buka && (bLnU.saldo || 0) >= nomAsing && g.KK_LN.pindahBankLnDompet) {
+        if (bLnU && bLnU.buka && (bLnU.saldo || 0) + 1e-6 >= nomAsing && g.KK_LN.pindahBankLnDompet) {
           var rTrk = g.KK_LN.pindahBankLnDompet(S, im.neg, 'tarik', nomAsing);
           if (rTrk && rTrk.ok && g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri') === true) return true;
         }
@@ -324,35 +539,45 @@
         if (g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri') === true) return true;
         if (cobaBankLn()) return true;
       }
-      return 'Di ' + im.namaNegara + ' wajib membayar dengan ' + im.nama + ' (' + im.mata + ')! Butuh ' + g.KK_LN.formatNominalLokal(nomAsing, im) + ' (≈ ' + rp(nomIndP) + '), dompet ' + im.mata + ' ' + g.KK_LN.formatNominalLokal(im.saldo, im) + (bLnU && bLnU.buka ? (' · ' + bLnU.singkat + ' ' + g.KK_LN.formatNominalLokal(bLnU.saldo || 0, im)) : '') + '. Tukar Rupiah atau kelola bank di HP → Bank → Bank & Valas.';
+      /* Auto-FX Universal: potong otomatis dari Bank Indonesia, Bank Negara Lain, atau Dompet Mata Uang Lain (termasuk biaya FX + pajak/admin realistis)! */
+      if (g.KK_LN && g.KK_LN.bayarAutoFxUniversal) {
+        var rFxLn = g.KK_LN.bayarAutoFxUniversal(S, im.neg, nomAsing, ket || 'Transaksi ' + im.namaNegara, pakaiBankLnDulu ? 'bank' : 'dompet');
+        if (rFxLn && rFxLn.ok) return true;
+      }
+      return 'Saldo seluruh bank & dompet di semua mata uang tidak cukup untuk ' + g.KK_LN.formatNominalLokal(nomAsing, im) + ' (≈ ' + rp(rpNilaiEfektif) + ').';
     }
-    if (m === 'kk') return pakaiKk(S, jml, ket || 'Transaksi');
-    if (String(m).indexOf('paylater') === 0) {
-      var tn = +(String(m).split(':')[1] || 3);
-      return pakaiPaylater(S, jml, ket || 'Belanja PayLater', tn);
-    }
-    /* P97: fallback otomatis. Cash habis -> QRIS/e-wallet -> rekening bank. E-wallet habis -> rekening bank. Kartu kredit & PayLater tidak berpindah. */
+    /* 5. Pembayaran di Indonesia (IDR): coba lokal dulu, lalu AUTO-CONVERT dari bank/dompet luar negeri bila IDR kurang! */
     function bayarBank() {
       if (!S.bank || S.bank.saldo < jml) return null;
       S.bank.saldo -= jml;
+      sinkronRekeningIndo(S);
       catat(S, ket || 'Pembayaran', -jml);
       return true;
+    }
+    function cobaAutoFxId(pref) {
+      if (g.KK_LN && g.KK_LN.bayarAutoFxUniversal) {
+        var rFxI = g.KK_LN.bayarAutoFxUniversal(S, 'id', jml, ket || 'Pembayaran', pref);
+        if (rFxI && rFxI.ok) return true;
+      }
+      return false;
     }
     if (m === 'ewallet' || m === 'qris') {
       if (bayarQris(S, jml)) return true;
       if (bayarBank()) return true;
-      return 'Saldo Dompet Digital / QRIS (' + rp(tersedia(S)) + ') dan rekening ' + bankIni(S).nama + ' (' + rp((S.bank && S.bank.saldo) || 0) + ') tidak cukup untuk ' + rp(jml) + '.';
+      if (cobaAutoFxId('bank')) return true;
+      return 'Saldo Dompet Digital, rekening bank & valas tidak cukup untuk ' + rp(jml) + '.';
     }
     if (m === 'dompet' || m === 'cash') {
-      if (bayarDompet(S, jml)) return true;
+      if (S.uang && (S.uang.dompet || 0) >= jml) { S.uang.dompet -= jml; return true; }
       if (bayarQris(S, jml)) return true;
       if (bayarBank()) return true;
-      return 'Uang tunai, Dompet Digital, dan rekening tidak cukup untuk ' + rp(jml) + ' (cash ' + rp(dompet(S)) + ').';
+      if (cobaAutoFxId('dompet')) return true;
+      return 'Saldo tunai, Dompet Digital, bank & valas tidak cukup untuk ' + rp(jml) + '.';
     }
-    if (!S.bank || S.bank.saldo < jml) return 'Saldo rekening ' + bankIni(S).nama + ' tidak cukup (' + rp((S.bank && S.bank.saldo) || 0) + ', butuh ' + rp(jml) + ').';
-    S.bank.saldo -= jml;
-    catat(S, ket || 'Pembayaran', -jml);
-    return true;
+    if (bayarBank()) return true;
+    if (cobaAutoFxId('bank')) return true;
+    if (S.uang && (S.uang.dompet || 0) >= jml) { S.uang.dompet -= jml; return true; }
+    return 'Saldo seluruh rekening bank & valas tidak cukup untuk ' + rp(jml) + '.';
   }
   function pindahKeDompet(S, jml) {
     jml = Math.min(jml, laci(S));
@@ -461,18 +686,18 @@
     jml = Math.floor(+jml || 0);
     if (jml < 10000) return 'Minimal Top Up Dompet Digital Rp10.000.';
     var admin = 1000;
-    if (!S.bank || S.bank.saldo < jml + admin) return 'Saldo rekening ' + bankIni(S).nama + ' tidak cukup (' + rp((S.bank && S.bank.saldo) || 0) + ', butuh ' + rp(jml + admin) + ' termasuk admin Rp1.000).';
+    var rTop = bayarGlobalRp(S, jml + admin, 'Top Up ' + q.app + ' (+admin Rp1.000)');
+    if (rTop !== true) return rTop;
     if (!S.merchants[q.id]) S.merchants[q.id] = { tersedia: 0, menunggu: [], tarikBulanIni: 0 };
-    S.bank.saldo -= (jml + admin);
     S.merchants[q.id].tersedia = (S.merchants[q.id].tersedia || 0) + jml;
-    catat(S, 'Top Up ' + q.app + ' (+admin Rp1.000)', -(jml + admin));
     return { ok: true, jml: jml, nama: q.app, teks: '💸 Top Up ' + q.app + ' ' + rp(jml) + ' berhasil (admin Rp1.000)! Saldo langsung aktif untuk pembayaran.' };
   }
   function bayarPajak(S, i) {
     var t = S.pajak.tagihan[i]; if (!t || t.dibayar) return 'Tagihan tidak ditemukan.';
     var total = t.jml + t.denda;
-    if (S.bank.saldo < total) return 'Saldo rekening tidak cukup untuk membayar pajak.';
-    S.bank.saldo -= total; t.dibayar = true; catat(S, 'Setor PPh final ' + t.bulan, -total);
+    var rPjk = bayarGlobalRp(S, total, 'Setor PPh final ' + t.bulan);
+    if (rPjk !== true) return rPjk;
+    t.dibayar = true;
     return true;
   }
   function daftarNib(S) {
@@ -591,9 +816,8 @@
     var k = S.kk;
     if (!k.cicilan || k.cicilan.sisa <= 0) return 'Tidak ada cicilan kartu kredit berjalan.';
     var sisaPokok = Math.round(k.cicilan.pokok * k.cicilan.sisa / k.cicilan.n);
-    if (S.bank.saldo < sisaPokok) return 'Saldo rekening tidak cukup untuk pelunasan cicilan KK ' + rp(sisaPokok) + '.';
-    S.bank.saldo -= sisaPokok;
-    catat(S, 'Pelunasan cicilan kartu kredit ' + bankIni(S).nama, -sisaPokok);
+    var rLc = bayarGlobalRp(S, sisaPokok, 'Pelunasan cicilan kartu kredit ' + bankIni(S).nama);
+    if (rLc !== true) return rLc;
     catatKk(S, 'Pelunasan penuh cicilan KK', sisaPokok);
     k.cicilan = null;
     return { ok: true, jml: sisaPokok };
@@ -613,9 +837,8 @@
       jml = totalTagihan;
     }
     if (jml <= 0) return 'Tidak ada tagihan kartu kredit.';
-    if (S.bank.saldo < jml) return 'Saldo rekening tidak cukup untuk membayar ' + rp(jml) + '.';
-    S.bank.saldo -= jml;
-    catat(S, 'Bayar kartu kredit ' + bankIni(S).nama, -jml);
+    var rBk = bayarGlobalRp(S, jml, 'Bayar kartu kredit ' + bankIni(S).nama);
+    if (rBk !== true) return rBk;
     catatKk(S, 'Pembayaran tagihan', jml);
     var sisaBayar = jml;
     var potongDenda = Math.min(k.denda, sisaBayar); k.denda -= potongDenda; sisaBayar -= potongDenda;
@@ -750,6 +973,38 @@
       catatPaylater(S, 'Denda telat bayar PayLater 5%', -dndPl, nBaru);
       kabar.push('⚠️ PayLater lewat jatuh tempo tanggal ' + PL.jatuhTempo + '! Kena denda ' + rp(dndPl) + ' dan akun dibekukan sementara.');
     }
+    /* P703: Kartu Kredit BBM Global — cetak cicilan bulanan (maks 3 bln) tiap tgl 1, autodebit jatuh tempo tgl 15 */
+    var kb = siapkanKkBbm(S);
+    if (kb.aktif) {
+      if (tB.m !== tL.m) {
+        var totBlnBbm = 0;
+        if ((kb.pakaiKredit || 0) > 0) {
+          totBlnBbm += Math.round(kb.pakaiKredit);
+          kb.pakaiKredit = 0;
+        }
+        kb.cicilan = (kb.cicilan || []).filter(function (c) {
+          if (c.sisa > 0) {
+            totBlnBbm += c.per;
+            c.sisa--;
+            catatKkBbm(S, 'Cicilan ' + c.ket + ' (sisa ' + c.sisa + ' bln)', -c.per, nBaru);
+          }
+          return c.sisa > 0;
+        });
+        if (totBlnBbm > 0) {
+          kb.tagihan = Math.round((kb.tagihan || 0) + totBlnBbm);
+          kabar.push('⛽ Tagihan Kartu Kredit BBM Global tercetak ' + rp(kb.tagihan) + '. Jatuh tempo tgl ' + TEMPO_KK_BBM + ' (bisa dicicil maks 3 bln di Bank → Kartu).');
+        }
+      }
+      if (tB.d === TEMPO_KK_BBM && ((kb.tagihan || 0) + (kb.denda || 0)) > 0) {
+        var rAutoBbm = bayarKkBbm(S, 'tagihan');
+        if (rAutoBbm && rAutoBbm.ok) kabar.push('⛽ Autodebit Kartu Kredit BBM Global ' + rp(rAutoBbm.jml) + ' lunas tepat waktu.');
+      } else if (tB.d === TEMPO_KK_BBM + 1 && (kb.tagihan || 0) > 0) {
+        var dndBbm = Math.min(250000, Math.max(15000, Math.round(kb.tagihan * 0.02)));
+        kb.denda = (kb.denda || 0) + dndBbm;
+        catatKkBbm(S, 'Denda keterlambatan Kartu BBM (2%)', -dndBbm, nBaru);
+        kabar.push('⚠️ Tagihan Kartu Kredit BBM Global lewat tgl ' + TEMPO_KK_BBM + ' (+denda ' + rp(dndBbm) + '). Bayar di HP → Bank → Kartu.');
+      }
+    }
     /* Pemutihan otomatis SLIK / riwayat kredit 1 tahun (365 hari) sejak tunggakan terakhir */
     if (S.kreditBuruk) {
       if (!S.kreditBurukSampai) S.kreditBurukSampai = nBaru + 365;
@@ -837,6 +1092,8 @@
     angsuran: angsuran, syaratKur: syaratKur, ajukanKur: ajukanKur,
     penghasilanKk: penghasilanKk, cicilKk: cicilKk, lunasiCicilanKk: lunasiCicilanKk, cicilanKk: cicilanKk, TENOR_KK: TENOR_KK, hitungLimitKk: hitungLimitKk, syaratKk: syaratKk, ajukanKk: ajukanKk, naikLimitKk: naikLimitKk, sisaLimitKk: sisaLimitKk, pakaiKk: pakaiKk, bayarKk: bayarKk,
     siapkanPaylater: siapkanPaylater, terpakaiPaylater: terpakaiPaylater, sisaLimitPaylater: sisaLimitPaylater, cicilanPaylater: cicilanPaylater, pakaiPaylater: pakaiPaylater, bayarPaylater: bayarPaylater, naikLimitPaylater: naikLimitPaylater,
+    siapkanKkBbm: siapkanKkBbm, terpakaiKreditBbm: terpakaiKreditBbm, sisaLimitKkBbm: sisaLimitKkBbm, totalDayaBeliKkBbm: totalDayaBeliKkBbm, cicilanKkBbm: cicilanKkBbm, infoKkBbm: infoKkBbm, daftarKkBbm: daftarKkBbm, topupKkBbm: topupKkBbm, pakaiKkBbm: pakaiKkBbm, cicilKkBbm: cicilKkBbm, bayarKkBbm: bayarKkBbm, HARGA_DAFTAR_KK_BBM: HARGA_DAFTAR_KK_BBM, LIMIT_KREDIT_KK_BBM: LIMIT_KREDIT_KK_BBM, TENOR_KK_BBM: TENOR_KK_BBM,
+    bayarGlobalRp: bayarGlobalRp,
     gantiHari: gantiHari, bankIni: bankIni, qrisIni: qrisIni, catat: catat,
     sinkronRekeningIndo: sinkronRekeningIndo, daftarBankIndo: daftarBankIndo, totalBankIndo: totalBankIndo, pilihBankIndo: pilihBankIndo, transferAntarBankIndo: transferAntarBankIndo, bayarDariBankIndo: bayarDariBankIndo,
     tandaiKreditBuruk: tandaiKreditBuruk, pemutihanCicilan: pemutihanCicilan,
