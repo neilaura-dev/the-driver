@@ -1,5 +1,5 @@
 /* jerman.js — Peta Republik Federal Jerman (Deutschland) SUPER DETIL:
-   16/16 Negara Bagian (Bundesländer) · 71 Kota/Pulau Hub Travel · 118 Distrik (Bezirk/Kreis/Stadtteil) · 1.062 Kota/Desa/Landmark asli.
+   16/16 Negara Bagian (Bundesländer) · 74 Kota/Pulau Hub Travel · 125 Distrik (12/12 Berlin, 7/7 Hamburg, lengkap kepulauan) · 1.103 Kota/Desa/Landmark asli.
    Setiap koordinat (lat, lon) akurat dunia nyata agar jarak, waktu tempuh, dan batas kecepatan (Autobahn / Bundesstraße / Alpen / Feri) 100% realistis.
    Menghubungkan Denmark, Polandia, Ceko, Austria, Swiss, Prancis, Luksemburg, Belgia, Belanda, Swedia, Norwegia & Lituania. Zona waktu CET/CEST (UTC+1/+2). */
 (function (g) {
@@ -20,17 +20,18 @@
   var DE_UTARA = {
     /* 1. BERLIN (12 Bezirke lengkap) */
     de_berlin: bangun(JU, 'Berlin (Ibu Kota · 12 Bezirke Lengkap)', [
-      ['de_ber_kota', 'Mitte (Pusat Pemerintahan & Alexanderplatz)', 52.5200, 13.4050, 'kota', 'Mitte|Brandenburg Gate|Reichstag|Alexanderplatz|Museumsinsel|Tiergarten|Moabit|Wedding|Gesundbrunnen|Hansaviertel'],
-      ['de_ber_charlottenburg', 'Charlottenburg-Wilmersdorf', 52.5075, 13.2849, 'kota', 'Charlottenburg|Schloss Charlottenburg|Wilmersdorf|Kurfürstendamm|Grunewald|Westend|Halensee|Schmargendorf|Olympiastadion'],
+      ['de_ber_kota', 'Mitte (Pusat Pemerintahan & Alexanderplatz)', 52.5200, 13.4050, 'kota', 'Berlin-Mitte|Brandenburg Gate|Reichstag|Alexanderplatz|Museumsinsel|Tiergarten|Moabit|Wedding|Gesundbrunnen|Hansaviertel'],
+      ['de_ber_charlottenburg', 'Charlottenburg-Wilmersdorf', 52.5075, 13.2849, 'kota', 'Charlottenburg|Schloss Charlottenburg|Wilmersdorf|Kurfürstendamm|Grunewald|Westend (Berlin)|Halensee|Schmargendorf|Olympiastadion'],
       ['de_ber_kreuzberg', 'Friedrichshain-Kreuzberg', 52.4986, 13.4033, 'kota', 'Kreuzberg|Friedrichshain|Oberbaumbrücke|East Side Gallery|Bergmannkiez|Boxhagener Platz|Checkpoint Charlie|Görlitzer Park'],
       ['de_ber_neukolln', 'Neukölln', 52.4812, 13.4351, 'kota', 'Neukölln|Şehitlik Mosque|Britz|Buckow|Rudow|Gropiusstadt|Rixdorf|Körnerpark'],
       ['de_ber_tempelhof', 'Tempelhof-Schöneberg', 52.4660, 13.3850, 'kota', 'Tempelhofer Feld|Schöneberg|Friedenau|Mariendorf|Marienfelde|Lichtenrade|Rathaus Schöneberg'],
-      ['de_ber_pankow', 'Pankow & Prenzlauer Berg', 52.5693, 13.4017, 'kota', 'Prenzlauer Berg|Mauerpark|Pankow|Weißensee|Niederschönhausen|Buch|Karow|Blankenburg|Rosenthal'],
+      ['de_ber_pankow', 'Pankow & Prenzlauer Berg', 52.5693, 13.4017, 'kota', 'Prenzlauer Berg|Mauerpark|Pankow|Weißensee|Niederschönhausen|Buch|Karow|Blankenburg (Berlin)|Rosenthal'],
       ['de_ber_reinickendorf', 'Reinickendorf & Tegel', 52.5877, 13.3260, 'mulus', 'Reinickendorf|Tegel|Tegeler See|Wittenau|Frohnau|Hermsdorf|Heiligensee|Waidmannslust'],
       ['de_ber_spandau', 'Spandau & Havel', 52.5358, 13.2003, 'mulus', 'Spandau Altstadt|Zitadelle Spandau|Kladow|Gatow|Staaken|Haselhorst|Siemensstadt|Hakenfelde'],
       ['de_ber_steglitz', 'Steglitz-Zehlendorf & Wannsee', 52.4342, 13.2584, 'mulus', 'Steglitz|Zehlendorf|Dahlem|Lichterfelde|Lankwitz|Wannsee|Nikolassee|Schlachtensee'],
       ['de_ber_treptow', 'Treptow-Köpenick & Müggelsee', 52.4457, 13.5754, 'mulus', 'Köpenick|Alt-Treptow|Treptower Park|Adlershof|Müggelsee|Friedrichshagen|Grünau|Rahnsdorf|Schöneweide'],
-      ['de_ber_lichtenberg', 'Lichtenberg & Marzahn-Hellersdorf', 52.5150, 13.4970, 'kota', 'Lichtenberg|Karlshorst|Rummelsburg|Hohenschönhausen|Marzahn|Gärten der Welt|Hellersdorf|Biesdorf|Kaulsdorf']
+      ['de_ber_lichtenberg', 'Lichtenberg & Karlshorst', 52.5150, 13.4970, 'kota', 'Lichtenberg|Karlshorst|Rummelsburg|Hohenschönhausen|Fennpfuhl|Friedrichsfelde|Tierpark Berlin'],
+      ['de_ber_marzahn', 'Marzahn-Hellersdorf', 52.5380, 13.5620, 'kota', 'Marzahn|Gärten der Welt|Hellersdorf|Biesdorf|Kaulsdorf|Mahlsdorf|Springpfuhl']
     ]),
 
     /* 2. BRANDENBURG (5 Hub Travel lengkap) */
@@ -53,7 +54,7 @@
       ['de_ebe_uckermark', 'Prenzlau, Schwedt & Angermünde', 53.3177, 13.8632, 'mulus', 'Prenzlau|Schwedt/Oder|Nationalpark Unteres Odertal|Angermünde|Templin|Lychen|Boitzenburg']
     ]),
     de_neuruppin: bangun(JU, 'Neuruppin, Oranienburg & Prignitz', [
-      ['de_nrp_kota', 'Neuruppin, Oranienburg & Rheinsberg', 52.9222, 12.8000, 'mulus', 'Neuruppin|Ruppiner See|Oranienburg|Sachsenhausen|Falkensee|Nauen|Hennigsdorf|Rheinsberg|Zehdenick'],
+      ['de_nrp_kota', 'Neuruppin, Oranienburg & Rheinsberg', 52.9222, 12.8000, 'mulus', 'Neuruppin|Ruppiner See|Oranienburg|Sachsenhausen (Oranienburg)|Falkensee|Nauen|Hennigsdorf|Rheinsberg|Zehdenick'],
       ['de_nrp_prignitz', 'Wittstock, Perleberg & Wittenberge', 53.1620, 12.4875, 'mulus', 'Wittstock/Dosse|Pritzwalk|Perleberg|Wittenberge (Elbe)|Kyritz|Karstädt|Bad Wilsnack']
     ]),
 
@@ -78,32 +79,41 @@
       ['de_nbr_kota', 'Neubrandenburg, Waren (Müritz) & Neustrelitz', 53.5569, 13.2610, 'mulus', 'Neubrandenburg|Tollensesee|Waren (Müritz)|Müritz Nationalpark|Röbel|Malchow|Neustrelitz|Pasewalk|Torgelow|Ueckermünde']
     ]),
 
-    /* 4. SCHLESWIG-HOLSTEIN (5 Hub Travel lengkap) */
+    /* 4. SCHLESWIG-HOLSTEIN (7 Hub Travel lengkap incl. Fehmarn & Helgoland) */
     de_schleswig: bangun(JU, 'Kiel & Terusan Kiel (Ibu Kota Schleswig-Holstein)', [
       ['de_sh_kota', 'Kiel (Pelabuhan Nordik & Holtenau)', 54.3233, 10.1228, 'pesisir', 'Kiel Zentrum|Kieler Förde|Ostseekai (↔ Oslo/Gothenburg)|Kiel Canal Holtenau|Laboe|Schilksee|Eckernförde'],
       ['de_sh_ploen', 'Rendsburg, Plön & Neumünster', 54.1782, 9.6644, 'mulus', 'Rendsburg Hochbrücke|Neumünster|Plön|Preetz|Bordesholm|Nortorf|Lütjenburg|Hohwacht']
     ]),
-    de_luebeck: bangun(JU, 'Lübeck, Travemünde & Pulau Fehmarn', [
+    de_luebeck: bangun(JU, 'Lübeck, Travemünde & Ostholstein', [
       ['de_lue_kota', 'Lübeck (Kota Hanseatik UNESCO)', 53.8655, 10.6866, 'kota', 'Holstentor|Lübeck Altstadt|Travemünde Skandinavienkai|Timmendorfer Strand|Scharbeutz|Bad Schwartau|Ratzeburg|Bad Segeberg'],
-      ['de_lue_fehmarn', 'Ostholstein & Pulau Fehmarn (↔ Denmark)', 54.4368, 11.1966, 'pesisir', 'Eutin|Neustadt in Holstein|Grömitz|Oldenburg in Holstein|Heiligenhafen|Fehmarnsundbrücke|Burg auf Fehmarn|Puttgarden Port (↔ Rødbyhavn)', 1]
+      ['de_lue_fehmarn', 'Ostholstein (Eutin, Grömitz & Heiligenhafen)', 54.1380, 10.6180, 'pesisir', 'Eutin|Neustadt in Holstein|Grömitz|Oldenburg in Holstein|Heiligenhafen|Großenbrode|Kellenhusen']
+    ]),
+    de_fehmarn: bangun(JU, 'Pulau Fehmarn (Gerbang Feri ↔ Denmark)', [
+      ['de_feh_pulau', 'Pulau Fehmarn (Burg & Puttgarden Port)', 54.4368, 11.1966, 'pesisir', 'Fehmarnsundbrücke|Burg auf Fehmarn|Puttgarden Port (↔ Rødbyhavn)|Orth|Petersdorf|Landkirchen|Westfehmarn|Katharinenhof|Niobe Denkmal', 1]
     ]),
     de_flensburg: bangun(JU, 'Flensburg & Schleswig (Perbatasan Denmark A7)', [
       ['de_fle_kota', 'Flensburg & Pos Padborg/Harrislee', 54.7937, 9.4469, 'pesisir', 'Flensburg Altstadt|Flensburg Hafen|Harrislee A7 (↔ Padborg Denmark)|Glücksburg|Kappeln|Schleswig (Haithabu)|Tarp']
     ]),
     de_husum: bangun(JU, 'Husum, Heide & Dithmarschen (Pesisir Laut Utara)', [
-      ['de_hus_kota', 'Husum, St. Peter-Ording & Heide', 54.4856, 9.0513, 'pesisir', 'Husum|St. Peter-Ording|Tönning|Friedrichstadt|Niebüll (Autozug Sylt)|Bredstedt|Heide|Büsum|Brunsbüttel (Kiel Canal West)|Itzehoe|Elmshorn|Pinneberg']
+      ['de_hus_kota', 'Husum, St. Peter-Ording, Heide & Norderstedt', 54.4856, 9.0513, 'pesisir', 'Husum|St. Peter-Ording|Tönning|Friedrichstadt|Niebüll (Autozug Sylt)|Bredstedt|Heide|Büsum|Brunsbüttel (Kiel Canal West)|Itzehoe|Elmshorn|Pinneberg|Norderstedt']
     ]),
-    de_sylt: bangun(JU, 'Pulau Sylt, Föhr, Amrum & Helgoland (Frisia Utara)', [
+    de_sylt: bangun(JU, 'Pulau Sylt, Föhr & Amrum (Frisia Utara)', [
       ['de_syl_kota', 'Pulau Sylt (Westerland, Kampen & List)', 54.9079, 8.3097, 'pesisir', 'Westerland Sylt|Kampen|Wenningstedt|Keitum|List auf Sylt|Rantum|Hörnum|Morsum', 1],
-      ['de_syl_pulau', 'Föhr, Amrum, Pellworm & Helgoland', 54.6928, 8.5675, 'pesisir', 'Wyk auf Föhr|Wittdün (Amrum)|Pellworm|Nordstrand|Hallig Hooge|Helgoland (Laut Lepas)', 1]
+      ['de_syl_pulau', 'Föhr, Amrum, Pellworm & Hallig Hooge', 54.6928, 8.5675, 'pesisir', 'Wyk auf Föhr|Wittdün (Amrum)|Pellworm|Nordstrand|Hallig Hooge|Dagebüll Hafen', 1]
+    ]),
+    de_helgoland: bangun(JU, 'Pulau Helgoland (Laut Utara · Bebas Mobil)', [
+      ['de_hel_pulau', 'Pulau Helgoland & Düne', 54.1825, 7.8853, 'pesisir', 'Helgoland Unterland|Helgoland Oberland|Lange Anna|Hummerbuden|Helgoland Hafen|Pulau Düne (Bandara)', 1]
     ]),
 
-    /* 5. HAMBURG (7 Bezirke lengkap) */
-    de_hamburg: bangun(JU, 'Hamburg (7 Bezirke · Pelabuhan Terbesar Jerman)', [
-      ['de_ham_kota', 'Hamburg-Mitte, HafenCity & St. Pauli', 53.5511, 9.9937, 'kota', 'Rathausmarkt|Speicherstadt (UNESCO)|HafenCity|Elbphilharmonie|St. Pauli|Reeperbahn|Landungsbrücken|Port of Hamburg|Finkenwerder|Billstedt'],
-      ['de_ham_altona', 'Altona & Eimsbüttel', 53.5500, 9.9350, 'kota', 'Altona|Ottensen|Blankenese|Bahrenfeld|Othmarschen|Eimsbüttel|Harvestehude|Rotherbaum|Lokstedt|Niendorf'],
-      ['de_ham_nord', 'Hamburg-Nord & Wandsbek', 53.5880, 10.0050, 'kota', 'Eppendorf|Winterhude|Alster|Barmbek|Uhlenhorst|Hamburg Airport (HAM)|Wandsbek|Rahlstedt|Volksdorf|Bramfeld'],
-      ['de_ham_harburg', 'Harburg, Wilhelmsburg & Bergedorf', 53.4616, 9.9835, 'kota', 'Harburg|Wilhelmsburg|Heimfeld|Neugraben|Bergedorf|Vierlande|Lohbrügge|Allermöhe']
+    /* 5. HAMBURG (7/7 Bezirke lengkap terpisah!) */
+    de_hamburg: bangun(JU, 'Hamburg (7/7 Bezirke · Pelabuhan Terbesar Jerman)', [
+      ['de_ham_kota', 'Hamburg-Mitte, HafenCity & St. Pauli', 53.5511, 9.9937, 'kota', 'Rathausmarkt|Speicherstadt (UNESCO)|HafenCity|Elbphilharmonie|St. Pauli|Reeperbahn|Landungsbrücken|Port of Hamburg|Finkenwerder|Wilhelmsburg|Billstedt'],
+      ['de_ham_altona', 'Altona & Blankenese', 53.5500, 9.9350, 'kota', 'Altona|Ottensen|Blankenese|Bahrenfeld|Othmarschen|Övelgönne|Rissen'],
+      ['de_ham_eimsbuettel', 'Eimsbüttel & Lokstedt', 53.5760, 9.9460, 'kota', 'Eimsbüttel|Harvestehude|Rotherbaum|Lokstedt|Niendorf|Schnelsen|Eidelstedt'],
+      ['de_ham_nord', 'Hamburg-Nord & Airport HAM', 53.5950, 10.0050, 'kota', 'Eppendorf|Winterhude|Alster|Barmbek|Uhlenhorst|Hamburg Airport (HAM)|Langenhorn|Ohlsdorf'],
+      ['de_ham_wandsbek', 'Wandsbek & Rahlstedt', 53.5730, 10.0950, 'kota', 'Wandsbek|Rahlstedt|Volksdorf|Bramfeld|Farmsen-Berne|Sasel|Poppenbüttel'],
+      ['de_ham_harburg', 'Harburg & Süderelbe', 53.4616, 9.9835, 'kota', 'Harburg|Heimfeld|Neugraben-Fischbek|Marmstorf|Wilstorf|Eißendorf'],
+      ['de_ham_bergedorf', 'Bergedorf & Vierlande', 53.4880, 10.2130, 'mulus', 'Bergedorf|Lohbrügge|Allermöhe|Vierlande|Marschlande|Curslack|Kirchwerder']
     ]),
 
     /* 6. BREMEN (2 Hub lengkap) */
@@ -111,7 +121,7 @@
       ['de_bre_kota', 'Bremen (5 Stadtbezirke)', 53.0793, 8.8017, 'kota', 'Bremen Marktplatz (UNESCO)|Schnoor Quarter|Viertel|Schwachhausen|Findorff|Überseestadt|Hemelingen|Vegesack|Blumenthal|Bremen Airport (BRE)']
     ]),
     de_bremerhaven: bangun(JU, 'Bremerhaven (Pelabuhan Samudra Laut Utara)', [
-      ['de_brv_kota', 'Bremerhaven (Pelabuhan Kontainer & Havenwelten)', 53.5396, 8.5809, 'pesisir', 'Havenwelten|Klimahaus|Container Terminal (CT1–4)|Fischereihafen|Geestemünde|Lehe|Wulsdorf|Mitte']
+      ['de_brv_kota', 'Bremerhaven (Pelabuhan Kontainer & Havenwelten)', 53.5396, 8.5809, 'pesisir', 'Havenwelten|Klimahaus|Container Terminal (CT1–4)|Fischereihafen|Geestemünde|Lehe|Wulsdorf|Bremerhaven-Mitte']
     ])
   };
 
@@ -139,9 +149,12 @@
     de_oldenburg: bangun(JT, 'Oldenburg, Cloppenburg & Delmenhorst', [
       ['de_old_kota', 'Oldenburg, Ammerland & Delmenhorst', 53.1435, 8.2146, 'mulus', 'Oldenburg Zentrum|Bad Zwischenahn|Westerstede|Delmenhorst|Wildeshausen|Cloppenburg|Varel|Brake|Nordenham']
     ]),
-    de_emden: bangun(JT, 'Emden, Ostfriesland & Kepulauan Frisia Timur', [
-      ['de_emd_kota', 'Emden, Aurich, Leer & Wilhelmshaven', 53.3675, 7.2056, 'pesisir', 'Emden Hafen|Leer (Ostfriesland)|Aurich|Norden|Norddeich Mole|Wilhelmshaven JadeWeserPort|Jever|Wittmund|Bunde (↔ Groningen NL A280)'],
-      ['de_emd_pulau', 'Kepulauan Frisia Timur (Norderney, Borkum & Langeoog)', 53.7069, 7.1476, 'pesisir', 'Norderney|Borkum|Juist|Baltrum|Langeoog|Spiekeroog|Wangerooge', 1]
+    de_emden: bangun(JT, 'Emden, Ostfriesland & Wilhelmshaven', [
+      ['de_emd_kota', 'Emden, Aurich, Leer & Wilhelmshaven', 53.3675, 7.2056, 'pesisir', 'Emden Hafen|Leer (Ostfriesland)|Aurich|Norden|Norddeich Mole (Feri Frisia Timur)|Wilhelmshaven JadeWeserPort|Jever|Wittmund|Bunde (↔ Groningen NL A280)']
+    ]),
+    de_ostfriesische_inseln: bangun(JT, 'Kepulauan Frisia Timur (7 Pulau Laut Utara)', [
+      ['de_ofi_norderney', 'Norderney, Juist, Baltrum & Langeoog', 53.7069, 7.1476, 'pesisir', 'Norderney|Juist|Baltrum|Langeoog|Spiekeroog|Wangerooge', 1],
+      ['de_ofi_borkum', 'Pulau Borkum (Frisia Timur Barat)', 53.5881, 6.6634, 'pesisir', 'Borkum Stadt|Borkum Hafen|Nordstrand Borkum|Alter Leuchtturm', 1]
     ]),
     de_cuxhaven: bangun(JT, 'Cuxhaven, Stade & Lüneburger Heide', [
       ['de_cux_kota', 'Cuxhaven, Stade & Altes Land', 53.8593, 8.6879, 'pesisir', 'Cuxhaven Alte Liebe|Duhnen|Stade|Buxtehude|Otterndorf|Bremervörde|Rotenburg (Wümme)'],
@@ -158,7 +171,7 @@
       ['de_sah_dessau', 'Dessau-Roßlau & Lutherstadt Wittenberg', 51.8386, 12.2456, 'tol', 'Dessau Bauhaus (UNESCO)|Wörlitzer Park|Lutherstadt Wittenberg (UNESCO)|Bitterfeld-Wolfen|Köthen|Zerbst|Bernburg']
     ]),
     de_harz: bangun(JT, 'Harz: Wernigerode, Quedlinburg & Brocken', [
-      ['de_sah_harz', 'Quedlinburg, Wernigerode & Brockenbahn', 51.7894, 11.1474, 'gunung', 'Quedlinburg (UNESCO)|Wernigerode Castle|Brocken Peak (1.141m)|Schierke|Thale (Hexentanzplatz)|Halberstadt|Blankenburg|Ballenstedt|Stolberg']
+      ['de_sah_harz', 'Quedlinburg, Wernigerode & Brockenbahn', 51.7894, 11.1474, 'gunung', 'Quedlinburg (UNESCO)|Wernigerode Castle|Brocken Peak (1.141m)|Schierke|Thale (Hexentanzplatz)|Halberstadt|Blankenburg (Harz)|Ballenstedt|Stolberg (Harz)']
     ]),
 
     /* 9. SACHSEN (4 Hub Travel lengkap) */
@@ -190,7 +203,7 @@
 
     /* 11. HESSEN (5 Hub Travel lengkap) */
     de_hessen: bangun(JT, 'Frankfurt am Main (Pusat Keuangan Eropa & FRA)', [
-      ['de_hes_kota', 'Frankfurt am Main (Stadtteile & Airport)', 50.1109, 8.6821, 'kota', 'Römerberg|Mainhatten|Bahnhofsviertel|Sachsenhausen|Bockenheim|Bornheim|Westend|Nordend|Frankfurt Airport (FRA)|Höchst|Offenbach am Main']
+      ['de_hes_kota', 'Frankfurt am Main (Stadtteile & Airport)', 50.1109, 8.6821, 'kota', 'Römerberg|Mainhatten|Bahnhofsviertel|Sachsenhausen (Frankfurt)|Bockenheim|Bornheim|Westend (Frankfurt)|Nordend|Frankfurt Airport (FRA)|Höchst|Offenbach am Main']
     ]),
     de_wiesbaden: bangun(JT, 'Wiesbaden, Rheingau & Taunus', [
       ['de_hes_wiesbaden', 'Wiesbaden, Rüdesheim & Bad Homburg', 50.0782, 8.2398, 'bukit', 'Wiesbaden Kurhaus|Biebrich|Eltville|Rüdesheim am Rhein|Assmannshausen|Bad Homburg|Oberursel|Königstein|Kronberg|Limburg a.d. Lahn|Idstein|Hofheim']
@@ -214,8 +227,8 @@
   var DE_SELATAN = {
     /* 12. NORDRHEIN-WESTFALEN (8 Hub Travel lengkap — negara bagian terpadat!) */
     de_nrw: bangun(JS, 'Köln / Cologne & Leverkusen (Rheinland)', [
-      ['de_nrw_kota', 'Köln (Altstadt, Katedral & Deutz)', 50.9375, 6.9603, 'kota', 'Cologne Cathedral (UNESCO)|Cologne Central Mosque|Altstadt|Ehrenfeld|Nippes|Deutz|Lindenthal|Sülz|Mülheim|Porz|Cologne Bonn Airport (CGN)'],
-      ['de_nrw_umland', 'Leverkusen, Bergisch Gladbach & Brühl', 51.0459, 7.0192, 'tol', 'Leverkusen|Bergisch Gladbach|Brühl (Phantasialand/UNESCO)|Hürth|Frechen|Pulheim|Dormagen|Gummersbach']
+      ['de_nrw_kota', 'Köln (Altstadt, Katedral & Deutz)', 50.9375, 6.9603, 'kota', 'Cologne Cathedral (UNESCO)|Cologne Central Mosque|Altstadt Köln|Ehrenfeld|Nippes|Deutz|Lindenthal|Sülz|Mülheim|Porz|Cologne Bonn Airport (CGN)'],
+      ['de_nrw_umland', 'Leverkusen, Bergisch Gladbach, Kerpen & Brühl', 51.0459, 7.0192, 'tol', 'Leverkusen|Bergisch Gladbach|Brühl (Phantasialand/UNESCO)|Hürth|Frechen|Kerpen|Pulheim|Dormagen|Gummersbach']
     ]),
     de_bonn: bangun(JS, 'Bonn & Rhein-Sieg (Mantan Ibu Kota Jerman Barat)', [
       ['de_bon_kota', 'Bonn, Königswinter & Siebengebirge', 50.7374, 7.0982, 'kota', 'Bonn Zentrum|Bad Godesberg|Beuel|Poppelsdorf|Siegburg|Troisdorf|Sankt Augustin|Königswinter (Drachenfels)|Bad Honnef|Euskirchen']
@@ -223,18 +236,18 @@
     de_duesseldorf: bangun(JS, 'Düsseldorf, Wuppertal, Solingen & Niederrhein', [
       ['de_nrw_dusseldorf', 'Düsseldorf & Neuss', 51.2277, 6.7735, 'kota', 'Düsseldorf Altstadt|Königsallee|MedienHafen|Oberkassel|Bilk|Düsseldorf Airport (DUS)|Neuss|Ratingen|Hilden|Langenfeld'],
       ['de_nrw_bergisch', 'Wuppertal, Solingen & Remscheid', 51.2562, 7.1508, 'bukit', 'Wuppertal Schwebebahn|Elberfeld|Barmen|Solingen|Remscheid|Velbert|Mettmann'],
-      ['de_nrw_niederrhein', 'Mönchengladbach, Krefeld & Kleve', 51.1805, 6.4428, 'tol', 'Mönchengladbach|Krefeld|Viersen|Nettetal|Kleve (↔ NL)|Emmerich am Rhein|Wesel|Xanten|Geldern']
+      ['de_nrw_niederrhein', 'Mönchengladbach, Krefeld, Grevenbroich & Kleve', 51.1805, 6.4428, 'tol', 'Mönchengladbach|Krefeld|Grevenbroich|Viersen|Nettetal|Kleve (↔ NL)|Emmerich am Rhein|Wesel|Xanten|Geldern']
     ]),
     de_dortmund: bangun(JS, 'Dortmund, Hagen & Sauerland', [
       ['de_nrw_dortmund', 'Dortmund, Hamm & Unna', 51.5136, 7.4653, 'kota', 'Dortmund Zentrum|Signal Iduna Park|Phönixsee|Hörde|Unna|Kamen|Hamm|Lünen|Castrop-Rauxel|Witten'],
       ['de_nrw_sauerland', 'Hagen, Iserlohn, Arnsberg & Winterberg (Sauerland)', 51.3671, 7.4633, 'gunung', 'Hagen|Iserlohn|Lüdenscheid|Arnsberg|Meschede|Winterberg|Willingen|Olpe|Siegen (Siegerland)|Kreuztal']
     ]),
     de_duisburg: bangun(JS, 'Duisburg, Essen, Bochum & Oberhausen (Ruhrgebiet)', [
-      ['de_nrw_ruhr', 'Essen, Bochum & Gelsenkirchen', 51.4556, 7.0116, 'kota', 'Essen Zollverein (UNESCO)|Rüttenscheid|Kettwig|Bochum|Wattenscheid|Gelsenkirchen|Herne|Recklinghausen|Marl|Gladbeck|Hattingen'],
+      ['de_nrw_ruhr', 'Essen, Bochum, Dorsten & Gelsenkirchen', 51.4556, 7.0116, 'kota', 'Essen Zollverein (UNESCO)|Rüttenscheid|Kettwig|Bochum|Wattenscheid|Gelsenkirchen|Herne|Recklinghausen|Dorsten|Marl|Gladbeck|Hattingen'],
       ['de_nrw_duisburg', 'Duisburg, Oberhausen & Mülheim', 51.4344, 6.7623, 'kota', 'Duisburg Innenhafen|Duisburg Inland Port|DITIB Merkez-Moschee|Oberhausen CentrO|Mülheim a.d. Ruhr|Bottrop|Moers|Dinslaken']
     ]),
     de_aachen: bangun(JS, 'Aachen & Eifel (Dreiländereck DE/NL/BE)', [
-      ['de_nrw_aachen', 'Aachen, Monschau & Düren', 50.7753, 6.0839, 'bukit', 'Aachen Cathedral (UNESCO)|Vaals Border (↔ NL/BE)|Herzogenrath|Eschweiler|Stolberg|Monschau|Roetgen|Düren|Jülich|Heinsberg|Schleiden']
+      ['de_nrw_aachen', 'Aachen, Monschau & Düren', 50.7753, 6.0839, 'bukit', 'Aachen Cathedral (UNESCO)|Vaals Border (↔ NL/BE)|Herzogenrath|Eschweiler|Stolberg (Rheinland)|Monschau|Roetgen|Düren|Jülich|Heinsberg|Schleiden']
     ]),
     de_muenster: bangun(JS, 'Münster & Münsterland (↔ Belanda)', [
       ['de_nrw_munster', 'Münster, Rheine & Bocholt', 51.9607, 7.6261, 'tol', 'Münster Prinzipalmarkt|Aasee|Gievenbeck|Coesfeld|Borken|Bocholt|Ahaus|Gronau (↔ Enschede NL)|Rheine|Steinfurt|Warendorf|Beckum|Ibbenbüren']
@@ -290,7 +303,7 @@
 
     /* 16. BAYERN / BAVARIA (10 Hub Travel lengkap — negara bagian terluas!) */
     de_munich: bangun(JS, 'München / Munich (Ibu Kota Bayern)', [
-      ['de_muc_kota', 'München Zentrum & Stadtteile', 48.1351, 11.5820, 'kota', 'Marienplatz|Altstadt|Schwabing|Maxvorstadt|Glockenbach|Sendling|Haidhausen|Bogenhausen|Nymphenburg|Freimann Mosque|Allianz Arena|Olympiapark|Pasing'],
+      ['de_muc_kota', 'München Zentrum & Stadtteile', 48.1351, 11.5820, 'kota', 'Marienplatz|Altstadt München|Schwabing|Maxvorstadt|Glockenbach|Sendling|Haidhausen|Bogenhausen|Nymphenburg|Freimann Mosque|Allianz Arena|Olympiapark|Pasing'],
       ['de_muc_umland', 'Freising (Airport MUC), Dachau & Starnberg', 48.3537, 11.7750, 'tol', 'Munich Airport (MUC)|Freising|Erding|Dachau|Fürstenfeldbruck|Starnberg|Starnberger See|Ammersee|Ebersberg|Wolfratshausen']
     ]),
     de_garmisch: bangun(JS, 'Garmisch-Partenkirchen, Füssen & Neuschwanstein', [
@@ -323,53 +336,122 @@
     ])
   };
 
+  /* Total populasi nyata Jerman (Destatis 2024): ~84.614.000 jiwa di seluruh 16 Bundesländer */
   var PENDUDUK_DE = {
-    /* Berlin & Hamburg & Bremen */
-    de_berlin: 3780000, de_hamburg: 1910000, de_bremen: 569000, de_bremerhaven: 116000,
-    /* Brandenburg */
-    de_brandenburg: 640000, de_frankfurt_oder: 245000, de_cottbus: 465000, de_eberswalde: 325000, de_neuruppin: 385000,
-    /* Mecklenburg-Vorpommern */
-    de_mecklenburg: 430000, de_schwerin: 370000, de_rugen: 225000, de_usedom: 215000, de_neubrandenburg: 255000,
-    /* Schleswig-Holstein */
-    de_schleswig: 710000, de_luebeck: 535000, de_flensburg: 315000, de_husum: 590000, de_sylt: 65000,
-    /* Niedersachsen */
-    de_niedersachsen: 1620000, de_wolfsburg: 845000, de_goettingen: 890000, de_osnabrueck: 1120000, de_oldenburg: 740000, de_emden: 645000, de_cuxhaven: 830000,
-    /* Sachsen-Anhalt */
-    de_sachsenanhalt: 790000, de_halle: 940000, de_harz: 215000,
-    /* Sachsen */
-    de_sachsen: 1190000, de_leipzig: 1135000, de_chemnitz: 1090000, de_goerlitz: 550000,
-    /* Thüringen */
-    de_thuringen: 685000, de_jena: 580000, de_eisenach: 645000,
-    /* Hessen */
-    de_hessen: 1620000, de_wiesbaden: 920000, de_darmstadt: 1210000, de_kassel: 1245000, de_fulda: 410000,
-    /* NRW */
-    de_nrw: 2250000, de_bonn: 940000, de_duesseldorf: 2850000, de_dortmund: 2140000, de_duisburg: 2920000, de_aachen: 1180000, de_muenster: 1640000, de_bielefeld: 2080000,
-    /* Rheinland-Pfalz */
-    de_rheinland: 760000, de_koblenz: 920000, de_trier: 540000, de_kaiserslautern: 1020000,
-    /* Saarland */
-    de_saarland: 495000, de_saarlouis: 495000,
-    /* Baden-Württemberg */
-    de_baden: 2820000, de_heidelberg: 1280000, de_karlsruhe: 1480000, de_freiburg: 1650000, de_konstanz: 890000, de_ulm: 980000,
-    /* Bayern */
-    de_munich: 2950000, de_garmisch: 420000, de_berchtesgaden: 680000, de_augsburg: 1180000, de_lindau: 410000, de_ingolstadt: 680000, de_nuernberg: 1790000, de_wuerzburg: 1580000, de_regensburg: 920000, de_passau: 690000
+    /* Berlin (3,88 jt), Hamburg (1,96 jt) & Bremen (692 rb) */
+    de_berlin: 3880000, de_hamburg: 1960000, de_bremen: 577000, de_bremerhaven: 115000,
+    /* Brandenburg (2,582 jt) */
+    de_brandenburg: 820000, de_frankfurt_oder: 340000, de_cottbus: 562000, de_eberswalde: 390000, de_neuruppin: 470000,
+    /* Mecklenburg-Vorpommern (1,629 jt) */
+    de_mecklenburg: 465000, de_schwerin: 410000, de_rugen: 245000, de_usedom: 229000, de_neubrandenburg: 280000,
+    /* Schleswig-Holstein (2,966 jt incl. Fehmarn & Helgoland) */
+    de_schleswig: 860000, de_luebeck: 615000, de_fehmarn: 13000, de_flensburg: 365000, de_husum: 1046700, de_sylt: 65000, de_helgoland: 1300,
+    /* Niedersachsen (8,161 jt incl. Ostfriesische Inseln) */
+    de_niedersachsen: 1960000, de_wolfsburg: 1020000, de_goettingen: 1080000, de_osnabrueck: 1380000, de_oldenburg: 920000, de_emden: 779000, de_ostfriesische_inseln: 22000, de_cuxhaven: 1000000,
+    /* Sachsen-Anhalt (2,180 jt) */
+    de_sachsenanhalt: 905000, de_halle: 1040000, de_harz: 235000,
+    /* Sachsen (4,089 jt) */
+    de_sachsen: 1230000, de_leipzig: 1185000, de_chemnitz: 1114000, de_goerlitz: 560000,
+    /* Thüringen (2,122 jt) */
+    de_thuringen: 762000, de_jena: 645000, de_eisenach: 715000,
+    /* Hessen (6,421 jt) */
+    de_hessen: 1715000, de_wiesbaden: 965000, de_darmstadt: 1385000, de_kassel: 1626000, de_fulda: 730000,
+    /* NRW (18,190 jt) */
+    de_nrw: 2560000, de_bonn: 1060000, de_duesseldorf: 3320000, de_dortmund: 2450000, de_duisburg: 3380000, de_aachen: 1310000, de_muenster: 1860000, de_bielefeld: 2250000,
+    /* Rheinland-Pfalz (4,174 jt) */
+    de_rheinland: 944000, de_koblenz: 1240000, de_trier: 660000, de_kaiserslautern: 1330000,
+    /* Saarland (994 rb) */
+    de_saarland: 504000, de_saarlouis: 490000,
+    /* Baden-Württemberg (11,339 jt) */
+    de_baden: 3250000, de_heidelberg: 1580000, de_karlsruhe: 1759000, de_freiburg: 2050000, de_konstanz: 1180000, de_ulm: 1520000,
+    /* Bayern (13,435 jt) */
+    de_munich: 3380000, de_garmisch: 540000, de_berchtesgaden: 890000, de_augsburg: 1465000, de_lindau: 520000, de_ingolstadt: 890000, de_nuernberg: 2090000, de_wuerzburg: 1860000, de_regensburg: 1060000, de_passau: 740000
   };
 
+  /* Tempat ibadah nyata (Masjid & Gereja/Katedral bersejarah) di seluruh 16 Bundesländer Jerman */
   var IBADAH_DE = {
-    de_ber_kota: ['Şehitlik Mosque Berlin', 'Khadija Mosque Berlin', 'Berlin Cathedral'],
+    /* Berlin, Hamburg, Bremen */
+    de_ber_kota: ['Şehitlik Mosque Berlin', 'Khadija Mosque Berlin', 'Berlin Cathedral (Berliner Dom)'],
     de_ber_neukolln: ['Şehitlik Mosque Berlin', 'Dar-as-Salam Moschee Neukölln'],
-    de_ham_kota: ['Centrum-Moschee Hamburg', 'St. Michaelis Church Hamburg'],
-    de_bre_kota: ['Fatih-Moschee Bremen', 'Bremen Cathedral'],
+    de_ber_kreuzberg: ['Omar-Ibn-Al-Khattab-Moschee', 'St. Thomas Church Kreuzberg'],
+    de_ber_charlottenburg: ['Wilmersdorfer Moschee (Ahmadiyya)', 'Kaiser Wilhelm Memorial Church'],
+    de_ham_kota: ['Centrum-Moschee Hamburg', 'Imam Ali Mosque Hamburg', 'St. Michaelis Church Hamburg'],
+    de_ham_altona: ['Al-Nour-Moschee Hamburg', 'Christianskirche Altona'],
+    de_ham_harburg: ['DITIB Harburg Moschee', 'Dreifaltigkeitskirche Harburg'],
+    de_bre_kota: ['Fatih-Moschee Bremen', 'Bremen Cathedral (St. Petri Dom)'],
+    de_brv_kota: ['Mevlana Moschee Bremerhaven', 'Bürgermeister-Smidt-Gedächtniskirche'],
+    /* Brandenburg, MV, SH */
+    de_bra_kota: ['Al-Rahma Moschee Potsdam', 'St. Nikolaikirche Potsdam'],
+    de_ffo_kota: ['St. Marienkirche Frankfurt (Oder)'],
+    de_cot_kota: ['Oberkirche St. Nikolai Cottbus'],
+    de_mvu_kota: ['Al-Rahma Moschee Rostock', 'St. Marienkirche Rostock'],
+    de_swr_kota: ['Schwerin Cathedral (Dom)', 'St. Paulskirche Schwerin'],
+    de_rug_kota: ['St. Marienkirche Stralsund', 'St. Nikolai Stralsund'],
+    de_sh_kota: ['Centrum-Moschee Kiel', 'St. Nikolaikirche Kiel'],
+    de_lue_kota: ['DITIB Selimiye Moschee Lübeck', 'St. Marienkirche Lübeck'],
+    de_fle_kota: ['St. Marienkirche Flensburg', 'Hacı Bayram Moschee Flensburg'],
+    de_hus_kota: ['St. Marienkirche Husum'],
+    de_syl_kota: ['St. Nicolai Westerland (Sylt)'],
+    de_feh_pulau: ['St. Nikolai Kirche Burg auf Fehmarn'],
+    de_hel_pulau: ['St. Nicolai Kirche Helgoland'],
+    /* Niedersachsen, Sachsen-Anhalt, Sachsen, Thüringen */
     de_nds_kota: ['DITIB Merkez Moschee Hannover', 'Marktkirche Hannover'],
-    de_hes_kota: ['Abu-Bakr-Moschee Frankfurt', 'Frankfurt Cathedral'],
-    de_nrw_kota: ['Cologne Central Mosque (DITIB)', 'Cologne Cathedral'],
+    de_wob_kota: ['Al-Salam Moschee Wolfsburg', 'St. Annen Kirche Wolfsburg'],
+    de_wob_bs: ['Braunschweig Cathedral (Dom)', 'Ayah-Sofya Moschee Braunschweig'],
+    de_goe_kota: ['St. Johanniskirche Göttingen', 'Hildesheim Cathedral (UNESCO)'],
+    de_osn_kota: ['Katedral Osnabrück (St. Peter)', 'DITIB Fatih Moschee Osnabrück'],
+    de_old_kota: ['St. Lamberti Kirche Oldenburg', 'DITIB Moschee Oldenburg'],
+    de_emd_kota: ['Große Kirche Emden', 'DITIB Moschee Wilhelmshaven'],
+    de_ofi_norderney: ['Inselkirche Norderney'],
+    de_cux_kota: ['St. Petri Kirche Cuxhaven', 'St. Johannis Lüneburg'],
+    de_sah_kota: ['Magdeburg Cathedral (Dom)', 'DITIB Moschee Magdeburg'],
+    de_sah_halle: ['Marktkirche Unser Lieben Frauen Halle', 'Naumburg Cathedral'],
+    de_sah_harz: ['Quedlinburg Stiftskirche (UNESCO)', 'St. Sylvestri Wernigerode'],
+    de_sac_kota: ['Frauenkirche Dresden', 'Dresden Hofkirche', 'DITIB Fatih Moschee Dresden'],
+    de_sac_leipzig: ['Thomaskirche Leipzig', 'Nikolaikirche Leipzig', 'Al-Rahman Moschee Leipzig'],
+    de_sac_chemnitz: ['St. Jakobikirche Chemnitz', 'St. Marien Zwickau'],
+    de_sac_lausitz: ['Peterskirche Görlitz', 'Dom St. Petri Bautzen'],
+    de_thu_kota: ['Erfurt Cathedral (Dom)', 'St. Peter & Paul Weimar'],
+    de_thu_jena: ['Stadtkirche St. Michael Jena'],
+    de_thu_eisenach: ['Georgenkirche Eisenach'],
+    /* Hessen & NRW */
+    de_hes_kota: ['Abu-Bakr-Moschee Frankfurt', 'Frankfurt Cathedral (Kaiserdom)'],
+    de_hes_wiesbaden: ['Marktkirche Wiesbaden', 'DITIB Moschee Wiesbaden'],
+    de_hes_darmstadt: ['DITIB Emir-Sultan-Moschee Darmstadt', 'Stadtkirche Darmstadt'],
+    de_hes_kassel: ['DITIB Mevlana Moschee Kassel', 'Martinskirche Kassel'],
+    de_hes_fulda: ['Fulda Cathedral (Dom)', 'St. Michaelskirche Fulda'],
+    de_nrw_kota: ['Cologne Central Mosque (DITIB)', 'Cologne Cathedral (UNESCO)'],
+    de_bon_kota: ['Bonn Minster (Bonner Münster)', 'König-Fahd-Moschee Bonn'],
     de_nrw_dusseldorf: ['DITIB Central Mosque Düsseldorf', 'St. Lambertus Düsseldorf'],
-    de_nrw_duisburg: ['DITIB Merkez-Moschee Duisburg', 'Essen Minster'],
+    de_nrw_duisburg: ['DITIB Merkez-Moschee Duisburg', 'Essen Minster (UNESCO)'],
+    de_nrw_ruhr: ['DITIB Fatih Moschee Essen', 'Propsteikirche St. Peter Bochum'],
     de_nrw_dortmund: ['DITIB Fatih-Moschee Dortmund', 'Reinoldikirche Dortmund'],
-    de_nrw_aachen: ['Bilal-Moschee Aachen', 'Aachen Cathedral'],
+    de_nrw_aachen: ['Bilal-Moschee Aachen', 'Aachen Cathedral (UNESCO)'],
+    de_nrw_munster: ['St. Paulus Cathedral Münster', 'DITIB Moschee Münster'],
+    de_nrw_owl: ['Paderborn Cathedral (Dom)', 'Neustädter Marienkirche Bielefeld'],
+    /* Rheinland-Pfalz, Saarland, BW, Bayern */
+    de_rlp_kota: ['Mainz Cathedral (Dom)', 'Worms Cathedral', 'DITIB Al-Nur Moschee Mainz'],
+    de_rlp_koblenz: ['Basilika St. Kastor Koblenz', 'Liebfrauenkirche Koblenz'],
+    de_rlp_trier: ['Trier Cathedral (UNESCO)', 'Liebfrauenkirche Trier'],
+    de_rlp_pfalz: ['Speyer Cathedral (UNESCO)', 'Stiftskirche Kaiserslautern'],
+    de_saa_kota: ['Ludwigskirche Saarbrücken', 'DITIB Moschee Saarbrücken'],
     de_bw_kota: ['Stuttgart Feuerbach Mosque', 'Stiftskirche Stuttgart'],
     de_bw_heidelberg: ['Yavuz Sultan Selim Mosque Mannheim', 'Heiliggeistkirche Heidelberg'],
-    de_muc_kota: ['Munich Freimann Mosque', 'Frauenkirche Munich'],
-    de_muc_nuremberg: ['Eyüp-Sultan-Moschee Nürnberg', 'Frauenkirche Nürnberg']
+    de_bw_karlsruhe: ['Stadtkirche Karlsruhe', 'DITIB Moschee Karlsruhe'],
+    de_bw_freiburg: ['Freiburg Minster (Münster)', 'DITIB Moschee Freiburg'],
+    de_bw_bodensee: ['Konstanz Minster (Münster)'],
+    de_bw_ulm: ['Ulm Minster (Menara Tertinggi Dunia)', 'Stiftskirche Tübingen'],
+    de_muc_kota: ['Munich Freimann Mosque', 'Frauenkirche Munich', 'St. Peter Munich'],
+    de_muc_alpen: ['St. Martin Garmisch', 'Kloster Ettal'],
+    de_muc_berch: ['St. Bartholomä Königssee'],
+    de_muc_augsburg: ['Augsburg Cathedral (Dom)', 'DITIB Moschee Augsburg'],
+    de_muc_lindau: ['Münster Unserer Lieben Frau Lindau'],
+    de_muc_ingolstadt: ['Liebfrauenmünster Ingolstadt'],
+    de_muc_nuremberg: ['Eyüp-Sultan-Moschee Nürnberg', 'Frauenkirche Nürnberg'],
+    de_muc_wuerz: ['Würzburg Cathedral (Dom)'],
+    de_muc_bamberg: ['Bamberg Cathedral (UNESCO)'],
+    de_muc_regensburg: ['Regensburg Cathedral (Dom St. Peter)'],
+    de_muc_passau: ['St. Stephen Cathedral Passau']
   };
 
   function daftar(id, nama, data) {
