@@ -104,15 +104,41 @@
   };
 
   var PENDUDUK_IE = {
-    ie_dublin: 1458000, ie_cork: 584000, ie_galway: 277000, ie_kildare: 247000, ie_meath: 220000,
-    ie_limerick: 209000, ie_tipperary: 168000, ie_donegal: 167000, ie_wexford: 163000, ie_wicklow: 155000,
-    ie_kerry: 156000, ie_louth: 139000, ie_mayo: 137000, ie_clare: 127000, ie_waterford: 127000,
-    ie_kilkenny: 104000, ie_westmeath: 96000, ie_laois: 91000, ie_offaly: 83000, ie_cavan: 81000,
-    ie_sligo: 70000, ie_roscommon: 70000, ie_monaghan: 65000, ie_carlow: 61000, ie_longford: 46000, ie_leitrim: 35000
+    ie_dublin: 1528000, ie_cork: 604000, ie_galway: 286000, ie_kildare: 256000, ie_meath: 229000,
+    ie_limerick: 215000, ie_tipperary: 173000, ie_donegal: 172000, ie_wexford: 169000, ie_wicklow: 161000,
+    ie_kerry: 161000, ie_louth: 145000, ie_mayo: 141000, ie_clare: 132000, ie_waterford: 131000,
+    ie_kilkenny: 108000, ie_westmeath: 99000, ie_laois: 95000, ie_offaly: 86000, ie_cavan: 84000,
+    ie_sligo: 72000, ie_roscommon: 72000, ie_monaghan: 67000, ie_carlow: 63000, ie_longford: 48000, ie_leitrim: 36000
   };
   var IBADAH_IE = {
     ie_dub_kota: ['Islamic Cultural Centre of Ireland (Clonskeagh)', 'Dublin Mosque (South Circular Road)', 'St. Patrick\'s Cathedral Dublin'],
-    ie_cor_kota: ['Cork Mosque', 'St. Fin Barre\'s Cathedral Cork']
+    ie_dub_county: ['St. Michael\'s Church Dún Laoghaire', 'Blanchardstown Mosque'],
+    ie_wic_kota: ['Glendalough Monastic Site', 'St. Patrick\'s Church Wicklow'],
+    ie_wex_kota: ['St. Aidan\'s Cathedral Enniscorthy', 'Wexford Mosque'],
+    ie_kil_kota: ['St. Canice\'s Cathedral Kilkenny'],
+    ie_car_kota: ['Carlow Cathedral (Assumption)'],
+    ie_kid_kota: ['St. Brigid\'s Cathedral Kildare'],
+    ie_lao_kota: ['St. Peter & Paul Church Portlaoise'],
+    ie_off_kota: ['Clonmacnoise Monastery', 'Tullamore Mosque'],
+    ie_wme_kota: ['Cathedral of Christ the King Mullingar'],
+    ie_lng_kota: ['St. Mel\'s Cathedral Longford'],
+    ie_mea_kota: ['St. Patrick\'s Cathedral Trim'],
+    ie_lou_kota: ['St. Patrick\'s Cathedral Dundalk', 'Drogheda Mosque'],
+    ie_cor_kota: ['Cork Mosque', 'St. Fin Barre\'s Cathedral Cork'],
+    ie_cor_west: ['St. Colman\'s Cathedral Cobh', 'Bantry Bay Church'],
+    ie_ker_kota: ['St. Mary\'s Cathedral Killarney', 'Tralee Mosque'],
+    ie_lim_kota: ['St. John\'s Cathedral Limerick', 'Limerick Mosque'],
+    ie_cla_kota: ['Cathedral of Saints Peter & Paul Ennis'],
+    ie_tip_kota: ['Rock of Cashel Cathedral'],
+    ie_wat_kota: ['Holy Trinity Cathedral Waterford', 'Waterford Mosque'],
+    ie_gal_kota: ['Galway Cathedral', 'Galway Mosque (Maryam)'],
+    ie_may_kota: ['Knock Shrine Basilica', 'Castlebar Mosque'],
+    ie_ros_kota: ['Sacred Heart Church Roscommon'],
+    ie_sli_kota: ['Cathedral of the Immaculate Conception Sligo'],
+    ie_lei_kota: ['St. Mary\'s Church Carrick-on-Shannon'],
+    ie_don_kota: ['St. Eunan\'s Cathedral Letterkenny', 'Letterkenny Mosque'],
+    ie_cav_kota: ['Cathedral of Saints Patrick & Felim Cavan'],
+    ie_mon_kota: ['St. Macartan\'s Cathedral Monaghan']
   };
 
   function daftar(id, nama, data) {

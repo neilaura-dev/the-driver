@@ -69,7 +69,7 @@
     gb_wales: bangun(UK_N, 'Wales / Cymru (Cardiff, Swansea, Snowdonia & Holyhead)', [
       ['gb_wal_kota', 'South Wales (Cardiff, Swansea & Newport)', 51.4816, -3.1791, 'kota', 'Cardiff Castle|Cardiff Bay|Swansea|Mumbles|Newport|Barry|Merthyr Tydfil|Pontypridd|Brecon Beacons'],
       ['gb_wal_west', 'West & Mid Wales (Pembrokeshire & Aberystwyth)', 52.4153, -4.0829, 'pesisir', 'Aberystwyth|Carmarthen|Tenby|St Davids|Haverfordwest|Fishguard (↔ Rosslare)|Milford Haven|Newtown'],
-      ['gb_wal_north', 'North Wales (Snowdonia, Conwy & Holyhead Port)', 53.2800, -3.8290, 'gunung', 'Llandudno|Conwy Castle (UNESCO)|Caernarfon|Bangor|Snowdonia Eryri|Wrexham|Holyhead Port (↔ Dublin Irlandia)|Anglesey']
+      ['gb_wal_north', 'North Wales (Snowdonia, Conwy & Holyhead Port)', 53.2800, -3.8290, 'gunung', 'Llandudno|Conwy Castle (UNESCO)|Caernarfon|Bangor (Wales)|Snowdonia Eryri|Wrexham|Holyhead Port (↔ Dublin Irlandia)|Anglesey']
     ]),
     gb_edinburgh: bangun(UK_N, 'Scotland / Alba (Edinburgh, Glasgow, Highlands & Islands)', [
       ['gb_edi_kota', 'Edinburgh & Lothians', 55.9533, -3.1883, 'kota', 'Edinburgh Castle|Royal Mile|Edinburgh Central Mosque|Leith|Portobello|Linlithgow|North Berwick|Livingston|Dunfermline'],
@@ -78,7 +78,7 @@
       ['gb_edi_highlands', 'Highlands, Inverness & Isle of Skye', 57.4778, -4.2247, 'gunung', 'Inverness|Loch Ness|Fort William Ben Nevis|Oban|Aviemore|Thurso|John o\' Groats|Portree Isle of Skye|Stornoway|Kirkwall Orkney']
     ]),
     gb_northernireland: bangun(UK_N, 'Northern Ireland (Belfast, Derry, Giant\'s Causeway & Fermanagh)', [
-      ['gb_ni_kota', 'Belfast & County Down/Antrim', 54.5973, -5.9301, 'kota', 'Belfast City Hall|Titanic Belfast|Belfast Port (↔ Cairnryan/Liverpool)|Lisburn|Bangor|Newry|Carrickfergus|Larne', 1],
+      ['gb_ni_kota', 'Belfast & County Down/Antrim', 54.5973, -5.9301, 'kota', 'Belfast City Hall|Titanic Belfast|Belfast Port (↔ Cairnryan/Liverpool)|Lisburn|Bangor (Co. Down NI)|Newry|Carrickfergus|Larne', 1],
       ['gb_ni_derry', 'Derry/Londonderry, Causeway Coast & Fermanagh', 54.9966, -7.3086, 'pesisir', 'Derry Walled City (↔ Irlandia)|Giant\'s Causeway (UNESCO)|Portrush|Coleraine|Ballymena|Armagh|Omagh|Enniskillen', 1]
     ])
   };
@@ -89,13 +89,42 @@
     gb_eastmidlands: 4950000, gb_wales: 3160000, gb_northeast: 2680000, gb_northernireland: 1920000
   };
   var IBADAH_GB = {
-    gb_lon_kota: ['East London Mosque', 'London Central Mosque (Regent\'s Park)', 'Westminster Abbey'],
+    gb_lon_kota: ['London Central Mosque (Regent\'s Park)', 'Westminster Abbey', 'St Paul\'s Cathedral'],
     gb_lon_east: ['East London Mosque', 'Brick Lane Jamme Masjid'],
+    gb_lon_west: ['Al-Manaar Mosque (Westbourne)', 'Wembley Central Mosque'],
+    gb_lon_south: ['Southwark Cathedral', 'Baitul Futuh Mosque (Morden)'],
+    gb_se_kota: ['Canterbury Cathedral', 'Dover Mosque'],
+    gb_se_sussex: ['Al-Medinah Mosque Brighton', 'Chichester Cathedral'],
+    gb_se_hampshire: ['Winchester Cathedral', 'Portsmouth Central Mosque'],
+    gb_se_oxford: ['Oxford Central Mosque', 'Christ Church Cathedral Oxford'],
+    gb_sw_kota: ['Bristol Cathedral', 'Easton Jamia Mosque Bristol'],
+    gb_sw_wiltshire: ['Salisbury Cathedral', 'Gloucester Cathedral'],
+    gb_sw_devon: ['Exeter Cathedral', 'Plymouth Islamic Centre'],
+    gb_ea_kota: ['Cambridge Central Mosque', 'Ely Cathedral'],
+    gb_ea_norfolk: ['Norwich Cathedral', 'Ihsan Mosque Norwich'],
+    gb_ea_essex: ['Chelmsford Cathedral', 'Colchester Mosque'],
     gb_wm_kota: ['Birmingham Central Mosque', 'Green Lane Masjid'],
-    gb_nw_kota: ['Manchester Central Mosque', 'Liverpool Al-Rahma Mosque'],
+    gb_wm_coventry: ['Coventry Cathedral', 'Al-Madinah Mosque Coventry'],
+    gb_wm_stafford: ['Lichfield Cathedral', 'Stoke-on-Trent Central Mosque'],
+    gb_em_kota: ['Derby Cathedral', 'Nottingham Central Mosque'],
+    gb_em_leicester: ['Leicester Central Mosque', 'Lincoln Cathedral'],
+    gb_nw_kota: ['Manchester Central Mosque', 'Manchester Cathedral'],
+    gb_nw_liverpool: ['Liverpool Cathedral', 'Al-Rahma Mosque Liverpool'],
+    gb_nw_cumbria: ['Carlisle Cathedral', 'Lancaster Grand Mosque'],
+    gb_yh_kota: ['York Minster', 'York Mosque'],
     gb_yh_west: ['Al-Jamia Suffa-Tul-Islam Bradford', 'Leeds Grand Mosque'],
+    gb_yh_south: ['Sheffield Cathedral', 'Hull Central Mosque'],
+    gb_ne_kota: ['Newcastle Central Mosque', 'St Nicholas Cathedral Newcastle'],
+    gb_ne_durham: ['Durham Cathedral', 'Middlesbrough Central Mosque'],
+    gb_wal_kota: ['Cardiff Central Mosque', 'Llandaff Cathedral Cardiff'],
+    gb_wal_west: ['St Davids Cathedral', 'Aberystwyth Islamic Centre'],
+    gb_wal_north: ['Bangor Cathedral (Wales)', 'St Asaph Cathedral'],
     gb_edi_kota: ['Edinburgh Central Mosque', 'St Giles\' Cathedral Edinburgh'],
-    gb_edi_glasgow: ['Glasgow Central Mosque', 'Glasgow Cathedral']
+    gb_edi_glasgow: ['Glasgow Central Mosque', 'Glasgow Cathedral'],
+    gb_edi_aberdeen: ['Aberdeen Mosque', 'St Machar\'s Cathedral Aberdeen'],
+    gb_edi_highlands: ['Inverness Cathedral', 'Inverness Islamic Centre'],
+    gb_ni_kota: ['Belfast Islamic Centre', 'St Anne\'s Cathedral Belfast'],
+    gb_ni_derry: ['St Columb\'s Cathedral Derry', 'North West Islamic Association']
   };
 
   function daftar(id, nama, data) {
