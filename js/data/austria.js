@@ -55,9 +55,20 @@
   };
   var IBADAH_AT = {
     at_vie_kota: ['Islamic Centre Vienna (Floridsdorf)', 'St. Stephen\'s Cathedral Vienna'],
+    at_vie_danube: ['Vienna Islamic Centre (Donaustadt)'],
+    at_noe_kota: ['St. Pölten Cathedral', 'Melk Abbey'],
+    at_noe_sued: ['Wiener Neustadt Cathedral'],
+    at_bur_kota: ['St. Martin\'s Cathedral Eisenstadt'],
     at_sty_kota: ['Islamisches Kulturzentrum Graz', 'Graz Cathedral'],
+    at_sty_alpen: ['Basilica of Mariazell', 'Leoben Mosque'],
+    at_kar_kota: ['Klagenfurt Cathedral', 'Villach Mosque'],
+    at_ooe_kota: ['New Cathedral Linz (Mariendom)', 'Linz Islamic Centre'],
+    at_ooe_salzkammergut: ['Parish Church Hallstatt'],
     at_slz_kota: ['Salzburg Cathedral', 'Al-Nour Moschee Salzburg'],
-    at_tir_kota: ['Innsbruck Cathedral', 'Telfs Eyüp Sultan Moschee']
+    at_slz_pinzgau: ['St. Hippolyt Church Zell am See'],
+    at_tir_kota: ['Innsbruck Cathedral', 'Telfs Eyüp Sultan Moschee'],
+    at_tir_ost: ['Kufstein Mosque', 'St. Andreas Kitzbühel'],
+    at_vor_kota: ['St. Nikolaus Feldkirch', 'Dornbirn Mosque']
   };
 
   function daftar(id, nama, data) {

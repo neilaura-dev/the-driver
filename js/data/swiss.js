@@ -115,9 +115,36 @@
   };
   var IBADAH_CH = {
     ch_zrh_kota: ['Mahmood Mosque Zürich', 'Grossmünster Zürich'],
-    ch_ge_kota: ['Geneva Mosque (Petit-Saconnex)', 'St. Pierre Cathedral Geneva'],
+    ch_zrh_winterthur: ['An\'Nur Moschee Winterthur', 'Stadtkirche Winterthur'],
+    ch_aag_kota: ['Stadtkirche Aarau', 'Aarau Mosque'],
+    ch_bs_kota: ['Basel Minster', 'Basler Muslim Kommission Mosque'],
+    ch_bl_kota: ['Stadtkirche Liestal', 'Islamisches Zentrum Pratteln'],
+    ch_sol_kota: ['St. Ursen Cathedral Solothurn', 'Olten Moschee'],
+    ch_sh_kota: ['Münster Allerheiligen Schaffhausen'],
+    ch_tg_kota: ['Stadtkirche Frauenfeld', 'Kreuzlingen Moschee'],
+    ch_sg_kota: ['Abbey of Saint Gall (UNESCO)', 'St. Gallen Mosque'],
+    ch_ar_kota: ['Evangelisch-reformierte Kirche Herisau'],
+    ch_ai_kota: ['St. Mauritius Church Appenzell'],
+    ch_gl_kota: ['Stadtkirche Glarus'],
     ch_be_kota: ['Haus der Religionen Bern', 'Berner Münster'],
-    ch_bs_kota: ['Basel Minster', 'Basler Muslim Kommission Mosque']
+    ch_be_oberland: ['Stadtkirche Thun', 'Schlosskirche Interlaken'],
+    ch_lu_kota: ['Hofkirche St. Leodegar Lucerne', 'Lucerne Mosque'],
+    ch_zg_kota: ['St. Oswald Church Zug'],
+    ch_sz_kota: ['Einsiedeln Abbey', 'St. Martin Schwyz'],
+    ch_ur_kota: ['St. Martin Church Altdorf'],
+    ch_ow_kota: ['Engelberg Abbey', 'St. Peter & Paul Sarnen'],
+    ch_nw_kota: ['St. Peter & Paul Church Stans'],
+    ch_gr_kota: ['Cathedral of Saint Mary Chur', 'Chur Mosque'],
+    ch_gr_engadin: ['St. Moritz Church'],
+    ch_ge_kota: ['Geneva Mosque (Petit-Saconnex)', 'St. Pierre Cathedral Geneva'],
+    ch_vd_kota: ['Lausanne Cathedral', 'Centre Islamique de Lausanne'],
+    ch_vd_riviera: ['St. Martin Church Vevey'],
+    ch_fr_kota: ['Cathedral of St. Nicholas Fribourg'],
+    ch_ne_kota: ['Collégiale de Neuchâtel', 'Mosquée de Neuchâtel'],
+    ch_ju_kota: ['Saint-Marcel Church Delémont'],
+    ch_vs_kota: ['Valère Basilica Sion', 'Mosquée de Sion'],
+    ch_vs_zermatt: ['St. Mauritius Church Zermatt'],
+    ch_ti_kota: ['Cathedral of San Lorenzo Lugano', 'Lugano Islamic Centre']
   };
 
   function daftar(id, nama, data) {
