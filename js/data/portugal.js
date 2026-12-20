@@ -95,7 +95,28 @@
   };
   var IBADAH_PT = {
     pt_lis_kota: ['Central Mosque of Lisbon (Mesquita Central de Lisboa)', 'Lisbon Cathedral'],
-    pt_opo_kota: ['Mesquita do Porto', 'Porto Cathedral']
+    pt_lis_sintra: ['Palácio Nacional de Mafra Basilica', 'Sintra Parish Church'],
+    pt_opo_kota: ['Mesquita do Porto', 'Porto Cathedral'],
+    pt_opo_interior: ['Church of São Gonçalo Amarante'],
+    pt_bra_kota: ['Braga Cathedral', 'Bom Jesus do Monte (UNESCO)'],
+    pt_via_kota: ['Santa Luzia Sanctuary Viana do Castelo'],
+    pt_vre_kota: ['Vila Real Cathedral'],
+    pt_bgc_kota: ['Bragança Cathedral'],
+    pt_ave_kota: ['Aveiro Cathedral'],
+    pt_vis_kota: ['Viseu Cathedral'],
+    pt_gua_kota: ['Guarda Cathedral'],
+    pt_coi_kota: ['Old Cathedral of Coimbra', 'Coimbra Mosque'],
+    pt_cbr_kota: ['St. Michael Cathedral Castelo Branco'],
+    pt_lei_kota: ['Batalha Monastery (UNESCO)', 'Alcobaça Monastery'],
+    pt_san_kota: ['Sanctuary of Our Lady of Fátima', 'Santarém Cathedral'],
+    pt_set_kota: ['Setúbal Cathedral', 'Cristo Rei Almada'],
+    pt_ptg_kota: ['Portalegre Cathedral'],
+    pt_evo_kota: ['Évora Cathedral (UNESCO)'],
+    pt_bej_kota: ['Mértola Historic Mosque-Church', 'Beja Cathedral'],
+    pt_far_kota: ['Faro Cathedral', 'Tavira Islamic Centre'],
+    pt_far_lagos: ['Igreja de Santo António Lagos'],
+    pt_azo_kota: ['Church of São Sebastião Ponta Delgada'],
+    pt_mad_kota: ['Funchal Cathedral (Sé)']
   };
 
   function daftar(id, nama, data) {

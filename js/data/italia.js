@@ -105,11 +105,38 @@
   };
   var IBADAH_IT = {
     it_rom_kota: ['Mosque of Rome (Grande Moschea di Roma)', 'Basilica of St. John Lateran', 'St. Peter\'s Basilica (Vatican Border)'],
+    it_rom_lazio: ['Tivoli Cathedral', 'Civitavecchia Mosque'],
     it_mil_kota: ['Moschea di Segrate Milano', 'Duomo di Milano'],
+    it_mil_como: ['Como Cathedral'],
+    it_mil_bergamo: ['Basilica di Santa Maria Maggiore Bergamo'],
     it_pie_kota: ['Moschea Omar Ibn Al-Khattab Torino', 'Turin Cathedral'],
+    it_pie_langhe: ['Alba Cathedral'],
+    it_aos_kota: ['Aosta Cathedral'],
+    it_lig_kota: ['Genoa Cathedral (San Lorenzo)', 'Genoa Mosque'],
+    it_lig_sanremo: ['Sanremo Co-Cathedral'],
+    it_ven_kota: ['St. Mark\'s Basilica Venice', 'Mestre Islamic Centre'],
+    it_ven_verona: ['Verona Cathedral', 'Basilica of St. Anthony Padua'],
+    it_tre_kota: ['Bolzano Cathedral'],
+    it_tre_trento: ['Trento Cathedral'],
+    it_fri_kota: ['Trieste Cathedral (San Giusto)', 'Udine Mosque'],
+    it_emi_kota: ['Basilica of San Petronio Bologna', 'Bologna Islamic Centre'],
+    it_emi_rimini: ['Basilica of San Vitale Ravenna (UNESCO)'],
     it_tos_kota: ['Moschea di Firenze', 'Santa Maria del Fiore'],
+    it_tos_pisa: ['Pisa Cathedral', 'Siena Cathedral'],
+    it_umb_kota: ['Basilica of St. Francis of Assisi (UNESCO)'],
+    it_mar_kota: ['Ancona Cathedral (San Ciriaco)'],
+    it_abr_kota: ['L\'Aquila Cathedral', 'Pescara Mosque'],
+    it_mol_kota: ['Campobasso Cathedral'],
     it_cam_kota: ['Moschea Al-Quds Napoli', 'Duomo di Napoli'],
-    it_rom_sisilia: ['Moschea di Palermo', 'Palermo Cathedral']
+    it_cam_amalfi: ['Amalfi Cathedral', 'Salerno Cathedral'],
+    it_pug_kota: ['Basilica of St. Nicholas Bari', 'Bari Mosque'],
+    it_pug_salento: ['Lecce Cathedral'],
+    it_bas_kota: ['Matera Cathedral (UNESCO)'],
+    it_cal_kota: ['Reggio Calabria Cathedral'],
+    it_rom_sisilia: ['Moschea di Palermo', 'Palermo Cathedral'],
+    it_sic_catania: ['Catania Cathedral', 'Moschea della Misericordia Catania'],
+    it_sar_kota: ['Cagliari Cathedral', 'Cagliari Mosque'],
+    it_sar_olbia: ['Basilica of San Simplicio Olbia']
   };
 
   function daftar(id, nama, data) {
