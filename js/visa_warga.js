@@ -180,7 +180,7 @@
     kz: 'kz_astana', uz: 'uz_tashkent', kg: 'kg_bishkek', tj: 'tj_dushanbe', tm: 'tm_ashgabat',
     ir: 'ir_tehran', iq: 'iq_baghdad', kw: 'kw_kuwait', jo: 'jo_amman', sa: 'sa_riyadh', ae: 'ae_abudhabi', qa: 'qa_doha', bh: 'bh_manama', om: 'om_muscat', ye: 'ye_sanaa', sy: 'sy_damaskus', lb: 'lb_beirut', ps: 'ps_ramallah',
     az: 'az_baku', ge: 'ge_tbilisi', am: 'am_yerevan',
-    tr: 'tr_ankara', cy: 'cy_nikosia', gr: 'gr_athena', bg: 'bg_sofia', ro: 'ro_bukares',
+    tr: 'tr_ankara', cy: 'cy_nicosia', gr: 'gr_athena', bg: 'bg_sofia', ro: 'ro_bukares',
     rs: 'rs_beograd', mk: 'mk_skopje', al: 'al_tirana', me: 'me_podgorica', ba: 'ba_sarajevo', hr: 'hr_zagreb', si: 'si_ljubljana',
     hu: 'hu_budapest', at: 'at_wina', cz: 'cz_praha', sk: 'sk_bratislava', pl: 'pl_warsawa',
     de: 'de_berlin', ch: 'ch_bern', li: 'li_vaduz', it: 'it_roma', va: 'va_vatikan', sm: 'sm_sanmarino', mt: 'mt_valletta',

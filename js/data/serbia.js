@@ -26,7 +26,7 @@
       ['rs_som_kota', 'Sombor, Apatin, Kula & Odžaci', 45.7742, 19.1122, 'mulus', 'Sombor|Bezdan|Apatin Danube|Kula|Crvenka|Odžaci']
     ]),
     rs_banat_utr: bangun(BGD, 'North Banat (Kikinda, Senta, Kanjiža, Ada & Novi Kneževac)', [
-      ['rs_kik_kota', 'Kikinda, Senta, Kanjiža, Ada & Čoka', 45.8297, 20.4653, 'mulus', 'Kikinda|Senta|Kanjiža|Ada|Mol|Čoka|Novi Kneževac']
+      ['rs_kik_kota', 'Kikinda, Senta, Kanjiža, Ada & Čoka', 45.8297, 20.4653, 'mulus', 'Kikinda|Senta|Kanjiža|Ada|Mol (RS)|Čoka|Novi Kneževac']
     ]),
     rs_banat_teng: bangun(BGD, 'Central Banat (Zrenjanin, Novi Bečej, Žitište & Sečanj)', [
       ['rs_zre_kota', 'Zrenjanin, Novi Bečej, Nova Crnja & Sečanj', 45.3836, 20.3819, 'mulus', 'Zrenjanin|Carska Bara|Ečka|Novi Bečej|Nova Crnja|Žitište|Sečanj']
@@ -51,7 +51,7 @@
       ['rs_cac_kota', 'Čačak, Gornji Milanovac, Guča & Ivanjica', 43.8914, 20.3497, 'bukit', 'Čačak|Ovčar Banja|Gornji Milanovac|Takovo|Lučani|Guča|Ivanjica']
     ]),
     rs_zlatibor: bangun(SUM, 'Zlatibor (Užice, Zlatibor, Bajina Bašta, Priboj, Prijepolje & Sjenica)', [
-      ['rs_zla_kota', 'Užice, Zlatibor, Tara, Nova Varoš & Prijepolje', 43.8556, 19.8425, 'gunung', 'Užice|Čajetina Zlatibor|Mokra Gora|Bajina Bašta Tara|Požega|Arilje|Kosjerić|Nova Varoš Uvac|Priboj|Prijepolje|Dobrakovo (↔ Montenegro)|Sjenica']
+      ['rs_zla_kota', 'Užice, Zlatibor, Tara, Nova Varoš & Prijepolje', 43.8556, 19.8425, 'gunung', 'Užice|Čajetina Zlatibor|Mokra Gora|Bajina Bašta Tara|Požega (RS)|Arilje|Kosjerić|Nova Varoš Uvac|Priboj|Prijepolje|Dobrakovo (↔ Montenegro)|Sjenica']
     ]),
     rs_sumadija: bangun(SUM, 'Šumadija (Kragujevac, Aranđelovac, Topola & Batočina)', [
       ['rs_krg_kota', 'Kragujevac, Aranđelovac, Topola Oplenac & Rača', 44.0128, 20.9114, 'kota', 'Kragujevac|Šumarice|Topola Oplenac|Aranđelovac Bukovička|Batočina|Lapovo|Rača|Knić']

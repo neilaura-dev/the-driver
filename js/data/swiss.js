@@ -30,7 +30,7 @@
       ['ch_sol_kota', 'Solothurn, Olten & Thal', 47.2088, 7.5323, 'tol', 'Solothurn Altstadt|Olten|Grenchen|Oensingen|Balsthal|Dornach|Zuchwil']
     ]),
     ch_schaffhausen: bangun(SU, 'Schaffhausen (Rhine Falls & Stein am Rhein)', [
-      ['ch_sh_kota', 'Schaffhausen, Neuhausen & Stein am Rhein', 47.6959, 8.6380, 'bukit', 'Schaffhausen Munot|Neuhausen Rhine Falls|Stein am Rhein|Thayngen (↔ Jerman)|Hallau|Beringen']
+      ['ch_sh_kota', 'Schaffhausen, Neuhausen & Stein am Rhein', 47.6959, 8.6380, 'bukit', 'Schaffhausen Munot|Neuhausen Rhine Falls|Stein am Rhein|Thayngen (↔ Jerman)|Hallau|Beringen (CH)']
     ]),
     ch_thurgau: bangun(SU, 'Thurgau (Frauenfeld, Kreuzlingen & Bodensee)', [
       ['ch_tg_kota', 'Frauenfeld, Kreuzlingen, Romanshorn & Arbon', 47.5536, 8.8989, 'mulus', 'Frauenfeld|Kreuzlingen (↔ Konstanz)|Romanshorn|Arbon|Weinfelden|Amriswil|Bischofszell|Steckborn']
@@ -56,7 +56,7 @@
       ['ch_be_oberland', 'Berner Oberland (Thun, Interlaken, Grindelwald & Gstaad)', 46.6863, 7.8632, 'gunung', 'Thun|Spiez|Interlaken|Lauterbrunnen|Wengen|Mürren|Grindelwald|Jungfraujoch|Brienz|Meiringen|Gstaad|Adelboden']
     ]),
     ch_luzern: bangun(ST, 'Lucerne / Luzern (Kota Lucerne, Pilatus & Sempach)', [
-      ['ch_lu_kota', 'Lucerne, Kriens, Emmen & Sursee', 47.0502, 8.3093, 'gunung', 'Lucerne Kapellbrücke|Kriens Mount Pilatus|Emmen|Ebikon|Horw|Weggis|Vitznau|Sursee|Willisau|Entlebuch']
+      ['ch_lu_kota', 'Lucerne, Kriens, Emmen & Sursee', 47.0502, 8.3093, 'gunung', 'Lucerne Kapellbrücke|Kriens Mount Pilatus|Emmen (CH)|Ebikon|Horw|Weggis|Vitznau|Sursee|Willisau|Entlebuch']
     ]),
     ch_zug: bangun(ST, 'Zug (Kota Zug, Baar, Cham & Ägerisee)', [
       ['ch_zg_kota', 'Zug, Baar, Cham & Unterägeri', 47.1662, 8.5155, 'kota', 'Zug Altstadt|Baar|Cham|Steinhausen|Risch-Rotkreuz|Hünenberg|Unterägeri|Oberägeri']

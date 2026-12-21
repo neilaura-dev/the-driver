@@ -33,9 +33,10 @@
     ])
   };
 
+  /* Total seluruh pulau Siprus (RoC ~925k + Siprus Utara ~335k ≈ 1,260,000 jiwa) */
   var PENDUDUK_CY = {
-    cy_nicosia: 355000, cy_limassol: 265000, cy_larnaca: 158000,
-    cy_paphos: 102000, cy_famagusta: 98000, cy_kyrenia: 85000
+    cy_nicosia: 410000, cy_limassol: 268000, cy_larnaca: 162000,
+    cy_paphos: 106000, cy_famagusta: 192000, cy_kyrenia: 122000
   };
   var IBADAH_CY = {
     cy_nic_kota: ['Selimiye Mosque Nicosia', 'St. John Cathedral Nicosia'],

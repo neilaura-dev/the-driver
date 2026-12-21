@@ -50,11 +50,11 @@
       ['nl_ove_twente', 'Enschede, Hengelo, Almelo & Deventer', 52.2215, 6.8937, 'tol', 'Enschede|Hengelo|Almelo|Oldenzaal|De Lutte A1 (↔ Osnabrück Jerman)|Deventer|Rijssen|Ootmarsum']
     ]),
     nl_drenthe: bangun(NT, 'Drenthe (Assen, Emmen, Meppel & Hunebedden)', [
-      ['nl_dre_kota', 'Assen, Emmen & Hoogeveen', 52.9925, 6.5649, 'mulus', 'Assen TT Circuit|Rolde|Borger Hunebedden|Emmen|Coevorden|Hoogeveen|Meppel|Beilen|Roden']
+      ['nl_dre_kota', 'Assen, Emmen & Hoogeveen', 52.9925, 6.5649, 'mulus', 'Assen TT Circuit|Rolde|Borger Hunebedden|Emmen (NL)|Coevorden|Hoogeveen|Meppel|Beilen|Roden']
     ]),
     nl_friesland: bangun(NT, 'Friesland / Fryslân (Leeuwarden, Sneek, Harlingen & Wadden)', [
       ['nl_fri_kota', 'Leeuwarden, Harlingen & Afsluitdijk', 53.2012, 5.7999, 'pesisir', 'Leeuwarden|Franeker|Harlingen Port|Afsluitdijk|Dokkum|Bolsward|Stavoren'],
-      ['nl_fri_eilanden', 'Kepulauan Wadden Friesland (Terschelling, Ameland, Vlieland & Schiermonnikoog)', 53.3970, 5.3490, 'pesisir', 'Terschelling|Vlieland|Ameland|Schiermonnikoog', 1],
+      ['nl_fri_eilanden', 'Kepulauan Wadden Friesland (Terschelling, Ameland, Vlieland & Schiermonnikoog)', 53.3970, 5.3490, 'pesisir', 'West-Terschelling (Terschelling)|Midsland (Terschelling)|Oost-Vlieland (Vlieland)|Nes (Ameland)|Ballum (Ameland)|Schiermonnikoog-dorp (Schiermonnikoog)', 1],
       ['nl_fri_zuid', 'Sneek, Heerenveen & Drachten', 53.0329, 5.6589, 'mulus', 'Sneek Waterpoort|Heerenveen|Drachten|Joure|Lemmer|Wolvega|Sloten|Workum']
     ]),
     nl_groningen: bangun(NT, 'Groningen (Kota Groningen, Eemshaven & Perbatasan Jerman)', [
@@ -65,7 +65,7 @@
   var NS = 'Belanda Selatan (2 Provinsi)';
   var NL_SELATAN = {
     nl_brabant: bangun(NS, 'North Brabant / Noord-Brabant (Eindhoven, Breda, Tilburg & Den Bosch)', [
-      ['nl_nbr_kota', 'Eindhoven & Helmond (Brainport)', 51.4416, 5.4697, 'kota', 'Eindhoven Philips|Veldhoven ASML|Best|Helmond|Valkenswaard|Nuenen|Geldrop|Deurne'],
+      ['nl_nbr_kota', 'Eindhoven & Helmond (Brainport)', 51.4416, 5.4697, 'kota', 'Eindhoven Philips|Veldhoven ASML|Best|Helmond|Valkenswaard|Nuenen|Geldrop|Deurne (NL)'],
       ['nl_nbr_breda', 'Breda, Tilburg & ’s-Hertogenbosch', 51.5719, 4.7683, 'tol', 'Breda|Hazeldonk A16 (↔ Antwerp Belgia)|Tilburg|Kaatsheuvel Efteling|’s-Hertogenbosch (Den Bosch)|Oss|Bergen op Zoom|Roosendaal|Baarle-Nassau']
     ]),
     nl_limburg: bangun(NS, 'Limburg (Maastricht, Venlo, Roermond & Vaals Drielandenpunt)', [

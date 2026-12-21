@@ -40,8 +40,8 @@
   /* 2. MONAKO (10/10 Quartiers resmi) */
   var MC_DATA = {
     mc_monako: bangun('Kepangeranan Monako (10/10 Quartiers)', 'Monte Carlo, Monaco-Ville, La Condamine, Fontvieille & Larvotto', [
-      ['mc_mcm_kota', 'Monte Carlo, Larvotto & Saint-Roman', 43.7384, 7.4246, 'kota', 'Monte Carlo Casino|Carré d\'Or|Larvotto Beach|Saint-Roman|Monte-Carlo Country Club|Grimaldi Forum'],
-      ['mc_mcm_rocher', 'Monaco-Ville, La Condamine & Fontvieille', 43.7311, 7.4197, 'kota', 'Monaco-Ville (The Rock)|Prince\'s Palace|Oceanographic Museum|La Condamine|Port Hercule (F1 Circuit)|Fontvieille|Sainte-Dévote|Moneghetti|Jardin Exotique|La Colle']
+      ['mc_mcm_kota', 'Monte Carlo, Larvotto & La Rousse', 43.7384, 7.4246, 'kota', 'Monte Carlo Casino|Carré d\'Or|Larvotto Beach|La Rousse (Saint-Roman)|Monte-Carlo Country Club|Grimaldi Forum'],
+      ['mc_mcm_rocher', 'Monaco-Ville, La Condamine, Fontvieille & Quartiers Barat', 43.7311, 7.4197, 'kota', 'Monaco-Ville (The Rock)|Prince\'s Palace|Oceanographic Museum|La Condamine|Port Hercule (F1 Circuit)|Fontvieille|Moneghetti|Les Révoires|Jardin Exotique|La Colle']
     ])
   };
   var IB_MC = {
@@ -54,7 +54,7 @@
   var AD_DATA = {
     ad_andorra: bangun('Andorra (7/7 Paroki Pirenia)', 'Andorra la Vella, Escaldes, Sant Julià, Encamp, Canillo, La Massana & Ordino', [
       ['ad_and_kota', 'Andorra la Vella & Escaldes-Engordany', 42.5063, 1.5218, 'gunung', 'Andorra la Vella|Santa Coloma (Andorra)|Casa de la Vall|Escaldes-Engordany|Caldea Spa'],
-      ['ad_and_sud', 'Sant Julià de Lòria (↔ Spanyol)', 42.4637, 1.4913, 'gunung', 'Sant Julià de Lòria|La Farga de Moles (↔ La Seu ES)|Naturland|Aixirivall'],
+      ['ad_and_sud', 'Sant Julià de Lòria (↔ Spanyol)', 42.4637, 1.4913, 'gunung', 'Sant Julià de Lòria|La Farga de Moles (↔ La Seu ES)|Naturland|Aixirivall|Fontaneda|Juberri|Nagol'],
       ['ad_and_est', 'Encamp & Canillo (Pas de la Casa ↔ Prancis)', 42.5363, 1.5830, 'gunung', 'Encamp|Pas de la Casa (↔ Foix FR)|Tunnel d\'Envalira|Canillo|Soldeu|El Tarter|Grandvalira'],
       ['ad_and_nord', 'La Massana & Ordino', 42.5450, 1.5147, 'gunung', 'La Massana|Arinsal|Pal|Ordino|Arcalís|Llorts']
     ])

@@ -13,8 +13,8 @@
 
   var HT = 'Budapest & Hungaria Tengah–Utara (7 Wilayah)';
   var HU_TENGAH = {
-    hu_budapest: bangun(HT, 'Budapest (Ibu Kota · 23 Distrik Buda & Pest)', [
-      ['hu_bud_kota', 'Buda (Vár, Óbuda, Újbuda) & Pest (Belváros, Terézváros, Zugló)', 47.4979, 19.0402, 'kota', 'Buda Castle (I)|Gül Baba Tomb (II)|Óbuda (III)|Belváros Parliament (V)|Terézváros (VI)|Erzsébetváros (VII)|Ferencváros (IX)|Újbuda (XI)|Zugló (XIV)|Ferihegy Airport']
+    hu_budapest: bangun(HT, 'Budapest (Ibu Kota · 23/23 Distrik Buda & Pest)', [
+      ['hu_bud_kota', 'Buda (I–III, XI–XII, XXII) & Pest (IV–X, XIII–XXI, XXIII)', 47.4979, 19.0402, 'kota', 'Buda Castle (I)|Gül Baba Tomb (II)|Óbuda (III)|Újpest (IV)|Belváros Parliament (V)|Terézváros (VI)|Erzsébetváros (VII)|Józsefváros (VIII)|Ferencváros (IX)|Kőbánya (X)|Újbuda (XI)|Hegyvidék (XII)|Angyalföld (XIII)|Zugló (XIV)|Rákospalota (XV)|Mátyásföld (XVI)|Rákosmente (XVII)|Pestszentlőrinc Ferihegy (XVIII)|Kispest (XIX)|Pesterzsébet (XX)|Csepel (XXI)|Budafok (XXII)|Soroksár (XXIII)']
     ]),
     hu_pest: bangun(HT, 'Pest County (Érd, Szentendre, Visegrád, Gödöllő & Vác)', [
       ['hu_pes_kota', 'Szentendre, Visegrád, Vác, Gödöllő & Érd', 47.6694, 19.0756, 'tol', 'Szentendre|Visegrád Citadel|Vác|Dunakeszi|Gödöllő Royal Palace|Érd|Budaörs|Szigetszentmiklós|Cegléd|Monor|Ráckeve']

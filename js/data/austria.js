@@ -13,9 +13,9 @@
 
   var AT_P = 'Republik Austria (9/9 Bundesländer)';
   var AT_DATA = {
-    at_wina: bangun(AT_P, 'Vienna / Wien (Ibu Kota · 23 Bezirke)', [
-      ['at_vie_kota', 'Wien Pusat, Schönbrunn & Prater', 48.2082, 16.3738, 'kota', 'Innere Stadt Stephansplatz|Leopoldstadt Prater|Landstraße Belvedere|Neubau|Favoriten|Hietzing Schönbrunn|Döbling Grinzing'],
-      ['at_vie_danube', 'Floridsdorf, Donaustadt & Liesing', 48.2564, 16.4014, 'kota', 'Floridsdorf Islamic Centre|Donaustadt UNO-City|Simmering|Meidling|Ottakring|Liesing']
+    at_wina: bangun(AT_P, 'Vienna / Wien (Ibu Kota · 23/23 Bezirke)', [
+      ['at_vie_kota', 'Wien Dalam & Barat (Bezirke I–IX & XIII–XIX)', 48.2082, 16.3738, 'kota', 'Innere Stadt (I)|Leopoldstadt Prater (II)|Landstraße Belvedere (III)|Wieden (IV)|Margareten (V)|Mariahilf (VI)|Neubau (VII)|Josefstadt (VIII)|Alsergrund (IX)|Hietzing Schönbrunn (XIII)|Penzing (XIV)|Rudolfsheim-Fünfhaus (XV)|Ottakring (XVI)|Hernals (XVII)|Währing (XVIII)|Döbling Grinzing (XIX)'],
+      ['at_vie_danube', 'Wien Selatan & Donau (Bezirke X–XII & XX–XXIII)', 48.2564, 16.4014, 'kota', 'Favoriten (X)|Simmering (XI)|Meidling (XII)|Brigittenau (XX)|Floridsdorf Islamic Centre (XXI)|Donaustadt UNO-City (XXII)|Liesing (XXIII)']
     ]),
     at_niederosterreich: bangun(AT_P, 'Lower Austria / Niederösterreich (St. Pölten, Wachau, Wiener Neustadt & Baden)', [
       ['at_noe_kota', 'St. Pölten, Krems Wachau & Melk', 48.2047, 15.6256, 'tol', 'St. Pölten|Krems an der Donau|Dürnstein Wachau (UNESCO)|Melk Abbey|Tulln|Amstetten|Zwettl|Horn'],

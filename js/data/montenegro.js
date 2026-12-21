@@ -39,7 +39,7 @@
       ['me_tiv_kota', 'Tivat, Porto Montenegro, Donja Lastva & Luštica', 42.4364, 18.6961, 'pesisir', 'Porto Montenegro|Tivat Airport|Donja Lastva|Lepetane Ferry|Krašići|Radovići|Luštica Bay']
     ]),
     me_hercegnovi: bangun(MP, 'Herceg Novi (Igalo, Bijela, Kamenari & Debeli Brijeg)', [
-      ['me_hn_kota', 'Herceg Novi, Igalo, Meljine, Bijela & Debeli Brijeg', 42.4531, 18.5375, 'pesisir', 'Herceg Novi Old Town|Igalo|Debeli Brijeg (↔ Dubrovnik Kroasia)|Meljine|Zelenika|Kumbor|Đenovići|Baošići|Bijela|Kamenari']
+      ['me_hn_kota', 'Herceg Novi, Igalo, Meljine, Bijela & Debeli Brijeg', 42.4531, 18.5375, 'pesisir', 'Herceg Novi Old Town|Igalo|Debeli Brijeg (↔ Dubrovnik Kroasia)|Meljine|Zelenika|Kumbor|Đenovići|Baošići|Bijela (ME)|Kamenari']
     ]),
     me_budva: bangun(MP, 'Budva (Budva, Bečići, Sveti Stefan & Petrovac)', [
       ['me_bud_kota', 'Budva, Bečići, Rafailovići, Sveti Stefan & Petrovac', 42.2864, 18.8400, 'pesisir', 'Budva Stari Grad|Jaz Beach|Bečići|Rafailovići|Pržno|Sveti Stefan|Petrovac|Buljarica']
@@ -58,7 +58,7 @@
       ['me_zab_kota', 'Žabljak, Crno Jezero, Virak & Đurđevića Tara', 43.1544, 19.1233, 'gunung', 'Žabljak|Crno Jezero (Black Lake)|Savin Kuk|Virak|Njegovuđa|Đurđevića Tara Bridge']
     ]),
     me_pljevlja: bangun(MU, 'Pljevlja (Pljevlja, Gradac, Kosanica & Metaljka)', [
-      ['me_plj_kota', 'Pljevlja, Gradac, Kosanica & Šula', 43.3567, 19.3584, 'gunung', 'Pljevlja Husein-paša Mosque|Holy Trinity|Gradac|Šula|Kosanica|Odžak|Ranče (↔ Serbia)']
+      ['me_plj_kota', 'Pljevlja, Gradac, Kosanica & Šula', 43.3567, 19.3584, 'gunung', 'Pljevlja Husein-paša Mosque|Holy Trinity|Gradac|Šula|Kosanica|Odžak (ME)|Ranče (↔ Serbia)']
     ]),
     me_bijelopolje: bangun(MU, 'Bijelo Polje (Bijelo Polje, Nedakusi, Bistrica & Dobrakovo)', [
       ['me_bp_kota', 'Bijelo Polje, Nedakusi, Ravna Rijeka & Dobrakovo', 43.0383, 19.7475, 'bukit', 'Bijelo Polje|Nedakusi|Sutivan|Dobrakovo (↔ Serbia)|Ravna Rijeka|Bistrica|Tomaševo']
@@ -79,7 +79,7 @@
       ['me_pla_kota', 'Plav, Brezojevice, Murino, Gusinje & Vusanje', 42.5969, 19.9456, 'gunung', 'Plav Lake|Brezojevice|Murino|Gusinje|Ali Pasha Springs|Vusanje|Grebaje Prokletije']
     ]),
     me_andrijevica: bangun(MU, 'Andrijevica & Petnjica (Komovi, Trešnjevik & Bihor)', [
-      ['me_and_kota', 'Andrijevica, Slatina, Konjuhe & Petnjica', 42.7339, 19.7919, 'gunung', 'Andrijevica|Slatina|Konjuhe Komovi|Trešnjevik|Petnjica|Tucanje|Trpezi']
+      ['me_and_kota', 'Andrijevica, Slatina, Konjuhe & Petnjica', 42.7339, 19.7919, 'gunung', 'Andrijevica|Slatina (ME)|Konjuhe Komovi|Trešnjevik|Petnjica|Tucanje|Trpezi']
     ]),
     me_pluzine: bangun(MU, 'Plužine (Danau Piva, Trsa, Crkvičko Polje & Šćepan Polje)', [
       ['me_plz_kota', 'Plužine, Goransko, Trsa & Šćepan Polje', 43.1528, 18.8394, 'gunung', 'Plužine Piva Lake|Piva Monastery|Goransko|Trsa|Mratinje Dam|Šćepan Polje (↔ Bosnia)']

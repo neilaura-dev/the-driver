@@ -13,9 +13,10 @@
 
   var GD = 'Yunani Daratan Tengah & Peloponnese (5 Region)';
   var GR_DARATAN = {
-    gr_athena: bangun(GD, 'Attica / Athena (Athena, Piraeus, Glyfada, Marathon & Pulau Saronic)', [
+    gr_athena: bangun(GD, 'Attica / Athens (Athena, Piraeus, Glyfada, Marathon & Pulau Saronic)', [
       ['gr_ath_kota', 'Athena Pusat, Piraeus & Riviera Athena', 37.9838, 23.7275, 'kota', 'Acropolis Plaka|Syntagma|Votanikos Mosque|Piraeus Port|Kallithea|Glyfada|Vouliagmeni|Kifisia|Marousi'],
-      ['gr_ath_attica', 'Attica Timur, Barat & Kepulauan Saronic', 38.1536, 23.9628, 'pesisir', 'Rafina Port|Marathon|Lavrio|Cape Sounion|Elefsina|Megara|Aegina Island|Hydra|Poros']
+      ['gr_ath_attica', 'Attica Timur & Barat (Daratan)', 38.1536, 23.9628, 'pesisir', 'Rafina Port|Marathon|Lavrio|Cape Sounion|Elefsina|Megara'],
+      ['gr_ath_saronic', 'Kepulauan Saronic (Aegina, Hydra, Poros & Spetses)', 37.7467, 23.4275, 'pesisir', 'Aegina Island|Agistri|Poros|Hydra|Spetses', 1]
     ]),
     gr_yunani_tengah: bangun(GD, 'Yunani Tengah (Lamia, Chalkida Euboea, Delphi & Thebes)', [
       ['gr_ytg_kota', 'Delphi, Lamia, Chalkida, Livadeia & Thebes', 38.4824, 22.5010, 'bukit', 'Delphi (UNESCO)|Arachova|Amfissa|Lamia|Thermopylae|Chalkida Euboea|Kymi|Thebes|Livadeia|Karpenisi']
@@ -73,6 +74,7 @@
   var IBADAH_GR = {
     gr_ath_kota: ['Votanikos Mosque Athens', 'Metropolitan Cathedral Athens'],
     gr_ath_attica: ['Church of St. Nicholas Piraeus'],
+    gr_ath_saronic: ['Agios Nektarios Monastery (Aegina)'],
     gr_ytg_kota: ['Hosios Loukas Monastery (UNESCO)'],
     gr_ybr_kota: ['Cathedral of Saint Andrew Patras'],
     gr_pel_kota: ['Church of Agios Spyridon Nafplio'],

@@ -48,10 +48,10 @@
       ['hr_lik_kota', 'Gospić, Plitvice Lakes, Otočac, Senj & Novalja', 44.5461, 15.3747, 'gunung', 'Plitvice Lakes (UNESCO)|Korenica|Otočac|Gospić Smiljan|Karlobag|Senj Nehaj|Novalja Pag|Udbina']
     ]),
     hr_virovitica: bangun(KS, 'Virovitica–Podravina (Virovitica, Slatina, Orahovica & Pitomača)', [
-      ['hr_vir_kota', 'Virovitica, Slatina, Orahovica & Pitomača', 45.8317, 17.3839, 'mulus', 'Virovitica|Pitomača|Suhopolje|Slatina|Orahovica Papuk|Voćin']
+      ['hr_vir_kota', 'Virovitica, Slatina, Orahovica & Pitomača', 45.8317, 17.3839, 'mulus', 'Virovitica|Pitomača|Suhopolje|Slatina (HR)|Orahovica Papuk|Voćin']
     ]),
     hr_pozega: bangun(KS, 'Požega–Slavonia (Požega, Pleternica, Kutjevo, Pakrac & Lipik)', [
-      ['hr_poz_kota', 'Požega, Pleternica, Kutjevo, Pakrac & Lipik', 45.3403, 17.6853, 'mulus', 'Požega|Velika Papuk|Pleternica|Kutjevo|Pakrac|Lipik Spa']
+      ['hr_poz_kota', 'Požega, Pleternica, Kutjevo, Pakrac & Lipik', 45.3403, 17.6853, 'mulus', 'Požega (HR)|Velika Papuk|Pleternica|Kutjevo|Pakrac|Lipik Spa']
     ]),
     hr_brod: bangun(KS, 'Brod–Posavina (Slavonski Brod, Nova Gradiška & Stara Gradiška)', [
       ['hr_brd_kota', 'Slavonski Brod, Nova Gradiška & Stara Gradiška', 45.1603, 18.0156, 'tol', 'Slavonski Brod Fortress|Oriovac|Nova Gradiška|Okučani|Stara Gradiška (↔ Bosnia)|Vrpolje']
@@ -70,7 +70,8 @@
       ['hr_ist_kota', 'Pula, Rovinj, Poreč, Umag, Pazin & Labin', 44.8666, 13.8496, 'pesisir', 'Pula Roman Arena|Fažana Brijuni|Medulin|Rovinj|Poreč (UNESCO)|Novigrad|Umag|Motovun|Pazin|Labin Rabac']
     ]),
     hr_primorje: bangun(KD, 'Primorje–Gorski Kotar (Rijeka, Opatija, Crikvenica, Krk, Cres & Rab)', [
-      ['hr_rij_kota', 'Rijeka, Opatija, Crikvenica, Delnice & Kepulauan Kvarner', 45.3271, 14.4422, 'pesisir', 'Rijeka Port|Rijeka Islamic Center|Opatija|Lovran|Crikvenica|Novi Vinodolski|Delnice|Krk|Baška|Cres|Mali Lošinj|Rab']
+      ['hr_rij_kota', 'Rijeka, Opatija, Crikvenica & Delnice (Daratan)', 45.3271, 14.4422, 'pesisir', 'Rijeka Port|Rijeka Islamic Center|Opatija|Lovran|Crikvenica|Novi Vinodolski|Delnice'],
+      ['hr_rij_otoci', 'Kepulauan Kvarner (Krk, Cres, Lošinj & Rab)', 45.0258, 14.5753, 'pesisir', 'Krk Town|Baška (Krk)|Cres|Mali Lošinj|Veli Lošinj|Rab Town', 1]
     ]),
     hr_zadar: bangun(KD, 'Zadar (Zadar, Biograd, Nin, Pag, Benkovac & Dugi Otok)', [
       ['hr_zad_kota', 'Zadar, Nin, Biograd na Moru, Pag & Benkovac', 44.1194, 15.2314, 'pesisir', 'Zadar Sea Organ|Nin|Vir|Pag Town|Bibinje|Sukošan|Biograd na Moru|Benkovac|Obrovac|Sali Dugi Otok']
@@ -111,6 +112,7 @@
     hr_vuk_kota: ['Church of Saints Philip and James Vukovar'],
     hr_ist_kota: ['Euphrasian Basilica Poreč (UNESCO)', 'Pula Mosque'],
     hr_rij_kota: ['Rijeka Islamic Center Mosque'],
+    hr_rij_otoci: ['Krk Cathedral (Assumption)'],
     hr_zad_kota: ['St. Donatus & Zadar Cathedral'],
     hr_sib_kota: ['Cathedral of St. James Šibenik (UNESCO)'],
     hr_spl_kota: ['Cathedral of Saint Domnius Split'],

@@ -22,7 +22,8 @@
     gb_southeast: bangun(UK_S, 'South East England (Kent, Sussex, Surrey, Hampshire & Oxfordshire)', [
       ['gb_se_kota', 'Kent & Dover Eurotunnel', 51.1279, 1.3134, 'pesisir', 'Dover Eurotunnel (↔ Calais)|Folkestone|Canterbury Cathedral|Maidstone|Margate|Ramsgate|Rochester|Tunbridge Wells|Ashford'],
       ['gb_se_sussex', 'Brighton & Sussex', 50.8225, -0.1372, 'pesisir', 'Brighton Pier|Hove|Eastbourne|Hastings|Chichester|Crawley Gatwick|Worthing|Lewes|Rye'],
-      ['gb_se_hampshire', 'Southampton, Portsmouth & Isle of Wight', 50.9097, -1.4044, 'pesisir', 'Southampton Port|Portsmouth (↔ Santander/Caen)|Winchester|Basingstoke|New Forest|Newport Isle of Wight|Ryde'],
+      ['gb_se_hampshire', 'Southampton, Portsmouth & New Forest', 50.9097, -1.4044, 'pesisir', 'Southampton Port|Portsmouth (↔ Santander/Caen)|Winchester|Basingstoke|New Forest|Gosport|Fareham'],
+      ['gb_se_iow', 'Isle of Wight (Newport, Ryde, Cowes & Shanklin)', 50.6938, -1.3047, 'pesisir', 'Newport (Isle of Wight)|Ryde|Cowes|Shanklin|Ventnor|Yarmouth (Isle of Wight)', 1],
       ['gb_se_oxford', 'Oxford, Reading, Milton Keynes & Surrey', 51.7520, -1.2577, 'tol', 'Oxford University|Banbury|Reading|Windsor Castle|Slough|Guildford|Woking|Milton Keynes|High Wycombe']
     ]),
     gb_southwest: bangun(UK_S, 'South West England (Bristol, Bath, Devon, Cornwall & Dorset)', [
@@ -75,7 +76,8 @@
       ['gb_edi_kota', 'Edinburgh & Lothians', 55.9533, -3.1883, 'kota', 'Edinburgh Castle|Royal Mile|Edinburgh Central Mosque|Leith|Portobello|Linlithgow|North Berwick|Livingston|Dunfermline'],
       ['gb_edi_glasgow', 'Glasgow, Ayrshire & Cairnryan Ferry', 55.8642, -4.2518, 'kota', 'Glasgow George Square|Paisley|East Kilbride|Stirling Castle|Loch Lomond|Ayr|Cairnryan Port (↔ Belfast)|Dumfries'],
       ['gb_edi_aberdeen', 'Aberdeen, Dundee & Perthshire', 57.1497, -2.0943, 'pesisir', 'Aberdeen|Dundee|St Andrews|Perth|Pitlochry|Balmoral|Peterhead|Stonehaven|Arbroath'],
-      ['gb_edi_highlands', 'Highlands, Inverness & Isle of Skye', 57.4778, -4.2247, 'gunung', 'Inverness|Loch Ness|Fort William Ben Nevis|Oban|Aviemore|Thurso|John o\' Groats|Portree Isle of Skye|Stornoway|Kirkwall Orkney']
+      ['gb_edi_highlands', 'Highlands, Inverness, Loch Ness & Fort William', 57.4778, -4.2247, 'gunung', 'Inverness|Loch Ness|Fort William Ben Nevis|Oban|Aviemore|Thurso|John o\' Groats|Ullapool'],
+      ['gb_edi_islands', 'Kepulauan Skotlandia (Isle of Skye, Hebrides, Orkney & Shetland)', 58.9809, -2.9605, 'pesisir', 'Portree (Isle of Skye)|Stornoway (Outer Hebrides)|Kirkwall (Orkney)|Stromness (Orkney)|Lerwick (Shetland)|Scalloway (Shetland)', 1]
     ]),
     gb_northernireland: bangun(UK_N, 'Northern Ireland (Belfast, Derry, Giant\'s Causeway & Fermanagh)', [
       ['gb_ni_kota', 'Belfast & County Down/Antrim', 54.5973, -5.9301, 'kota', 'Belfast City Hall|Titanic Belfast|Belfast Port (↔ Cairnryan/Liverpool)|Lisburn|Bangor (Co. Down NI)|Newry|Carrickfergus|Larne', 1],
@@ -96,6 +98,7 @@
     gb_se_kota: ['Canterbury Cathedral', 'Dover Mosque'],
     gb_se_sussex: ['Al-Medinah Mosque Brighton', 'Chichester Cathedral'],
     gb_se_hampshire: ['Winchester Cathedral', 'Portsmouth Central Mosque'],
+    gb_se_iow: ['St Thomas\' Minster Newport (Isle of Wight)'],
     gb_se_oxford: ['Oxford Central Mosque', 'Christ Church Cathedral Oxford'],
     gb_sw_kota: ['Bristol Cathedral', 'Easton Jamia Mosque Bristol'],
     gb_sw_wiltshire: ['Salisbury Cathedral', 'Gloucester Cathedral'],
@@ -123,6 +126,7 @@
     gb_edi_glasgow: ['Glasgow Central Mosque', 'Glasgow Cathedral'],
     gb_edi_aberdeen: ['Aberdeen Mosque', 'St Machar\'s Cathedral Aberdeen'],
     gb_edi_highlands: ['Inverness Cathedral', 'Inverness Islamic Centre'],
+    gb_edi_islands: ['St Magnus Cathedral (Kirkwall Orkney)', 'St Columba\'s Lerwick (Shetland)'],
     gb_ni_kota: ['Belfast Islamic Centre', 'St Anne\'s Cathedral Belfast'],
     gb_ni_derry: ['St Columb\'s Cathedral Derry', 'North West Islamic Association']
   };

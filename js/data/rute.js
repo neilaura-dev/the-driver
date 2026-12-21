@@ -5281,7 +5281,7 @@
     { a: 'lu_diekirch', b: 'be_luxembourg', km: 54, tol: 0, kondisi: 'mulus', batasKmh: 90, jalan: 'N15/N7 Diekirch–Wiltz ↔ Bastogne (Belgia)' },
     { a: 'lu_diekirch', b: 'de_trier', km: 46, tol: 0, kondisi: 'mulus', batasKmh: 90, jalan: 'N11/B51 Diekirch–Echternach ↔ Bitburg–Trier (Jerman)' },
     { a: 'mt_valletta', b: 'mt_gozo', km: 28, tol: 0, laut: 1, jam: 0.45, kapalMobil: 420000, kapalOrang: 85000, pelabuhan: ['Ċirkewwa Terminal (Malta)', 'Mġarr Harbour (Gozo)'], jalan: 'Feri Gozo Channel Ċirkewwa ↔ Mġarr (25 mnt)' },
-    { a: 'it_sisilia', b: 'mt_valletta', km: 278, tol: 0, laut: 1, jam: 3.25, kapalMobil: 1350000, kapalOrang: 420000, pelabuhan: ['Pozzallo Port (Sisilia IT)', 'Valletta Grand Harbour (Malta)'], jalan: 'A18/Feri Cepat Virtu Ferries Palermo–Pozzallo ↔ Valletta' },
+    { a: 'it_sisilia', b: 'mt_valletta', km: 278, tol: 0, laut: 1, jam: 4.75, kapalMobil: 1350000, kapalOrang: 420000, pelabuhan: ['Pozzallo Port (Sisilia IT)', 'Valletta Grand Harbour (Malta)'], jalan: 'A18/Feri Cepat Virtu Ferries Palermo–Pozzallo ↔ Valletta' },
     /* === EROPA BARAT BATCH 6: BELANDA (12), BELGIA (11), LUKSEMBURG, PRANCIS (13), MONAKO, ANDORRA === */
     { a: 'nl_groningen', b: 'nl_friesland', km: 64, tol: 0, batasKmh: 100, jalan: 'A7 Groningen–Leeuwarden', kondisi: 'tol' },
     { a: 'nl_groningen', b: 'nl_drenthe', km: 28, tol: 0, batasKmh: 100, jalan: 'A28 Groningen–Assen (Drenthe)', kondisi: 'tol' },
@@ -5373,7 +5373,7 @@
     { a: 'fr_nice', b: 'fr_bastia', km: 228, tol: 0, laut: 1, jam: 5.5, kapalMobil: 1580000, kapalOrang: 410000, pelabuhan: ['Nice Port', 'Bastia Port (Korsika)'], jalan: 'Feri Cepat Corsica Ferries Nice ↔ Bastia (5,5 jam)' },
     { a: 'fr_bastia', b: 'it_toscana', km: 205, tol: 0, laut: 1, jam: 4.5, kapalMobil: 1380000, kapalOrang: 360000, pelabuhan: ['Bastia Port', 'Livorno Port (Toscana IT)'], jalan: 'Feri Laut Tirrenia Bastia ↔ Livorno (4,5 jam)' },
     { a: 'fr_bastia', b: 'it_liguria', km: 192, tol: 0, laut: 1, jam: 6.5, kapalMobil: 1580000, kapalOrang: 410000, pelabuhan: ['Bastia Port', 'Savona / Genova Port (IT)'], jalan: 'Feri Corsica Ferries Bastia ↔ Savona/Genova (6,5 jam)' },
-    { a: 'fr_bonifacio', b: 'it_sardinia', km: 252, tol: 0, laut: 1, jam: 0.9, kapalMobil: 880000, kapalOrang: 210000, pelabuhan: ['Bonifacio Port (Korsika)', 'Santa Teresa Gallura (Sardinia IT)'], jalan: 'Feri Selat Bonifacio ↔ Sardinia (50 mnt)' },
+    { a: 'fr_bonifacio', b: 'it_sardinia', km: 252, tol: 0, laut: 1, jam: 5.5, kapalMobil: 880000, kapalOrang: 210000, pelabuhan: ['Bonifacio Port (Korsika)', 'Santa Teresa Gallura (Sardinia IT)'], jalan: 'Feri Selat Bonifacio + Olbia/Porto Torres (Sardinia)' },
     { a: 'fr_korsika', b: 'fr_bastia', km: 152, tol: 0, kondisi: 'bergelombang', batasKmh: 80, jalan: 'RT20 Pegunungan Korsika Ajaccio ↔ Corte–Bastia' },
     { a: 'fr_korsika', b: 'fr_bonifacio', km: 132, tol: 0, kondisi: 'bergelombang', batasKmh: 80, jalan: 'RT40 Ajaccio ↔ Sartène–Bonifacio' },
     { a: 'fr_bastia', b: 'fr_bonifacio', km: 172, tol: 0, kondisi: 'mulus', batasKmh: 90, jalan: 'RT10 Pesisir Timur Bastia ↔ Aléria–Porto-Vecchio–Bonifacio' },

@@ -51,10 +51,11 @@
     ])
   };
 
+  /* Sensus resmi INSTAT 2023/2024: ~2,402,000 jiwa */
   var PENDUDUK_AL = {
-    al_tirana: 925000, al_durres: 292000, al_fier: 280000, al_elbasan: 260000,
-    al_shkoder: 195000, al_vlore: 185000, al_korce: 198000, al_lezhe: 118000,
-    al_berat: 115000, al_diber: 110000, al_kukes: 72000, al_gjirokaster: 55000
+    al_tirana: 758000, al_durres: 245000, al_fier: 240000, al_elbasan: 232000,
+    al_shkoder: 165000, al_vlore: 158000, al_korce: 173000, al_lezhe: 102000,
+    al_berat: 108000, al_diber: 107000, al_kukes: 62000, al_gjirokaster: 52000
   };
   var IBADAH_AL = {
     al_tia_kota: ['Et\'hem Bey Mosque Tirana', 'Namazgah Great Mosque Tirana'],

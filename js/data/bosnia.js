@@ -35,7 +35,7 @@
       ['ba_gor_kota', 'Goražde, Foča-Ustikolina & Pale-Prača', 43.6680, 18.9756, 'bukit', 'Goražde|Drina Bridge|Vitkovići|Ustikolina|Prača|Hrenovica']
     ]),
     ba_posavina: bangun(BF, 'Kanton Posavina (Orašje, Odžak & Domaljevac-Šamac)', [
-      ['ba_ora_kota', 'Orašje, Odžak & Domaljevac (Sungai Sava)', 45.0333, 18.6933, 'mulus', 'Orašje Sava Bridge (↔ Kroasia)|Tolisa|Domaljevac|Grebnice|Odžak|Prud']
+      ['ba_ora_kota', 'Orašje, Odžak & Domaljevac (Sungai Sava)', 45.0333, 18.6933, 'mulus', 'Orašje Sava Bridge (↔ Kroasia)|Tolisa|Domaljevac|Grebnice|Odžak (BA)|Prud']
     ]),
     ba_herzegovina_brt: bangun(BF, 'Kanton Herzegovina Barat (Široki Brijeg, Ljubuški, Grude & Posušje)', [
       ['ba_ljb_kota', 'Široki Brijeg, Ljubuški Kravica, Grude & Posušje', 43.3829, 17.5942, 'bukit', 'Široki Brijeg|Ljubuški|Kravica Waterfalls|Humac|Grude|Posušje|Blidinje']
@@ -52,7 +52,7 @@
       ['ba_vsg_timur', 'Bijeljina, Zvornik, Istočno Sarajevo, Foča, Višegrad & Trebinje (Timur)', 43.7826, 19.2926, 'gunung', 'Bijeljina|Zvornik (↔ Serbia)|Pale Jahorina|Višegrad Mehmed Paša Bridge (UNESCO)|Srebrenica|Foča|Sutjeska Tjentište|Gacko|Nevesinje|Bileća|Trebinje']
     ]),
     ba_brcko: bangun(BR, 'Distrik Brčko (Brčko, Gornji Rahić & Pelabuhan Sungai Sava)', [
-      ['ba_brc_kota', 'Brčko, Gunja Bridge, Gornji Rahić & Maoča', 44.8728, 18.8083, 'mulus', 'Brčko City Hall|Sava Port|Gunja Bridge (↔ Kroasia)|Brezovo Polje|Gornji Rahić|Bijela|Maoča']
+      ['ba_brc_kota', 'Brčko, Gunja Bridge, Gornji Rahić & Maoča', 44.8728, 18.8083, 'mulus', 'Brčko City Hall|Sava Port|Gunja Bridge (↔ Kroasia)|Brezovo Polje|Gornji Rahić|Bijela (BA)|Maoča']
     ])
   };
 

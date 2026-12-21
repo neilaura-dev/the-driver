@@ -18,8 +18,8 @@
       ['be_bru_ring', 'Schaerbeek, Molenbeek, Anderlecht, Uccle & 8 Komune Lain', 50.8650, 4.3950, 'kota', 'Schaerbeek|Evere|Woluwe-Saint-Lambert|Woluwe-Saint-Pierre|Auderghem|Watermael-Boitsfort|Uccle|Forest|Anderlecht|Molenbeek-Saint-Jean|Jette|Ganshoren|Berchem-Sainte-Agathe']
     ]),
     be_antwerp: bangun(BF, 'Antwerp / Antwerpen (Antwerp, Mechelen & Turnhout)', [
-      ['be_ant_kota', 'Antwerp, Port of Antwerp & Kempen', 51.2194, 4.4025, 'kota', 'Antwerp Centraal|Grote Markt|Port of Antwerp|Berchem|Deurne|Borgerhout|Boom|Lier'],
-      ['be_ant_mechelen', 'Mechelen, Turnhout & Mol', 51.0259, 4.4776, 'tol', 'Mechelen|Willebroek|Turnhout|Geel|Herentals|Mol|Hoogstraten (↔ Breda Belanda)']
+      ['be_ant_kota', 'Antwerp, Port of Antwerp & Kempen', 51.2194, 4.4025, 'kota', 'Antwerp Centraal|Grote Markt|Port of Antwerp|Berchem|Deurne (BE)|Borgerhout|Boom|Lier'],
+      ['be_ant_mechelen', 'Mechelen, Turnhout & Mol', 51.0259, 4.4776, 'tol', 'Mechelen|Willebroek|Turnhout|Geel|Herentals|Mol (BE)|Hoogstraten (↔ Breda Belanda)']
     ]),
     be_oostvlaanderen: bangun(BF, 'East Flanders (Ghent, Aalst, Sint-Niklaas & Oudenaarde)', [
       ['be_ovl_kota', 'Ghent, Aalst, Sint-Niklaas & Dendermonde', 51.0543, 3.7174, 'kota', 'Ghent Graslei & Gravensteen|Deinze|Eeklo|Sint-Niklaas|Lokeren|Dendermonde|Aalst|Geraardsbergen|Oudenaarde|Ronse']
@@ -32,7 +32,7 @@
       ['be_vbr_kota', 'Leuven, Zaventem, Tienen & Halle', 50.8798, 4.7005, 'tol', 'Leuven Old Market|Aarschot|Diest|Tienen|Zaventem Airport|Vilvoorde|Grimbergen|Tervuren|Halle']
     ]),
     be_limburg: bangun(BF, 'Limburg Belgia (Hasselt, Genk, Tongeren & Maasmechelen)', [
-      ['be_lim_kota', 'Hasselt, Genk, Sint-Truiden & Maasmechelen', 50.9307, 5.3325, 'tol', 'Hasselt|Genk|Bokrijk|Beringen|Lommel|Sint-Truiden|Tongeren|Bilzen|Maasmechelen (↔ Maastricht Belanda)']
+      ['be_lim_kota', 'Hasselt, Genk, Sint-Truiden & Maasmechelen', 50.9307, 5.3325, 'tol', 'Hasselt|Genk|Bokrijk|Beringen (BE)|Lommel|Sint-Truiden|Tongeren|Bilzen|Maasmechelen (↔ Maastricht Belanda)']
     ])
   };
 
