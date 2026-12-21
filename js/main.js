@@ -1035,7 +1035,7 @@
     var lblHp = (S.hp && S.hp.cas) ? '⚡HP' : pbOn ? '🔋PB' : '🔋HP';
     var makanMinum = Math.round(((d.kenyang || 0) + (d.minum || 0)) / 2);
     var mmKritis = d.kenyang < 20 || d.minum < 20;
-    setHtml($('h-diri'), String(bar('Makan', makanMinum, false, null, mmKritis) + barStamina(d.stamina, 'stamina') + bar('HB', d.hb || 0, true, 'hb') + bar(lblHp, batHp, false, 'hp') + barBensin()));
+    setHtml($('h-diri'), String(bar('Makan', makanMinum, false, null, mmKritis) + barStamina(d.stamina, 'stamina') + bar('HB', d.hb || 0, true, 'hb') + bar(lblHp, batHp, false, 'hp') + barBensin() + barOli()));
     if ($('b-home')) $('b-home').classList.toggle('aktif-home', d.posisi === 'kos');
     var tanpaToko = !!(S.usaha && S.usaha.berhentiSewa);
     if ($('h-uang')) $('h-uang').classList.toggle('mode-driver', tanpaToko);
@@ -16297,6 +16297,7 @@
     var brPct = Math.round(d.kebersihan != null ? d.kebersihan : 85);
     var wcPct = Math.round(d.buangAir != null ? d.buangAir : 15);
     var bajuKotor = S.bajuKotor || 0;
+    var cucianIstriR = !!(DIRI.istriCuciDiRumah && DIRI.istriCuciDiRumah(S)); /* P569 */
     var bolehTdr = !DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok;
     var kartuAksi = function (cmd, ikon, judul, sub, primer, aktifOn) {
       return '<button type="button" class="kartu-item kartu-aksi-ramping' + (aktifOn ? ' aktif-on' : '') + '" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (!aktifOn && primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
@@ -16336,8 +16337,8 @@
         kartuAksi('buangAir:1', '🚽', 'Buang Air (' + lblWc + ')', 'Kebutuhan WC ' + wcPct + '%', wcPct >= 65) +
         (diKos ? kartuAksi('aturKm:1', '🛠️', 'Kamar Mandi', km.bisaUbah ? 'Upgrade Shower/WC' : 'Fasilitas kos', false)
                : kartuAksi('wargaSekitar:1', '👥', 'Warga Sekitar', 'Sapa & kenalan', true)) +
-        (diKos ? kartuAksi('cuciBaju:sendiri', '🫧', 'Cuci Baju', 'Kotor: ' + bajuKotor + ' stel', bajuKotor >= 4)
-               : kartuAksi('cuciBaju:laundry', '🏪', 'Laundry Kiloan', 'Titip ' + bajuKotor + ' stel', bajuKotor >= 4)) +
+        (diKos ? kartuAksi('cuciBaju:sendiri', '🫧', 'Cuci Baju', cucianIstriR ? 'Dicuci istri di rumah ✓' : 'Kotor: ' + bajuKotor + ' stel', !cucianIstriR && bajuKotor >= 4)
+               : kartuAksi('cuciBaju:laundry', '🏪', 'Laundry Kiloan', cucianIstriR ? 'Dicuci istri di rumah ✓' : 'Titip ' + bajuKotor + ' stel', !cucianIstriR && bajuKotor >= 4)) +
       '</div>' +
       '<h3 class="subjudul" style="margin:6px 0 2px">🍽️ Kebutuhan Dasar</h3>' +
       '<div class="grid-2 grid-aksi-ramping">' +
@@ -18743,6 +18744,13 @@
     return jenisKendaraanJalan();
   }
   function dinasTruk() { return !!(window.KK_DISTRIBUTOR && S && S.distrib && window.KK_DISTRIBUTOR.dinas(S)); }
+  /* P569: bar Oli di deretan HUD bawah (oli mesin kendaraan yang sedang dipakai) */
+  function barOli() {
+    var pakaiMobil = kendaraanHud() === 'mobil' && !!S.mobil;
+    var k = pakaiMobil ? S.mobil : S.motor;
+    if (!k || k.bbm === 'listrik') return '<span data-hud="oli" class="bisa-tap"><span class="bar-lbl"><span>Oli</span><em>—</em></span><i class="meteran"><i style="width:0%"></i></i></span>';
+    return bar('Oli', typeof k.oli === 'number' ? k.oli : 100, false, 'oli');
+  }
   function barBensin() {
     if (dinasTruk()) { var DSb = window.KK_DISTRIBUTOR; return bar('Solar', Math.max(0, Math.min(100, S.distrib.truk.bbm / DSb.TANGKI * 100)), false, 'solar'); }
     var pakaiMobil = kendaraanHud() === 'mobil' && !!S.mobil;
@@ -20161,7 +20169,7 @@
         bukaLaporan();
       }
     };
-    $('h-diri').onclick = function (e) { var hb = e.target.closest('[data-hud]'); if (hb && hb.dataset.hud === 'hp') return popupHp(); if (hb && hb.dataset.hud === 'solar') return popupSolar(); if (hb && hb.dataset.hud === 'bensin') return popupBensin(); if (hb && hb.dataset.hud === 'stamina') return popupStamina(); if (hb && hb.dataset.hud === 'hb') return popupHb(); bukaDiri(); };
+    $('h-diri').onclick = function (e) { var hb = e.target.closest('[data-hud]'); if (hb && hb.dataset.hud === 'hp') return popupHp(); if (hb && hb.dataset.hud === 'solar') return popupSolar(); if (hb && hb.dataset.hud === 'bensin') return popupBensin(); if (hb && hb.dataset.hud === 'oli') { app.garasiTab = kendaraanHud() === 'mobil' ? 'mobil' : 'motor'; return bukaHP('motor'); } if (hb && hb.dataset.hud === 'stamina') return popupStamina(); if (hb && hb.dataset.hud === 'hb') return popupHb(); bukaDiri(); };
     if ($('h-chip')) $('h-chip').onclick = function (e) {
       var ch = e.target.closest('[data-chipapp]');
       if (!ch || !S) return;

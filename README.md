@@ -35,6 +35,9 @@ Simulasi HP tentang hidup seorang driver ojol dan travel: narik penumpang, jaga 
 Buka game dengan tambahan `?uji=1` di alamat untuk mengaktifkan kait uji otomatis (`window.__KK`). Kait ini hanya aktif bila parameter itu ada.
 
 ## Riwayat perubahan
+Aturan update (berlaku untuk semua perubahan): setiap update harus jalan di save lama. Logika baru dibaca saat main (tidak disimpan di save), data baru wajib punya nilai default bila kosong, dan perubahan bentuk data pakai migrasi sekali jalan (flag `migXxx`) di `lengkapi()` main.js.
+P568. Mobil/pikap yang tertinggal di kota lain bisa diambil: sopir sendiri pergi-pulang (BBM, tol/kapal, waktu terpakai) atau kirim pulang (derek/ekspedisi/kapal, bayar di muka, tiba beberapa hari). Kartu di Garasi tab Mobil (`js/mobil_pulang.js`).
+P569. Bar Oli di deretan HUD bawah (sesudah BBM; tap membuka Garasi). Istri yang ada di rumah mencuci baju kotor pemain walau pemain sedang di luar (tidak ada tumpukan baju kotor / penalti kebersihan).
 P1. Stamina dan melek digabung jadi satu bar, bar bensin di samping baterai HP, potret karakter dipotong ke wajah dan mengikuti gender, adegan jalan tanpa latar kedai, perjalanan pulang/berangkat beranimasi sesuai jarak ✔
 P2. Bar bensin motor turun saat jalan, percepatan 6 tingkat untuk semua kendaraan (motor 10–20 … 80–120 km/j), popup isi bensin & charge HP di HUD, 24 tipe HP baru, tombol Semua di setor tunai, adegan HB berjalan cepat ✔
 P3. Kedai dihapus total: judul jadi "The Driver", menu HP kedai (stok, belanja, mitra pesan-antar, karyawan, racik, usaha, maps, medsos, OSS, pajak, QRIS merchant) dan pengaturan kedai dibuang; simpanan lama otomatis jadi mode driver ✔

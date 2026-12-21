@@ -2912,6 +2912,20 @@
       return kotaKeluarga(S, kl) === kabPem && S.diri && S.diri.posisi === 'kos';
     });
   }
+  /* P569: istri yang ada di rumah (kota domisili) mencuci baju kotor pemain, walau pemain sedang di luar/di jalan */
+  function istriCuciDiRumah(S) {
+    if (!S || !S.profil || S.profil.gender !== 'cowok') return false;
+    var nowTot = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+    var home = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota;
+    return (S.keluarga || []).some(function (kl) {
+      if (!kl || kl.peran !== 'istri' || kl.sakit || kl.phLuar) return false;
+      if (kl.ldr && kl.ldr.aktif) return false;
+      if (apakahPasanganSedangIkut(S, kl)) return false;
+      if (kl.keluar && (S.hari || 0) * 24 + Math.floor((S.menit || 0) / 60) < kl.keluar.sampai) return false;
+      if (kl.sedangSyutingSampai && nowTot < kl.sedangSyutingSampai) return false;
+      return kotaKeluarga(S, kl) === home;
+    });
+  }
   function adalahPasangan(kl) { return kl && (kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan'); }
   function adalahIpar(kl) { return kl && (kl.peran === 'adik_ipar' || kl.peran === 'kakak_ipar'); }
   function adalahSaudaraHb(kl) { return kl && (kl.peran === 'adik_ipar' || kl.peran === 'kakak_ipar' || kl.peran === 'adik'); }
@@ -4786,7 +4800,7 @@
   }
   function cuciBajuSendiri(S) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
-    if (istriUrusRumah(S)) return 'Cucian rumah sudah diurus istrimu. Kamu tidak perlu mencuci.';
+    if (istriCuciDiRumah(S)) return 'Cucian rumah sudah diurus istrimu di rumah. Kamu tidak perlu mencuci.';
     if (S.diri.posisi !== 'kos') return 'Pulang ke rumah/kos dulu untuk mencuci baju.';
     var kotor = S.bajuKotor || 0;
     if (kotor <= 0) return 'Semua pakaianmu sudah bersih dan wangi!';
@@ -4809,7 +4823,7 @@
   }
   function laundryKiloan(S) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
-    if (istriUrusRumah(S)) return 'Cucian rumah sudah diurus istrimu. Tidak perlu ke laundry.';
+    if (istriCuciDiRumah(S)) return 'Cucian rumah sudah diurus istrimu di rumah. Tidak perlu ke laundry.';
     var kotor = S.bajuKotor || 0;
     if (kotor <= 0) return 'Tidak ada tumpukan baju kotor untuk dibawa ke laundry.';
     var kg = Math.max(2, Math.ceil(kotor * 0.7));
@@ -5688,11 +5702,12 @@
       }
     }
     /* P87 (Ide #2): Tumpukan baju kotor harian + dampak jika terlalu banyak belum dicuci */
+    if (istriCuciDiRumah(S)) S.bajuKotor = 0; /* P569: istri mencuci di rumah, pemain tidak perlu peduli walau sedang di luar */
+    else S.bajuKotor = Math.min(12, (S.bajuKotor || 0) + 1);
     if (istriUrusRumah(S)) {
-      S.bajuKotor = 0;
       var kbI = siapkanKebutuhanRumah(S);
       ['galon', 'lpg', 'sabun', 'deterjen'].forEach(function (k) { if ((kbI[k] || 0) < 8) kbI[k] = 12; }); /* istri belanja pokok rumah tangga */
-    } else S.bajuKotor = Math.min(12, (S.bajuKotor || 0) + 1);
+    }
     if (S.bajuKotor >= 5) {
       S.diri.kebersihan = Math.max(10, (S.diri.kebersihan || 70) - 6);
       kabar.push('🧺 Baju kotormu sudah menumpuk (' + S.bajuKotor + ' stel)! Cuci sendiri di rumah atau antar ke Laundry Kiloan agar penampilan tetap bersih.');
@@ -9555,7 +9570,7 @@
   function ramah(S) { var d = S.diri; return d ? 4.4 - (d.stamina < 25 ? 1.2 : 0) - (d.kenyang < 15 || d.minum < 15 ? 0.5 : 0) - (d.sakit ? 0.6 : 0) : 4.4; }
   function lambat(S) { var d = S.diri; return d && (d.stamina < 20 || d.sakit) ? 2 : 1; }
 
-  g.KK_DIRI = { tugasCharger: tugasCharger, setTugasCharger: setTugasCharger, pilihCharger: pilihCharger, chargerUntukPonsel: chargerUntukPonsel, pbUrutanList: pbUrutanList, geserPb: geserPb, toggleAutoPasangPb: toggleAutoPasangPb, setAmbangPb: setAmbangPb, TARGET_CHARGER: TARGET_CHARGER, istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, pulihkanDariModePewaris: pulihkanDariModePewaris, pulihkanRiwayatHbIstri: pulihkanRiwayatHbIstri, prosesKematianPemain: prosesKematianPemain,
+  g.KK_DIRI = { istriCuciDiRumah: istriCuciDiRumah, tugasCharger: tugasCharger, setTugasCharger: setTugasCharger, pilihCharger: pilihCharger, chargerUntukPonsel: chargerUntukPonsel, pbUrutanList: pbUrutanList, geserPb: geserPb, toggleAutoPasangPb: toggleAutoPasangPb, setAmbangPb: setAmbangPb, TARGET_CHARGER: TARGET_CHARGER, istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, pulihkanDariModePewaris: pulihkanDariModePewaris, pulihkanRiwayatHbIstri: pulihkanRiwayatHbIstri, prosesKematianPemain: prosesKematianPemain,
     beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang, uninstalBarang: uninstalBarang, instalBarangGudang: instalBarangGudang,
     siapkanButterfly: siapkanButterfly, siapkanRiwayatHb: siapkanRiwayatHb, catatRiwayatHb: catatRiwayatHb, obatiIms: obatiIms,
     cekPengkhianatanTeman: cekPengkhianatanTeman, aborsiKehamilan: aborsiKehamilan,
