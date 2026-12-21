@@ -34,6 +34,12 @@ jobs:
         with:
           gradle-version: '8.5'
 
+      - name: Siapkan ikon launcher (folder mipmap tidak ada di repo)
+        run: |
+          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+          cp img/ikon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp img/ikon-192.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+
       - name: Build Debug APK
         working-directory: android
         run: gradle assembleDebug --no-daemon
