@@ -35,11 +35,15 @@
     ])
   }, 'fo', { fo_torshavn: 54500 });
 
-  daftar('gi_gibraltar', 'Gibraltar (Rock of Gibraltar–Selat Gibraltar)', {
-    gi_gibraltar: bangun('Gibraltar (Rock of Gibraltar ↔ Spanyol & Maroko)', 'Gibraltar Town, Upper Rock, Europa Point & Pelabuhan Gibraltar', [
-      ['gi_gib_kota', 'Main Street Gibraltar, Rock of Gibraltar & Europa Point', 36.1408, -5.3536, 'pesisir', 'Rock of Gibraltar & St. Michael\'s Cave|Europa Point (Pemandangan Benua Afrika)|Main Street & Casemates Square|Ocean Village Marina|Landasan Pacu Winston Churchill Ave|Pelabuhan Gibraltar (↔ Tangier Maroko)|Perbatasan La Línea (↔ Spanyol)|Catalan Bay|Great Siege Tunnels']
+  daftar('gi_gibraltar', 'Gibraltar (7/7 Area Resmi · Rock of Gibraltar–Selat Gibraltar)', {
+    gi_gibraltar: bangun('Gibraltar (7/7 Area · Rock of Gibraltar ↔ Spanyol & Maroko)', 'Town Area, Upper Town, North District, Reclamation, East Side, Sandpits & South District', [
+      ['gi_gib_kota', 'Town Area, Upper Town, North District & Reclamation Areas', 36.1408, -5.3536, 'kota', 'Main Street & Casemates Square|Moorish Castle (Upper Town)|Apes\' Den (Upper Rock)|Great Siege Tunnels|Ocean Village Marina|Queensway Quay|Waterport|Kingsway Tunnel (Bawah Landasan Pacu)|Gibraltar International Airport|Pelabuhan Gibraltar (↔ Tanger-Med Maroko)|Perbatasan La Línea (↔ Spanyol)'],
+      ['gi_gib_selatan', 'South District, Sandpits Area & East Side', 36.1180, -5.3465, 'pesisir', 'Europa Point (Pemandangan Benua Afrika)|Europa Point Lighthouse|Rosia Bay|Alameda Botanic Gardens (Sandpits)|St. Michael\'s Cave|Catalan Bay (East Side)|Eastern Beach|Sandy Bay']
     ])
-  }, 'gi', { gi_gibraltar: 34000 }, { gi_gib_kota: ['Ibrahim-al-Ibrahim Mosque Europa Point', 'Cathedral of St. Mary the Crowned'] });
+  }, 'gi', { gi_gibraltar: 34000 }, {
+    gi_gib_kota: ['Cathedral of St. Mary the Crowned', 'Holy Trinity Cathedral Gibraltar'],
+    gi_gib_selatan: ['Ibrahim-al-Ibrahim Mosque Europa Point', 'Shrine of Our Lady of Europe']
+  });
 
   daftar('sj_svalbard', 'Kepulauan Svalbard (Longyearbyen–Arktik 78°LU)', {
     sj_longyearbyen: bangun('Kepulauan Svalbard (Longyearbyen–Global Seed Vault)', 'Longyearbyen, Svalbard Global Seed Vault, Barentsburg & Ny-Ålesund', [
