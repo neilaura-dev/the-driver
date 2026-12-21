@@ -540,6 +540,17 @@
   border-radius: 19px !important;
   gap: 9px !important;
 }
+/* P570: enam bar (Makan, Stamina, HB, HP, BBM, Oli) tetap sejajar satu baris */
+#app#app.mode-landscape #bawah > #h-diri:not([hidden]) {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  flex-wrap: nowrap !important;
+  max-width: 780px !important;
+  gap: 7px !important;
+}
+#app#app.mode-landscape #bawah #h-diri > span {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}
 #app#app.mode-landscape #bawah #h-diri .meteran {
   height: 7px !important;
   background: rgba(255, 255, 255, 0.16) !important;
