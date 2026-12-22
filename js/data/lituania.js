@@ -42,7 +42,19 @@
       ['lt_ute_kota', 'Utena, Anykščiai, Molėtai, Ignalina & Zarasai', 55.4976, 25.5992, 'mulus', 'Utena|Anykščiai|Molėtai|Ignalina Aukštaitija|Visaginas|Zarasai A6 (↔ Daugavpils Latvia)|Dusetos', 0]
     ])
   };
-  var A_LT = ['lt_lituania', 'Lituania', DATA, null, { lt_kau_kota: ['Kaunas Mosque', 'Kaunas Cathedral'], lt_vno_kota: ['Vilnius Cathedral', 'Nemėžis Historic Tatar Mosque'] }, { luarNegeri: true, negara: 'lt', penduduk: { lt_vilnius: 851000, lt_kaunas: 580000, lt_klaipeda: 336000, lt_siauliai: 265000, lt_panevezys: 213000, lt_alytus: 136000, lt_marijampole: 136000, lt_taurage: 91000, lt_telsiai: 132000, lt_utena: 126000 } }];
+  var IBADAH_LT = {
+    lt_vno_kota: ['Vilnius Cathedral', 'Nemėžis Historic Tatar Mosque'],
+    lt_kau_kota: ['Kaunas Mosque', 'Kaunas Cathedral'],
+    lt_klp_kota: ['Christ the King Church Klaipėda', 'St. Mary Queen of Peace Klaipėda'],
+    lt_sia_kota: ['Šiauliai Cathedral (Sts. Peter and Paul)'],
+    lt_pan_kota: ['Christ the King Cathedral Panevėžys'],
+    lt_aly_kota: ['St. Guardian Angels Church Alytus', 'Raižiai Historic Tatar Mosque'],
+    lt_mar_kota: ['Basilica of St. Michael the Archangel Marijampolė'],
+    lt_tau_kota: ['Holy Trinity Church Tauragė'],
+    lt_tel_kota: ['Telšiai Cathedral (St. Anthony of Padua)'],
+    lt_ute_kota: ['Christ the Ascension Church Utena', 'St. Matthew Church Anykščiai']
+  };
+  var A_LT = ['lt_lituania', 'Lituania', DATA, null, IBADAH_LT, { luarNegeri: true, negara: 'lt', penduduk: { lt_vilnius: 851000, lt_kaunas: 580000, lt_klaipeda: 336000, lt_siauliai: 265000, lt_panevezys: 213000, lt_alytus: 136000, lt_marijampole: 136000, lt_taurage: 91000, lt_telsiai: 132000, lt_utena: 126000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_LT);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_LT); }
 })(typeof window !== 'undefined' ? window : this);

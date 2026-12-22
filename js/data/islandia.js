@@ -36,7 +36,17 @@
       ['is_sl_kota', 'Selfoss, Hveragerði, Geysir, Hvolsvöllur & Vík', 63.9331, -21.0023, 'gunung', 'Selfoss|Hveragerði|Þorlákshöfn|Stokkseyri|Þingvellir (UNESCO)|Flúðir|Geysir & Gullfoss|Hella|Hvolsvöllur|Skógafoss|Vík í Mýrdal|Kirkjubæjarklaustur|Vestmannaeyjar', 1]
     ])
   };
-  var A_IS = ['is_islandia', 'Islandia', DATA, null, { is_rek_kota: ['Mosque of Reykjavik', 'Hallgrímskirkja Reykjavik'] }, { luarNegeri: true, negara: 'is', penduduk: { is_reykjavik: 247000, is_sudurnes: 31000, is_vesturland: 17500, is_vestfirdir: 7400, is_nordurlandvestra: 7400, is_nordurlandeystra: 31500, is_austurland: 11200, is_sudurland: 34000 } }];
+  var IBADAH_IS = {
+    is_rek_kota: ['Mosque of Reykjavik', 'Hallgrímskirkja Reykjavik'],
+    is_sud_kota: ['Keflavíkurkirkja', 'Grindavíkurkirkja'],
+    is_ves_kota: ['Akraneskirkja', 'Stykkishólmskirkja'],
+    is_vf_kota: ['Ísafjarðarkirkja'],
+    is_nv_kota: ['Sauðárkrókskirkja', 'Hólar Cathedral'],
+    is_ne_kota: ['Akureyrarkirkja', 'Húsavíkurkirkja'],
+    is_aus_kota: ['Egilsstaðakirkja', 'Seyðisfjarðarkirkja'],
+    is_sl_kota: ['Selfosskirkja', 'Vík í Mýrdal Church']
+  };
+  var A_IS = ['is_islandia', 'Islandia', DATA, null, IBADAH_IS, { luarNegeri: true, negara: 'is', penduduk: { is_reykjavik: 247000, is_sudurnes: 31000, is_vesturland: 17500, is_vestfirdir: 7400, is_nordurlandvestra: 7400, is_nordurlandeystra: 31500, is_austurland: 11200, is_sudurland: 34000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_IS);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_IS); }
 })(typeof window !== 'undefined' ? window : this);

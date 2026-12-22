@@ -57,7 +57,24 @@
       ['ee_vor_kota', 'Võru, Antsla, Rõuge, Värska & Luhamaa', 57.8339, 27.0194, 'mulus', 'Võru|Väimela|Antsla|Rõuge|Haanja Suur Munamägi|Vastseliina|Värska Setomaa|Meremäe|Luhamaa E77 (↔ Pskov Rusia)', 0]
     ])
   };
-  var A_EE = ['ee_estonia', 'Estonia', DATA, null, { ee_tll_kota: ['Turath Islamic Cultural Center Tallinn', 'Alexander Nevsky Cathedral Tallinn'] }, { luarNegeri: true, negara: 'ee', penduduk: { ee_tallinn: 638000, ee_laaneviru: 59000, ee_idaviru: 133000, ee_rapla: 34000, ee_jarva: 30000, ee_jogeva: 28000, ee_laane: 21000, ee_hiiu: 9800, ee_saare: 32000, ee_parnu: 87000, ee_viljandi: 45000, ee_tartu: 162000, ee_polva: 24000, ee_valga: 28000, ee_voru: 34000 } }];
+  var IBADAH_EE = {
+    ee_tll_kota: ['Turath Islamic Cultural Center Tallinn', 'Alexander Nevsky Cathedral Tallinn'],
+    ee_lvr_kota: ['Rakvere Trinity Church'],
+    ee_ivr_kota: ['Narva Alexander\'s Cathedral', 'Jõhvi St. Michael\'s Church'],
+    ee_rap_kota: ['Rapla St. Mary Magdalene Church'],
+    ee_jar_kota: ['Paide Holy Cross Church', 'Türi St. Martin\'s Church'],
+    ee_jog_kota: ['Põltsamaa Niguliste Church'],
+    ee_laa_kota: ['Haapsalu Cathedral (Castle Church)'],
+    ee_hii_kota: ['Kärdla St. John\'s Church'],
+    ee_saa_kota: ['St. Lawrence\'s Church Kuressaare'],
+    ee_par_kota: ['St. Elizabeth\'s Church Pärnu'],
+    ee_vil_kota: ['St. Paul\'s Church Viljandi'],
+    ee_tar_kota: ['St. John\'s Church Tartu', 'St. Paul\'s Church Tartu'],
+    ee_pol_kota: ['Põlva St. Mary\'s Church'],
+    ee_val_kota: ['Valga St. John\'s Church', 'Otepää St. Mary\'s Church'],
+    ee_vor_kota: ['Võru St. Catherine\'s Church']
+  };
+  var A_EE = ['ee_estonia', 'Estonia', DATA, null, IBADAH_EE, { luarNegeri: true, negara: 'ee', penduduk: { ee_tallinn: 638000, ee_laaneviru: 59000, ee_idaviru: 133000, ee_rapla: 34000, ee_jarva: 30000, ee_jogeva: 28000, ee_laane: 21000, ee_hiiu: 9800, ee_saare: 32000, ee_parnu: 87000, ee_viljandi: 45000, ee_tartu: 162000, ee_polva: 24000, ee_valga: 28000, ee_voru: 34000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_EE);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_EE); }
 })(typeof window !== 'undefined' ? window : this);

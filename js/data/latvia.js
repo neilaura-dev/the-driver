@@ -31,7 +31,18 @@
       ['lv_lat_rezekne', 'Rēzekne, Ludza, Balvi & Terehova', 56.5103, 27.3400, 'mulus', 'Rēzekne|Viļāni|Ludza|Zilupe|Terehova M9 (↔ Rusia)|Kārsava|Balvi|Viļaka', 0]
     ])
   };
-  var A_LV = ['lv_latvia', 'Latvia', DATA, null, { lv_rix_kota: ['Riga Islamic Cultural Centre', 'Riga Cathedral'] }, { luarNegeri: true, negara: 'lv', penduduk: { lv_riga: 998000, lv_kurzeme: 238000, lv_zemgale: 227000, lv_vidzeme: 181000, lv_latgale: 248000 } }];
+  var IBADAH_LV = {
+    lv_rix_kota: ['Riga Islamic Cultural Centre', 'Riga Cathedral'],
+    lv_rix_pieriga: ['Turaida Church Sigulda', 'Ogre Lutheran Church'],
+    lv_kur_kota: ['Holy Trinity Cathedral Liepāja', 'St. Catherine\'s Church Kuldīga'],
+    lv_kur_ventspils: ['St. Nicholas Church Ventspils'],
+    lv_zem_kota: ['St. Anne\'s Church Jelgava', 'Bauska Church'],
+    lv_vid_kota: ['St. Simon\'s Church Valmiera', 'St. John\'s Church Cēsis'],
+    lv_vid_austrumi: ['St. Catherine\'s Church Valka', 'Alūksne Lutheran Church'],
+    lv_lat_kota: ['St. Peter in Chains Church Daugavpils', 'Aglona Basilica'],
+    lv_lat_rezekne: ['Sacred Heart of Jesus Cathedral Rēzekne']
+  };
+  var A_LV = ['lv_latvia', 'Latvia', DATA, null, IBADAH_LV, { luarNegeri: true, negara: 'lv', penduduk: { lv_riga: 998000, lv_kurzeme: 238000, lv_zemgale: 227000, lv_vidzeme: 181000, lv_latgale: 248000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_LV);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_LV); }
 })(typeof window !== 'undefined' ? window : this);

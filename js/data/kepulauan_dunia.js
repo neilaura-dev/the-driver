@@ -60,9 +60,9 @@
 
   daftar('fo_faroe', 'Kepulauan Faroe (Tórshavn–Klaksvík–Vágar)', {
     fo_torshavn: bangun('Kepulauan Faroe (Tórshavn–Klaksvík–Vágar)', 'Tórshavn, Klaksvík, Air Terjun Múlafossur & Pulau Mykines', [
-      ['fo_fae_kota', 'Tórshavn (Streymoy), Klaksvík, Vágar & Mykines', 62.0079, -6.7909, 'pesisir', 'Tinganes & Pelabuhan Tórshavn (↔ Feri Islandia/Denmark)|Kirkjubøur|Gásadalur & Air Terjun Múlafossur|Danau Sørvágsvatn (Di Atas Samudera)|Saksun Lagoon|Gjógv|Klaksvík (Terowongan Bawah Laut)|Pulau Kalsoy (Mercusuar Kallur)|Pulau Mykines (Burung Puffin)']
+      ['fo_fae_kota', 'Tórshavn (Streymoy), Klaksvík, Vágar & Mykines', 62.0079, -6.7909, 'pesisir', 'Tinganes & Pelabuhan Tórshavn (↔ Feri Islandia/Denmark)|Kirkjubøur|Gásadalur & Air Terjun Múlafossur|Danau Sørvágsvatn (Di Atas Samudera)|Saksun Lagoon|Gjógv|Klaksvík (Terowongan Bawah Laut)|Pulau Kalsoy (Mercusuar Kallur)|Pulau Mykines (Burung Puffin)', 1]
     ])
-  }, 'fo', { fo_torshavn: 54500 });
+  }, 'fo', { fo_torshavn: 54500 }, { fo_fae_kota: ['Tórshavn Cathedral (Havnar Kirkja)', 'St. Olav\'s Church Kirkjubøur'] });
 
   daftar('gi_gibraltar', 'Gibraltar (7/7 Area Resmi · Rock of Gibraltar–Selat Gibraltar)', {
     gi_gibraltar: bangun('Gibraltar (7/7 Area · Rock of Gibraltar ↔ Spanyol & Maroko)', 'Town Area, Upper Town, North District, Reclamation, East Side, Sandpits & South District', [
@@ -76,9 +76,9 @@
 
   daftar('sj_svalbard', 'Kepulauan Svalbard (Longyearbyen–Arktik 78°LU)', {
     sj_longyearbyen: bangun('Kepulauan Svalbard (Longyearbyen–Global Seed Vault)', 'Longyearbyen, Svalbard Global Seed Vault, Barentsburg & Ny-Ålesund', [
-      ['sj_lyr_kota', 'Longyearbyen (78°LU), Global Seed Vault & Ny-Ålesund', 78.2232, 15.6267, 'gunung', 'Longyearbyen (Kota Paling Utara Dunia)|Svalbard Global Seed Vault (Gudang Benih Dunia)|Pelabuhan Arktik Adventfjorden|Museum Svalbard|Gletser Nordenskiöld|Pyramiden (Kota Hantu Arktik)|Barentsburg|Ny-Ålesund (Stasiun Riset Kutub Utara)|Pulau Spitsbergen']
+      ['sj_lyr_kota', 'Longyearbyen (78°LU), Global Seed Vault & Ny-Ålesund', 78.2232, 15.6267, 'gunung', 'Longyearbyen (Kota Paling Utara Dunia)|Svalbard Global Seed Vault (Gudang Benih Dunia)|Pelabuhan Arktik Adventfjorden|Museum Svalbard|Gletser Nordenskiöld|Pyramiden (Kota Hantu Arktik)|Barentsburg|Ny-Ålesund (Stasiun Riset Kutub Utara)|Pulau Spitsbergen', 1]
     ])
-  }, 'sj', { sj_longyearbyen: 2950 });
+  }, 'sj', { sj_longyearbyen: 2950 }, { sj_lyr_kota: ['Svalbard Church (Longyearbyen)', 'Russian Orthodox Chapel Barentsburg'] });
 
   daftar('gl_greenland', 'Greenland (Nuuk–Ilulissat Icefjord–Kangerlussuaq)', {
     gl_nuuk: bangun('Greenland (Nuuk–Ilulissat–Qaqortoq–Pulau Terbesar Dunia)', 'Nuuk, Ilulissat Icefjord UNESCO, Sisimiut, Kangerlussuaq & Qaqortoq', [
