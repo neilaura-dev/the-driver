@@ -76,7 +76,7 @@
   var BR = 'Bulgaria Timur, Danube & Pesisir Laut Hitam (10 Oblast)';
   var BG_TIMUR = {
     bg_varna: bangun(BR, 'Varna (Varna, Golden Sands, Devnya, Provadia & Byala)', [
-      ['bg_var_kota', 'Varna, Golden Sands, Aksakovo, Devnya & Provadia', 43.2141, 27.9147, 'pesisir', 'Varna Sea Garden|Asparuhovo|Golden Sands|Aladzha|Aksakovo|Beloslav|Devnya|Provadia|Dolni Chiflik|Byala']
+      ['bg_var_kota', 'Varna, Golden Sands, Aksakovo, Devnya & Provadia', 43.2141, 27.9147, 'pesisir', 'Varna Sea Garden|Asparuhovo|Golden Sands|Aladzha|Aksakovo|Beloslav|Devnya|Provadia|Dolni Chiflik|Byala (Varna)']
     ]),
     bg_burgas: bangun(BR, 'Burgas (Burgas, Nessebar, Sunny Beach, Pomorie, Sozopol & Tsarevo)', [
       ['bg_bur_kota', 'Burgas, Nessebar, Pomorie, Sozopol & Karnobat', 42.5048, 27.4626, 'pesisir', 'Burgas Port|Pomorie|Old Nessebar (UNESCO)|Sunny Beach|Sveti Vlas|Sozopol|Primorsko|Tsarevo|Aytos|Karnobat']
@@ -94,7 +94,7 @@
       ['bg_raz_kota', 'Razgrad, Isperih, Kubrat & Loznitsa', 43.5337, 26.5241, 'mulus', 'Razgrad Abritus|Ibrahim Pasha Mosque|Isperih|Sveshtari Tomb (UNESCO)|Kubrat|Zavet|Loznitsa|Tsar Kaloyan']
     ]),
     bg_ruse: bangun(BR, 'Ruse (Ruse, Byala, Vetovo, Ivanovo & Danube Bridge)', [
-      ['bg_rus_kota', 'Ruse, Ivanovo, Byala & Tutrakan Road', 43.8356, 25.9657, 'kota', 'Ruse Liberty Square|Danube Bridge (↔ Giurgiu Rumania)|Basarbovo|Ivanovo Rock Churches (UNESCO)|Dve Mogili|Byala|Vetovo|Slivo Pole']
+      ['bg_rus_kota', 'Ruse, Ivanovo, Byala & Tutrakan Road', 43.8356, 25.9657, 'kota', 'Ruse Liberty Square|Danube Bridge (↔ Giurgiu Rumania)|Basarbovo|Ivanovo Rock Churches (UNESCO)|Dve Mogili|Byala (Ruse)|Vetovo|Slivo Pole']
     ]),
     bg_silistra: bangun(BR, 'Silistra (Silistra, Tutrakan, Dulovo & Srebarna UNESCO)', [
       ['bg_sil_kota', 'Silistra, Srebarna, Tutrakan & Dulovo', 44.1147, 27.2672, 'mulus', 'Silistra|Srebarna Lake (UNESCO)|Ostrov Ferry (↔ Rumania)|Tutrakan|Glavinitsa|Dulovo|Alfatar|Kaynardzha']
@@ -117,9 +117,33 @@
   };
   var IBADAH_BG = {
     bg_sof_kota: ['Alexander Nevsky Cathedral Sofia', 'Banya Bashi Mosque Sofia'],
+    bg_sfo_kota: ['Metropolitan Church Samokov', 'Koprivshtitsa Assumption Church'],
+    bg_prn_kota: ['St. Ivan Rilski Church Pernik', 'Zemen Monastery'],
+    bg_kyu_kota: ['Rila Monastery (UNESCO)', 'Fatih Mehmed Mosque Kyustendil'],
+    bg_blg_kota: ['Presentation of the Virgin Church Blagoevgrad'],
+    bg_vra_kota: ['Holy Ascension Cathedral Vratsa'],
+    bg_mon_kota: ['St. Cyril and Methodius Church Montana'],
+    bg_vid_kota: ['St. Dimitar Cathedral Vidin', 'Osman Pazvantoglu Mosque Vidin'],
+    bg_lov_kota: ['Troyan Monastery', 'Holy Trinity Cathedral Lovech'],
     bg_plv_kota: ['Dzhumaya Mosque Plovdiv', 'Bachkovo Monastery'],
+    bg_paz_kota: ['Cathedral of the Dormition Pazardzhik'],
+    bg_sml_kota: ['St. Vissarion Cathedral Smolyan'],
+    bg_krd_kota: ['Kardzhali Mosque', 'St. John the Baptist Monastery Kardzhali'],
+    bg_hsk_kota: ['Eski Mosque Haskovo', 'St. Bogoroditsa Church Haskovo'],
+    bg_stz_kota: ['St. Dimitar Church Stara Zagora', 'Eski Mosque Stara Zagora'],
+    bg_gab_kota: ['Dryanovo Monastery', 'Assumption Church Gabrovo'],
+    bg_vt_kota: ['Nativity Cathedral Veliko Tarnovo'],
+    bg_ple_kota: ['St. George Chapel Mausoleum Pleven'],
+    bg_var_kota: ['Dormition of the Theotokos Cathedral Varna', 'Aziziye Mosque Varna'],
+    bg_bur_kota: ['Sts. Cyril and Methodius Cathedral Burgas'],
+    bg_dob_kota: ['St. George Church Dobrich'],
     bg_shu_kota: ['Tombul Mosque Shumen'],
-    bg_raz_kota: ['Ibrahim Pasha Mosque Razgrad']
+    bg_tar_kota: ['St. Ivan Rilski Church Targovishte'],
+    bg_raz_kota: ['Ibrahim Pasha Mosque Razgrad'],
+    bg_rus_kota: ['Holy Trinity Cathedral Ruse', 'Ivanovo Rock Churches (UNESCO)'],
+    bg_sil_kota: ['Sts. Peter and Paul Cathedral Silistra'],
+    bg_sli_kota: ['St. Dimitar Cathedral Sliven'],
+    bg_yam_kota: ['Eski Mosque Yambol', 'St. George Church Yambol']
   };
 
   function daftar(id, nama, data) {
