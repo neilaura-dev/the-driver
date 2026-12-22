@@ -269,7 +269,8 @@
     if (m.port) return m.port;
     var id = String(m.id || '').toLowerCase(), nm = String(m.nama || '').toLowerCase();
     if (String(m.merek || '').toLowerCase() === 'apple') {
-      if (/iphone\s*(11|12|13|14)\b/i.test(nm) || /^iphone(11|12|13|14)/i.test(id)) return 'lightning';
+      if (/iphone\s*(6|7|8|x|xr|xs|se|11|12|13|14)\b/i.test(nm) || /^iphone(6|7|8|x|xr|xs|se|11|12|13|14)/i.test(id)) return 'lightning';
+      if (/ipad\s*(gen\s*[789]|mini\s*5|air\s*3)\b/i.test(nm) || /ipad_(gen_[789]|mini_5|air_3)\b/i.test(id)) return 'lightning';
       return 'typec';
     }
     if (id === 'redmi12c' || id === 'infinixsmart8' || id === 'vivoy17s') return 'microusb';
@@ -2743,7 +2744,12 @@
     }
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h;
     if (gm.jenis === 'hp') {
-      return { ok: true, teks: '📱 ' + gm.nama + ' dibeli (' + rp(h) + ')! Tanpa adaptor charger di dalam kotak (port ' + labelPort(portHp(gm)) + ', maks ' + (gm.watt || 20) + 'W).' };
+      var mrkL = String(gm.merek || '').toLowerCase(), thG = +(gm.tahunRilis || gm.tahun || 2020);
+      var tanpaAdaptor = (mrkL === 'apple' && thG >= 2020) || (mrkL === 'samsung' && thG >= 2021) || (mrkL === 'google' && thG >= 2021) || (mrkL === 'sony' && thG >= 2021) || mrkL === 'nothing';
+      var infoCas = tanpaAdaptor
+        ? 'Tanpa adaptor charger di dalam kotak (sesuai kebijakan resmi ' + gm.merek + ' ' + thG + '+).'
+        : 'Termasuk kabel & adaptor bawaan · bisa upgrade charger di Toko Charger.';
+      return { ok: true, teks: '📱 ' + gm.nama + ' dibeli (' + rp(h) + ')! ' + infoCas + ' Port ' + labelPort(portHp(gm)) + ', maks ' + (gm.watt || 20) + 'W.' };
     }
     var ikG = gm.jenis === 'pc' ? '🖥️ ' : gm.jenis === 'laptop' ? '💻 ' : '📱 ';
     return { ok: true, teks: ikG + gm.nama + ' resmi dibeli (' + rp(h) + ')! Bonus kerja freelance, konten, skripsi & manajemen bisnis langsung aktif!' };

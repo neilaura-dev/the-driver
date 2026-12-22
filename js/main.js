@@ -1443,7 +1443,7 @@
       app.gameTab || '', app.gameKonsolFilter || '', app.gadgetTab || '', app.merekGadget || '',
       app.apotekTab || '', app.kelTab || '', app.propTab || '', app.hunianKat || '', app.travelTab || '', app.trvPulau || '', app.trvRegion || '', app.trvNegara || '', app.trvIdPulau || '', app.trvFilter || '',
       app.temanTab || '', app.temanDetailId || '', app.tmFilter || '', app.rpsTab || '', app.hadiahKat || '', app.meter || '',
-      app.karierTab || '', app.kuliahJenjang || '', app.kuliahKat || '', app.kuliahMode || '', app.mallTab || '', app.hobiTab || '', app.rokokKat || '', app.tahunHp || '', app.sosmedTab || '', app.chatTab || '', app.chargerPort || '', app.duniaTab || '', app.petaCara || '', app.petaMode || '', app.realTab || '',
+      app.karierTab || '', app.kuliahJenjang || '', app.kuliahKat || '', app.kuliahMode || '', app.mallTab || '', app.hobiTab || '', app.rokokKat || '', app.tahunHp || '', app.sosmedTab || '', app.chatTab || '', app.chargerPort || '', app.chargerWatt || '', app.halCharger || 0, app.duniaTab || '', app.petaCara || '', app.petaMode || '', app.realTab || '',
       app.hpSub || '', app.fashionSub || '', app.kesehatanSub || '', app.karierSub || '', app.bisnisSub || '', app.mallSub || '', app.chatSub || '', app.layananSub || '', app.gadgetSub || '', app.ofTab || '', app.secMerek || '', app.secUrut || '', app.secHal || 0, app.meetFilter || ''
     ].join('|');
   }
@@ -6751,21 +6751,38 @@
     if (menuT === 'charger') {
       if (DIRI.siapkanCharger) DIRI.siapkanCharger(S);
       var pFilt = app.chargerPort || 'semua';
+      var wFilt = app.chargerWatt || 'semua';
       var thnCh = KAL.tgl(S.hari).y;
-      var listCh = (N.daftarCharger || []).filter(function (c) { return (!c.rilis || c.rilis <= thnCh) && (pFilt === 'semua' || c.port === pFilt); });
-      var pgCh = potongKatalog(listCh, 'halCharger', 20);
-      var hmC = DIRI.hpAktif(S), pHpAkt = DIRI.portHp ? DIRI.portHp(hmC) : 'typec';
-      return kepalaSub('🔌 Toko Charger & Kabel', listCh.length + ' produk · HP aktif: ' + DIRI.labelPort(pHpAkt) + ' (maks ' + hmC.watt + 'W)', 'aksi:tokoMenu:utama') +
-        catStrip('chargerPort', [['semua', 'Semua Port'], ['typec', '🔌 Type-C'], ['lightning', '⚡ Lightning (iPhone ≤14)'], ['microusb', '🔋 Micro-USB']], pFilt) + pesanApp() + pgCh.bar +
+      var hmC = DIRI.hpAktif(S), pHpAkt = DIRI.portHp ? DIRI.portHp(hmC) : 'typec', wHpAkt = +(hmC && hmC.watt || 20);
+      var listCh = (N.daftarCharger || []).filter(function (c) {
+        if (c.rilis && c.rilis > thnCh) return false;
+        if (pFilt !== 'semua' && c.port !== pFilt) return false;
+        if (wFilt === 'low' && c.watt > 25) return false;
+        if (wFilt === 'mid' && (c.watt < 30 || c.watt > 67)) return false;
+        if (wFilt === 'fast' && (c.watt < 80 || c.watt > 120)) return false;
+        if (wFilt === 'ultra' && c.watt < 140) return false;
+        return true;
+      }).sort(function (a, b) {
+        var am = a.port === pHpAkt ? 1 : 0, bm = b.port === pHpAkt ? 1 : 0;
+        if (am !== bm) return bm - am;
+        var ac = a.watt >= wHpAkt ? 1 : 0, bc = b.watt >= wHpAkt ? 1 : 0;
+        if (ac !== bc) return bc - ac;
+        return (b.watt - a.watt) || ((a.harga || 0) - (b.harga || 0));
+      });
+      var pgCh = potongKatalog(listCh, 'halCharger', 24);
+      return kepalaSub('🔌 Toko Charger & Kabel', listCh.length + ' produk (Thn ' + thnCh + ') · HP: ' + DIRI.labelPort(pHpAkt) + ' maks ' + wHpAkt + 'W', 'aksi:tokoMenu:utama') +
+        catStrip('chargerPort', [['semua', 'Semua Port'], ['typec', '🔌 Type-C'], ['lightning', '⚡ Lightning'], ['microusb', '🔋 Micro-USB']], pFilt) +
+        catStrip('chargerWatt', [['semua', 'Semua Watt'], ['low', '≤25W'], ['mid', '30–67W'], ['fast', '80–120W'], ['ultra', '≥140W']], wFilt) + pesanApp() + pgCh.bar +
         (pgCh.items.length ? '<div class="grid-2">' + pgCh.items.map(function (c) {
           var milikC = !!(S.hp && S.hp.chargerMilik && S.hp.chargerMilik[c.id]);
           var aktC = S.hp && S.hp.chargerAktif === c.id;
-          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (c.asli ? ' milik' : '') + '">' + (c.asli ? 'Original' : '3rd-Party') + ' · ' + c.watt + 'W</span>' + (aktC ? '<span class="ki-tag promo">Dipakai</span>' : milikC ? '<span class="ki-tag milik">Punya</span>' : '') + '</div>' +
-            '<b>' + esc(c.nama) + '</b><small>Port ' + DIRI.labelPort(c.port) + ' · ' + esc(c.ket) + '</small><div class="ki-harga">' + rupiahPendek(c.harga) + '</div></div>' +
+          var cocokHp = c.port === pHpAkt && c.watt >= wHpAkt;
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (c.asli ? ' milik' : '') + '">' + (c.asli ? 'Ori' : '3rd') + ' · ' + c.watt + 'W</span>' + (cocokHp ? '<span class="ki-tag promo">✓ Pas HP</span>' : '') + (aktC ? '<span class="ki-tag promo">Dipakai</span>' : milikC ? '<span class="ki-tag milik">Punya</span>' : '') + '</div>' +
+            '<b>' + esc(c.nama) + '</b><small>' + DIRI.labelPort(c.port) + ' · Rilis ' + (c.rilis || 2020) + ' · ' + esc(c.ket) + '</small><div class="ki-harga">' + rupiahPendek(c.harga) + '</div></div>' +
             '<div class="ki-aksi">' + (milikC
               ? (!aktC ? '<button type="button" class="chip-tombol pilih" data-aksi="pakaiCharger:' + c.id + '">Pakai</button>' : '<small>Aktif ✓</small>') + '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualCharger:' + c.id + '">Jual</button>'
               : '<button type="button" class="chip-tombol pilih" data-aksi="beliCharger:' + c.id + '-bank">Beli</button><button type="button" class="chip-tombol" data-aksi="beliCharger:' + c.id + '-dompet">Tunai</button>') + '</div></div>';
-        }).join('') + '</div>' : '<p class="catatan">Tidak ada charger yang cocok dengan pencarian.</p>');
+        }).join('') + '</div>' : '<p class="catatan">Tidak ada charger yang cocok dengan filter ini.</p>');
     }
 
     /* menuT === 'tablap': Tablet, iPad, Laptop & Komputer PC */
@@ -10485,7 +10502,8 @@
     else if (nama === 'gadgetTab') { app.gadgetTab = nilai; app.pesan = ''; }
     else if (nama === 'merekGadget') { app.merekGadget = nilai; app.pesan = ''; }
     else if (nama === 'casHp') { var rcas = DIRI.toggleCasHp(S); if (rcas && rcas.ok && SUARA) SUARA.bunyi('cas'); hasilAksi(rcas && rcas.ok ? true : rcas, rcas && rcas.ok ? rcas.teks : ''); }
-    else if (nama === 'chargerPort') { app.chargerPort = nilai; app.pesan = ''; }
+    else if (nama === 'chargerPort') { app.chargerPort = nilai; app.halCharger = 0; app.pesan = ''; }
+    else if (nama === 'chargerWatt') { app.chargerWatt = nilai; app.halCharger = 0; app.pesan = ''; }
     else if (nama === 'beliCharger') { var pch = nilai.split('-'), rch = DIRI.beliCharger(S, pch[0], pch[1]); hasilAksi(rch && rch.ok ? true : rch, rch && rch.ok ? rch.teks : ''); }
     else if (nama === 'pakaiCharger') { var rpc = DIRI.pakaiCharger(S, nilai); hasilAksi(rpc && rpc.ok ? true : rpc, rpc && rpc.ok ? rpc.teks : ''); }
     else if (nama === 'jualCharger') { var rjc = DIRI.jualCharger(S, nilai); hasilAksi(rjc && rjc.ok ? true : rjc, rjc && rjc.ok ? rjc.teks : ''); }

@@ -305,10 +305,10 @@
     var r = cv.getBoundingClientRect();
     var cw = cv.clientWidth || r.width;
     var ch = cv.clientHeight || r.height;
-    /* P410: resolusi tajam — ikut dpr layar (maks 2) namun dibatasi total piksel agar tetap ringan */
+    /* P410/P857: resolusi tajam HD — ikut dpr layar (maks 2) dengan batas piksel seimbang agar sprite/jalan/teks tetap ringan & jernih */
     var dprPerangkat = window.devicePixelRatio || 1;
-    dpr = Math.min(dprPerangkat, 1.5);
-    var batasPx = 900000, luas = Math.max(1, cw * ch);
+    dpr = Math.min(dprPerangkat, 2);
+    var batasPx = 1800000, luas = Math.max(1, cw * ch);
     if (luas * dpr * dpr > batasPx) dpr = Math.max(1, Math.sqrt(batasPx / luas));
     dpr = Math.min(dpr, Math.max(1, dprPerangkat));
     cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch * dpr));

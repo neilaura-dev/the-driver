@@ -2604,3 +2604,164 @@
   background: rgba(37, 99, 235, 0.22) !important;
   border-color: rgba(96, 165, 250, 0.45) !important;
 }
+
+/* ============================================================================
+   P857 — POLESAN UI PADAT, SEGAR, RAPI & NYAMAN DI MATA (TERANG & GELAP)
+   Menjaga semua handler & tata letak, tanpa backdrop-filter berat di list scroll.
+   ============================================================================ */
+#app#app .kartu-hud b,
+#app#app .jam b,
+#app#app .ki-harga,
+#app#app .harga,
+#app#app .stat-box b,
+#app#app .saldo-besar b,
+#app#app .daftar.angka li b,
+#app#app .diri .bar-lbl em,
+#app#app .bk-row-r b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kepadatan & ritme lebih rapi di seluruh lembar / popup aplikasi */
+#app#app .lembar-isi {
+  padding: 10px 14px 12px !important;
+  border-radius: 26px !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, .22) transparent;
+}
+#app#app .lembar-isi::-webkit-scrollbar { width: 6px; height: 6px; }
+#app#app .lembar-isi::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, .20); border-radius: 999px; }
+#app#app .lembar-isi::-webkit-scrollbar-track { background: transparent; }
+
+#app#app .kepala-lembar {
+  padding-bottom: 6px !important;
+  margin-bottom: 6px !important;
+  border-bottom: 1px solid rgba(15, 23, 42, .06);
+}
+#app#app .kepala-lembar h2,
+#app#app .lembar-isi h2 {
+  font-size: 17px !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.25px !important;
+}
+#app#app .kepala-lembar p {
+  font-size: 11.5px !important;
+  line-height: 1.28 !important;
+  margin-top: 2px !important;
+}
+#app#app .subjudul,
+#app#app .lembar-isi .subjudul {
+  font-size: 12px !important;
+  letter-spacing: .25px !important;
+  margin: 8px 2px 5px !important;
+}
+
+/* Grid katalog & kartu lebih padat sehingga lebih banyak item terlihat */
+@media (orientation: landscape) and (min-width: 780px) {
+  #app#app .lembar-isi .grid-2 {
+    grid-template-columns: repeat(auto-fill, minmax(192px, 1fr)) !important;
+    gap: 6px !important;
+  }
+}
+#app#app .kartu-item,
+#app#app .kartu,
+#app#app .subapk-btn,
+#app#app .stat-box,
+#app#app .feed-item,
+#app#app .bayar-baris,
+#app#app .ewallet-card,
+#app#app .hunian-kartu {
+  border-radius: 16px !important;
+  transition: transform .1s ease, border-color .14s ease, box-shadow .14s ease;
+}
+#app#app .kartu-item {
+  padding: 7px 10px !important;
+  gap: 4px !important;
+}
+#app#app .kartu-item b,
+#app#app .kartu b,
+#app#app .subapk-btn b {
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
+}
+#app#app .kartu-item small,
+#app#app .kartu small,
+#app#app .subapk-btn small {
+  font-size: 10.5px !important;
+  line-height: 1.3 !important;
+}
+#app#app .ki-top { gap: 4px !important; margin-bottom: 2px !important; flex-wrap: wrap; }
+#app#app .ki-tag {
+  font-size: 9.5px !important;
+  padding: 1.5px 6px !important;
+  font-weight: 800 !important;
+  letter-spacing: .1px;
+}
+#app#app .ki-harga {
+  font-size: 13px !important;
+  margin-top: 3px !important;
+  letter-spacing: -.15px;
+}
+#app#app .ki-aksi { gap: 5px !important; margin-top: 5px !important; }
+#app#app .chip-tombol,
+#app#app .lembar-isi .chip-tombol {
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+
+/* Strip filter & segmented tab lebih ramping & enak digeser */
+#app#app .cat-strip,
+#app#app .seg-tab {
+  gap: 4px !important;
+  padding: 3px !important;
+  margin: 4px 0 6px !important;
+  scrollbar-width: none;
+}
+#app#app .cat-strip::-webkit-scrollbar { display: none; }
+#app#app .cat-strip > button,
+#app#app .seg-tab > button {
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap;
+}
+
+/* Grid aplikasi HP lebih simetris, padat & ikon segar */
+#app#app .hp-grid { gap: 9px 6px !important; padding: 4px 2px !important; }
+#app#app .hp-app i {
+  border-radius: 26% !important;
+  box-shadow: 0 6px 14px -7px rgba(15, 23, 42, .45), inset 0 1px 0 rgba(255, 255, 255, .42) !important;
+}
+#app#app .hp-app span { font-size: 10.5px !important; line-height: 1.15 !important; letter-spacing: -.05px; }
+
+/* Stat box & daftar baris rapi & padat */
+#app#app .stat-box { padding: 7px 9px !important; }
+#app#app .stat-box small { font-size: 10px !important; }
+#app#app .stat-box b { font-size: 13px !important; }
+#app#app .daftar li { padding: 7px 10px !important; border-radius: 13px !important; font-size: 12px !important; }
+#app#app .isbat { padding: 7px 10px !important; border-radius: 13px !important; font-size: 11.5px !important; line-height: 1.35 !important; margin: 5px 0 !important; }
+
+/* Sub-aplikasi tombol rapi & responsif saat hover/sentuh */
+#app#app .subapk-btn { padding: 9px 11px !important; }
+@media (hover: hover) {
+  #app#app .kartu-item:hover,
+  #app#app .subapk-btn:hover {
+    border-color: rgba(62, 145, 255, .36) !important;
+    box-shadow: 0 3px 10px -4px rgba(31, 111, 229, .24) !important;
+  }
+  #app#app .chip-tombol:hover { filter: brightness(.97); }
+}
+
+/* HUD atas & bar bawah lebih crisp */
+#app#app .kartu-hud { padding: 5px 10px !important; border-radius: 18px !important; }
+#app#app #bawah .nav-btn { transition: transform .1s ease, filter .12s ease !important; }
+#app#app #bawah .nav-btn:active { transform: scale(.94) !important; }
+
+/* Selaras di Mode Gelap */
+#app#app.tema-gelap .lembar-isi { scrollbar-color: rgba(148, 163, 184, .28) transparent; }
+#app#app.tema-gelap .lembar-isi::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .26); }
+#app#app.tema-gelap .kepala-lembar { border-bottom-color: rgba(148, 163, 184, .14); }
+#app#app.tema-gelap .kartu-item:hover,
+#app#app.tema-gelap .subapk-btn:hover {
+  border-color: rgba(96, 165, 250, .42) !important;
+}
