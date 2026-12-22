@@ -23,11 +23,40 @@
   }, 'il', { il_telaviv: 9750000 }, { il_tlv_kota: ['Mahmoudiya Mosque Jaffa', 'St. Peter\'s Church Jaffa'] });
 
   /* ===================== EROPA, ARKTIK & ATLANTIK UTARA ===================== */
-  daftar('xk_kosovo', 'Republik Kosovo (Pristina–Prizren–Peja)', {
-    xk_pristina: bangun('Republik Kosovo (Pristina–Prizren–Peja)', 'Pristina, Prizren, Peja (Rugova Canyon) & Mitrovica', [
-      ['xk_prn_kota', 'Pristina, Prizren, Peja & Pegunungan Rugova', 42.6629, 21.1655, 'bukit', 'Newborn Monument & Mother Teresa Blvd Pristina|Masjid Imperial Pristina|Kota Tua Prizren & Benteng Kalaja|Peja (Peć) & Ngarai Rugova|Gjakova Old Bazaar|Ferizaj|Mitrovica|Brezovica Ski Resort|Air Terjun Mirusha']
+  daftar('xk_kosovo', 'Republik Kosovo (7/7 Distrik)', {
+    xk_pristina: bangun('Republik Kosovo (7/7 Distrik)', 'Pristina, Podujevë (Merdare), Fushë Kosovë, Gračanica & Lipjan', [
+      ['xk_prn_kota', 'Pristina, Podujevë, Lipjan, Drenas & Gračanica', 42.6629, 21.1655, 'kota', 'Newborn Monument & Mother Teresa Blvd Pristina|Masjid Imperial Pristina|Podujevë (Merdare ↔ Serbia)|Fushë Kosovë|Obiliq|Gračanica Monastery (UNESCO)|Lipjan|Drenas|Novo Brdo']
+    ]),
+    xk_prizren: bangun('Republik Kosovo (7/7 Distrik)', 'Prizren, Suhareka, Malisheva, Dragash & Morina (↔ Albania)', [
+      ['xk_prz_kota', 'Kota Tua Prizren, Suhareka, Malisheva & Dragash', 42.2139, 20.7397, 'bukit', 'Prizren Kalaja Fortress|Shadervan Old Town|Stone Bridge Prizren|Suhareka|Malisheva|Dragash (Sharr Mountains)|Mamusha|Morina (↔ Kukës Albania)']
+    ]),
+    xk_ferizaj: bangun('Republik Kosovo (7/7 Distrik)', 'Ferizaj, Kaçanik, Brezovica & Hani i Elezit (↔ Makedonia Utara)', [
+      ['xk_fer_kota', 'Ferizaj, Kaçanik, Hani i Elezit, Shtime & Brezovica', 42.3702, 21.1483, 'tol', 'Ferizaj City Center|Kaçanik Gorge|Hani i Elezit (↔ Blace Makedonia Utara)|Shtime|Štrpce|Brezovica Ski Resort']
+    ]),
+    xk_peja: bangun('Republik Kosovo (7/7 Distrik)', 'Peja (Peć), Ngarai Rugova, Istog, Klina & Kulla Pass (↔ Montenegro)', [
+      ['xk_pej_kota', 'Peja, Ngarai Rugova, Istog, Klina & Kulla Pass', 42.6593, 20.2883, 'gunung', 'Peja (Peć) Old Bazaar|Rugova Canyon|Patriarchate of Peć (UNESCO)|Istog|Klina|Kulla Pass (↔ Rožaje Montenegro)']
+    ]),
+    xk_gjilan: bangun('Republik Kosovo (7/7 Distrik)', 'Gjilan, Viti, Kamenica & Dheu i Bardhë (↔ Serbia)', [
+      ['xk_gji_kota', 'Gjilan, Viti, Kamenica, Ranilug & Dheu i Bardhë', 42.4635, 21.4694, 'bukit', 'Gjilan Town Square|Viti|Kamenica (XK)|Ranilug|Parteš|Klokot|Dheu i Bardhë (↔ Bujanovac Serbia)']
+    ]),
+    xk_gjakova: bangun('Republik Kosovo (7/7 Distrik)', 'Gjakova, Deçan (UNESCO), Rahovec & Air Terjun Mirusha', [
+      ['xk_gja_kota', 'Gjakova, Deçan, Junik, Rahovec & Mirusha', 42.3844, 20.4285, 'bukit', 'Gjakova Old Bazaar (Çarshia e Madhe)|Deçan|Visoki Dečani Monastery (UNESCO)|Junik|Rahovec Vineyards|Mirusha Waterfalls']
+    ]),
+    xk_mitrovica: bangun('Republik Kosovo (7/7 Distrik)', 'Mitrovica, Vushtrri, Skenderaj, Zvečan & Danau Gazivode', [
+      ['xk_mit_kota', 'Mitrovica, Vushtrri, Skenderaj, Zvečan & Leposavić', 42.8914, 20.8660, 'gunung', 'Mitrovica Ibar Bridge|Zvečan Fortress|Leposavić|Zubin Potok|Vushtrri|Skenderaj|Gazivode Lake']
     ])
-  }, 'xk', { xk_pristina: 1760000 }, { xk_prn_kota: ['Imperial Mosque (Xhamia e Mbretit) Pristina', 'Cathedral of Saint Mother Teresa'] });
+  }, 'xk', {
+    xk_pristina: 512000, xk_prizren: 332000, xk_ferizaj: 182000,
+    xk_peja: 159000, xk_gjilan: 151000, xk_gjakova: 148000, xk_mitrovica: 119000
+  }, {
+    xk_prn_kota: ['Imperial Mosque (Xhamia e Mbretit) Pristina', 'Cathedral of Saint Mother Teresa'],
+    xk_prz_kota: ['Sinan Pasha Mosque Prizren', 'Our Lady of Ljeviš (UNESCO)'],
+    xk_fer_kota: ['Great Mosque of Ferizaj', 'Orthodox Church of St. Uroš Ferizaj'],
+    xk_pej_kota: ['Bajrakli Mosque Peja', 'Patriarchate of Peć (UNESCO)'],
+    xk_gji_kota: ['Atik Mosque Gjilan', 'St. Nicholas Church Gjilan'],
+    xk_gja_kota: ['Hadum Mosque Gjakova', 'Visoki Dečani Monastery (UNESCO)'],
+    xk_mit_kota: ['Isa Beg Mosque Mitrovica', 'St. Demetrius Church Mitrovica']
+  });
 
   daftar('fo_faroe', 'Kepulauan Faroe (Tórshavn–Klaksvík–Vágar)', {
     fo_torshavn: bangun('Kepulauan Faroe (Tórshavn–Klaksvík–Vágar)', 'Tórshavn, Klaksvík, Air Terjun Múlafossur & Pulau Mykines', [
