@@ -227,24 +227,9 @@
   };
   var A_BY = ['by_belarus', 'Belarus', BY_DATA, null, BY_IB, { luarNegeri: true, negara: 'by', penduduk: BY_POP }];
 
-  /* === 4. RUSIA (RU) === */
-  var RU_P = 'Rusia (Moskow–St. Petersburg–Volga–Kaukasus–Ural–Siberia–Timur Jauh)';
-  var RU_DATA = {
-    ru_moskow: bangun(RU_P, 'Rusia Eropa (Moskow, St. Petersburg, Volga & Kaukasus)', [
-      ['ru_mow_kota', 'Moskow & Cincin Emas (Vladimir, Yaroslavl, Tula & Smolensk)', 55.7558, 37.6173, 'kota', 'Red Square Kremlin|Arbat|Moscow Cathedral Mosque|Khimki|Podolsk|Sergiyev Posad|Vladimir|Suzdal|Yaroslavl|Tula|Smolensk'],
-      ['ru_spb_utara', 'Saint Petersburg, Kaliningrad, Novgorod & Murmansk', 59.9343, 30.3351, 'pesisir', 'Nevsky Prospekt St. Petersburg|St. Petersburg Mosque|Peterhof|Vyborg (↔ Finlandia)|Veliky Novgorod|Pskov|Petrozavodsk|Murmansk|Arkhangelsk|Kaliningrad'],
-      ['ru_volga_kazan', 'Volga (Kazan, Nizhny Novgorod, Samara, Ufa & Volgograd)', 55.7887, 49.1221, 'kota', 'Kazan Kremlin & Kul Sharif|Naberezhnye Chelny|Nizhny Novgorod|Samara|Tolyatti|Saratov|Volgograd|Astrakhan|Ufa|Perm'],
-      ['ru_kaukasus_selatan', 'Rusia Selatan & Kaukasus (Rostov, Krasnodar, Sochi, Grozny & Makhachkala)', 43.5855, 39.7231, 'gunung', 'Rostov-on-Don|Krasnodar|Novorossiysk|Sochi|Mineralnye Vody|Vladikavkaz (↔ Georgia)|Nalchik|Grozny Heart of Chechnya|Makhachkala|Derbent (↔ Azerbaijan)']
-    ]),
-    ru_siberia: bangun(RU_P, 'Ural, Siberia & Timur Jauh (Yekaterinburg, Novosibirsk, Baikal & Vladivostok)', [
-      ['ru_ovb_kota', 'Ural & Siberia Barat (Yekaterinburg, Chelyabinsk, Tyumen, Omsk & Novosibirsk)', 55.0084, 82.9357, 'mulus', 'Yekaterinburg|Chelyabinsk|Tyumen|Surgut|Omsk (↔ Kazakhstan)|Novosibirsk|Tomsk|Kemerovo|Barnaul|Altai Gorno-Altaysk'],
-      ['ru_baikal_timur', 'Siberia Timur (Krasnoyarsk, Irkutsk Baikal, Ulan-Ude & Yakutsk)', 52.2869, 104.3050, 'gunung', 'Krasnoyarsk|Norilsk|Abakan|Irkutsk|Listvyanka Lake Baikal|Bratsk|Ulan-Ude (↔ Mongolia)|Chita|Yakutsk'],
-      ['ru_vladivostok_pasifik', 'Timur Jauh Rusia (Khabarovsk, Vladivostok, Sakhalin & Kamchatka)', 43.1155, 131.8855, 'pesisir', 'Blagoveshchensk (↔ Heihe Tiongkok)|Khabarovsk|Komsomolsk-on-Amur|Ussuriysk|Vladivostok Pacific Port|Nakhodka|Yuzhno-Sakhalinsk|Magadan|Petropavlovsk-Kamchatsky']
-    ])
-  };
-  var A_RU = ['ru_rusia', 'Rusia', RU_DATA, null, { ru_mow_kota: ['Moscow Cathedral Mosque', 'Saint Basil\'s Cathedral'], ru_spb_utara: ['Saint Petersburg Mosque'], ru_volga_kazan: ['Kul Sharif Mosque Kazan', 'Lala Tulpan Mosque Ufa'], ru_kaukasus_selatan: ['Akhmad Kadyrov Mosque (Heart of Chechnya)', 'Juma Mosque Derbent'] }, { luarNegeri: true, negara: 'ru', penduduk: { ru_moskow: 108000000, ru_siberia: 36000000 } }];
+  /* === 4. RUSIA (RU) telah dipisah lengkap (83/83 subjek federal) ke js/data/rusia.js === */
 
-  [A_UA, A_MD, A_BY, A_RU].forEach(function (a) {
+  [A_UA, A_MD, A_BY].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
