@@ -14,7 +14,7 @@
   var MT = 'Montenegro Tengah & Ibu Kota (5 Munisipalitas)';
   var ME_TENGAH = {
     me_podgorica: bangun(MT, 'Podgorica (Ibu Kota · Stara Varoš, Zabjelo & Kuči)', [
-      ['me_tgd_kota', 'Podgorica Center, Stara Varoš, Masline & Bioče', 42.4304, 19.2594, 'kota', 'Independence Square|Stara Varoš Osmanagić Mosque|Millennium Bridge|Zabjelo|Tološi|Masline|Bioče|Medun Kuči']
+      ['me_tgd_kota', 'Podgorica Center, Stara Varoš, Masline & Bioče', 42.4304, 19.2594, 'kota', 'Independence Square Podgorica|Stara Varoš Osmanagić Mosque|Millennium Bridge|Zabjelo|Tološi|Masline|Bioče|Medun Kuči']
     ]),
     me_cetinje: bangun(MT, 'Cetinje (Ibu Kota Kerajaan Lama, Njeguši & Rijeka Crnojevića)', [
       ['me_cet_kota', 'Cetinje, Lovćen, Njeguši & Rijeka Crnojevića', 42.3906, 18.9142, 'gunung', 'Cetinje Monastery|Lovćen Ivanova Korita|Njeguši|Rijeka Crnojevića|Karuc|Čevo']
