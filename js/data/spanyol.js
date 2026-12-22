@@ -99,14 +99,14 @@
       ['es_mad_11', 'Carabanchel', 40.3837, -3.7279, 'kota', 'Oporto|Vista Alegre|San Isidro (Madrid)|Buenavista|Comillas (Madrid)'],
       ['es_mad_12', 'Usera', 40.3835, -3.7072, 'kota', 'Usera|Orcasitas|Almendrales|Moscardó|Pradolongo'],
       ['es_mad_13', 'Puente de Vallecas', 40.3879, -3.6626, 'kota', 'Entrevías|San Diego|Numancia (Madrid)|Palomeras|Portazgo'],
-      ['es_mad_14', 'Moratalaz', 40.4071, -3.6494, 'kota', 'Pavones|Vinateros|Fontarrón|Marroquina'],
+      ['es_mad_14', 'Moratalaz', 40.4071, -3.6494, 'kota', 'Pavones|Vinateros|Fontarrón|Marroquina|Media Legua'],
       ['es_mad_15', 'Ciudad Lineal (Mezquita M-30)', 40.4480, -3.6500, 'kota', 'Mezquita de la M-30|Ventas|Pueblo Nuevo|Quintana|La Concepción'],
       ['es_mad_16', 'Hortaleza (IFEMA & Valdebebas)', 40.4744, -3.6406, 'tol', 'IFEMA Madrid|Valdebebas|Sanchinarro|Pinar del Rey|Canillas'],
-      ['es_mad_17', 'Villaverde', 40.3468, -3.7107, 'kota', 'Villaverde Alto|Villaverde Bajo|San Cristóbal|Los Rosales'],
+      ['es_mad_17', 'Villaverde', 40.3468, -3.7107, 'kota', 'Villaverde Alto|Villaverde Bajo|San Cristóbal|Los Rosales|Butarque'],
       ['es_mad_18', 'Villa de Vallecas', 40.3670, -3.6121, 'mulus', 'Ensanche de Vallecas|Santa Eugenia|Casco Histórico Vallecas|Congosto|Valdecarros'],
       ['es_mad_19', 'Vicálvaro', 40.4038, -3.6056, 'mulus', 'Vicálvaro|Valdebernardo|El Cañaveral|Valderrivas|Ambroz'],
-      ['es_mad_20', 'San Blas-Canillejas (Wanda Metropolitano)', 40.4368, -3.6152, 'kota', 'Estadio Metropolitano|Canillejas|Simancas|Las Rosas'],
-      ['es_mad_21', 'Barajas (Aeropuerto Adolfo Suárez MAD)', 40.4730, -3.5778, 'tol', 'Madrid-Barajas Airport (MAD)|Alameda de Osuna|Corralejos|Timón']
+      ['es_mad_20', 'San Blas-Canillejas (Wanda Metropolitano)', 40.4368, -3.6152, 'kota', 'Estadio Metropolitano|Canillejas|Simancas|Las Rosas|Amposta'],
+      ['es_mad_21', 'Barajas (Aeropuerto Adolfo Suárez MAD)', 40.4730, -3.5778, 'tol', 'Madrid-Barajas Airport (MAD)|Alameda de Osuna|Corralejos|Timón|Casco Histórico de Barajas']
     ]),
     es_madrid_metro: bangun(ST, 'Alcalá, Aranjuez, El Escorial & Metro Madrid', [
       ['es_mad_metro', 'Alcalá, Getafe, Móstoles & El Escorial', 40.4820, -3.3635, 'tol', 'Alcalá de Henares (UNESCO)|San Lorenzo de El Escorial (UNESCO)|Aranjuez (UNESCO)|Getafe|Móstoles|Leganés|Alcorcón|Fuenlabrada|Parla|Coslada|Las Rozas|Pozuelo|Alcobendas|Torrejón de Ardoz|Chinchón|Navacerrada']
@@ -159,12 +159,12 @@
       ['es_bcn_1', 'Ciutat Vella (Barri Gòtic, El Raval & Barceloneta)', 41.3818, 2.1770, 'pesisir', 'Barri Gòtic|La Rambla|El Raval|El Born|Barceloneta'],
       ['es_bcn_2', 'Eixample (Sagrada Família & Passeig de Gràcia)', 41.3917, 2.1649, 'kota', 'Sagrada Família (UNESCO)|Casa Batlló|La Pedrera|Passeig de Gràcia|Plaça de Catalunya'],
       ['es_bcn_3', 'Sants-Montjuïc (Plaza de España & Puerto)', 41.3727, 2.1500, 'pesisir', 'Montjuïc|Plaça d\'Espanya|Sants Station|Poble-sec|Port de Barcelona (↔ Baleares/Italia)'],
-      ['es_bcn_4', 'Les Corts (Camp Nou & Diagonal)', 41.3855, 2.1297, 'kota', 'Camp Nou|Diagonal|Pedralbes|La Maternitat'],
+      ['es_bcn_4', 'Les Corts (Camp Nou & Diagonal)', 41.3855, 2.1297, 'kota', 'Camp Nou|Diagonal|Pedralbes|La Maternitat|Les Corts'],
       ['es_bcn_5', 'Sarrià-Sant Gervasi (Tibidabo)', 41.4010, 2.1342, 'bukit', 'Tibidabo|Sarrià|Sant Gervasi|Bonanova|Vallvidrera'],
-      ['es_bcn_6', 'Gràcia (Park Güell)', 41.4036, 2.1561, 'kota', 'Park Güell (UNESCO)|Vila de Gràcia|Vallcarca|El Coll'],
-      ['es_bcn_7', 'Horta-Guinardó', 41.4250, 2.1660, 'bukit', 'Bunkers del Carmel|Horta|Guinardó|El Carmel'],
-      ['es_bcn_8', 'Nou Barris', 41.4416, 2.1773, 'kota', 'Nou Barris|Roquetes|Prosperitat (Barcelona)|Canyelles'],
-      ['es_bcn_9', 'Sant Andreu', 41.4354, 2.1898, 'kota', 'Sant Andreu|La Sagrera|El Congrés|Bon Pastor'],
+      ['es_bcn_6', 'Gràcia (Park Güell)', 41.4036, 2.1561, 'kota', 'Park Güell (UNESCO)|Vila de Gràcia|Vallcarca|El Coll|La Salut'],
+      ['es_bcn_7', 'Horta-Guinardó', 41.4250, 2.1660, 'bukit', 'Bunkers del Carmel|Horta|Guinardó|El Carmel|Can Baró'],
+      ['es_bcn_8', 'Nou Barris', 41.4416, 2.1773, 'kota', 'Nou Barris|Roquetes|Prosperitat (Barcelona)|Canyelles|Porta'],
+      ['es_bcn_9', 'Sant Andreu', 41.4354, 2.1898, 'kota', 'Sant Andreu|La Sagrera|El Congrés|Bon Pastor|Trinitat Vella'],
       ['es_bcn_10', 'Sant Martí (Poblenou & Diagonal Mar)', 41.4050, 2.2015, 'pesisir', 'Poblenou|22@ District|Diagonal Mar|Glòries|El Clot'],
       ['es_bcn_metro', 'Área Metropolitana (Hospitalet, Badalona, Sitges & Montserrat)', 41.3597, 2.0997, 'tol', 'L\'Hospitalet de Llobregat|Badalona|Santa Coloma|Cornellà|Sant Cugat|Sabadell|Terrassa|Mataró|Sitges|Vilanova i la Geltrú|Montserrat|El Prat Airport (BCN)']
     ]),
@@ -260,7 +260,7 @@
       ['es_can_lapalma', 'Pulau La Palma', 28.6835, -17.7642, 'gunung', 'Santa Cruz de La Palma|Los Llanos de Aridane|Caldera de Taburiente|Roque de los Muchachos|Fuencaliente', 1]
     ]),
     es_lagomera: bangun(SS, 'La Gomera (Garajonay UNESCO)', [
-      ['es_can_lagomera', 'Pulau La Gomera', 28.0916, -17.1133, 'gunung', 'San Sebastián de La Gomera|Garajonay National Park (UNESCO)|Valle Gran Rey|Vallehermoso', 1]
+      ['es_can_lagomera', 'Pulau La Gomera', 28.0916, -17.1133, 'gunung', 'San Sebastián de La Gomera|Garajonay National Park (UNESCO)|Valle Gran Rey|Vallehermoso|Agulo', 1]
     ]),
     es_elhierro: bangun(SS, 'El Hierro (Pulau Canary Barat)', [
       ['es_can_elhierro', 'Pulau El Hierro', 27.8065, -17.9154, 'gunung', 'Valverde|La Restinga|El Golfo|Frontera|Orchilla Lighthouse', 1]

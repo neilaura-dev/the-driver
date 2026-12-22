@@ -98,7 +98,7 @@
     ]),
     fr_brest: bangun(FU, 'Brest, Roscoff & Finistère Utara (29)', [
       ['fr_brs_kota', 'Brest, Morlaix & Roscoff (29)', 48.3904, -4.4861, 'pesisir', 'Brest Naval Port|Océanopolis|Landerneau|Morlaix|Roscoff Ferry (↔ Plymouth/Cork)|Crozon Peninsula'],
-      ['fr_brs_ouessant', 'Île d\'Ouessant & Molène (29)', 48.4581, -5.0956, 'pesisir', 'Île d\'Ouessant|Lampaul|Phare du Créac\'h|Île-Molène', 1]
+      ['fr_brs_ouessant', 'Île d\'Ouessant & Molène (29)', 48.4581, -5.0956, 'pesisir', 'Île d\'Ouessant|Lampaul|Phare du Créac\'h|Île-Molène|Pointe de Pern', 1]
     ]),
     fr_quimper: bangun(FU, 'Quimper, Concarneau & Pointe du Raz (29)', [
       ['fr_qui_kota', 'Quimper, Concarneau & Douarnenez (29)', 47.9975, -4.0979, 'pesisir', 'Quimper Cathedral|Concarneau Ville Close|Douarnenez|Pointe du Raz|Bénodet|Pont-Aven|Quimperlé']
@@ -122,7 +122,7 @@
     ]),
     fr_vendee: bangun(FU, 'Vendée: La Roche, Les Sables & Puy du Fou (85)', [
       ['fr_ven_kota', 'La Roche-sur-Yon, Les Sables & Puy du Fou (85)', 46.6705, -1.4264, 'pesisir', 'La Roche-sur-Yon|Les Sables-d\'Olonne|Puy du Fou|Fontenay-le-Comte|Challans|Saint-Gilles-Croix-de-Vie|Luçon'],
-      ['fr_ven_pulau', 'Île de Noirmoutier & Île d\'Yeu (85)', 46.9990, -2.2480, 'pesisir', 'Noirmoutier-en-l\'Île|Passage du Gois|Île d\'Yeu|Port-Joinville', 1]
+      ['fr_ven_pulau', 'Île de Noirmoutier & Île d\'Yeu (85)', 46.9990, -2.2480, 'pesisir', 'Noirmoutier-en-l\'Île|Passage du Gois|Île d\'Yeu|Port-Joinville|L\'Herbaudière', 1]
     ]),
 
     /* 6. CENTRE-VAL DE LOIRE (6/6 Departemen · 4 Hub) */
@@ -189,7 +189,7 @@
     fr_auvergne: bangun(FT, 'Lyon (9/9 Arrondissements) & Métropole de Lyon (69)', [
       ['fr_ara_kota', 'Lyon 1er–2e (Presqu\'île & Place Bellecour)', 45.7578, 4.8320, 'kota', 'Place Bellecour|Hôtel de Ville (Lyon)|Terreaux|Opéra de Lyon|Confluence|Perrache'],
       ['fr_lyo_3', 'Lyon 3e (Part-Dieu & Préfecture)', 45.7606, 4.8559, 'kota', 'Part-Dieu|Préfecture|Montchat|Cours Lafayette|La Villette (Lyon)'],
-      ['fr_lyo_4', 'Lyon 4e (Croix-Rousse)', 45.7755, 4.8280, 'bukit', 'La Croix-Rousse|Mur des Canuts|Plateau|Gros Caillou'],
+      ['fr_lyo_4', 'Lyon 4e (Croix-Rousse)', 45.7755, 4.8280, 'bukit', 'La Croix-Rousse|Mur des Canuts|Plateau|Gros Caillou|Serin'],
       ['fr_lyo_5', 'Lyon 5e (Vieux-Lyon & Fourvière)', 45.7623, 4.8226, 'bukit', 'Vieux-Lyon (UNESCO)|Basilique de Fourvière|Cathédrale Saint-Jean|Théâtre Gallo-Romain|Point du Jour'],
       ['fr_lyo_6', 'Lyon 6e (Parc de la Tête d\'Or & Brotteaux)', 45.7745, 4.8550, 'kota', 'Parc de la Tête d\'Or|Brotteaux|Foch|Masséna|Cité Internationale'],
       ['fr_lyo_7', 'Lyon 7e (Guillotière, Gerland & Jean-Macé)', 45.7368, 4.8350, 'kota', 'La Guillotière|Gerland|Jean-Macé|Musée des Confluences Sud|Debourg'],
@@ -260,7 +260,7 @@
       ['fr_lou_kota', 'Lourdes, Tarbes & Gavarnie (65 ↔ Spanyol)', 43.0915, -0.0457, 'gunung', 'Sanctuary of Lourdes|Tarbes|Bagnères-de-Bigorre|Pic du Midi|Cirque de Gavarnie (UNESCO)|Tunnel Bielsa (↔ Aragón ES)']
     ]),
     fr_foix: bangun(FS, 'Foix & Ariège (09 ↔ Andorra)', [
-      ['fr_foi_kota', 'Foix, Pamiers & Pas de la Casa (09)', 42.9639, 1.6054, 'gunung', 'Foix Castle|Pamiers|Ax-les-Thermes|Pas de la Casa / L\'Hospitalet (↔ Andorra)']
+      ['fr_foi_kota', 'Foix, Pamiers & Pas de la Casa (09)', 42.9639, 1.6054, 'gunung', 'Foix Castle|Pamiers|Ax-les-Thermes|Saint-Girons|Pas de la Casa / L\'Hospitalet (↔ Andorra)']
     ]),
     fr_montpellier: bangun(FS, 'Montpellier, Sète & Lozère (34/48)', [
       ['fr_occ_montpellier', 'Montpellier, Sète, Béziers & Mende (34/48)', 43.6108, 3.8767, 'pesisir', 'Montpellier Place de la Comédie|Sète|Agde|Béziers|Pézenas|La Grande-Motte|Mende (48)|Gorges du Tarn']
@@ -283,7 +283,7 @@
     ]),
     fr_toulon: bangun(FS, 'Toulon, Hyères, Saint-Tropez & Porquerolles (Var 83)', [
       ['fr_tou_83', 'Toulon, Saint-Tropez & Draguignan (83)', 43.1242, 5.9280, 'pesisir', 'Toulon Rade|Hyères|Saint-Tropez|Sainte-Maxime|Draguignan|Brignoles|Bandol'],
-      ['fr_tou_porquerolles', 'Île de Porquerolles & Îles d\'Hyères (83)', 43.0005, 6.2058, 'pesisir', 'Île de Porquerolles|Port-Cros National Park|Île du Levant|Plage Notre-Dame', 1]
+      ['fr_tou_porquerolles', 'Île de Porquerolles & Îles d\'Hyères (83)', 43.0005, 6.2058, 'pesisir', 'Île de Porquerolles|Port-Cros National Park|Île du Levant|Plage Notre-Dame|Le Langoustier', 1]
     ]),
     fr_nice: bangun(FS, 'Nice, Villefranche & Menton (06 ↔ MC/IT)', [
       ['fr_mrs_nice', 'Nice, Èze & Menton (06)', 43.7102, 7.2620, 'pesisir', 'Nice Promenade des Anglais|Vieux-Nice|Nice Airport (NCE)|Villefranche-sur-Mer|Èze|Cap-Ferrat|Menton (↔ Monako/Ventimiglia IT)']
@@ -424,7 +424,40 @@
     fr_gap_kota: ['Cathédrale Notre-Dame-et-Saint-Arnoux Gap'],
     fr_cor_kota: ['Cathédrale Santa-Maria-Assunta Ajaccio'],
     fr_cor_bastia: ['Cathédrale Sainte-Marie Bastia'],
-    fr_cor_bonifacio: ['Église Saint-Dominique Bonifacio']
+    fr_cor_bonifacio: ['Église Saint-Dominique Bonifacio'],
+    fr_par_1: ['Église Saint-Eustache Paris', 'Église Saint-Roch Paris'],
+    fr_par_2: ['Basilique Notre-Dame-des-Victoires Paris'],
+    fr_par_3: ['Église Saint-Nicolas-des-Champs Paris'],
+    fr_par_6: ['Abbaye de Saint-Germain-des-Prés', 'Église Saint-Sulpice Paris'],
+    fr_par_7: ['Cathédrale Saint-Louis-des-Invalides', 'Chapelle Notre-Dame de la Médaille Miraculeuse'],
+    fr_par_8: ['Église de la Madeleine Paris', 'Cathédrale Saint-Alexandre-Nevsky Paris'],
+    fr_par_9: ['Église de la Sainte-Trinité Paris', 'Église Notre-Dame-de-Lorette Paris'],
+    fr_par_10: ['Église Saint-Vincent-de-Paul Paris', 'Mosquée Omar Ibn al-Khattab Paris'],
+    fr_par_11: ['Mosquée de la Rue Jean-Pierre-Timbaud', 'Église Saint-Ambroise Paris'],
+    fr_par_12: ['Église du Saint-Esprit Paris', 'Grande Pagode de Vincennes'],
+    fr_par_13: ['Église Sainte-Anne de la Butte-aux-Cailles', 'Mosquée Al-Fath Paris 13e'],
+    fr_par_14: ['Église Notre-Dame-du-Travail Paris', 'Église Saint-Pierre-de-Montrouge'],
+    fr_par_15: ['Église Saint-Lambert de Vaugirard', 'Mosquée El-Fath Paris 15e'],
+    fr_par_16: ['Église Notre-Dame-de-Grâce de Passy', 'Église Saint-Honoré-d\'Eylau'],
+    fr_par_17: ['Église Sainte-Marie des Batignolles', 'Église Saint-Michel des Batignolles'],
+    fr_par_19: ['Mosquée de Stalingrad Paris', 'Église Saint-Jean-Baptiste de Belleville'],
+    fr_par_20: ['Église Saint-Germain-de-Charonne', 'Mosquée Omar Paris 20e'],
+    fr_brs_ouessant: ['Église Saint-Pol-Aurélien d\'Ouessant'],
+    fr_ven_pulau: ['Église Saint-Philbert de Noirmoutier', 'Église Notre-Dame-du-Port Île d\'Yeu'],
+    fr_lyo_3: ['Grande Mosquée de Lyon (8e/3e)', 'Église de l\'Immaculée-Conception Lyon'],
+    fr_lyo_4: ['Église Saint-Augustin de la Croix-Rousse', 'Église Saint-Denis-de-la-Croix-Rousse'],
+    fr_lyo_5: ['Basilique Notre-Dame de Fourvière', 'Cathédrale Saint-Jean-Baptiste Lyon'],
+    fr_lyo_6: ['Église Saint-Pothin Lyon', 'Église de la Rédemption Lyon'],
+    fr_lyo_7: ['Église Saint-Michel Lyon 7e', 'Mosquée El-Houda Lyon 7e'],
+    fr_lyo_8: ['Grande Mosquée de Lyon'],
+    fr_lyo_9: ['Église Saint-Pierre de Vaise', 'Église Notre-Dame-de-l\'Annonciation Lyon 9e'],
+    fr_lyo_metro: ['Mosquée Othmane Villeurbanne', 'Église Sainte-Thérèse Villeurbanne'],
+    fr_lro_pulau: ['Église Saint-Martin-de-Ré', 'Église Saint-Pierre-d\'Oléron'],
+    fr_mrs_3_6: ['Mosquée Al-Kauthar Marseille', 'Église Notre-Dame-du-Mont Marseille'],
+    fr_mrs_7_9: ['Basilique Notre-Dame-de-la-Garde Marseille', 'Abbaye Saint-Victor Marseille'],
+    fr_mrs_10_12: ['Mosquée Essalam Marseille', 'Église Saint-Barnabé Marseille'],
+    fr_mrs_13_16: ['Mosquée Ar-Rahma Marseille 15e', 'Église Saint-Henri de l\'Estaque'],
+    fr_tou_porquerolles: ['Église Sainte-Anne de Porquerolles']
   };
 
   function daftar(id, nama, data) {
