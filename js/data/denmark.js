@@ -33,7 +33,20 @@
       ['dk_nor_skagen', 'Hjørring, Hirtshals, Frederikshavn & Skagen', 57.4411, 9.9823, 'pesisir', 'Hjørring|Hirtshals Port (Feri ↔ Norwegia/Islandia)|Løkken|Frederikshavn (Feri ↔ Gothenburg/Oslo)|Sæby|Skagen Grenen|Læsø', 0]
     ])
   };
-  var A_DK = ['dk_denmark', 'Denmark', DATA, null, { dk_cph_kota: ['Nusrat Djahan Mosque', 'Hamad Bin Khalifa Civilisation Center', 'Copenhagen Cathedral'], dk_mid_kota: ['Aarhus Cathedral', 'Fredens Moské Aarhus'] }, { luarNegeri: true, negara: 'dk', penduduk: { dk_kopenhagen: 1910000, dk_sjaelland: 850000, dk_syddanmark: 1240000, dk_midtjylland: 1365000, dk_nordjylland: 595000 } }];
+  var IBADAH_DK = {
+    dk_cph_kota: ['Nusrat Djahan Mosque', 'Hamad Bin Khalifa Civilisation Center', 'Copenhagen Cathedral'],
+    dk_cph_nord: ['St. Olaf\'s Church Helsingør', 'Frederiksborg Castle Chapel'],
+    dk_cph_bornholm: ['St. Nicholas Church Rønne', 'Østerlars Round Church'],
+    dk_sjl_kota: ['Roskilde Cathedral (UNESCO)', 'St. John\'s Church Køge'],
+    dk_sjl_lolland: ['St. Peter\'s Church Næstved', 'Maribo Cathedral'],
+    dk_syd_kota: ['St. Canute\'s Cathedral Odense', 'Our Lady\'s Church Svendborg'],
+    dk_syd_jylland: ['Ribe Cathedral', 'Our Saviour\'s Church Esbjerg'],
+    dk_mid_kota: ['Aarhus Cathedral', 'Fredens Moské Aarhus'],
+    dk_mid_vest: ['Viborg Cathedral', 'Silkeborg Church'],
+    dk_nor_kota: ['Budolfi Cathedral Aalborg', 'Thisted Church'],
+    dk_nor_skagen: ['St. Catherine\'s Church Hjørring', 'Skagen Church']
+  };
+  var A_DK = ['dk_denmark', 'Denmark', DATA, null, IBADAH_DK, { luarNegeri: true, negara: 'dk', penduduk: { dk_kopenhagen: 1910000, dk_sjaelland: 850000, dk_syddanmark: 1240000, dk_midtjylland: 1365000, dk_nordjylland: 595000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_DK);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_DK); }
 })(typeof window !== 'undefined' ? window : this);

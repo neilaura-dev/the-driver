@@ -78,7 +78,33 @@
       ['se_nbt_kota', 'Luleå, Piteå, Boden, Kiruna & Haparanda', 65.5848, 22.1567, 'gunung', 'Luleå Gammelstad (UNESCO)|Piteå|Boden|Kalix|Haparanda E4 (↔ Tornio Finlandia)|Gällivare|Jokkmokk|Kiruna Icehotel|Abisko|Riksgränsen (↔ Narvik)', 0]
     ])
   };
-  var A_SE = ['se_swedia', 'Swedia', DATA, null, { se_sto_kota: ['Stockholm Mosque (Södermalm)', 'Fittja Mosque'], se_ska_kota: ['Malmö Mosque', 'Lund Cathedral'], se_goteborg_kota: ['Gothenburg Mosque (Hisingen)'] }, { luarNegeri: true, negara: 'se', penduduk: { se_stockholm: 2450000, se_uppsala: 405000, se_sodermanland: 302000, se_ostergotland: 472000, se_jonkoping: 369000, se_kronoberg: 204000, se_kalmar: 247000, se_gotland: 61000, se_blekinge: 158000, se_skane: 1420000, se_halland: 344000, se_vastragotaland: 1765000, se_varmland: 284000, se_orebro: 308000, se_vastmanland: 281000, se_dalarna: 288000, se_gavleborg: 286000, se_vasternorrland: 243000, se_jamtland: 133000, se_vasterbotten: 278000, se_norrbotten: 249000 } }];
+  var IBADAH_SE = {
+    se_sto_kota: ['Stockholm Mosque (Södermalm)', 'Fittja Mosque', 'Storkyrkan Stockholm'],
+    se_sto_lan: ['St. Ragnhild\'s Church Södertälje', 'Norrtälje Church'],
+    se_upp_kota: ['Uppsala Cathedral', 'Uppsala Mosque'],
+    se_sod_kota: ['Strängnäs Cathedral', 'Klosters Church Eskilstuna'],
+    se_ost_kota: ['Linköping Cathedral', 'St. Olai Church Norrköping'],
+    se_jon_kota: ['Sofia Church Jönköping', 'Kristina Church Jönköping'],
+    se_kro_kota: ['Växjö Cathedral', 'Växjö Mosque'],
+    se_kal_kota: ['Kalmar Cathedral', 'Oskarshamn Church'],
+    se_got_kota: ['Visby Cathedral (St. Maria)'],
+    se_ble_kota: ['Fredrik Church Karlskrona', 'Carl Gustaf Church Karlshamn'],
+    se_ska_kota: ['Malmö Mosque', 'Lund Cathedral'],
+    se_ska_nord: ['St. Mary\'s Church Helsingborg', 'Holy Trinity Church Kristianstad'],
+    se_hal_kota: ['St. Nikolai Church Halmstad', 'Varberg Church'],
+    se_goteborg_kota: ['Gothenburg Mosque (Hisingen)', 'Gothenburg Cathedral'],
+    se_vg_inland: ['Caroli Church Borås', 'Skara Cathedral'],
+    se_var_kota: ['Karlstad Cathedral', 'Mikaelikyrkan Arvika'],
+    se_ore_kota: ['St. Nicholas Church Örebro', 'Örebro Mosque'],
+    se_vas_kota: ['Västerås Cathedral', 'Köping Church'],
+    se_dal_kota: ['Stora Kopparberg Church Falun', 'Mora Church'],
+    se_gav_kota: ['Holy Trinity Church Gävle', 'Gävle Mosque'],
+    se_vnr_kota: ['Härnösand Cathedral', 'Gustav Adolf Church Sundsvall'],
+    se_jam_kota: ['Östersund Stora Kyrkan', 'Åre Old Church'],
+    se_vbt_kota: ['Umeå City Church', 'Skellefteå Landskyrka'],
+    se_nbt_kota: ['Luleå Cathedral', 'Kiruna Church']
+  };
+  var A_SE = ['se_swedia', 'Swedia', DATA, null, IBADAH_SE, { luarNegeri: true, negara: 'se', penduduk: { se_stockholm: 2450000, se_uppsala: 405000, se_sodermanland: 302000, se_ostergotland: 472000, se_jonkoping: 369000, se_kronoberg: 204000, se_kalmar: 247000, se_gotland: 61000, se_blekinge: 158000, se_skane: 1420000, se_halland: 344000, se_vastragotaland: 1765000, se_varmland: 284000, se_orebro: 308000, se_vastmanland: 281000, se_dalarna: 288000, se_gavleborg: 286000, se_vasternorrland: 243000, se_jamtland: 133000, se_vasterbotten: 278000, se_norrbotten: 249000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_SE);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_SE); }
 })(typeof window !== 'undefined' ? window : this);

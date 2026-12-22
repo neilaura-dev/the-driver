@@ -71,7 +71,30 @@
       ['fi_ald_kota', 'Mariehamn, Eckerö, Jomala & Sund (Åland)', 60.0973, 19.9348, 'pesisir', 'Mariehamn Port (↔ Turku & Stockholm)|Jomala|Finström|Eckerö|Hammarland|Sund Kastelholm|Saltvik|Föglö', 1]
     ])
   };
-  var A_FI = ['fi_finlandia', 'Finlandia', DATA, null, { fi_hel_kota: ['Islam-talo Helsinki', 'Helsinki Cathedral'], fi_pir_kota: ['Tampere Islamic Congregation Mosque'] }, { luarNegeri: true, negara: 'fi', penduduk: { fi_helsinki: 1760000, fi_varsinaissuomi: 490000, fi_satakunta: 212000, fi_kantahame: 170000, fi_pirkanmaa: 540000, fi_paijathame: 204000, fi_kymenlaakso: 159000, fi_etelakarjala: 125000, fi_etelasavo: 130000, fi_pohjoissavo: 248000, fi_pohjoiskarjala: 162000, fi_keskisuomi: 273000, fi_etelapohjanmaa: 190000, fi_pohjanmaa: 178000, fi_keskipohjanmaa: 68000, fi_pohjoispohjanmaa: 418000, fi_kainuu: 70000, fi_lappi: 176000, fi_ahvenanmaa: 31000 } }];
+  var IBADAH_FI = {
+    fi_hel_kota: ['Islam-talo Helsinki', 'Helsinki Cathedral'],
+    fi_hel_uusimaa: ['Porvoo Cathedral', 'Järvenpää Tatar Mosque'],
+    fi_tku_kota: ['Turku Cathedral', 'Turku Islamic Mosque'],
+    fi_sat_kota: ['Central Pori Church', 'Church of the Holy Cross Rauma'],
+    fi_kha_kota: ['Hämeenlinna Church', 'Hattula Holy Cross Church'],
+    fi_pir_kota: ['Tampere Islamic Congregation Mosque', 'Tampere Cathedral'],
+    fi_pha_kota: ['Church of the Cross Lahti'],
+    fi_kym_kota: ['Kotka Church', 'Kouvola Central Church'],
+    fi_ekr_kota: ['Lappeenranta Church', 'Church of the Three Crosses Imatra'],
+    fi_esv_kota: ['Mikkeli Cathedral', 'Savonlinna Cathedral'],
+    fi_psv_kota: ['Kuopio Cathedral', 'Kuopio Mosque'],
+    fi_pkr_kota: ['Joensuu Church', 'Pielisensuu Church'],
+    fi_ksm_kota: ['Jyväskylä City Church', 'Petäjävesi Old Church (UNESCO)'],
+    fi_epj_kota: ['Lakeuden Risti Seinäjoki', 'Lapua Cathedral'],
+    fi_pj_kota: ['Vaasa Church', 'Holy Trinity Church Vaasa'],
+    fi_kpj_kota: ['Kokkola Church', 'Kaustinen Church'],
+    fi_ppj_kota: ['Oulu Cathedral', 'Oulu Mosque'],
+    fi_kai_kota: ['Kajaani Church', 'Sotkamo Church'],
+    fi_lap_kota: ['Rovaniemi Church', 'Kemi Church'],
+    fi_lap_utara: ['Inari Sami Church', 'Sodankylä Old Church'],
+    fi_ald_kota: ['St. Göran\'s Church Mariehamn']
+  };
+  var A_FI = ['fi_finlandia', 'Finlandia', DATA, null, IBADAH_FI, { luarNegeri: true, negara: 'fi', penduduk: { fi_helsinki: 1760000, fi_varsinaissuomi: 490000, fi_satakunta: 212000, fi_kantahame: 170000, fi_pirkanmaa: 540000, fi_paijathame: 204000, fi_kymenlaakso: 159000, fi_etelakarjala: 125000, fi_etelasavo: 130000, fi_pohjoissavo: 248000, fi_pohjoiskarjala: 162000, fi_keskisuomi: 273000, fi_etelapohjanmaa: 190000, fi_pohjanmaa: 178000, fi_keskipohjanmaa: 68000, fi_pohjoispohjanmaa: 418000, fi_kainuu: 70000, fi_lappi: 176000, fi_ahvenanmaa: 31000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_FI);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_FI); }
 })(typeof window !== 'undefined' ? window : this);

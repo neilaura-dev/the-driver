@@ -59,7 +59,26 @@
       ['no_fin_kota', 'Alta, Hammerfest, Nordkapp, Karasjok & Kirkenes', 69.9689, 23.2716, 'gunung', 'Alta Rock Art (UNESCO)|Hammerfest|Honningsvåg Nordkapp|Lakselv|Karasjok (↔ Finlandia)|Kautokeino|Tana|Vadsø|Vardø|Kirkenes', 0]
     ])
   };
-  var A_NO = ['no_norwegia', 'Norwegia', DATA, null, { no_osl_kota: ['Central Jamaat-e Ahl-e Sunnat Oslo', 'World Islamic Mission Mosque Oslo'], no_vsl_kota: ['Bergen Moské'] }, { luarNegeri: true, negara: 'no', penduduk: { no_oslo: 717000, no_akershus: 728000, no_ostfold: 312000, no_buskerud: 270000, no_innlandet: 376000, no_vestfold: 256000, no_telemark: 177000, no_agder: 319000, no_rogaland: 499000, no_vestland: 651000, no_moreogromsdal: 270000, no_trondelag: 482000, no_nordland: 243000, no_troms: 169000, no_finnmark: 75000 } }];
+  var IBADAH_NO = {
+    no_osl_kota: ['Central Jamaat-e Ahl-e Sunnat Oslo', 'World Islamic Mission Mosque Oslo', 'Oslo Cathedral'],
+    no_ake_kota: ['Lillestrøm Church', 'Asker Church'],
+    no_ost_kota: ['Fredrikstad Cathedral', 'Sarpsborg Church'],
+    no_bus_kota: ['Bragernes Church Drammen', 'Kongsberg Church'],
+    no_inn_kota: ['Hamar Cathedral', 'Lillehammer Church'],
+    no_ves_kota: ['Tønsberg Cathedral', 'Sandefjord Church'],
+    no_tel_kota: ['Skien Church', 'Heddal Stave Church Notodden'],
+    no_agd_kota: ['Kristiansand Cathedral', 'Arendal Trinity Church'],
+    no_rog_kota: ['Stavanger Cathedral', 'Stavanger Mosque'],
+    no_vsl_kota: ['Bergen Moské', 'Bergen Cathedral'],
+    no_vsl_sogn: ['Borgund Stave Church', 'Sogndal Church'],
+    no_mor_kota: ['Ålesund Church', 'Molde Cathedral'],
+    no_tro_kota: ['Nidaros Cathedral Trondheim', 'Al-Nor Mosque Trondheim'],
+    no_nor_kota: ['Bodø Cathedral', 'Narvik Church'],
+    no_nor_lofoten: ['Vågan Church (Lofoten Cathedral)'],
+    no_tms_kota: ['Arctic Cathedral Tromsø', 'Al-Nor Mosque Tromsø'],
+    no_fin_kota: ['Northern Lights Cathedral Alta', 'Kirkenes Church']
+  };
+  var A_NO = ['no_norwegia', 'Norwegia', DATA, null, IBADAH_NO, { luarNegeri: true, negara: 'no', penduduk: { no_oslo: 717000, no_akershus: 728000, no_ostfold: 312000, no_buskerud: 270000, no_innlandet: 376000, no_vestfold: 256000, no_telemark: 177000, no_agder: 319000, no_rogaland: 499000, no_vestland: 651000, no_moreogromsdal: 270000, no_trondelag: 482000, no_nordland: 243000, no_troms: 169000, no_finnmark: 75000 } }];
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, A_NO);
   else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(A_NO); }
 })(typeof window !== 'undefined' ? window : this);
