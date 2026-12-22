@@ -470,6 +470,7 @@
     { id: 'meppen_de_nl', nama: 'Osnabrück/Meppen A31 (Jerman) ↔ Emmen/Drenthe (Belanda)', luar: ['de_osnabrueck', 'de_osn_kota'], luar2: ['nl_drenthe', 'nl_dre_kota'], neg: 'de', neg2: 'nl', biayaRp: 0 },
     { id: 'sargans_ch_li', nama: 'Sargans/St. Gallen (Swiss) ↔ Vaduz (Liechtenstein)', luar: ['ch_stgallen', 'ch_sg_kota'], luar2: ['li_vaduz', 'li_vad_kota'], neg: 'ch', neg2: 'li', biayaRp: 0 },
     { id: 'feldkirch_at_li', nama: 'Feldkirch/Vorarlberg (Austria) ↔ Schaanwald/Vaduz (Liechtenstein)', luar: ['at_vorarlberg', 'at_vor_kota'], luar2: ['li_vaduz', 'li_vad_unterland'], neg: 'at', neg2: 'li', biayaRp: 0 },
+    { id: 'balzers_li_gr', nama: 'Balzers/Luziensteig (Liechtenstein) ↔ Maienfeld/Chur (Graubünden Swiss)', luar: ['li_vaduz', 'li_vad_kota'], luar2: ['ch_graubunden', 'ch_gr_kota'], neg: 'li', neg2: 'ch', biayaRp: 0 },
     { id: 'chiasso_ch_it', nama: 'Chiasso (Ticino Swiss) ↔ Como/Milano A9 (Italia)', luar: ['ch_ticino', 'ch_ti_kota'], luar2: ['it_milano', 'it_mil_kota'], neg: 'ch', neg2: 'it', biayaRp: 0 },
     { id: 'simplon_ch_it', nama: 'Simplon Pass/Brig (Valais Swiss) ↔ Domodossola/Turin (Italia)', luar: ['ch_valais', 'ch_vs_zermatt'], luar2: ['it_piedmont', 'it_pie_kota'], neg: 'ch', neg2: 'it', biayaRp: 0 },
     { id: 'grstbernard_ch_it', nama: 'Terowongan Great St. Bernard (Valais Swiss) ↔ Aosta (Italia)', luar: ['ch_valais', 'ch_vs_kota'], luar2: ['it_aosta', 'it_aos_kota'], neg: 'ch', neg2: 'it', biayaRp: 0 },

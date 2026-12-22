@@ -5224,6 +5224,7 @@
     { a: 'ch_appenzell_ar', b: 'ch_appenzell_ai', km: 18, tol: 0, batasKmh: 80, jalan: 'Herisau–Appenzell (Innerrhoden)', kondisi: 'gunung' },
     { a: 'ch_zurich', b: 'ch_stgallen', km: 84, tol: 8000, batasKmh: 120, jalan: 'A1 Zürich–Winterthur–St. Gallen', kondisi: 'tol' },
     { a: 'ch_stgallen', b: 'li_vaduz', km: 58, tol: 6000, batasKmh: 120, jalan: 'A13 St. Gallen–Sargans–Vaduz Liechtenstein', kondisi: 'tol' },
+    { a: 'li_vaduz', b: 'ch_graubunden', km: 40, tol: 0, batasKmh: 80, jalan: 'Pos Balzers–St. Luziensteig Pass–Maienfeld–Chur (Graubünden)', kondisi: 'bukit' },
     { a: 'ch_zurich', b: 'ch_glarus', km: 72, tol: 6000, batasKmh: 100, jalan: 'A3 Zürich–Walensee–Glarus', kondisi: 'gunung' },
     { a: 'ch_stgallen', b: 'ch_graubunden', km: 96, tol: 8000, batasKmh: 120, jalan: 'A13 Sargans–Chur (Graubünden)', kondisi: 'tol' },
     { a: 'ch_zurich', b: 'ch_zug', km: 34, tol: 4000, batasKmh: 120, jalan: 'A4a Zürich–Zug', kondisi: 'tol' },
