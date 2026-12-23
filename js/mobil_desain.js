@@ -1786,7 +1786,13 @@
     jp_nvan:         { src: 'img/mobil/jp_nvan.webp?v=1',        dx: 23, dy: -3.0, dw: 154, dh: 85.8, wb: 42.5, wf: 156.5, wy: 69.9, wr: 12.9, head: [163, 42.5, 14, 7] },
     jp_nbox23:       { src: 'img/mobil/jp_nbox23.webp?v=1',      dx: 23, dy: -3.0, dw: 154, dh: 85.8, wb: 44.5, wf: 155.2, wy: 70.2, wr: 12.6, head: [163, 40.8, 14, 7] },
     jp_yaris20:      { src: 'img/mobil/jp_yaris20.webp?v=1',     dx: 15, dy: 17.5, dw: 170, dh: 65.3, wb: 39.8, wf: 151.3, wy: 69.4, wr: 13.4, head: [171, 50.2, 14, 7] },
-    jp_corolla:      { src: 'img/mobil/jp_corolla.webp?v=1',     dx: 8,  dy: 23.7, dw: 184, dh: 59.1, wb: 45.6, wf: 156.3, wy: 70.1, wr: 12.7, head: [178, 53.8, 14, 7] }
+    jp_corolla:      { src: 'img/mobil/jp_corolla.webp?v=1',     dx: 8,  dy: 23.7, dw: 184, dh: 59.1, wb: 45.6, wf: 156.3, wy: 70.1, wr: 12.7, head: [178, 53.8, 14, 7] },
+    jp_swiftsport:   { src: 'img/mobil/jp_swiftsport.webp?v=1',  dx: 15, dy: 16.6, dw: 170, dh: 66.2, wb: 41.5, wf: 150.4, wy: 68.9, wr: 13.9, head: [171, 49.7, 14, 7] },
+    jp_jimnysierra:  { src: 'img/mobil/jp_jimnysierra.webp?v=1', dx: 19, dy: 5,    dw: 162, dh: 77.8, wb: 51.3, wf: 152.9, wy: 66.9, wr: 15.9, head: [167, 43.1, 14, 7] },
+    jp_jimnykei:     { src: 'img/mobil/jp_jimnykei.webp?v=1',    dx: 22, dy: 9.3,  dw: 156, dh: 73.5, wb: 53.4, wf: 152.6, wy: 67.7, wr: 15.1, head: [164, 45.3, 14, 7] },
+    jp_copen:        { src: 'img/mobil/jp_copen.webp?v=1',       dx: 23, dy: 24.2, dw: 154, dh: 58.6, wb: 47.9, wf: 148,   wy: 69.9, wr: 12.9, head: [163, 54.7, 14, 7] },
+    jp_s660:         { src: 'img/mobil/jp_s660.webp?v=1',        dx: 23, dy: 27.5, dw: 154, dh: 55.3, wb: 45,   wf: 150,   wy: 70.1, wr: 12.7, head: [163, 56.3, 14, 7] },
+    jp_gryaris:      { src: 'img/mobil/jp_gryaris.webp?v=1',     dx: 14, dy: 19.8, dw: 172, dh: 63,   wb: 39.8, wf: 149.9, wy: 69.3, wr: 13.5, head: [172, 51.3, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
