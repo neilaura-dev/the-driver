@@ -16333,14 +16333,13 @@
     var nmKotaKar = (RUTE && RUTE.nama && kAktKar) ? RUTE.nama(kAktKar) : (kAktKar || '');
     bukaLembar('diri',
       kepala('Menu Karakter', lblTempatKar + (nmKotaKar ? ' · ' + nmKotaKar : '')) +
-      '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid rgba(40,30,20,.1);margin-bottom:8px">' +
-        fotoWajah(srcPemain(), 48, null, S.namaPemain, pr.gender, usia, null, tp, wBaju) +
-        '<div style="flex:1;min-width:0"><b style="font-size:14px">' + esc(S.namaPemain || 'Kamu') + '</b>' +
-        '<div style="font-size:11px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">🍽️ ' + kyPct + '% · 💧 ' + mnPct + '% · 🧼 ' + brPct + '% · 🚽 ' + wcPct + '%</div>' +
-        '<div style="font-size:11px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">⚡ ' + Math.round(d.stamina || 0) + '% · ❤️ ' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '% · 💞 HB ' + Math.round(d.hb || 0) + '%</div>' +
-        '<div style="font-size:10.5px;color:#0f766e;font-weight:800;margin-top:1px">✨ Kepuasan: ' + Math.round(d.kepuasan == null ? 65 : d.kepuasan) + '% · 🔥 HB Skills: ' + Math.round(d.hbSkill || 15) + '/100</div>' +
-        (function () { var jtKar = (DIRI && DIRI.siapkanJamTerbangPemain) ? DIRI.siapkanJamTerbangPemain(S) : null; return jtKar ? ('<div style="font-size:10.5px;color:' + esc(jtKar.info.warna) + ';font-weight:800;margin-top:1px">' + jtKar.info.ikon + ' ' + esc(jtKar.info.gelar) + ' · ⏱️ Jam Terbang HB: ' + esc(jtKar.teks) + '</div>') : ''; })() +
-        '<div class="meteran" style="height:4px;margin-top:3px"><i style="width:' + Math.max(0, Math.min(100, Math.round(d.kepuasan == null ? 65 : d.kepuasan))) + '%;background:linear-gradient(90deg,#ec4899,#f59e0b)"></i></div></div>' +
+      '<div class="kar-profil-card">' +
+        fotoWajah(srcPemain(), 42, null, S.namaPemain, pr.gender, usia, null, tp, wBaju) +
+        '<div class="kar-profil-info"><div class="kar-profil-row"><b>' + esc(S.namaPemain || 'Kamu') + '</b>' +
+        '<span class="kar-profil-stat">🍽️' + kyPct + '% · 💧' + mnPct + '% · 🧼' + brPct + '% · 🚽' + wcPct + '% · ⚡' + Math.round(d.stamina || 0) + '% · ❤️' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '% · 💞' + Math.round(d.hb || 0) + '%</span></div>' +
+        '<div class="kar-profil-sub"><span>✨ Kepuasan ' + Math.round(d.kepuasan == null ? 65 : d.kepuasan) + '% · 🔥 HB ' + Math.round(d.hbSkill || 15) + '/100</span>' +
+        (function () { var jtKar = (DIRI && DIRI.siapkanJamTerbangPemain) ? DIRI.siapkanJamTerbangPemain(S) : null; return jtKar ? ('<span style="color:' + esc(jtKar.info.warna) + '">' + jtKar.info.ikon + ' ' + esc(jtKar.info.gelar) + ' · ⏱️ ' + esc(jtKar.teks) + '</span>') : ''; })() +
+        '</div><div class="meteran" style="height:4px;margin-top:3px"><i style="width:' + Math.max(0, Math.min(100, Math.round(d.kepuasan == null ? 65 : d.kepuasan))) + '%;background:linear-gradient(90deg,#ec4899,#f59e0b)"></i></div></div>' +
       '</div>' +
       '<h3 class="subjudul" style="margin:4px 0 2px">🛵 Kerja & Kendaraan</h3>' +
       '<div class="grid-2 grid-aksi-ramping">' +
