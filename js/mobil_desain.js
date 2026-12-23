@@ -1792,7 +1792,9 @@
     jp_jimnykei:     { src: 'img/mobil/jp_jimnykei.webp?v=1',    dx: 22, dy: 9.3,  dw: 156, dh: 73.5, wb: 53.4, wf: 152.6, wy: 67.7, wr: 15.1, head: [164, 45.3, 14, 7] },
     jp_copen:        { src: 'img/mobil/jp_copen.webp?v=1',       dx: 23, dy: 24.2, dw: 154, dh: 58.6, wb: 47.9, wf: 148,   wy: 69.9, wr: 12.9, head: [163, 54.7, 14, 7] },
     jp_s660:         { src: 'img/mobil/jp_s660.webp?v=1',        dx: 23, dy: 27.5, dw: 154, dh: 55.3, wb: 45,   wf: 150,   wy: 70.1, wr: 12.7, head: [163, 56.3, 14, 7] },
-    jp_gryaris:      { src: 'img/mobil/jp_gryaris.webp?v=1',     dx: 14, dy: 19.8, dw: 172, dh: 63,   wb: 39.8, wf: 149.9, wy: 69.3, wr: 13.5, head: [172, 51.3, 14, 7] }
+    jp_gryaris:      { src: 'img/mobil/jp_gryaris.webp?v=1',     dx: 14, dy: 19.8, dw: 172, dh: 63,   wb: 39.8, wf: 149.9, wy: 69.3, wr: 13.5, head: [172, 51.3, 14, 7] },
+    jp_corollatouring: { src: 'img/mobil/jp_corollatouring.webp?v=1', dx: 7, dy: 20.4, dw: 186, dh: 62.4, wb: 44.2, wf: 157.3, wy: 69.1, wr: 13.7, head: [179, 51.6, 14, 7] },
+    jp_prius:          { src: 'img/mobil/jp_prius.webp?v=1',          dx: 8, dy: 22,   dw: 184, dh: 60.8, wb: 43.1, wf: 155.2, wy: 69.7, wr: 13.1, head: [178, 53,   14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
