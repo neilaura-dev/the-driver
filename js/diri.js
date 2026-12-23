@@ -1044,16 +1044,18 @@
     var stresNow = (d.stres != null ? d.stres : (S.stres != null ? S.stres : (S.hidup && S.hidup.stres) || 0));
     var burnoutNow = !!(S.eko && S.eko.burnout);
     var cederaIntim = (d.cederaIntimSampai != null && S.hari <= d.cederaIntimSampai);
-    /* P428: Bar HB selalu naik pelan seiring waktu; sakit/cedera menekan. Lelah, lapar, haus, stres hanya memperlambat.
-       Pemicu tambahan: melirik lawan jenis di jalan/trotoar, duduk dekat lawan jenis di warung, membonceng penumpang lawan jenis. */
-    var menekan = !!d.sakit || cederaIntim;
-    var lambat = d.stamina < 35 || d.kenyang < 30 || d.minum < 30 || stresNow >= 65 || burnoutNow;
+    /* P863+P865: Logika Bar HB natural & adil:
+       - Sakit berat / cedera intim menekan HB (-0.35%/jam).
+       - Sakit ringan hanya memperlambat (tidak langsung menghabiskan HB ke 0%).
+       - Baseline sehat ~0.85%/jam (~20%/hari, terasa naik saat main) + bonus pasangan/penumpang/tempat umum. */
+    var sakitBerat = !!(d.sakit && d.sakit.berat);
+    var sakitRingan = !!(d.sakit && !d.sakit.berat);
+    var menekan = sakitBerat || cederaIntim;
+    var lambat = sakitRingan || d.stamina < 35 || d.kenyang < 30 || d.minum < 30 || stresNow >= 65 || burnoutNow;
     if (menekan) {
-      d.hb = batas((d.hb || 0) - 0.55 * j);
+      d.hb = batas((d.hb || 0) - 0.35 * j);
     } else {
-      /* P543 + P669: Bar HB lebih terkontrol & realistis:
-         baseline pelan; naik lebih terasa saat sering jumpa pasangan atau dikelilingi lawan jenis (termasuk penumpang Travel lawan jenis). */
-      var naikHb = 0.22; /* baseline hormon alami pelan saat sehat */
+      var naikHb = 0.85; /* baseline hormon alami sehat (~20%/hari, terasa naik tiap beberapa jam) */
       var gPem = (S.profil && S.profil.gender) || 'cowok', lawanJ = gPem === 'cowok' ? 'cewek' : 'cowok';
       if (d.posisi !== 'kos' || S.transit) {
         var wsL = (S._wargaSekitar && S._wargaSekitar.list) || [], nLirik = 0;
@@ -1081,7 +1083,7 @@
       })) {
         naikHb += (jamLokal >= 20 || jamLokal < 5) ? 1.8 : 1.0;
       }
-      d.hb = batas((d.hb || 0) + naikHb * (lambat ? 0.65 : 1) * j);
+      d.hb = batas((d.hb || 0) + naikHb * (sakitRingan ? 0.35 : lambat ? 0.65 : 1) * j);
     }
     /* kesehatan pemain (dipengaruhi sakit, HIV tanpa ARV, begadang ekstrem, kelaparan, atau istirahat/makan cukup) */
     if (typeof d.kesehatan !== 'number') d.kesehatan = 100;
@@ -6927,7 +6929,9 @@
     var d = S.diri;
     d.kenyang = batas((d.kenyang || 0) + (otomatis ? 3 : 6));
     d.rasaBersalah = Math.max(0, (d.rasaBersalah || 0) - (otomatis ? 3 : 8));
-    d.hb = batas((d.hb || 0) - (otomatis ? 2 : 5));
+    /* P865: Merokok tidak lagi menguras HB habis-habisan (auto-rokok sebelumnya -2%/btg membuat HB stuck di 0–2%!).
+       Rokok hanya memberi efek rileks ringan: auto = tanpa pengurangan HB berlebih (0%), manual = -1.5%. */
+    if (!otomatis) d.hb = batas((d.hb || 0) - 1.5);
     if (typeof d.stres === 'number') d.stres = Math.max(0, d.stres - (otomatis ? 2 : 6));
     var bebanSehat = (rk.ilegal ? 0.55 : 0.25) + (S.rokok.hariIni > 24 ? 1.4 : S.rokok.hariIni > 16 ? 0.6 : 0);
     d.kesehatan = Math.max(10, (d.kesehatan == null ? 100 : d.kesehatan) - bebanSehat);

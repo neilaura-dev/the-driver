@@ -18374,13 +18374,24 @@
     bukaLembar('infoLokasi', html);
   }
   function popupHb(pesan, salah) {
-    var hbN = Math.round(S.diri.hb || 0);
+    var dHb = S.diri || {}, hbN = Math.round(dHb.hb || 0);
+    var cIntimHb = (dHb.cederaIntimSampai != null && S.hari <= dHb.cederaIntimSampai);
+    var stresHb = (dHb.stres != null ? dHb.stres : (S.stres != null ? S.stres : (S.hidup && S.hidup.stres) || 0));
+    var ketStatusHb = cIntimHb
+      ? '⏸️ Menurun sementara (masa pemulihan medis)'
+      : (dHb.sakit && dHb.sakit.berat)
+        ? ('⏸️ Menurun sementara (sakit berat: ' + esc(dHb.sakit.nama) + ')')
+        : dHb.sakit
+          ? ('🐢 Naik lambat (sedang sakit ringan: ' + esc(dHb.sakit.nama) + ')')
+          : (dHb.stamina < 35 || dHb.kenyang < 30 || dHb.minum < 30 || stresHb >= 65)
+            ? '🐢 Naik lebih pelan (stamina/makan/minum rendah atau stres)'
+            : '↗️ Naik alami (~20%/hari + bonus pasangan/penumpang)';
     bukaLembar('hudHb', kepala('Bar HB', hbN + '%') + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
-      '<div class="saldo-besar" style="background:#ad1457"><small>Bar HB' + (hbN >= 95 ? ' · ⚠️ Penuh (fokus & tidur terganggu)' : '') + '</small><b>' + hbN + '%</b>' + persenBar(hbN) + '</div>' +
+      '<div class="saldo-besar" style="background:' + (hbN >= 85 ? '#b91c1c' : hbN >= 50 ? '#ad1457' : '#0f766e') + '"><small>Bar HB · ' + ketStatusHb + (hbN >= 95 ? ' · ⚠️ Penuh (fokus & tidur terganggu)' : '') + '</small><b>' + hbN + '%</b>' + persenBar(hbN) + '</div>' +
       '<div class="bayar-baris" style="margin-top:8px">' +
       '<button type="button" class="aksi" style="background:#e91e63;color:#fff;box-shadow:0 3px 0 #9c1140" data-hud="pilihHb">❤️ HB (Pilih Pasangan / Teman · HB 100% Teratas)</button>' +
       '<div class="grid-2" style="margin-top:0"><button type="button" class="chip-tombol pilih" style="padding:10px" data-hud="meTime">🚿 Me time (−25–35%)</button><button type="button" class="chip-tombol" style="padding:10px" data-hud="olahraga">🏃 Olahraga (−28% HB)</button></div></div>' +
-      '<p class="catatan">Jika dibiarkan penuh (95–100%), tidur jadi gelisah, fokus kerja turun, dan hubungan pasangan menegang. Atasi cepat lewat tombol ❤️ HB, Me Time, atau Olahraga.</p>');
+      '<p class="catatan">Skala: <b>0–49% tenang</b> (teal) · <b>50–84% naik</b> (pink) · <b>≥85% gelisah/kritis</b> (merah). Jika dibiarkan penuh (95–100%), tidur jadi gelisah, fokus kerja turun, dan hubungan pasangan menegang.</p>');
   }
   /* P105: rincian gym & progres tubuh di popup stamina */
   function gymRingkasHtml() {
