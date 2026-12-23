@@ -18546,13 +18546,13 @@
         var efekJ = window.KK_TANKI.infoEfekBbm ? window.KK_TANKI.infoEfekBbm(anjuran, j) : '';
         var efekWarn = efekJ.indexOf('⚠️') === 0;
         var hjTeks = haJ.asing ? formatUangLokal(haJ.hargaLokal, spbuInf.infoMata) : rupiah(haJ.hargaRp);
-        return '<button type="button" class="kartu-item' + (aktifJ ? ' pilih' : '') + '" data-hud="bbm:' + j + '"' + (stJ === 'habis' ? ' disabled' : '') + ' style="text-align:left;cursor:' + (stJ === 'habis' ? 'not-allowed;opacity:.55;' : 'pointer;') + 'padding:8px 9px;border-width:2px;border-color:' + (aktifJ ? (warnaBbm[j] || '#dc2626') : 'rgba(0,0,0,.08)') + ';background:' + (aktifJ ? 'rgba(37,99,235,.07)' : 'rgba(255,255,255,.72)') + '">' +
+        return '<button type="button" class="kartu-item bbm-jenis-btn' + (aktifJ ? ' pilih' : '') + '" data-hud="bbm:' + j + '"' + (stJ === 'habis' ? ' disabled' : '') + ' style="text-align:left;cursor:' + (stJ === 'habis' ? 'not-allowed;opacity:.55;' : 'pointer;') + 'padding:7px 9px;border-width:2px;border-color:' + (aktifJ ? (warnaBbm[j] || '#dc2626') : 'rgba(148,163,184,.24)') + '">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><span style="width:9px;height:9px;border-radius:99px;background:' + (warnaBbm[j] || '#16a34a') + ';display:inline-block"></span>' + (rec ? '<span class="ki-tag milik" style="font-size:9px;padding:1px 5px">Anjuran ✓</span>' : '') + '</div>' +
-          '<b style="font-size:12.5px;margin-top:3px">' + esc(haJ.labelJenis) + '</b>' +
-          (stJ !== 'normal' ? '<small style="font-size:10px;font-weight:800;color:' + (stJ === 'habis' ? '#b91c1c' : '#b45309') + '">' + (stJ === 'habis' ? '⛔ Belum ada stok' : '⏳ Antre (langka)') + '</small>' : '') +
-          '<small style="font-size:10px">' + esc(ketRon[j] || '') + '</small>' +
-          (efekJ ? '<small style="font-size:9.5px;font-weight:800;color:' + (efekWarn ? '#b91c1c' : '#0f766e') + '">' + esc(efekJ) + '</small>' : '') +
-          '<div style="font-weight:800;font-size:12px;color:#0f172a;margin-top:3px">' + esc(hjTeks) + '/' + sat + '</div></button>';
+          '<b style="font-size:12px;margin-top:2px">' + esc(haJ.labelJenis) + '</b>' +
+          (stJ !== 'normal' ? '<small style="font-size:9.5px;font-weight:800;color:' + (stJ === 'habis' ? '#f87171' : '#fbbf24') + '">' + (stJ === 'habis' ? '⛔ Belum ada stok' : '⏳ Antre (langka)') + '</small>' : '') +
+          '<small style="font-size:9.5px">' + esc(ketRon[j] || '') + '</small>' +
+          (efekJ ? '<small style="font-size:9.2px;font-weight:800;color:' + (efekWarn ? '#f87171' : '#2dd4bf') + '">' + esc(efekJ) + '</small>' : '') +
+          '<div class="ki-harga" style="font-size:11.8px;margin-top:2px">' + esc(hjTeks) + '/' + sat + '</div></button>';
       }).join('') + '</div>' : '') +
       (!ev && !spbuInf.asing && window.KK_TANKI.stokJenis(S, jenis) === 'habis' ? '<p class="racik-pesan salah">⛔ ' + esc(haNow.labelJenis) + ' belum ada stok di SPBU hari ini. Pilih jenis lain di atas.</p>' : kosong < 0.2 ? '<p class="catatan">' + (ev ? '⚡ Baterai sudah penuh 100%.' : '⛽ Tangki BBM sudah penuh 100%.') + '</p>' :
         '<div style="margin-bottom:8px"><button type="button" class="aksi" style="background:' + (ev ? '#059669' : '#dc2626') + ';box-shadow:0 3px 0 ' + (ev ? '#065f46' : '#991b1b') + '" data-hud="isi:' + jenis + '-penuh">' + (ev ? '⚡ Cas Penuh' : (langkaP && kosongBeli < kosong ? '⛽ Isi Jatah Maks' : '⛽ Isi Full Tank')) + ' (' + String(kosongBeli).replace('.', ',') + ' ' + sat + ') · ' + esc(biayaPenuhTeks) + '</button></div>' +

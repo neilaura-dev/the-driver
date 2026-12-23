@@ -3378,13 +3378,45 @@
   border-radius: 12px !important;
 }
 #app#app#app #toast {
-  top: 8px !important;
+  top: 66px !important;
+  bottom: auto !important;
   padding: 4px 12px !important;
-  font-size: 11px !important;
+  font-size: 10.6px !important;
   left: 50% !important;
   right: auto !important;
   transform: translateX(-50%) !important;
-  max-width: min(520px, 88vw) !important;
+  max-width: min(540px, 88vw) !important;
+  pointer-events: none !important;
+  z-index: 120 !important;
+}
+#app#app#app:has(#hud[hidden]) #toast,
+#app#app#app.ada-lembar #toast,
+#app#app#app:has(#lembar:not([hidden])) #toast {
+  top: auto !important;
+  bottom: 10px !important;
+}
+#app#app#app .lembar,
+#app#app#app .popup-pilihan,
+#app#app#app.tema-gelap .lembar,
+#app#app#app.tema-gelap .popup-pilihan {
+  background: rgba(2, 6, 23, 0.36) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (orientation: landscape) {
+  #app#app#app .lembar-isi[data-lembar="pilihBbm"] {
+    width: min(560px, calc(100vw - 20px)) !important;
+    max-width: min(560px, calc(100vw - 20px)) !important;
+  }
+  #app#app#app .lembar-isi[data-lembar="pilihBbm"] .grid-tempat {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #app#app#app .lembar-isi[data-lembar="hudBensin"] {
+    width: min(680px, calc(100vw - 20px)) !important;
+    max-width: min(680px, calc(100vw - 20px)) !important;
+  }
 }
 #app#app#app .lembar-isi::-webkit-scrollbar,
 #app#app#app .kartu-form::-webkit-scrollbar {
