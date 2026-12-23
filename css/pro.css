@@ -2765,3 +2765,67 @@
 #app#app.tema-gelap .subapk-btn:hover {
   border-color: rgba(96, 165, 250, .42) !important;
 }
+
+/* ============================================================================
+   P859 — KEPADATAN LANJUTAN: Lebih padat, lega dilihat, proporsional di APK/HP
+   ============================================================================ */
+#app#app .lembar-isi {
+  padding: 8px 11px 10px !important;
+  border-radius: 22px !important;
+}
+#app#app .kepala-lembar {
+  padding-bottom: 5px !important;
+  margin-bottom: 5px !important;
+  gap: 6px !important;
+}
+#app#app .kepala-lembar h2,
+#app#app .lembar-isi h2 {
+  font-size: 15.5px !important;
+  line-height: 1.18 !important;
+}
+#app#app .kepala-lembar p { font-size: 10.5px !important; line-height: 1.24 !important; margin-top: 1px !important; }
+#app#app .subjudul,
+#app#app .lembar-isi .subjudul { font-size: 11px !important; margin: 6px 2px 4px !important; }
+
+@media (orientation: landscape) and (min-width: 720px) {
+  #app#app .lembar-isi .grid-2 {
+    grid-template-columns: repeat(auto-fill, minmax(174px, 1fr)) !important;
+    gap: 5px !important;
+  }
+  #app#app .lembar-isi .stat-grid-2 {
+    gap: 5px !important;
+  }
+}
+#app#app .kartu-item { padding: 6px 8px !important; gap: 3px !important; border-radius: 13px !important; }
+#app#app .kartu-item b,
+#app#app .kartu b,
+#app#app .subapk-btn b { font-size: 11.8px !important; line-height: 1.22 !important; }
+#app#app .kartu-item small,
+#app#app .kartu small,
+#app#app .subapk-btn small { font-size: 9.8px !important; line-height: 1.26 !important; }
+#app#app .ki-harga { font-size: 12px !important; margin-top: 2px !important; }
+#app#app .ki-tag { font-size: 9px !important; padding: 1px 5px !important; }
+#app#app .ki-aksi { gap: 4px !important; margin-top: 4px !important; }
+#app#app .chip-tombol,
+#app#app .lembar-isi .chip-tombol { padding: 4px 8px !important; font-size: 10.5px !important; }
+#app#app .cat-strip,
+#app#app .seg-tab { gap: 3px !important; padding: 2px !important; margin: 3px 0 5px !important; }
+#app#app .cat-strip > button,
+#app#app .seg-tab > button { padding: 4px 8px !important; font-size: 10.5px !important; }
+#app#app .saldo-besar { padding: 9px 12px !important; border-radius: 16px !important; margin-bottom: 6px !important; }
+#app#app .saldo-besar b { font-size: 17px !important; }
+#app#app .stat-box { padding: 5px 8px !important; border-radius: 12px !important; }
+#app#app .stat-box b { font-size: 12px !important; }
+#app#app .stat-box small { font-size: 9.5px !important; }
+#app#app .daftar li { padding: 5px 9px !important; font-size: 11.5px !important; border-radius: 11px !important; }
+#app#app .isbat { padding: 5px 9px !important; font-size: 11px !important; margin: 4px 0 !important; border-radius: 11px !important; }
+#app#app .subapk-btn { padding: 7px 9px !important; border-radius: 14px !important; }
+#app#app .hp-grid { gap: 7px 5px !important; padding: 2px !important; }
+#app#app .hp-app span { font-size: 9.8px !important; }
+#app#app .kartu-hud { padding: 4px 8px !important; border-radius: 15px !important; }
+#app#app .kartu-hud b { font-size: 12px !important; }
+#app#app .kartu-hud small { font-size: 9px !important; }
+#app#app .diri .bar-lbl { font-size: 9.5px !important; }
+#app#app .diri .meteran { height: 5px !important; }
+#app#app .kartu-lipat { border-radius: 14px !important; margin-top: 6px !important; }
+#app#app .kartu-lipat summary { padding: 7px 10px !important; font-size: 11.5px !important; }

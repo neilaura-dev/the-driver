@@ -1826,13 +1826,15 @@
     return 'siang';
   }
   function lukisKotorPadaSprite(gT, sw, sh, sprM, kotorLv, jenisKotor, lunturHujan) {
-    /* P674 + P676: Lukis debu aspal / noda hujan / lumpur pekat 100% ter-clip (source-atop) tepat di siluet nyata sprite .webp!
-       Jika terkena hujan (lunturHujan > 0), lumpur bodi atas/pintu meluntur bersih tersiram air, TETAPI bagian bawah bodi, bumper bawah & spakbor roda tetap menyisakan lumpur basah! */
+    /* P674 + P676 + P859: Lukis debu aspal / noda hujan / lumpur pekat 100% ter-clip (source-atop) tepat di siluet nyata sprite .webp!
+       - Level 1–9/10: kotoran fokus di BAGIAN BAWAH bodi (rocker panel, bumper bawah, spakbor roda & buritan bawah) — 9/10 = bawah kotor tebal!
+       - Level 10/10 (hanya di jalan berlumpur): lumpur segar naik penuh ke pintu, bodi atas & cipratan tinggi! */
     var lv = Math.max(0, Math.min(10, Math.round(kotorLv || 0)));
     if (lv <= 0 || !sprM) return;
     var luntur = Math.max(0, Math.min(1, Number(lunturHujan) || 0));
-    var jenis = jenisKotor || (lv >= 8 ? 'lumpur' : 'debu');
-    var isLumpur = jenis === 'lumpur';
+    var fullLumpur = lv >= 10;
+    var jenis = jenisKotor || (fullLumpur ? 'lumpur' : 'debu');
+    var isLumpur = fullLumpur || jenis === 'lumpur';
     var isHujan = jenis === 'hujan' && !isLumpur;
     var cDark = isLumpur ? (luntur > 0.3 ? '#291407' : '#361b09') : isHujan ? '#2c2722' : '#7a6c59';
     var cMid  = isLumpur ? (luntur > 0.3 ? '#4a260d' : '#5e3415') : isHujan ? '#4a433a' : '#9c8d77';
@@ -1848,14 +1850,16 @@
     gT.save();
     gT.globalCompositeOperation = 'source-atop';
 
-    /* 1. Lapisan bawah bodi (rocker panel, bumper bawah, buritan) — saat luntur hujan, tinggi lumpur menyusut ke bagian bawah saja! */
-    var tinggiAsli = isLumpur
-      ? Math.min(0.68, 0.20 + lv * 0.048)
-      : isHujan
-        ? Math.min(0.46, 0.14 + lv * 0.042)
-        : Math.min(0.32, 0.10 + lv * 0.036);
+    /* 1. Lapisan bawah bodi: 1–9/10 tetap di bagian bawah mobil (maks ~0.38); 10/10 full lumpur naik hingga ~0.68 */
+    var tinggiAsli = fullLumpur
+      ? 0.68
+      : isLumpur
+        ? Math.min(0.40, 0.16 + lv * 0.026)
+        : isHujan
+          ? Math.min(0.36, 0.12 + lv * 0.026)
+          : Math.min(0.34, 0.10 + lv * 0.026);
     var tinggiFrac = luntur > 0
-      ? Math.max(isLumpur ? 0.24 : 0.18, tinggiAsli * (1 - luntur * 0.56))
+      ? Math.max(0.24, tinggiAsli * (1 - luntur * 0.34))
       : tinggiAsli;
     var bandH = sh * tinggiFrac;
     var grLow = gT.createLinearGradient(0, sh, 0, sh - bandH);
@@ -1863,11 +1867,13 @@
     grLow.addColorStop(0.50, cMid);
     grLow.addColorStop(0.84, cDry);
     grLow.addColorStop(1, 'rgba(94,52,22,0)');
-    var alphaBase = isLumpur
-      ? Math.min(0.84, 0.24 + lv * 0.062)
-      : isHujan
-        ? Math.min(0.56, 0.14 + lv * 0.052)
-        : Math.min(0.40, 0.08 + lv * 0.055);
+    var alphaBase = fullLumpur
+      ? 0.88
+      : isLumpur
+        ? Math.min(0.76, 0.24 + lv * 0.058)
+        : isHujan
+          ? Math.min(0.64, 0.14 + lv * 0.055)
+          : Math.min(0.58, 0.10 + lv * 0.052);
     /* Bagian bawah tetap pekat walau bodi atas sudah luntur kena hujan */
     gT.globalAlpha = luntur > 0 ? Math.max(isLumpur ? 0.54 : 0.34, alphaBase * (1 - luntur * 0.14)) : alphaBase;
     gT.fillStyle = grLow;
@@ -2048,7 +2054,7 @@
     if (typeof document === 'undefined' || !document.createElement) return imSpr;
     var wk = warnaKustom ? String(warnaKustom).toLowerCase() : '';
     var kLv = Math.max(0, Math.min(10, Math.round(kotorLv || 0)));
-    var kJn = kLv > 0 ? (jenisKotor || (kLv >= 8 ? 'lumpur' : 'debu')) : '';
+    var kJn = kLv > 0 ? (jenisKotor || (kLv >= 10 ? 'lumpur' : 'debu')) : '';
     var kLh = kLv > 0 ? Math.round(Math.max(0, Math.min(1, Number(lunturHujan) || 0)) * 4) : 0;
     var key = id + '|' + mode + '|' + wk + '|' + kLv + '|' + kJn + '|' + kLh;
     if (_sprTintedCache[key]) return _sprTintedCache[key];
@@ -2347,39 +2353,39 @@
     if (!opt || !opt.kotor || opt.kotor <= 0) return;
     var lv = (g.KK_REAL && g.KK_REAL.levelKotor) ? g.KK_REAL.levelKotor(opt.kotor) : Math.min(10, Math.ceil(opt.kotor));
     if (lv <= 0) return;
-    var jenis = opt.jenisKotor || '';
-    var isLumpur = jenis === 'lumpur' || lv >= 8;
+    var fullLumpurV = lv >= 10;
+    var jenis = opt.jenisKotor || (fullLumpurV ? 'lumpur' : 'debu');
+    var isLumpur = fullLumpurV || jenis === 'lumpur';
     var isHujan = jenis === 'hujan' && !isLumpur;
     var cDark = isLumpur ? '#3b1f0b' : isHujan ? '#282520' : '#736048';
     var cMid = isLumpur ? '#5e3416' : isHujan ? '#443e36' : '#968062';
     var cDry = isLumpur ? '#85562b' : isHujan ? '#635c52' : '#b5a082';
-    var intens = isLumpur ? (lv >= 8 ? Math.min(1, 0.35 + lv * 0.065) : Math.min(0.65, 0.18 + lv * 0.055)) : Math.min(0.32, 0.08 + lv * 0.03);
+    var intens = isLumpur ? (fullLumpurV ? 1.0 : Math.min(0.72, 0.20 + lv * 0.058)) : Math.min(0.56, 0.10 + lv * 0.048);
     var seed = Math.round((sp.wb || 40) * 7 + (sp.wf || 150) * 3);
     function pr(n) { var x = Math.sin(seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); }
 
-    /* 1. Lumpur & cipratan pada bodi mobil / kabin truk — bawah/spakbor dulu; lv >= 8 baru naik ke bodi atas */
+    /* 1. Lumpur & cipratan: level 1–9/10 hanya mengotori bagian bawah/spakbor (9/10 = bawah tebal!); 10/10 full lumpur baru naik ke bodi atas */
     cx.save();
     parsePathKeCanvas(cx, sp.body);
     cx.clip();
 
-    /* Lapisan gradien lumpur / air hujan naik dari tepi bawah bodi (sp.wy + 3); jika luntur hujan, bodi atas luntur dan menyisakan bagian bawah saja */
     var lunturM = Math.max(0, Math.min(1, Number(opt.lunturHujan) || 0));
     var yBase = sp.wy + 3;
-    var tinggiRaw = lv >= 8 ? (16 + lv * 1.6) : (isLumpur ? (5 + lv * 0.9) : (3.5 + lv * 0.55));
-    var tinggi = lunturM > 0 ? Math.max(5.5, tinggiRaw * (1 - lunturM * 0.58)) : tinggiRaw;
+    var tinggiRaw = fullLumpurV ? 32 : (isLumpur ? (6 + lv * 0.85) : (4 + lv * 0.78));
+    var tinggi = lunturM > 0 ? Math.max(7.5, tinggiRaw * (1 - lunturM * 0.35)) : tinggiRaw;
     var grB = cx.createLinearGradient(0, yBase, 0, yBase - tinggi - 5);
     grB.addColorStop(0, cDark);
     grB.addColorStop(0.45, cMid);
     grB.addColorStop(0.84, cDry);
     grB.addColorStop(1, 'rgba(94,52,22,0)');
-    cx.globalAlpha = isLumpur ? Math.min(0.92, 0.55 + lv * 0.04) : Math.min(0.45, intens * 1.15);
+    cx.globalAlpha = fullLumpurV ? 0.94 : isLumpur ? Math.min(0.80, 0.38 + lv * 0.045) : Math.min(0.62, intens * 1.15);
     cx.fillStyle = grB;
     cx.beginPath();
     cx.moveTo(0, yBase + 4);
     for (var xw = 0; xw <= 200; xw += 10) {
       var nearW = Math.min(Math.abs(xw - sp.wb), Math.abs(xw - sp.wf));
-      var boostW = nearW < sp.wr + 16 ? (1 - nearW / (sp.wr + 16)) * (lv >= 8 ? (6 + lv * 0.9) : (3 + lv * 0.45)) : 0;
-      var wave = (pr(xw * 0.31) - 0.35) * (lv >= 8 ? (3.5 + lv * 0.5) : 1.8);
+      var boostW = nearW < sp.wr + 16 ? (1 - nearW / (sp.wr + 16)) * (fullLumpurV ? 15 : (3 + lv * 0.55)) : 0;
+      var wave = (pr(xw * 0.31) - 0.35) * (fullLumpurV ? 8.5 : 2.2);
       cx.lineTo(xw, yBase - tinggi - boostW + wave);
     }
     cx.lineTo(200, yBase + 4);
@@ -2388,21 +2394,21 @@
 
     /* Kerak lumpur pekat melingkari tepi spakbor / wheel arch depan & belakang */
     [sp.wb, sp.wf].forEach(function (wx, wi) {
-      var archR = sp.wr + (lv >= 8 ? (4.5 + lv * 0.4) : (2.8 + lv * 0.28));
-      var grA = cx.createRadialGradient(wx, sp.wy, sp.wr + 0.8, wx, sp.wy, archR + (lv >= 8 ? 7 : 4));
+      var archR = sp.wr + (fullLumpurV ? 8.5 : (2.8 + lv * 0.35));
+      var grA = cx.createRadialGradient(wx, sp.wy, sp.wr + 0.8, wx, sp.wy, archR + (fullLumpurV ? 7 : 4));
       grA.addColorStop(0, cDark);
       grA.addColorStop(0.58, cMid);
       grA.addColorStop(1, 'rgba(94,52,22,0)');
-      cx.globalAlpha = isLumpur ? Math.min(0.94, 0.50 + lv * 0.05) : Math.min(0.48, 0.16 + lv * 0.04);
+      cx.globalAlpha = fullLumpurV ? 0.95 : isLumpur ? Math.min(0.82, 0.40 + lv * 0.044) : Math.min(0.60, 0.16 + lv * 0.048);
       cx.fillStyle = grA;
-      cx.beginPath(); cx.arc(wx, sp.wy, archR + (lv >= 8 ? 7 : 4), Math.PI * 0.92, Math.PI * 2.08); cx.fill();
+      cx.beginPath(); cx.arc(wx, sp.wy, archR + (fullLumpurV ? 7 : 4), Math.PI * 0.92, Math.PI * 2.08); cx.fill();
 
-      /* Kipas cipratan lumpur: lv < 8 rendah di belakang ban & kolong; lv >= 8 naik menyapu pintu */
-      var nSpray = lv >= 8 ? Math.min(34, 8 + lv * 3) : Math.min(14, 4 + lv * 1.5);
+      /* Kipas cipratan lumpur: lv < 10 rendah di belakang ban & kolong; lv 10 baru naik menyapu pintu */
+      var nSpray = fullLumpurV ? 38 : Math.min(18, 4 + lv * 1.6);
       for (var s = 0; s < nSpray; s++) {
         var r1 = pr(wi * 100 + s * 3 + 1), r2 = pr(wi * 100 + s * 3 + 2), r3 = pr(wi * 100 + s * 3 + 3);
-        var dist = sp.wr * 0.78 + r1 * (lv >= 8 ? (16 + lv * 4.2) : (8 + lv * 1.4));
-        var ang = Math.PI + (r2 * (lv >= 8 ? 0.78 : 0.34) - 0.12);
+        var dist = sp.wr * 0.78 + r1 * (fullLumpurV ? 58 : (8 + lv * 1.6));
+        var ang = Math.PI + (r2 * (fullLumpurV ? 0.78 : 0.32) - 0.12);
         var sx = wx - Math.cos(ang - Math.PI) * dist;
         var sy = sp.wy - Math.sin(ang - Math.PI) * dist * (lv >= 8 ? 0.72 : 0.32) + (r3 - 0.45) * 2.5;
         var rx = 1.2 + r3 * (lv >= 8 ? (1.8 + lv * 0.25) : 1.5);
@@ -2568,7 +2574,7 @@
       if (imSpr && imSpr.complete && imSpr.naturalWidth > 0) {
         var modeL = modeCahayaMobil(opt, lampuNyala);
         var kLvSpr = Math.max(0, Math.min(10, Math.ceil(opt.kotor || 0)));
-        var kJnSpr = opt.jenisKotor || (kLvSpr >= 8 ? 'lumpur' : 'debu');
+        var kJnSpr = opt.jenisKotor || (kLvSpr >= 10 ? 'lumpur' : 'debu');
         var kLhSpr = Math.max(0, Math.min(1, Number(opt.lunturHujan) || 0));
         var srcSpr = ambilSpriteMobilTinted(sp.bid, imSpr, modeL, warnaKustom, kLvSpr, kJnSpr, kLhSpr);
         /* 1. Pantulan cermin samar bodi asli di aspal basah saat hujan */

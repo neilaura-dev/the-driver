@@ -658,19 +658,20 @@
   }
 
   /* ---------- 3 & 24. Jalan Berlubang, Suspensi Aus, Aki, Kampas Rem, Lampu ---------- */
-  /* P156: level kekotoran mobil 0 (bersih) sampai 10 (full lumpur) */
-  var LABEL_KOTOR = ['Bersih', 'Debu tipis', 'Berdebu', 'Kotor ringan', 'Kotor', 'Kotor sedang', 'Kotor berat', 'Berlumpur tipis', 'Berlumpur', 'Lumpur tebal', 'Full lumpur'];
+  /* P156/P859: level kekotoran mobil 0 (bersih) sampai 10 (full lumpur — hanya di jalan berlumpur).
+     Level 1–9: debu/kotoran bertahap hingga kotor bagian bawah tebal (9/10); 10/10 hanya tercapai di jalan tanah/lumpur. */
+  var LABEL_KOTOR = ['Bersih', 'Debu tipis', 'Berdebu', 'Kotor ringan', 'Kotor bawah tipis', 'Kotor bawah', 'Kotor bawah sedang', 'Kotor bawah pekat', 'Kotor bawah berat', 'Kotor bawah tebal', 'Full lumpur'];
   function levelKotor(v) { return v == null || v <= 0 ? 0 : Math.min(10, Math.ceil(v)); }
   function labelKotor(v, lunturHujan) {
     var lv = levelKotor(v);
     var dasar = LABEL_KOTOR[lv] + ' (' + lv + '/10)';
-    if (lv >= 3 && (lunturHujan || 0) >= 0.45) return dasar + ' · luntur hujan (bawah masih kotor)';
+    if (lv >= 3 && (lunturHujan || 0) >= 0.45 && lv < 10) return dasar + ' · bodi atas luntur hujan';
     return dasar;
   }
   function bilasHujanKendaraan(k, jumlah, lantaiBawah) {
-    /* P676: Hujan melunturkan lumpur/debu di bodi atas & pintu, TAPI bagian bawah bodi, bumper bawah & spakbor tetap menyisakan kotoran (tidak pernah luntur jadi 0!) */
+    /* P676/P859: Hujan melunturkan lumpur di bodi atas & pintu, TAPI bagian bawah bodi, bumper bawah & spakbor tetap menyisakan kotoran (tidak pernah luntur jadi 0!) */
     if (!k || !(k.kotor > 0)) return false;
-    var lantai = Math.max(2.6, lantaiBawah != null ? lantaiBawah : 4.2);
+    var lantai = Math.max(4.5, lantaiBawah != null ? lantaiBawah : 8.2);
     var upg = (k && k.upg) || {}, mod = (k && k.modif) || {};
     var fHidrofob = 1 + (upg.pelindung || 0) * 0.14 + (mod.ppf_body ? 0.35 : 0);
     var ubah = false;
@@ -767,46 +768,45 @@
     var fSuspUpg = Math.max(0.22, (1 - (upgK.suspensi || 0) * 0.14) * (modK.velg_forged ? 0.82 : 1));
     var fRemUpg = Math.max(0.22, (1 - (upgK.rem || 0) * 0.14) * (modK.bbk_brembo ? 0.55 : 1));
     var fAwetUpg = Math.max(0.32, 1 - (upgK.mesin_awet || 0) * 0.12);
-    /* P674 + P676: Logika kotor & luntur hujan realistis sesuai medan:
-       - Aspal kering / tol / kota: debu wajar trip panjang, mentok 4.8/10
-       - Aspal hujan: jika sebelumnya berlumpur berat (> 4.2/10), hujan MELUNTURKAN lumpur bodi atas turun ke lantai ~4.2/10 (bagian bawah/kolong/spakbor tetap kotor!); jika masih bersih/berdebu ringan, cipratan hujan mengotori bagian bawah hingga 5.6/10
-       - Jalan rusak / bergelombang: kerikil & cipratan sedang-tinggi, mentok 7.0–9.2/10
-       - Jalan tanah / lumpur: lumpur segar naik ke seluruh bodi hingga 10/10 (reset lunturHujan = 0)! */
+    /* P674 + P676 + P859: Logika kotor realistis sesuai medan:
+       - Aspal kering / tol / kota / rusak / bergelombang: debu & cipratan menumpuk hingga 9/10 (kotor bagian bawah mobil — TIDAK mentok di 5/10 lagi!).
+       - Aspal hujan: jika sebelumnya 10/10 full lumpur (> 9.0), hujan melunturkan lumpur bodi atas turun ke ~8.6/10 (bagian bawah tetap kotor tebal!); jika ≤ 9.0, cipratan hujan mengotori bagian bawah hingga 9.0/10.
+       - Jalan tanah / berlumpur: SATU-SATUNYA medan yang bisa mencapai 10/10 (Full lumpur di seluruh bodi, reset lunturHujan = 0)! */
     var hujanSkrg = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S)) || S.cuaca === 'hujan';
-    var kotorPerKm = { tanah: 0.085, rusak: 0.036, bergelombang: 0.018, perbukitan: 0.0085, pesisir: 0.0085, mulus: 0.0065, kota: 0.0065, tol: 0.0045 }[kodeMd] || 0.0065;
-    var batasMedan = 4.8; /* aspal kering mentok berdebu 4.8/10 */
+    var kotorPerKm = { tanah: 0.11, rusak: 0.055, bergelombang: 0.032, perbukitan: 0.020, pesisir: 0.022, mulus: 0.016, kota: 0.018, tol: 0.014 }[kodeMd] || 0.016;
+    var batasMedan = 9.0; /* seluruh jalan non-lumpur mentok 9/10 (kotor bawah tebal) */
     var bonusInstan = 0;
     var aspalHujanBersih = false;
     if (kodeMd === 'tanah') {
-      kotorPerKm *= hujanSkrg ? 1.85 : 1.0;
-      bonusInstan = hujanSkrg ? 0.25 : 0.10;
-      batasMedan = 10.0;
+      kotorPerKm *= hujanSkrg ? 1.85 : 1.15;
+      bonusInstan = hujanSkrg ? 0.35 : 0.15;
+      batasMedan = 10.0; /* hanya jalan berlumpur yang bisa mencapai 10/10 */
     } else if (kodeMd === 'rusak') {
-      kotorPerKm *= hujanSkrg ? 1.65 : 1.0;
-      bonusInstan = hujanSkrg ? 0.12 : 0.04;
-      batasMedan = hujanSkrg ? 9.2 : 7.0;
+      kotorPerKm *= hujanSkrg ? 1.65 : 1.05;
+      bonusInstan = hujanSkrg ? 0.15 : 0.06;
+      batasMedan = 9.0;
     } else if (kodeMd === 'bergelombang') {
       kotorPerKm *= hujanSkrg ? 1.50 : 1.0;
-      batasMedan = hujanSkrg ? 6.8 : 5.8;
+      batasMedan = 9.0;
     } else if (hujanSkrg) {
       aspalHujanBersih = true;
-      kotorPerKm = mode === 'motor' ? 0.026 : 0.018;
-      bonusInstan = mode === 'motor' ? 0.05 : 0.02;
-      batasMedan = mode === 'motor' ? 5.8 : 5.6;
+      kotorPerKm = mode === 'motor' ? 0.042 : 0.032;
+      bonusInstan = mode === 'motor' ? 0.08 : 0.04;
+      batasMedan = 9.0;
     }
     var tambahKtr = (km * kotorPerKm + bonusInstan) * fPelindung;
     var curKtr = k.kotor || 0;
-    var lantaiLuntur = kodeMd === 'bergelombang' ? 5.2 : (mode === 'motor' ? 4.4 : 4.2);
-    if (aspalHujanBersih && curKtr > lantaiLuntur) {
-      /* Hujan di jalan aspal melunturkan lumpur bodi atas secara bertahap; bagian bawah & spakbor tetap menyisakan lumpur (~4.2/10)! */
-      bilasHujanKendaraan(k, km * 0.048, lantaiLuntur);
+    var lantaiLuntur = 8.6;
+    if (aspalHujanBersih && curKtr > 9.0) {
+      /* Dari 10/10 full lumpur masuk aspal hujan: bodi atas luntur bersih tersiram hujan, bagian bawah tetap kotor tebal (~8.6/10)! */
+      bilasHujanKendaraan(k, km * 0.055, lantaiLuntur);
       if (mode !== 'truk' && S.distrib && S.distrib.truk && S.transit && S.transit.ke === 'distrib') {
-        bilasHujanKendaraan(S.distrib.truk, km * 0.045, 4.4);
+        bilasHujanKendaraan(S.distrib.truk, km * 0.05, lantaiLuntur);
       }
     } else if (tambahKtr > 0 && curKtr < batasMedan) {
       var baruKtr = Math.min(batasMedan, Math.min(10, Math.round((curKtr + tambahKtr) * 100) / 100));
       k.kotor = baruKtr;
-      if (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg)) {
+      if (kodeMd === 'tanah') {
         k.jenisKotor = 'lumpur';
         k.lunturHujan = 0; /* lumpur segar terciprat naik kembali ke bodi */
       } else if (hujanSkrg) {
@@ -821,8 +821,8 @@
         var tk = S.distrib.truk;
         if ((tk.kotor || 0) < batasMedan) {
           tk.kotor = Math.min(batasMedan, Math.min(10, Math.round(((tk.kotor || 0) + tambahKtr * 1.1) * 100) / 100));
-          tk.jenisKotor = (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg)) ? 'lumpur' : (hujanSkrg ? (tk.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan') : (tk.jenisKotor || 'debu'));
-          if (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg)) tk.lunturHujan = 0;
+          tk.jenisKotor = kodeMd === 'tanah' ? 'lumpur' : (hujanSkrg ? (tk.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan') : (tk.jenisKotor || 'debu'));
+          if (kodeMd === 'tanah') tk.lunturHujan = 0;
         }
       }
     }
@@ -889,19 +889,67 @@
     return { ok: true, menit: 30, teks: '🔧 ' + p.aksi + ' ' + p.nama + ' selesai (' + rp(harga) + ')! Kondisi kembali 100%.' };
   }
 
-  /* ---------- 20. Bengkel Resmi (100% Asli) vs Bengkel Pinggir Jalan (22% Oli Palsu) ---------- */
-  function gantiOliPilihan(S, jenis, resmi) {
+  /* ---------- 20. Katalog Merk Oli Dunia Nyata (Mobil & Motor) + Bengkel Resmi vs Pinggir Jalan ---------- */
+  var MERK_OLI_MOBIL = [
+    { id: 'shell_helix_ultra', merek: 'Shell', nama: 'Shell Helix Ultra 5W-40', sae: '5W-40', jenis: 'Full Synthetic (GTL)', asal: '🇬🇧 Belanda/UK', hargaResmi: 680000, hargaJalan: 440000, awetKm: 10000, ket: 'Teknologi PurePlus dari gas alam · mesin bersih & senyap' },
+    { id: 'shell_helix_hx8', merek: 'Shell', nama: 'Shell Helix HX8 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇬🇧 Belanda/UK', hargaResmi: 540000, hargaJalan: 350000, awetKm: 9000, ket: 'Favorit mobil keluarga & harian tropis' },
+    { id: 'mobil1_ep', merek: 'Mobil 1', nama: 'Mobil 1 Extended Performance 0W-20', sae: '0W-20', jenis: 'Full Synthetic PAO', asal: '🇺🇸 AS', hargaResmi: 890000, hargaJalan: 580000, awetKm: 12000, ket: 'Perlindungan ekstrem hingga 12.000 km · hemat BBM' },
+    { id: 'castrol_edge', merek: 'Castrol', nama: 'Castrol EDGE 5W-30 Titanium', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇬🇧 Inggris', hargaResmi: 640000, hargaJalan: 420000, awetKm: 10000, ket: 'Fluid Titanium tahan tekanan mesin turbo & tol' },
+    { id: 'castrol_magnatec', merek: 'Castrol', nama: 'Castrol Magnatec 10W-40', sae: '10W-40', jenis: 'Semi Synthetic', asal: '🇬🇧 Inggris', hargaResmi: 460000, hargaJalan: 300000, awetKm: 7500, ket: 'Molekul Dualock lindungi mesin stop-and-go kota' },
+    { id: 'motul_8100', merek: 'Motul', nama: 'Motul 8100 X-cess 5W-40', sae: '5W-40', jenis: '100% Synthetic', asal: '🇫🇷 Prancis', hargaResmi: 760000, hargaJalan: 495000, awetKm: 11000, ket: 'Standar pabrikan Eropa (BMW/Mercy/VW/Porsche)' },
+    { id: 'motul_300v', merek: 'Motul', nama: 'Motul 300V Competition 5W-30', sae: '5W-30', jenis: 'Ester Core Racing', asal: '🇫🇷 Prancis', hargaResmi: 1250000, hargaJalan: 820000, awetKm: 8000, ket: 'Oli balap flagship supercar & performa tinggi' },
+    { id: 'fastron_gold', merek: 'Pertamina', nama: 'Pertamina Fastron Gold 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇮🇩 Indonesia', hargaResmi: 520000, hargaJalan: 340000, awetKm: 9500, ket: 'Resmi dipakai Lamborghini Squadra Corse · cocok iklim RI' },
+    { id: 'fastron_techno', merek: 'Pertamina', nama: 'Pertamina Fastron Techno 10W-40', sae: '10W-40', jenis: 'Semi Synthetic', asal: '🇮🇩 Indonesia', hargaResmi: 390000, hargaJalan: 260000, awetKm: 7500, ket: 'Ekonomis & handal untuk MPV/LCGC harian' },
+    { id: 'total_quartz', merek: 'TotalEnergies', nama: 'Total Quartz 9000 5W-40', sae: '5W-40', jenis: 'Full Synthetic', asal: '🇫🇷 Prancis', hargaResmi: 590000, hargaJalan: 390000, awetKm: 10000, ket: 'Age-Resistance Technology tahan panas macet' },
+    { id: 'liqui_moly', merek: 'Liqui Moly', nama: 'Liqui Moly Leichtlauf HT 5W-40', sae: '5W-40', jenis: 'Full Synthetic', asal: '🇩🇪 Jerman', hargaResmi: 920000, hargaJalan: 600000, awetKm: 12000, ket: 'Made in Germany · favorit mobil Eropa & Jerman' },
+    { id: 'idemitsu_ifg5', merek: 'Idemitsu', nama: 'Idemitsu IFG5 0W-20', sae: '0W-20', jenis: 'Full Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 560000, hargaJalan: 365000, awetKm: 9500, ket: 'OEM pabrikan Jepang (Toyota, Honda, Mazda, Subaru)' },
+    { id: 'eneos_sustina', merek: 'ENEOS', nama: 'ENEOS Sustina 0W-20', sae: '0W-20', jenis: 'W-Base Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 610000, hargaJalan: 400000, awetKm: 10000, ket: 'Oli nomor 1 Jepang · tarik enteng & super irit' },
+    { id: 'tmo_toyota', merek: 'Toyota', nama: 'Toyota TMO 0W-20 Full Synthetic', sae: '0W-20', jenis: 'OEM Full Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 580000, hargaJalan: 380000, awetKm: 10000, ket: 'Oli resmi bengkel Toyota/Auto2000' },
+    { id: 'valvoline', merek: 'Valvoline', nama: 'Valvoline SynPower 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇺🇸 AS', hargaResmi: 620000, hargaJalan: 410000, awetKm: 10000, ket: 'Merek oli tertua di dunia (1866) · anti-sludge' },
+    { id: 'amsoil_sig', merek: 'AMSOIL', nama: 'AMSOIL Signature Series 5W-30', sae: '5W-30', jenis: 'Ultra Synthetic', asal: '🇺🇸 AS', hargaResmi: 1080000, hargaJalan: 720000, awetKm: 14000, ket: 'Daya tahan terpanjang hingga 14.000 km' },
+    { id: 'petronas_syntium', merek: 'PETRONAS', nama: 'PETRONAS Syntium 3000 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇲🇾 Malaysia', hargaResmi: 575000, hargaJalan: 375000, awetKm: 10000, ket: 'CoolTech F1 Mercedes-AMG · jaga suhu mesin' },
+    { id: 'repsol_elite', merek: 'Repsol', nama: 'Repsol Elite Multivalvulas 5W-40', sae: '5W-40', jenis: 'Full Synthetic', asal: '🇪🇸 Spanyol', hargaResmi: 615000, hargaJalan: 405000, awetKm: 10000, ket: 'Teknologi sirkuit MotoGP/Eropa untuk mesin modern' }
+  ];
+  var MERK_OLI_MOTOR = [
+    { id: 'motul_7100', merek: 'Motul', nama: 'Motul 7100 4T 10W-40', sae: '10W-40', jenis: '100% Synthetic Ester', asal: '🇫🇷 Prancis', hargaResmi: 195000, hargaJalan: 135000, awetKm: 5000, ket: 'Flagship ester terbaik untuk motor sport & harian' },
+    { id: 'motul_scooter', merek: 'Motul', nama: 'Motul Scooter Power LE 5W-40', sae: '5W-40', jenis: 'Full Synthetic', asal: '🇫🇷 Prancis', hargaResmi: 135000, hargaJalan: 92000, awetKm: 4500, ket: 'Khusus matic JASO MB · tarik ringan & adem' },
+    { id: 'shell_adv_ultra', merek: 'Shell', nama: 'Shell Advance Ultra 10W-40', sae: '10W-40', jenis: 'Full Synthetic (GTL)', asal: '🇬🇧 Belanda/UK', hargaResmi: 125000, hargaJalan: 85000, awetKm: 4500, ket: 'PurePlus Technology · mesin bebas kerak' },
+    { id: 'shell_adv_ax7', merek: 'Shell', nama: 'Shell Advance AX7 10W-40', sae: '10W-40', jenis: 'Semi Synthetic', asal: '🇬🇧 Belanda/UK', hargaResmi: 78000, hargaJalan: 52000, awetKm: 3200, ket: 'Pilihan sejuta driver ojol · seimbang & awet' },
+    { id: 'castrol_power1', merek: 'Castrol', nama: 'Castrol Power1 Ultimate 10W-40', sae: '10W-40', jenis: 'Full Synthetic', asal: '🇬🇧 Inggris', hargaResmi: 115000, hargaJalan: 78000, awetKm: 4200, ket: '5-in-1 formula akselerasi cepat & halus' },
+    { id: 'enduro_racing', merek: 'Pertamina', nama: 'Pertamina Enduro 4T Racing 10W-40', sae: '10W-40', jenis: 'Semi Synthetic', asal: '🇮🇩 Indonesia', hargaResmi: 72000, hargaJalan: 48000, awetKm: 3200, ket: 'Wangi khas & anti slip kopling' },
+    { id: 'enduro_matic', merek: 'Pertamina', nama: 'Pertamina Enduro Matic 10W-30', sae: '10W-30', jenis: 'Semi Synthetic', asal: '🇮🇩 Indonesia', hargaResmi: 58000, hargaJalan: 40000, awetKm: 3000, ket: 'Ramah kantong driver matic harian' },
+    { id: 'ahm_spx2', merek: 'AHM Oil', nama: 'AHM Oil SPX2 10W-30', sae: '10W-30', jenis: 'OEM Full Synthetic', asal: '🇮🇩/🇯🇵 Honda', hargaResmi: 78000, hargaJalan: 54000, awetKm: 3800, ket: 'Resmi AHASS untuk BeAT/Vario/PCX/ADV' },
+    { id: 'ahm_mpx2', merek: 'AHM Oil', nama: 'AHM Oil MPX2 10W-30', sae: '10W-30', jenis: 'OEM Mineral', asal: '🇮🇩/🇯🇵 Honda', hargaResmi: 62000, hargaJalan: 42000, awetKm: 2600, ket: 'Oli standar pabrik Honda matic' },
+    { id: 'yamalube_matic', merek: 'Yamalube', nama: 'Yamalube Super Matic 10W-40', sae: '10W-40', jenis: 'Full Synthetic', asal: '🇯🇵 Yamaha', hargaResmi: 92000, hargaJalan: 62000, awetKm: 4000, ket: 'Resmi Yamaha untuk NMAX/Aerox/Lexi/XMAX' },
+    { id: 'idemitsu_4t', merek: 'Idemitsu', nama: 'Idemitsu 4T Synthetic 10W-40', sae: '10W-40', jenis: 'Full Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 98000, hargaJalan: 66000, awetKm: 4000, ket: 'Kualitas Jepang · tahan panas macet panjang' },
+    { id: 'liqui_moly_moto', merek: 'Liqui Moly', nama: 'Liqui Moly Motorbike 4T 10W-40', sae: '10W-40', jenis: 'Full Synthetic', asal: '🇩🇪 Jerman', hargaResmi: 225000, hargaJalan: 155000, awetKm: 5500, ket: 'Teknologi Jerman untuk moge & touring jauh' },
+    { id: 'eneos_nx', merek: 'ENEOS', nama: 'ENEOS NX 4T 10W-30', sae: '10W-30', jenis: 'Full Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 88000, hargaJalan: 60000, awetKm: 3800, ket: 'Low friction Jepang · tarik halus & irit bensin' },
+    { id: 'ipone_r4000', merek: 'IPONE', nama: 'IPONE R4000 RS 10W-40', sae: '10W-40', jenis: 'Semi-Synthetic Ester', asal: '🇫🇷 Prancis', hargaResmi: 145000, hargaJalan: 98000, awetKm: 4500, ket: 'Favorit komunitas motor sport & touring' },
+    { id: 'repsol_moto', merek: 'Repsol', nama: 'Repsol Moto Sintetico 10W-40', sae: '10W-40', jenis: 'Full Synthetic', asal: '🇪🇸 Spanyol', hargaResmi: 118000, hargaJalan: 80000, awetKm: 4200, ket: 'DNA balap MotoGP untuk mesin tetap responsif' },
+    { id: 'federal_matic', merek: 'Federal Oil', nama: 'Federal Matic 30 10W-30', sae: '10W-30', jenis: 'Synthetic Tech', asal: '🇮🇩 Indonesia', hargaResmi: 56000, hargaJalan: 38000, awetKm: 2800, ket: 'Double Act Cleaner · populer di Indonesia' }
+  ];
+  function daftarMerkOli(jenis) { return jenis === 'mobil' ? MERK_OLI_MOBIL : MERK_OLI_MOTOR; }
+  function cariMerkOli(jenis, merkId) {
+    var list = daftarMerkOli(jenis);
+    return list.filter(function (x) { return x.id === merkId; })[0] || list[0];
+  }
+  function gantiOliMerk(S, jenis, merkId, resmi) {
     siapkan(S);
     var k = jenis === 'mobil' ? S.mobil : S.motor;
     if (!k) return 'Kendaraan belum dimiliki.';
     if (k.bbm === 'listrik') return '⚡ Kendaraan listrik (EV) tidak menggunakan oli mesin!';
-    var harga = jenis === 'mobil' ? (resmi ? 580000 : 340000) : (resmi ? 95000 : 52000);
-    var by = g.KK_UANG.bayarPilihan(S, harga, (resmi ? 'Bengkel Resmi: ' : 'Bengkel Pinggir Jalan: ') + 'Ganti Oli ' + k.nama, S._metodeBayar || 'dompet');
+    var om = cariMerkOli(jenis, merkId);
+    if (!om) return 'Merk oli tidak ditemukan.';
+    var harga = resmi ? om.hargaResmi : om.hargaJalan;
+    var by = g.KK_UANG.bayarPilihan(S, harga, (resmi ? 'Bengkel Resmi: ' : 'Bengkel Pinggir Jalan: ') + om.nama + ' (' + k.nama + ')', S._metodeBayar || 'dompet');
     if (by !== true) return by;
     k.kmOli = k.km || 0;
     k.oliKm = 0;
     k.oli = 100;
     k.oliPalsu = false;
+    k.merekOli = om.nama;
+    k.saeOli = om.sae;
+    k.awetOliKm = om.awetKm;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + harga;
     if (!resmi && Math.random() < 0.22) {
       k.kmServis = Math.max(0, (k.kmServis || 0) - (jenis === 'mobil' ? 4500 : 1800));
@@ -910,9 +958,12 @@
       k.oliKm = jenis === 'mobil' ? 2500 : 900;
       k.oli = 55;
       k.oliPalsu = true;
-      return { ok: true, menit: 25, palsu: true, teks: '⚠️ APES! Ganti oli di bengkel pinggir jalan (' + rp(harga) + ') ternyata dapat OLI PALSU! Mesin agak kasar & cepat panas.' };
+      return { ok: true, menit: 25, palsu: true, teks: '⚠️ APES! Beli ' + om.nama + ' di bengkel pinggir jalan (' + rp(harga) + ') ternyata dapat OLI PALSU! Mesin kasar & cepat panas.' };
     }
-    return { ok: true, menit: 25, palsu: false, teks: (resmi ? '✅ Ganti oli 100% ASLI di Bengkel Resmi (' : '🔧 Ganti oli di Bengkel Pinggir Jalan (') + rp(harga) + ')! Tarikan mesin kembali halus.' };
+    return { ok: true, menit: 25, palsu: false, teks: (resmi ? '✅ Ganti ' : '🔧 Ganti ') + om.nama + ' (' + om.sae + ' · ' + om.jenis + ', ' + (resmi ? '100% Asli Resmi' : 'Pinggir Jalan') + ' · ' + rp(harga) + ')! Mesin kembali halus & adem.' };
+  }
+  function gantiOliPilihan(S, jenis, resmi) {
+    return gantiOliMerk(S, jenis, jenis === 'mobil' ? 'tmo_toyota' : 'shell_adv_ax7', resmi);
   }
 
   /* ---------- 4. Kuliner Khas Daerah Dinamis Sesuai Lokasi ---------- */
@@ -2586,6 +2637,7 @@
     daftarBarcodeMyPertamina: daftarBarcodeMyPertamina, beliBbmEceran: beliBbmEceran, jualBbmEceran: jualBbmEceran,
     KOMPONEN_DETAIL: KOMPONEN_DETAIL, daftarKomponenKendaraan: daftarKomponenKendaraan, penuaanKomponenHarian: penuaanKomponenHarian,
     catatAusPerjalanan: catatAusPerjalanan, bilasHujanKendaraan: bilasHujanKendaraan, levelKotor: levelKotor, labelKotor: labelKotor, rawatDetailKnd: rawatDetailKnd, gantiOliPilihan: gantiOliPilihan,
+    MERK_OLI_MOBIL: MERK_OLI_MOBIL, MERK_OLI_MOTOR: MERK_OLI_MOTOR, daftarMerkOli: daftarMerkOli, cariMerkOli: cariMerkOli, gantiOliMerk: gantiOliMerk,
     kulinerDaerah: kulinerDaerah, beliKulinerDaerah: beliKulinerDaerah,
     beliMaskerN95: beliMaskerN95,
     pinjamkanTeman: pinjamkanTeman, tolakPinjamanTeman: tolakPinjamanTeman, tagihUtangTeman: tagihUtangTeman, ikhlaskanUtang: ikhlaskanUtang, pinjamKeTeman: pinjamKeTeman, bayarUtangKeTeman: bayarUtangKeTeman,

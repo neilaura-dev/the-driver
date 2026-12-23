@@ -3948,7 +3948,7 @@
         (m.kredit ? '<p class="catatan">💳 Cicilan ' + rupiah(m.kredit.angsuran) + '/bln (tgl ' + m.kredit.tempo + ', sisa ' + m.kredit.sisa + ' bln' + (m.kredit.tunggakan ? ', nunggak ' + rupiah(m.kredit.tunggakan) : '') + ').</p>' : '') +
         '<div class="grid-2" style="margin-top:8px">' +
         '<div class="kartu-item"><div><span class="ki-tag milik">Energi</span><b>' + (listrik ? '⚡ Baterai EV' : '⛽ Isi BBM') + '</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bukaBensin:motor">Buka</button></div></div>' +
-        '<div class="kartu-item"><div><span class="ki-tag">Perawatan</span><b>🛢️ Ganti Oli</b><div class="ki-harga">' + rupiah(N.rawat.oli) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="oliPilihan:motor|1">Resmi 95rb</button><button type="button" class="chip-tombol" data-aksi="oliPilihan:motor|0">Jalan 52rb</button></div></div>' +
+        '<div class="kartu-item"><div><span class="ki-tag">Perawatan</span><b>🛢️ Ganti Oli</b><small>' + esc(m.merekOli ? m.merekOli : (listrik ? 'EV tanpa oli mesin' : 'Pilih merk oli dunia')) + '</small><div class="ki-harga">' + (listrik ? '—' : 'Rp38–225rb') + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-hud="oliTab:motor">Pilih Merk Oli</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Bengkel</span><b>🔧 Servis Berkala</b><div class="ki-harga">' + rupiah(N.rawat.servis) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="servis:1">Servis</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Kebersihan</span><b>🚿 Cuci Steam</b><div class="ki-harga">Rp15.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="cuciSteam:motor">Cuci</button></div></div></div>' +
         (REAL && REAL.daftarKomponenKendaraan ? (function () {
@@ -4010,7 +4010,7 @@
       '<div class="grid-2" style="margin-top:8px">' +
       '<div class="kartu-item"><div><span class="ki-tag milik">Energi</span><b>' + (cEv ? '⚡ SPKLU EV' : '⛽ Isi BBM') + '</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bukaBensin:mobil">Buka</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Bengkel</span><b>🔧 Servis Mobil</b><div class="ki-harga">' + rupiah(N.rawatMobil.servis) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="servisMobil:1">Servis</button></div></div>' +
-      (!cEv && REAL ? '<div class="kartu-item"><div><span class="ki-tag">Oli Mesin</span><b>🛢️ Ganti Oli Mobil</b><div class="ki-harga">Rp340–580rb</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="oliPilihan:mobil|1">Resmi 580rb</button><button type="button" class="chip-tombol" data-aksi="oliPilihan:mobil|0">Jalan 340rb</button></div></div>' : '') +
+      (!cEv && REAL ? '<div class="kartu-item"><div><span class="ki-tag">Oli Mesin</span><b>🛢️ Ganti Oli Mobil</b><small>' + esc(c.merekOli || 'Pilih 18 merk oli dunia') + '</small><div class="ki-harga">Rp260rb–1,25jt</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-hud="oliTab:mobil">Pilih Merk Oli</button></div></div>' : '') +
       '<div class="kartu-item"><div><span class="ki-tag">Kebersihan</span><b>🚿 Cuci Steam</b><small>Kotor: ' + esc(REAL && REAL.labelKotor ? REAL.labelKotor(c.kotor, c.lunturHujan) : '-') + '</small><div class="ki-harga">Rp45.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="cuciSteam:mobil">Cuci</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Aset</span><b>' + (c.kredit ? '💳 Cicilan' : '💰 Jual Mobil') + '</b></div><div class="ki-aksi">' + (c.kredit ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarCicilanMobil:1">Bayar</button><button type="button" class="chip-tombol" data-aksi="lunasMobil:1">Lunas</button>' : '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualMobil:1">Jual</button>') + '</div></div></div>' +
       (REAL && REAL.daftarKomponenKendaraan ? (function () {
@@ -8994,6 +8994,9 @@
     else if (nama === 'oliPilihan') {
       var poB = nilai.split('|'), isMblO = poB[0] === 'mobil', isResO = poB[1] === '1';
       return { ket: (isResO ? 'Bengkel Resmi: ' : 'Bengkel Pinggir Jalan: ') + 'Ganti Oli ' + (isMblO ? 'Mobil' : 'Motor'), nominal: isMblO ? (isResO ? 580000 : 340000) : (isResO ? 95000 : 52000) };
+    } else if (nama === 'oliMerk' && REAL && REAL.cariMerkOli) {
+      var pomB = nilai.split('|'), isResM = pomB[2] === '1', omB = REAL.cariMerkOli(pomB[0], pomB[1]);
+      if (omB) return { ket: (isResM ? 'Bengkel Resmi: ' : 'Pinggir Jalan: ') + omB.nama, nominal: isResM ? omB.hargaResmi : omB.hargaJalan };
     } else if (nama === 'rawatDetail') {
       var prB = nilai.split('|'), isMblD = prB[0] === 'mobil';
       var kpList = (REAL && REAL.KOMPONEN_DETAIL) || [];
@@ -16315,7 +16318,9 @@
     var brPct = Math.round(d.kebersihan != null ? d.kebersihan : 85);
     var wcPct = Math.round(d.buangAir != null ? d.buangAir : 15);
     var bajuKotor = S.bajuKotor || 0;
-    var cucianIstriR = !!(DIRI.istriCuciDiRumah && DIRI.istriCuciDiRumah(S)); /* P569 */
+    var istriCuciObj = DIRI.istriPenjagaCucian ? DIRI.istriPenjagaCucian(S) : null;
+    var cucianIstriR = !!istriCuciObj || !!(DIRI.istriCuciDiRumah && DIRI.istriCuciDiRumah(S)); /* P569/P859 */
+    var namaIstriR = (istriCuciObj && istriCuciObj.nama) ? istriCuciObj.nama : 'istri';
     var bolehTdr = !DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok;
     var kartuAksi = function (cmd, ikon, judul, sub, primer, aktifOn) {
       return '<button type="button" class="kartu-item kartu-aksi-ramping' + (aktifOn ? ' aktif-on' : '') + '" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (!aktifOn && primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
@@ -16355,8 +16360,8 @@
         kartuAksi('buangAir:1', '🚽', 'Buang Air (' + lblWc + ')', 'Kebutuhan WC ' + wcPct + '%', wcPct >= 65) +
         (diKos ? kartuAksi('aturKm:1', '🛠️', 'Kamar Mandi', km.bisaUbah ? 'Upgrade Shower/WC' : 'Fasilitas kos', false)
                : kartuAksi('wargaSekitar:1', '👥', 'Warga Sekitar', 'Sapa & kenalan', true)) +
-        (diKos ? kartuAksi('cuciBaju:sendiri', '🫧', 'Cuci Baju', cucianIstriR ? 'Dicuci istri di rumah ✓' : 'Kotor: ' + bajuKotor + ' stel', !cucianIstriR && bajuKotor >= 4)
-               : kartuAksi('cuciBaju:laundry', '🏪', 'Laundry Kiloan', cucianIstriR ? 'Dicuci istri di rumah ✓' : 'Titip ' + bajuKotor + ' stel', !cucianIstriR && bajuKotor >= 4)) +
+        (diKos ? kartuAksi('cuciBaju:sendiri', '🫧', 'Cuci Baju', cucianIstriR ? ('Dicuci ' + namaIstriR + ' ✓') : ('Kotor: ' + bajuKotor + ' stel'), !cucianIstriR && bajuKotor >= 4)
+               : kartuAksi('cuciBaju:laundry', '🏪', 'Laundry Kiloan', cucianIstriR ? ('Dicuci ' + namaIstriR + ' ✓') : ('Titip ' + bajuKotor + ' stel'), !cucianIstriR && bajuKotor >= 4)) +
       '</div>' +
       '<h3 class="subjudul" style="margin:6px 0 2px">🍽️ Kebutuhan Dasar</h3>' +
       '<div class="grid-2 grid-aksi-ramping">' +
@@ -16995,21 +17000,26 @@
     app._diriView = 'stok';
     var kb = DIRI.siapkanKebutuhanRumah ? DIRI.siapkanKebutuhanRumah(S) : { galon: 19, lpg: 12, sabun: 18, deterjen: 10 };
     var jhPunya = DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false;
+    var istStok = DIRI.istriPenjagaCucian ? DIRI.istriPenjagaCucian(S) : null;
     bukaLembar('diri',
-      kepala('🛒 Stok Harian, Laundry & Jas Hujan', DIRI.tempat(S) + ' · Baju Kotor: ' + (S.bajuKotor || 0) + ' stel') +
+      kepala('🛒 Stok Harian, Laundry & Jas Hujan', DIRI.tempat(S) + (istStok ? (' · Cucian diurus ' + istStok.nama + ' ✓') : (' · Baju Kotor: ' + (S.bajuKotor || 0) + ' stel'))) +
       '<div class="stat-grid-2" style="margin-bottom:8px">' +
         '<div class="stat-box"><small>💧 Air Galon Rumah</small><b>' + (kb.galon || 0) + ' gelas</b></div>' +
         '<div class="stat-box"><small>🔥 Gas LPG 3kg</small><b>' + (kb.lpg || 0) + '× masak</b></div>' +
         '<div class="stat-box"><small>🧼 Sabun, Sampo & Odol</small><b>' + (kb.sabun || 0) + '× mandi</b></div>' +
         '<div class="stat-box"><small>🫧 Deterjen Pakaian</small><b>' + (kb.deterjen || 0) + '× cuci</b></div>' +
       '</div>' +
-      '<div class="kartu-pesanan" style="padding:10px 12px;border-radius:12px;background:rgba(14,165,233,.08);margin-bottom:10px">' +
-        '<b>🧺 Baju Kotor: ' + (S.bajuKotor || 0) + ' Stel</b>' +
-        '<small style="display:block;margin:3px 0 6px">Cuci sendiri di rumah (butuh deterjen) atau titip ke Laundry Kiloan Rp7.000/kg.</small>' +
-        '<div class="chip-baris">' +
-          '<button type="button" class="chip-tombol pilih" data-diri="cuciBaju:sendiri">🫧 Cuci Sendiri</button>' +
-          '<button type="button" class="chip-tombol" data-diri="cuciBaju:laundry">🏪 Laundry Kiloan</button>' +
-        '</div></div>' +
+      (istStok
+        ? '<div class="kartu-pesanan" style="padding:8px 10px;border-radius:12px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.28);margin-bottom:8px">' +
+            '<b>🧺 Cucian Rumah Diurus Istrimu (' + esc(istStok.nama) + ') ✓</b>' +
+            '<small style="display:block;margin:2px 0 0">Karena kamu sudah menikah, seluruh baju kotor otomatis dicuci &amp; disetrika oleh ' + esc(istStok.nama) + '. Pastikan stok deterjen di rumah tetap tersedia.</small></div>'
+        : '<div class="kartu-pesanan" style="padding:8px 10px;border-radius:12px;background:rgba(14,165,233,.08);margin-bottom:8px">' +
+            '<b>🧺 Baju Kotor: ' + (S.bajuKotor || 0) + ' Stel</b>' +
+            '<small style="display:block;margin:2px 0 5px">Cuci sendiri di rumah (butuh deterjen) atau titip ke Laundry Kiloan Rp7.000/kg.</small>' +
+            '<div class="chip-baris">' +
+              '<button type="button" class="chip-tombol pilih" data-diri="cuciBaju:sendiri">🫧 Cuci Sendiri</button>' +
+              '<button type="button" class="chip-tombol" data-diri="cuciBaju:laundry">🏪 Laundry Kiloan</button>' +
+            '</div></div>') +
       '<div class="kartu-item" style="margin-bottom:10px"><div><div class="ki-top"><span class="ki-tag' + (jhPunya ? ' milik' : ' promo') + '">' + (jhPunya ? 'Sudah Punya ✓' : 'Rp85.000') + '</span></div>' +
         '<b>🧥 Jas Hujan Setelan Anti-Rembes</b><small>Otomatis tampak dipakai saat hujan turun & melindungi 85% dari masuk angin/demam!</small></div>' +
         '<div class="ki-aksi">' + (jhPunya ? '<small>Otomatis aktif saat hujan ✓</small>' : '<button type="button" class="chip-tombol pilih" data-diri="beliJasHujan:1">Beli Rp85rb</button>') + '</div></div>' +
@@ -18622,6 +18632,27 @@
   }
   function aksiHud(nama, nilai, _sudahKonfirm) {
     if (nama === 'pilihKend') { app.bensinTarget = nilai; app.bbmPilih = null; return popupBensin(); }
+    if (nama === 'oliTab') { app.oliTarget = nilai; return popupOli(null, false, nilai); }
+    if (nama === 'oliResmi') { app.oliResmi = nilai === '1'; return popupOli(); }
+    if (nama === 'oliMerk' && REAL && REAL.gantiOliMerk) {
+      var pom = nilai.split('|'), jOli = pom[0] === 'mobil' ? 'mobil' : 'motor', idOli = pom[1], resOli = pom[2] === '1';
+      var omP = REAL.cariMerkOli ? REAL.cariMerkOli(jOli, idOli) : null;
+      var kOliC = jOli === 'mobil' ? S.mobil : S.motor;
+      if (!kOliC) return popupOli('Belum memiliki ' + jOli + '.', true);
+      if (kOliC.bbm === 'listrik') return popupOli('⚡ Kendaraan listrik (EV) tidak memakai oli mesin!', true);
+      if (!_sudahKonfirm && omP) {
+        return mintaKonfirmBayar((resOli ? '✅ Bengkel Resmi: ' : '🔧 Pinggir Jalan: ') + omP.nama + ' (' + omP.sae + ')', resOli ? omP.hargaResmi : omP.hargaJalan, function (metode) {
+          S._metodeBayar = metode;
+          try { aksiHud('oliMerk', nilai, true); } finally { delete S._metodeBayar; }
+        });
+      }
+      var rOm = REAL.gantiOliMerk(S, jOli, idOli, resOli);
+      if (rOm && rOm.ok) {
+        simpan(); perbaruiHUD(true);
+        return mulaiAktAnim({ jenis: 'bengkel', mobil: jOli === 'mobil', judul: '🛢️ Ganti ' + (omP ? omP.nama : 'Oli'), sub: resOli ? 'Bengkel Resmi (100% Asli)' : 'Bengkel Pinggir Jalan', menit: rOm.menit || 25, durDetik: 3.0, pesanAkhir: rOm.teks });
+      }
+      return popupOli(rOm || 'Gagal mengganti oli.', true);
+    }
     var mobil = app.bensinTarget ? (app.bensinTarget === 'mobil' && !!S.mobil) : (jenisKendaraanJalan() === 'mobil');
     if (nama.indexOf('tanki') === 0 || nama === 'warungBeli') return aksiTanki(nama, nilai);
     if (nama === 'casHp') { var rc = DIRI.toggleCasHp(S); var okC = !!(rc && rc.ok); if (okC) { if (SUARA) SUARA.bunyi('cas'); simpan(); perbaruiHUD(true); } return popupHp(okC ? rc.teks : rc, !okC); }
@@ -18763,6 +18794,56 @@
   }
   function dinasTruk() { return !!(window.KK_DISTRIBUTOR && S && S.distrib && window.KK_DISTRIBUTOR.dinas(S)); }
   /* P569: bar Oli di deretan HUD bawah (oli mesin kendaraan yang sedang dipakai) */
+  /* P859: Popup pilihan merk-merk oli dunia nyata (klik bar Oli di HUD atau tombol Ganti Oli di Garasi) */
+  function popupOli(pesan, salah, paksaTarget) {
+    if (paksaTarget) app.oliTarget = paksaTarget;
+    var punyaMtr = !!S.motor, punyaMbl = !!S.mobil;
+    var mobil = app.oliTarget ? (app.oliTarget === 'mobil' && punyaMbl) : (kendaraanHud() === 'mobil');
+    if (mobil && !punyaMbl) mobil = false;
+    if (!mobil && !punyaMtr && punyaMbl) mobil = true;
+    app.oliTarget = mobil ? 'mobil' : 'motor';
+    var resmi = app.oliResmi !== false;
+    var jenis = mobil ? 'mobil' : 'motor';
+    var k = mobil ? S.mobil : S.motor;
+    var switchTab = (punyaMtr && punyaMbl) ? '<div class="seg-tab" style="margin-bottom:6px">' +
+      '<button type="button" class="' + (!mobil ? 'pilih' : '') + '" data-hud="oliTab:motor">🏍️ ' + esc(S.motor.nama.split(' ').slice(0, 2).join(' ')) + '</button>' +
+      '<button type="button" class="' + (mobil ? 'pilih' : '') + '" data-hud="oliTab:mobil">🚗 ' + esc(S.mobil.nama.split(' ').slice(0, 2).join(' ')) + '</button></div>' : '';
+    if (!k) return bukaLembar('hudOli', kepala('🛢️ Pilihan Oli Mesin Dunia', 'Belum punya kendaraan') + '<p class="catatan">Beli motor atau mobil dulu di Dealer / Agen Bekas.</p>');
+    if (k.bbm === 'listrik') {
+      return bukaLembar('hudOli', kepala('⚡ Kendaraan Listrik (EV)', k.nama) + switchTab +
+        '<div class="saldo-besar" style="background:linear-gradient(135deg,#047857,#0ea5e9)"><small>BEBAS OLI MESIN</small><b>100% Motor Listrik EV</b></div>' +
+        '<p class="catatan">Kendaraan listrik tidak menggunakan oli mesin. Cukup rawat kampas rem, kaki-kaki, ban, dan kesehatan baterai di Garasi.</p>');
+    }
+    var listOli = (REAL && REAL.daftarMerkOli) ? REAL.daftarMerkOli(jenis) : [];
+    var pctOli = Math.max(0, Math.min(100, Math.round(typeof k.oli === 'number' ? k.oli : 100)));
+    var awetNow = k.awetOliKm || (mobil ? 8500 : 3500);
+    var kmSejak = Math.max(0, Math.round((k.km || 0) - (k.kmOli || 0)));
+    var colOli = k.oliPalsu ? '#dc2626' : pctOli < 25 ? '#dc2626' : pctOli < 55 ? '#d97706' : '#059669';
+    return bukaLembar('hudOli',
+      kepala('🛢️ Merk Oli ' + (mobil ? 'Mobil' : 'Motor') + ' Dunia', esc(k.nama) + ' · ' + listOli.length + ' Merk Resmi') +
+      switchTab +
+      (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
+      '<div class="saldo-besar" style="background:linear-gradient(135deg,#0f172a,#1e3a5f)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;opacity:.92;font-weight:800"><span>' + esc(k.merekOli ? ('Terpasang: ' + k.merekOli) : 'Oli Standar Pabrik') + (k.oliPalsu ? ' · ⚠️ PALSU!' : '') + '</span><span>' + kmSejak.toLocaleString('id-ID') + ' / ' + awetNow.toLocaleString('id-ID') + ' km</span></div>' +
+        '<b style="margin-top:2px;color:#fff">' + pctOli + '% ' + (k.oliPalsu ? '· Perlu Diganti!' : pctOli < 25 ? '· Hitam Pekat!' : pctOli < 55 ? '· Mulai Encer' : '· Kondisi Prima') + '</b>' +
+        persenBar(pctOli) +
+      '</div>' +
+      '<div class="seg-tab" style="margin-bottom:6px">' +
+        '<button type="button" class="' + (resmi ? 'pilih' : '') + '" data-hud="oliResmi:1">✅ Bengkel Resmi (100% Asli)</button>' +
+        '<button type="button" class="' + (!resmi ? 'pilih' : '') + '" data-hud="oliResmi:0">🔧 Pinggir Jalan (Hemat · 22% Palsu)</button>' +
+      '</div>' +
+      '<div class="grid-2">' + listOli.map(function (o) {
+        var hrg = resmi ? o.hargaResmi : o.hargaJalan;
+        var aktifO = k.merekOli === o.nama && !k.oliPalsu;
+        return '<div class="kartu-item"><div>' +
+          '<div class="ki-top"><span class="ki-tag milik">' + esc(o.sae) + '</span><span class="ki-tag">' + esc(o.asal) + '</span>' + (aktifO ? '<span class="ki-tag promo">Terpasang</span>' : '') + '</div>' +
+          '<b>' + esc(o.nama) + '</b>' +
+          '<small>' + esc(o.jenis) + ' · Awet ~' + (o.awetKm / 1000).toFixed(o.awetKm % 1000 ? 1 : 0) + 'rb km</small>' +
+          '<small>' + esc(o.ket) + '</small>' +
+          '<div class="ki-harga" style="color:' + colOli + '">' + rupiah(hrg) + '</div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-hud="oliMerk:' + jenis + '|' + o.id + '|' + (resmi ? '1' : '0') + '">' + (resmi ? 'Ganti Resmi' : 'Ganti Hemat') + '</button></div></div>';
+      }).join('') + '</div>');
+  }
   function barOli() {
     var pakaiMobil = kendaraanHud() === 'mobil' && !!S.mobil;
     var k = pakaiMobil ? S.mobil : S.motor;
@@ -19683,17 +19764,17 @@
           if (kObjLive) {
             var isTnhL = kndA === 'tanah', isRskL = kndA === 'rusak', isGlbL = kndA === 'bergelombang';
             var isAspalHujanL = lvlHjA > 0 && !isTnhL && !isRskL && !isGlbL;
-            var lantaiL = (tipeK.indexOf('motor') === 0) ? 4.4 : 4.2;
-            if (isAspalHujanL && (kObjLive.kotor || 0) > lantaiL) {
-              /* Melaju di aspal saat hujan: lumpur di bodi atas perlahan luntur turun ke lantai ~4.2/10 (bawah tetap kotor!) */
-              var rateBilas = (lvlHjA >= 2 ? 0.0042 : 0.0022) * (kmhA / 45);
+            var lantaiL = 8.6;
+            if (isAspalHujanL && (kObjLive.kotor || 0) > 9.0) {
+              /* Melaju di aspal hujan dari 10/10 full lumpur: bodi atas luntur ke lantai ~8.6/10 (bawah tetap kotor tebal!) */
+              var rateBilas = (lvlHjA >= 2 ? 0.0045 : 0.0024) * (kmhA / 45);
               if (REAL && REAL.bilasHujanKendaraan) REAL.bilasHujanKendaraan(kObjLive, rateBilas, lantaiL);
             } else {
-              var batasLive = isTnhL ? 10 : isRskL ? (lvlHjA > 0 ? 9.2 : 7.0) : isGlbL ? (lvlHjA > 0 ? 6.8 : 5.8) : isAspalHujanL ? (tipeK.indexOf('motor') === 0 ? 5.8 : 5.6) : 4.8;
-              var rateL = isTnhL ? (lvlHjA > 0 ? 0.0055 : 0.0028) : isRskL ? (lvlHjA > 0 ? 0.003 : 0.0014) : lvlHjA > 0 ? (tipeK.indexOf('motor') === 0 ? 0.0014 : 0.00095) : isGlbL ? 0.00035 : 0;
+              var batasLive = isTnhL ? 10 : 9.0; /* hanya jalan berlumpur (tanah) yang mencapai 10/10; non-lumpur naik hingga 9/10 kotor bawah tebal */
+              var rateL = isTnhL ? (lvlHjA > 0 ? 0.0068 : 0.0036) : isRskL ? (lvlHjA > 0 ? 0.0038 : 0.0020) : lvlHjA > 0 ? (tipeK.indexOf('motor') === 0 ? 0.0022 : 0.0016) : isGlbL ? 0.00095 : 0.00055;
               if (rateL > 0 && (kObjLive.kotor || 0) < batasLive) {
                 kObjLive.kotor = Math.min(batasLive, (kObjLive.kotor || 0) + rateL * (kmhA / 40));
-                if (isTnhL || (isRskL && lvlHjA > 0)) { kObjLive.jenisKotor = 'lumpur'; kObjLive.lunturHujan = 0; }
+                if (isTnhL) { kObjLive.jenisKotor = 'lumpur'; kObjLive.lunturHujan = 0; }
                 else if (lvlHjA > 0) {
                   kObjLive.jenisKotor = kObjLive.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan';
                   if (isAspalHujanL && kObjLive.kotor >= 2.2) kObjLive.lunturHujan = Math.min(1, Math.max(kObjLive.lunturHujan || 0, 0.55));
@@ -19702,10 +19783,10 @@
             }
           }
         } else if (!jedaAu && lvlHjA > 0 && !diRumahA && REAL && REAL.bilasHujanKendaraan) {
-          /* P676: Parkir / mangkal di luar ruangan saat hujan: air hujan ikut melunturkan lumpur bodi atas perlahan (bagian bawah tetap kotor di lantai ~3.8/10!) */
-          var ratePark = lvlHjA >= 2 ? 0.0024 : 0.0011;
-          if (S.mobil && (S.mobil.kotor || 0) > 3.8) REAL.bilasHujanKendaraan(S.mobil, ratePark, 3.8);
-          if (S.motor && (S.motor.kotor || 0) > 3.8) REAL.bilasHujanKendaraan(S.motor, ratePark, 3.8);
+          /* P676/P859: Parkir di luar saat hujan: dari 10/10 full lumpur, bodi atas luntur perlahan ke lantai ~8.4/10 (bawah tetap kotor!) */
+          var ratePark = lvlHjA >= 2 ? 0.0026 : 0.0012;
+          if (S.mobil && (S.mobil.kotor || 0) > 9.0) REAL.bilasHujanKendaraan(S.mobil, ratePark, 8.4);
+          if (S.motor && (S.motor.kotor || 0) > 9.0) REAL.bilasHujanKendaraan(S.motor, ratePark, 8.4);
         }
         var visLiveA = (ADEGAN && ADEGAN.statusVisual) ? ADEGAN.statusVisual() : null;
         var diMobilA = !!(kendAktif && (tipeK === 'mobil' || tipeK === 'truk' || tipeK === 'pikap' || tipeK === 'bus'));
@@ -20187,7 +20268,7 @@
         bukaLaporan();
       }
     };
-    $('h-diri').onclick = function (e) { var hb = e.target.closest('[data-hud]'); if (hb && hb.dataset.hud === 'hp') return popupHp(); if (hb && hb.dataset.hud === 'solar') return popupSolar(); if (hb && hb.dataset.hud === 'bensin') return popupBensin(); if (hb && hb.dataset.hud === 'oli') { app.garasiTab = kendaraanHud() === 'mobil' ? 'mobil' : 'motor'; return bukaHP('motor'); } if (hb && hb.dataset.hud === 'stamina') return popupStamina(); if (hb && hb.dataset.hud === 'hb') return popupHb(); bukaDiri(); };
+    $('h-diri').onclick = function (e) { var hb = e.target.closest('[data-hud]'); if (hb && hb.dataset.hud === 'hp') return popupHp(); if (hb && hb.dataset.hud === 'solar') return popupSolar(); if (hb && hb.dataset.hud === 'bensin') return popupBensin(); if (hb && hb.dataset.hud === 'oli') return popupOli(); if (hb && hb.dataset.hud === 'stamina') return popupStamina(); if (hb && hb.dataset.hud === 'hb') return popupHb(); bukaDiri(); };
     if ($('h-chip')) $('h-chip').onclick = function (e) {
       var ch = e.target.closest('[data-chipapp]');
       if (!ch || !S) return;
