@@ -3395,3 +3395,169 @@
 #app#app#app .kartu-form::-webkit-scrollbar-thumb {
   background: rgba(56, 189, 248, 0.32) !important;
 }
+
+
+/* ============================================================================
+   P863 — PERBAIKAN HB BAR, KAPSUL ATAS RAPI, PEMADATAN BAR HUD & ANTI-STUCK LOADING
+   ============================================================================ */
+
+/* 1. Anti-stuck overlay #gelap: tidak pernah menangkap klik atau menghalangi layar saat tidak animasi */
+#app#app#app #gelap {
+  pointer-events: none !important;
+}
+#app#app#app #gelap:not(.jalan) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* 2. Logika warna Bar HB yang intuitif (0–49% tenang teal/rose, 50–84% naik pink, ≥85% kritis merah!) */
+#app#app#app .diri .meteran.hb.tenang i {
+  background: linear-gradient(90deg, #14b8a6, #5eead4) !important;
+}
+#app#app#app .diri .meteran.hb.naik i {
+  background: linear-gradient(90deg, #ec4899, #f472b6) !important;
+}
+#app#app#app .diri .meteran.hb.kritis i {
+  background: linear-gradient(90deg, #dc2626, #f87171) !important;
+}
+#app#app#app .diri > span[data-hud="hb"] .bar-lbl em {
+  color: #f472b6 !important;
+}
+#app#app#app .diri > span[data-hud="hb"]:has(.kritis) .bar-lbl em {
+  color: #f87171 !important;
+}
+#app#app#app .diri > span[data-hud="hb"]:has(.tenang) .bar-lbl em {
+  color: #5eead4 !important;
+}
+
+/* 3. Matikan stiker emoji event yang keluar batas atas & terpotong tepi layar */
+#app#app#app #hud[data-event] .kartu-hud::before,
+#app#app#app #hud[data-event] .kartu-hud::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 4. Kapsul notifikasi atas (#h-chip): satu baris rapi, terpusat, tanpa bertumpuk! */
+#app#app#app.mode-landscape #hud:not([hidden]) {
+  padding: 4px max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)) !important;
+  gap: 3px 5px !important;
+}
+#app#app#app.mode-landscape #hud .kartu-hud {
+  min-height: 30px !important;
+  padding: 2px 8px !important;
+  border-radius: 11px !important;
+}
+#app#app#app.mode-landscape #hud .kartu-hud.tanggal {
+  padding-right: 9px !important;
+}
+#app#app#app.mode-landscape #hud .kartu-hud.jam {
+  padding-right: 9px !important;
+}
+#app#app#app.mode-landscape #hud .kartu-hud.uang {
+  padding: 2px 9px !important;
+  gap: 7px !important;
+}
+#app#app#app.mode-landscape #hud .kartu-hud .foto-hud {
+  width: 24px !important;
+  height: 24px !important;
+}
+#app#app#app.mode-landscape #hud .kartu-hud.tanggal b { font-size: 10.8px !important; line-height: 1.1 !important; }
+#app#app#app.mode-landscape #hud .kartu-hud.tanggal span { font-size: 8.8px !important; line-height: 1.1 !important; }
+#app#app#app.mode-landscape #hud .kartu-hud.jam .jam-atas b { font-size: 12.2px !important; line-height: 1.05 !important; }
+#app#app#app.mode-landscape #hud .kartu-hud.jam .hud-kec { font-size: 9px !important; line-height: 1.1 !important; }
+#app#app#app.mode-landscape #hud .kartu-hud.jam .hud-pop { font-size: 8.4px !important; line-height: 1.05 !important; }
+#app#app#app.mode-landscape #hud .kartu-hud.uang small { font-size: 7.8px !important; }
+#app#app#app.mode-landscape #hud .kartu-hud.uang b { font-size: 10.6px !important; }
+
+#app#app#app.mode-landscape #hud .chips:not(:empty) {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  margin-top: 1px !important;
+  padding: 0 2px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+#app#app#app.mode-landscape #hud .chips::-webkit-scrollbar { display: none !important; }
+#app#app#app.mode-landscape #hud .chips .chip {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 220px !important;
+  height: 17px !important;
+  line-height: 17px !important;
+  padding: 0 8px !important;
+  font-size: 8.8px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 5. Pemadatan seluruh bar di HUD bawah (#h-diri + dok-utama) */
+#app#app#app.mode-landscape #bawah > #h-diri:not([hidden]) {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-width: 440px !important;
+  padding: 2px 9px !important;
+  border-radius: 15px !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+#app#app#app.mode-landscape #bawah #h-diri > span {
+  gap: 2px !important;
+  padding: 0 !important;
+}
+#app#app#app.mode-landscape #bawah #h-diri > span .bar-lbl {
+  height: 11px !important;
+  line-height: 11px !important;
+  gap: 2px !important;
+}
+#app#app#app.mode-landscape #bawah #h-diri > span .bar-lbl > span,
+#app#app#app.mode-landscape #bawah #h-diri > span .bar-lbl em {
+  font-size: 8.8px !important;
+  line-height: 11px !important;
+}
+#app#app#app.mode-landscape #bawah #h-diri .meteran {
+  height: 4.5px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+}
+#app#app#app.mode-landscape #bawah .dok.dok-utama {
+  height: 30px !important;
+  padding: 2px 3px !important;
+  gap: 3px !important;
+}
+#app#app#app.mode-landscape #bawah .dok-utama .nav-btn,
+#app#app#app.mode-landscape #bawah #b-home,
+#app#app#app.mode-landscape #bawah #b-karakter,
+#app#app#app.mode-landscape #bawah #b-atur {
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 9.8px !important;
+  gap: 3px !important;
+}
+#app#app#app.mode-landscape #bawah .dok-utama .nav-btn svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+#app#app#app.mode-landscape #bawah > #b-aksi:not([hidden]) {
+  height: 30px !important;
+  min-width: 120px !important;
+  padding: 0 11px !important;
+  font-size: 11px !important;
+}
+#app#app#app.mode-landscape #bawah > #b-aksi:not([hidden]) ~ #h-diri:not([hidden]) {
+  margin-left: 196px !important;
+}
+#app#app#app.mode-landscape #bawah > #ibadah-btn:not([hidden]),
+#app#app#app.mode-landscape #bawah > #kerja-btn:not([hidden]),
+#app#app#app.mode-landscape #bawah > #cepat-btn:not([hidden]) {
+  height: 21px !important;
+  min-height: 21px !important;
+  padding: 0 8px !important;
+  font-size: 9.6px !important;
+}

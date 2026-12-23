@@ -17,9 +17,9 @@ html:not(.siap-tampil) body > * { visibility: hidden !important; }</style>
     var lepas = function () { d.classList.remove('tunggu-putar'); };
     try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
     addEventListener('resize', function () { if (innerWidth > innerHeight) lepas(); });
-    setTimeout(lepas, 1800); /* bila sistem tidak memutar layar, tampilan diputar otomatis lewat CSS */
+    setTimeout(lepas, 500); /* cepat lepas jika sistem tidak memutar layar */
   }
-  setTimeout(function () { document.documentElement.classList.add('siap-tampil'); }, 15000); /* cadangan bila skrip gagal */
+  setTimeout(function () { document.documentElement.classList.add('siap-tampil'); }, 4000); /* cadangan cepat agar layar gelap tidak pernah menutupi game */
 } catch (e) {} })();</script>
 <title>The Driver</title>
 <meta name="theme-color" content="#0f1d24">
@@ -28,10 +28,11 @@ html:not(.siap-tampil) body > * { visibility: hidden !important; }</style>
 <link rel="apple-touch-icon" href="img/ikon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="css/game.css?v=161">
 <link rel="stylesheet" href="css/segar.css?v=42">
-<link rel="stylesheet" href="css/pro.css?v=27">
+<link rel="stylesheet" href="css/pro.css?v=28">
 </head>
 <body>
 <div id="app">
@@ -411,7 +412,7 @@ html:not(.siap-tampil) body > * { visibility: hidden !important; }</style>
 <script src="js/npc_pool.js?v=123"></script>
 <script src="js/teman.js?v=152"></script>
 <script src="js/stok.js?v=1"></script>
-<script src="js/motor.js?v=131"></script>
+<script src="js/motor.js?v=132"></script>
 <script src="js/mobil.js?v=126"></script>
 <script src="js/ekspedisi.js?v=8"></script>
 <script src="js/jasa_angkutan.js?v=10"></script>
@@ -439,7 +440,7 @@ html:not(.siap-tampil) body > * { visibility: hidden !important; }</style>
 <script src="js/kerja_karier.js?v=3"></script>
 <script src="js/data/katalog_online_plus.js?v=5"></script>
 <script src="js/ekosistem.js?v=142"></script>
-<script src="js/dunia_nyata.js?v=163"></script>
+<script src="js/dunia_nyata.js?v=164"></script>
 <script src="js/sg_aturan.js?v=4"></script>
 <script src="js/ln_aturan.js?v=73"></script>
 <script src="js/pasar_kendaraan.js?v=3"></script>
@@ -453,6 +454,6 @@ html:not(.siap-tampil) body > * { visibility: hidden !important; }</style>
 <script src="js/peta_maritim.js?v=6"></script>
 <script src="js/kerja_kapal.js?v=22"></script>
 <script src="js/tempat_makan.js?v=19"></script>
-<script src="js/main.js?v=529"></script>
+<script src="js/main.js?v=530"></script>
 </body>
 </html>

@@ -1061,7 +1061,7 @@
         naikHb += Math.min(0.65, nLirik * 0.18); /* bonus melirik lawan jenis yang lewat */
       }
       var oj = S.ojek;
-      if (lawanJ === 'cewek' && ((oj && oj.diWarkop) || (d.diTempat && d.posisi !== 'kos'))) naikHb += 0.45; /* duduk dekat tamu lawan jenis di warung */
+      if ((oj && oj.diWarkop) || (d.diTempat && d.posisi !== 'kos')) naikHb += 0.35; /* duduk dekat pengunjung lawan jenis di tempat umum (berlaku adil cowok & cewek) */
       var trH = oj && oj.trip, xH = trH && trH.x;
       if (xH && xH.jenis === 'penumpang' && xH.gender === lawanJ && !xH.anak && trH.sudahAmbil !== false && (trH.satuan !== 'km' || trH.sudahAmbil)) naikHb += 1.1; /* membonceng lawan jenis */
       /* P669: Banyak penumpang Travel lawan jenis (mis. banyak cewek di kabin) bikin bar HB naik lebih cepat */

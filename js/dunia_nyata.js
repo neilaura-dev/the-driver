@@ -840,7 +840,8 @@
       _kurangiKomp(k, 'lampu', km * 0.00065 * (modK.lampu_biled ? 0.40 : 1) * fAwetUpg);
     }
     if (!isEvK) {
-      _kurangiKomp(k, 'oli', km * 0.0115 * (modK.radiator_alu ? 0.72 : 1));
+      var awetKmOli = k.awetOliKm || (mode === 'motor' ? 3500 : mode === 'truk' ? 15000 : 10000);
+      _kurangiKomp(k, 'oli', (km / awetKmOli) * 100 * (modK.radiator_alu ? 0.80 : 1));
       _kurangiKomp(k, 'radiator', km * 0.0026 * (modK.radiator_alu ? 0.55 : 1));
       _kurangiKomp(k, 'filterUdara', km * 0.0044 * fDebuMd * (modK.filter_kn ? 0.50 : 1));
     }
@@ -891,22 +892,22 @@
 
   /* ---------- 20. Katalog Merk Oli Dunia Nyata (Mobil & Motor) + Bengkel Resmi vs Pinggir Jalan ---------- */
   var MERK_OLI_MOBIL = [
-    { id: 'shell_helix_ultra', merek: 'Shell', nama: 'Shell Helix Ultra 5W-40', sae: '5W-40', jenis: 'Full Synthetic (GTL)', asal: '🇬🇧 Belanda/UK', hargaResmi: 680000, hargaJalan: 440000, awetKm: 10000, ket: 'Teknologi PurePlus dari gas alam · mesin bersih & senyap' },
-    { id: 'shell_helix_hx8', merek: 'Shell', nama: 'Shell Helix HX8 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇬🇧 Belanda/UK', hargaResmi: 540000, hargaJalan: 350000, awetKm: 9000, ket: 'Favorit mobil keluarga & harian tropis' },
-    { id: 'mobil1_ep', merek: 'Mobil 1', nama: 'Mobil 1 Extended Performance 0W-20', sae: '0W-20', jenis: 'Full Synthetic PAO', asal: '🇺🇸 AS', hargaResmi: 890000, hargaJalan: 580000, awetKm: 12000, ket: 'Perlindungan ekstrem hingga 12.000 km · hemat BBM' },
-    { id: 'castrol_edge', merek: 'Castrol', nama: 'Castrol EDGE 5W-30 Titanium', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇬🇧 Inggris', hargaResmi: 640000, hargaJalan: 420000, awetKm: 10000, ket: 'Fluid Titanium tahan tekanan mesin turbo & tol' },
-    { id: 'castrol_magnatec', merek: 'Castrol', nama: 'Castrol Magnatec 10W-40', sae: '10W-40', jenis: 'Semi Synthetic', asal: '🇬🇧 Inggris', hargaResmi: 460000, hargaJalan: 300000, awetKm: 7500, ket: 'Molekul Dualock lindungi mesin stop-and-go kota' },
-    { id: 'motul_8100', merek: 'Motul', nama: 'Motul 8100 X-cess 5W-40', sae: '5W-40', jenis: '100% Synthetic', asal: '🇫🇷 Prancis', hargaResmi: 760000, hargaJalan: 495000, awetKm: 11000, ket: 'Standar pabrikan Eropa (BMW/Mercy/VW/Porsche)' },
-    { id: 'motul_300v', merek: 'Motul', nama: 'Motul 300V Competition 5W-30', sae: '5W-30', jenis: 'Ester Core Racing', asal: '🇫🇷 Prancis', hargaResmi: 1250000, hargaJalan: 820000, awetKm: 8000, ket: 'Oli balap flagship supercar & performa tinggi' },
-    { id: 'fastron_gold', merek: 'Pertamina', nama: 'Pertamina Fastron Gold 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇮🇩 Indonesia', hargaResmi: 520000, hargaJalan: 340000, awetKm: 9500, ket: 'Resmi dipakai Lamborghini Squadra Corse · cocok iklim RI' },
+    { id: 'shell_helix_ultra', merek: 'Shell', nama: 'Shell Helix Ultra 5W-40', sae: '5W-40', jenis: 'Full Synthetic (GTL)', asal: '🇬🇧 Belanda/UK', hargaResmi: 680000, hargaJalan: 440000, awetKm: 12000, ket: 'Teknologi PurePlus dari gas alam · mesin bersih & senyap' },
+    { id: 'shell_helix_hx8', merek: 'Shell', nama: 'Shell Helix HX8 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇬🇧 Belanda/UK', hargaResmi: 540000, hargaJalan: 350000, awetKm: 10000, ket: 'Favorit mobil keluarga & harian tropis (10rb km)' },
+    { id: 'mobil1_ep', merek: 'Mobil 1', nama: 'Mobil 1 Extended Performance 0W-20', sae: '0W-20', jenis: 'Full Synthetic PAO', asal: '🇺🇸 AS', hargaResmi: 890000, hargaJalan: 580000, awetKm: 15000, ket: 'Perlindungan ekstrem hingga 15.000 km · hemat BBM' },
+    { id: 'castrol_edge', merek: 'Castrol', nama: 'Castrol EDGE 5W-30 Titanium', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇬🇧 Inggris', hargaResmi: 640000, hargaJalan: 420000, awetKm: 12000, ket: 'Fluid Titanium tahan tekanan mesin turbo & tol' },
+    { id: 'castrol_magnatec', merek: 'Castrol', nama: 'Castrol Magnatec 10W-40', sae: '10W-40', jenis: 'Semi Synthetic', asal: '🇬🇧 Inggris', hargaResmi: 460000, hargaJalan: 300000, awetKm: 8000, ket: 'Molekul Dualock lindungi mesin stop-and-go kota' },
+    { id: 'motul_8100', merek: 'Motul', nama: 'Motul 8100 X-cess 5W-40', sae: '5W-40', jenis: '100% Synthetic', asal: '🇫🇷 Prancis', hargaResmi: 760000, hargaJalan: 495000, awetKm: 12000, ket: 'Standar pabrikan Eropa (BMW/Mercy/VW/Porsche)' },
+    { id: 'motul_300v', merek: 'Motul', nama: 'Motul 300V Competition 5W-30', sae: '5W-30', jenis: 'Ester Core Racing', asal: '🇫🇷 Prancis', hargaResmi: 1250000, hargaJalan: 820000, awetKm: 8000, ket: 'Oli balap flagship supercar · fokus performa (8rb km)' },
+    { id: 'fastron_gold', merek: 'Pertamina', nama: 'Pertamina Fastron Gold 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇮🇩 Indonesia', hargaResmi: 520000, hargaJalan: 340000, awetKm: 10000, ket: 'Resmi dipakai Lamborghini Squadra Corse · cocok iklim RI' },
     { id: 'fastron_techno', merek: 'Pertamina', nama: 'Pertamina Fastron Techno 10W-40', sae: '10W-40', jenis: 'Semi Synthetic', asal: '🇮🇩 Indonesia', hargaResmi: 390000, hargaJalan: 260000, awetKm: 7500, ket: 'Ekonomis & handal untuk MPV/LCGC harian' },
     { id: 'total_quartz', merek: 'TotalEnergies', nama: 'Total Quartz 9000 5W-40', sae: '5W-40', jenis: 'Full Synthetic', asal: '🇫🇷 Prancis', hargaResmi: 590000, hargaJalan: 390000, awetKm: 10000, ket: 'Age-Resistance Technology tahan panas macet' },
-    { id: 'liqui_moly', merek: 'Liqui Moly', nama: 'Liqui Moly Leichtlauf HT 5W-40', sae: '5W-40', jenis: 'Full Synthetic', asal: '🇩🇪 Jerman', hargaResmi: 920000, hargaJalan: 600000, awetKm: 12000, ket: 'Made in Germany · favorit mobil Eropa & Jerman' },
-    { id: 'idemitsu_ifg5', merek: 'Idemitsu', nama: 'Idemitsu IFG5 0W-20', sae: '0W-20', jenis: 'Full Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 560000, hargaJalan: 365000, awetKm: 9500, ket: 'OEM pabrikan Jepang (Toyota, Honda, Mazda, Subaru)' },
+    { id: 'liqui_moly', merek: 'Liqui Moly', nama: 'Liqui Moly Leichtlauf HT 5W-40', sae: '5W-40', jenis: 'Full Synthetic', asal: '🇩🇪 Jerman', hargaResmi: 920000, hargaJalan: 600000, awetKm: 15000, ket: 'Made in Germany Long-Life · favorit mobil Eropa (15rb km)' },
+    { id: 'idemitsu_ifg5', merek: 'Idemitsu', nama: 'Idemitsu IFG5 0W-20', sae: '0W-20', jenis: 'Full Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 560000, hargaJalan: 365000, awetKm: 10000, ket: 'OEM pabrikan Jepang (Toyota, Honda, Mazda, Subaru)' },
     { id: 'eneos_sustina', merek: 'ENEOS', nama: 'ENEOS Sustina 0W-20', sae: '0W-20', jenis: 'W-Base Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 610000, hargaJalan: 400000, awetKm: 10000, ket: 'Oli nomor 1 Jepang · tarik enteng & super irit' },
-    { id: 'tmo_toyota', merek: 'Toyota', nama: 'Toyota TMO 0W-20 Full Synthetic', sae: '0W-20', jenis: 'OEM Full Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 580000, hargaJalan: 380000, awetKm: 10000, ket: 'Oli resmi bengkel Toyota/Auto2000' },
+    { id: 'tmo_toyota', merek: 'Toyota', nama: 'Toyota TMO 0W-20 Full Synthetic', sae: '0W-20', jenis: 'OEM Full Synthetic', asal: '🇯🇵 Jepang', hargaResmi: 580000, hargaJalan: 380000, awetKm: 10000, ket: 'Oli resmi bengkel Toyota/Auto2000 (10rb km)' },
     { id: 'valvoline', merek: 'Valvoline', nama: 'Valvoline SynPower 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇺🇸 AS', hargaResmi: 620000, hargaJalan: 410000, awetKm: 10000, ket: 'Merek oli tertua di dunia (1866) · anti-sludge' },
-    { id: 'amsoil_sig', merek: 'AMSOIL', nama: 'AMSOIL Signature Series 5W-30', sae: '5W-30', jenis: 'Ultra Synthetic', asal: '🇺🇸 AS', hargaResmi: 1080000, hargaJalan: 720000, awetKm: 14000, ket: 'Daya tahan terpanjang hingga 14.000 km' },
+    { id: 'amsoil_sig', merek: 'AMSOIL', nama: 'AMSOIL Signature Series 5W-30', sae: '5W-30', jenis: 'Ultra Synthetic', asal: '🇺🇸 AS', hargaResmi: 1080000, hargaJalan: 720000, awetKm: 20000, ket: 'Daya tahan ultra panjang hingga 20.000 km' },
     { id: 'petronas_syntium', merek: 'PETRONAS', nama: 'PETRONAS Syntium 3000 5W-30', sae: '5W-30', jenis: 'Full Synthetic', asal: '🇲🇾 Malaysia', hargaResmi: 575000, hargaJalan: 375000, awetKm: 10000, ket: 'CoolTech F1 Mercedes-AMG · jaga suhu mesin' },
     { id: 'repsol_elite', merek: 'Repsol', nama: 'Repsol Elite Multivalvulas 5W-40', sae: '5W-40', jenis: 'Full Synthetic', asal: '🇪🇸 Spanyol', hargaResmi: 615000, hargaJalan: 405000, awetKm: 10000, ket: 'Teknologi sirkuit MotoGP/Eropa untuk mesin modern' }
   ];

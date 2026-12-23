@@ -392,7 +392,7 @@
     var m = S.motor; if (!m) return 0;
     return Math.max(m.muat, m.aks.box ? 20 : 0, m.aks.tas ? 12 : 0);
   }
-  function telatOli(S) { var m = S.motor; return (m && m.bbm !== 'listrik') ? Math.max(0, m.km - m.kmOli - R.oliKm) : 0; }
+  function telatOli(S) { var m = S.motor; return (m && m.bbm !== 'listrik') ? Math.max(0, m.km - m.kmOli - (m.awetOliKm || R.oliKm)) : 0; }
   function servisKmMotor(m) { return m && m.olisamping ? Math.round(R.servisKm * 0.4) : R.servisKm; } /* 2-tak: busi, ring piston, dan kampas kopling lebih cepat habis */
   function telatServis(S) { var m = S.motor; return m ? Math.max(0, m.km - m.kmServis - servisKmMotor(m)) : 0; }
   function peluangMogok(S) {

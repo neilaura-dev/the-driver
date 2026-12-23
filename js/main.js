@@ -3932,7 +3932,8 @@
         }), String(S.motorAktif || 0));
       }
       var mDisewakan = MOTOR.disewakan && MOTOR.disewakan(S);
-      var listrik = m.bbm === 'listrik', oli = N.rawat.oliKm - (m.km - m.kmOli), sv = N.rawat.servisKm - (m.km - m.kmServis), banKmM = N.rawat.banKm || 40000, sisaBanM = banKmM - (m.km - (m.kmBan || 0)), pjk = MOTOR.tagihanPajak(S);
+      var awetOliM = m.awetOliKm || N.rawat.oliKm;
+      var listrik = m.bbm === 'listrik', oli = awetOliM - (m.km - m.kmOli), sv = N.rawat.servisKm - (m.km - m.kmServis), banKmM = N.rawat.banKm || 40000, sisaBanM = banKmM - (m.km - (m.kmBan || 0)), pjk = MOTOR.tagihanPajak(S);
       var lamaM = Math.max(0, S.hari - (m.dibeli == null ? S.hari : m.dibeli));
       var prevMtrGarasi = (ADEGAN && ADEGAN.svgMotor) ? ('<div style="background:linear-gradient(180deg,rgba(15,23,42,.08),rgba(15,23,42,.18));border-radius:12px;padding:6px 10px;margin-bottom:8px">' + ADEGAN.svgMotor(m.id, m.warnaCat) + '</div>') : '';
       html += prevMtrGarasi + '<div class="saldo-besar"><small>' + esc(m.nama) + ' · ' + (listrik ? 'Baterai EV' : N.bbm.nama[m.bbm]) + (mDisewakan ? ' · 🔑 DISEWAKAN' : '') + '</small><b>' + (listrik ? Math.round(m.baterai) + ' km' : m.isi.toFixed(1).replace('.', ',') + ' / ' + String(m.tangki).replace('.', ',') + ' L') + '</b>' + persenBar(listrik ? m.baterai / m.jarakPenuh * 100 : m.isi / m.tangki * 100) + '</div>' +
@@ -3942,7 +3943,7 @@
         '<div class="stat-box"><small>Total Penghasilan</small><b>' + rupiahPendek(m.totalHasil || 0) + '</b></div>' +
         '<div class="stat-box"><small>Top Speed · Irit</small><b>' + (RUTE.vmaxKendaraan ? RUTE.vmaxKendaraan(S, 'motor') : 100) + ' km/j · ' + (listrik ? m.jarakPenuh + ' km' : m.kml + ' km/L') + '</b></div>' +
         '<div class="stat-box"><small>Nilai Jual · Pajak</small><b>' + (m.kredit ? 'Kredit' : rupiahPendek(MOTOR.nilaiJual(S, m))) + ' · ' + (pjk ? 'Jatuh tempo!' : (m.pajakTempo - S.hari) + ' hr') + '</b></div></div>' +
-        barRawat('Oli', oli, N.rawat.oliKm) + barRawat('Servis', sv, N.rawat.servisKm) + barRawat('Ban' + (m.merekBan ? ' (' + m.merekBan.split(' ')[0] + ')' : ''), sisaBanM, m.awetBan || banKmM) +
+        barRawat('Oli' + (m.merekOli ? ' (' + m.merekOli.split(' ')[0] + ')' : ''), oli, awetOliM) + barRawat('Servis', sv, N.rawat.servisKm) + barRawat('Ban' + (m.merekBan ? ' (' + m.merekBan.split(' ')[0] + ')' : ''), sisaBanM, m.awetBan || banKmM) +
         (m.banBocor ? '<div class="isbat peringatan" style="margin:6px 0">⚠️ Ban motor bocor! Tambal dulu atau ganti ban baru.<div class="chip-baris" style="margin-top:5px"><button type="button" class="chip-tombol pilih" data-aksi="tambalBan:motor">🔧 Tambal Ban (Rp20rb)</button></div></div>' : '') +
         (m.mogokAir ? '<div class="isbat peringatan" style="margin:6px 0">🌊 MOTOR MOGOK KENA BANJIR (Water Hammer)! Kuras mesin & ganti oli agar bisa dipakai lagi.<div class="chip-baris" style="margin-top:5px"><button type="button" class="chip-tombol pilih" data-aksi="kurasAir:motor">🔧 Kuras Mesin Banjir (Rp285rb)</button></div></div>' : '') +
         (m.kredit ? '<p class="catatan">💳 Cicilan ' + rupiah(m.kredit.angsuran) + '/bln (tgl ' + m.kredit.tempo + ', sisa ' + m.kredit.sisa + ' bln' + (m.kredit.tunggakan ? ', nunggak ' + rupiah(m.kredit.tunggakan) : '') + ').</p>' : '') +
@@ -8653,7 +8654,8 @@
     }).join('') + '</ul>';
     return html;
   }
-  function gelapSebentar() { var el = $('gelap'); el.hidden = false; el.classList.remove('jalan'); void el.offsetWidth; el.classList.add('jalan'); setTimeout(function () { el.hidden = true; }, 1300); }
+  var _gelapT = 0;
+  function gelapSebentar() { var el = $('gelap'); if (!el) return; clearTimeout(_gelapT); el.hidden = false; el.classList.remove('jalan'); void el.offsetWidth; el.classList.add('jalan'); _gelapT = setTimeout(function () { el.classList.remove('jalan'); el.hidden = true; }, 1320); }
   function stafBelanja() {
     var ada = S.staf.filter(function (k) { return !k.cabang && STAF.hadir(S, k) && ANTAR.waktu(S) >= (k.sibukSampai || 0); });
     return ada.filter(function (k) { return STAF.punyaTugas(k, 'belanja'); })[0] || ada[0] || null;
@@ -18815,8 +18817,9 @@
     }
     var listOli = (REAL && REAL.daftarMerkOli) ? REAL.daftarMerkOli(jenis) : [];
     var pctOli = Math.max(0, Math.min(100, Math.round(typeof k.oli === 'number' ? k.oli : 100)));
-    var awetNow = k.awetOliKm || (mobil ? 8500 : 3500);
-    var kmSejak = Math.max(0, Math.round((k.km || 0) - (k.kmOli || 0)));
+    var awetNow = k.awetOliKm || (mobil ? 10000 : 3500);
+    var kmSejakRaw = Math.max(0, Math.round((k.km || 0) - (k.kmOli || 0)));
+    var kmSejak = k.oliPalsu ? kmSejakRaw : Math.max(kmSejakRaw, Math.round(awetNow * (1 - pctOli / 100)));
     var colOli = k.oliPalsu ? '#dc2626' : pctOli < 25 ? '#dc2626' : pctOli < 55 ? '#d97706' : '#059669';
     return bukaLembar('hudOli',
       kepala('🛢️ Merk Oli ' + (mobil ? 'Mobil' : 'Motor') + ' Dunia', esc(k.nama) + ' · ' + listOli.length + ' Merk Resmi') +
@@ -18869,8 +18872,9 @@
   }
   function bar(nama, v, isHb, hud, paksaKritis) {
     var n = Math.max(0, Math.min(100, Math.round(v || 0)));
-    var cls = isHb ? (n >= 85 ? ' hb kritis' : ' hb') : (paksaKritis || n < 20 ? ' kritis' : '');
-    return '<span' + (hud ? ' data-hud="' + hud + '" class="bisa-tap"' : '') + '><span class="bar-lbl"><span>' + nama + '</span><em>' + n + '%</em></span><i class="meteran' + cls + '"><i style="width:' + n + '%"></i></i></span>';
+    var cls = isHb ? (n >= 85 ? ' hb kritis' : n >= 50 ? ' hb naik' : ' hb tenang') : (paksaKritis || n < 20 ? ' kritis' : '');
+    var tTip = isHb ? (' title="HB ' + n + '% (0% = tenang, ≥85% = gelisah/kritis)"') : '';
+    return '<span' + (hud ? ' data-hud="' + hud + '" class="bisa-tap"' : '') + tTip + '><span class="bar-lbl"><span>' + nama + '</span><em>' + n + '%</em></span><i class="meteran' + cls + '"><i style="width:' + n + '%"></i></i></span>';
   }
   function bukaDiri() {
     var d = S.diri, diKedai = d.posisi === 'kedai', hm = DIRI.hpAktif(S);
@@ -20931,9 +20935,10 @@
     ADEGAN.init($('adegan'));
     pasangEvent();
     if (data && data.S) lanjut(data.S); else tampil('awal');
-    /* P449: tampilkan setelah layar pertama benar-benar siap (gaya & gambar termuat) */
-    var bukaTirai = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('siap-tampil'); }); }); };
-    if (document.readyState === 'complete') bukaTirai(); else { window.addEventListener('load', bukaTirai); setTimeout(bukaTirai, 2500); }
+    /* P863: langsung buka tirai begitu UI siap (tidak menunggu Google Fonts/gambar lambat yang bikin loading menutupi layar!) */
+    var bukaTirai = function () { document.documentElement.classList.add('siap-tampil'); };
+    requestAnimationFrame(function () { requestAnimationFrame(bukaTirai); });
+    setTimeout(bukaTirai, 250);
     requestAnimationFrame(putar);
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
