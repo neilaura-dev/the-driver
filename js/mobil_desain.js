@@ -1800,7 +1800,12 @@
     jp_aqua21:         { src: 'img/mobil/jp_aqua21.webp?v=1',         dx: 14, dy: 18.6, dw: 172, dh: 64.2, wb: 40.3, wf: 152.7, wy: 69,   wr: 13.8, head: [172, 52,   14, 7] },
     jp_chr:            { src: 'img/mobil/jp_chr.webp?v=1',            dx: 10, dy: 15.9, dw: 180, dh: 66.9, wb: 44.5, wf: 153.8, wy: 68.2, wr: 14.6, head: [176, 45.3, 14, 7] },
     jp_rav4:           { src: 'img/mobil/jp_rav4.webp?v=1',           dx: 8,  dy: 12.8, dw: 184, dh: 70,   wb: 45.8, wf: 156.4, wy: 67.8, wr: 15,   head: [178, 41.5, 14, 7] },
-    jp_rav4phv:        { src: 'img/mobil/jp_rav4phv.webp?v=1',        dx: 8,  dy: 13.1, dw: 184, dh: 69.7, wb: 46,   wf: 156,   wy: 67.7, wr: 15.1, head: [178, 41.7, 14, 7] }
+    jp_rav4phv:        { src: 'img/mobil/jp_rav4phv.webp?v=1',        dx: 8,  dy: 13.1, dw: 184, dh: 69.7, wb: 46,   wf: 156,   wy: 67.7, wr: 15.1, head: [178, 41.7, 14, 7] },
+    jp_harrier:        { src: 'img/mobil/jp_harrier.webp?v=1',        dx: 7,  dy: 16,   dw: 186, dh: 66.8, wb: 45.7, wf: 154.1, wy: 68.2, wr: 14.6, head: [179, 46.1, 14, 7] },
+    jp_prado:          { src: 'img/mobil/jp_prado.webp?v=1',          dx: 7,  dy: 7.7,  dw: 186, dh: 75.1, wb: 46.6, wf: 157.3, wy: 66.9, wr: 15.9, head: [179, 40.7, 14, 7] },
+    jp_lc300:          { src: 'img/mobil/jp_lc300.webp?v=1',          dx: 5,  dy: 7.8,  dw: 190, dh: 75,   wb: 48.4, wf: 161.4, wy: 66.7, wr: 16.1, head: [181, 40.1, 14, 7] },
+    jp_lc70:           { src: 'img/mobil/jp_lc70.webp?v=1',           dx: 8,  dy: 9.5,  dw: 184, dh: 73.3, wb: 55.6, wf: 160.5, wy: 67.1, wr: 15.7, head: [178, 43.2, 14, 7] },
+    jp_lc250:          { src: 'img/mobil/jp_lc250.webp?v=1',          dx: 6,  dy: 7.6,  dw: 188, dh: 75.2, wb: 47.2, wf: 160.1, wy: 66.6, wr: 16.2, head: [180, 41.4, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
