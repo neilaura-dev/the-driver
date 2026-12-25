@@ -1811,7 +1811,10 @@
     jp_alphard23:      { src: 'img/mobil/jp_alphard23.webp?v=1',      dx: 4,  dy: 8.4,  dw: 192, dh: 74.4, wb: 43.5, wf: 161.1, wy: 68.4, wr: 14.4, head: [182, 42.6, 14, 7] },
     jp_probox:         { src: 'img/mobil/jp_probox.webp?v=1',         dx: 12, dy: 19,   dw: 176, dh: 63.8, wb: 47.2, wf: 156.3, wy: 70,   wr: 12.8, head: [174, 49.6, 14, 7] },
     jp_hilux:          { src: 'img/mobil/jp_hilux.webp?v=1',          dx: 4,  dy: 11.5, dw: 192, dh: 71.3, wb: 46.8, wf: 162,   wy: 67.5, wr: 15.3, head: [182, 42.9, 14, 7] },
-    jp_supra:          { src: 'img/mobil/jp_supra.webp?v=1',          dx: 9,  dy: 24.9, dw: 182, dh: 57.9, wb: 47.5, wf: 154.1, wy: 68.2, wr: 14.6, head: [177, 55,   14, 7] }
+    jp_supra:          { src: 'img/mobil/jp_supra.webp?v=1',          dx: 9,  dy: 24.9, dw: 182, dh: 57.9, wb: 47.5, wf: 154.1, wy: 68.2, wr: 14.6, head: [177, 55,   14, 7] },
+    jp_century:        { src: 'img/mobil/jp_century.webp?v=1',        dx: 3,  dy: 24.9, dw: 194, dh: 57.9, wb: 49.2, wf: 165.9, wy: 69.4, wr: 13.4, head: [183, 53.9, 14, 7] },
+    jp_centurysuv:     { src: 'img/mobil/jp_centurysuv.webp?v=1',     dx: 4,  dy: 13.5, dw: 192, dh: 69.3, wb: 46.5, wf: 160.4, wy: 67.4, wr: 15.4, head: [182, 43.3, 14, 7] },
+    jp_crownrs:        { src: 'img/mobil/jp_crownrs.webp?v=1',        dx: 6,  dy: 23.7, dw: 188, dh: 59.1, wb: 46.7, wf: 161.6, wy: 68.9, wr: 13.9, head: [180, 53.3, 14, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
