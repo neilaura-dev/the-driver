@@ -1424,9 +1424,269 @@
     return '<defs>' + defs + '</defs>' + body;
   }
 
+  /* P869: Sprite foto-realistis motor (.webp transparan, hadap kanan, koordinat 0..150 x 0..86, dasar ban y = 80.0) */
+  var SPRITE_MOTOR = {
+    rxking:     { src: 'img/motor/rxking.webp?v=1',     dx: 14, dy: 3.4, dw: 122, dh: 76.6, wb: 38.6, wf: 117.1, wy: 62.2, wr: 17.8 },
+    rxking135:  { src: 'img/motor/rxking135.webp?v=1',  dx: 14, dy: 3.1, dw: 122, dh: 76.9, wb: 39.1, wf: 117.0, wy: 62.2, wr: 17.8 },
+    f1zr:       { src: 'img/motor/f1zr.webp?v=1',       dx: 16, dy: 5.1, dw: 118, dh: 74.9, wb: 39.8, wf: 116.3, wy: 63.1, wr: 16.9 },
+    satria120:  { src: 'img/motor/satria120.webp?v=1',  dx: 16, dy: 5.4, dw: 118, dh: 74.6, wb: 38.3, wf: 116.4, wy: 63.1, wr: 16.9 },
+    ninja150rr: { src: 'img/motor/ninja150rr.webp?v=1', dx: 13, dy: 6.4, dw: 124, dh: 73.6, wb: 34.5, wf: 117.9, wy: 63.4, wr: 16.6 }
+  };
+  var _sprMtrImgCache = {};
+  var _sprMtrTintCache = {}, _sprMtrTintKeys = [];
+  function ambilSpriteMotorImg(id) {
+    var m = SPRITE_MOTOR[id];
+    if (!m || typeof Image === 'undefined') return null;
+    if (!_sprMtrImgCache[id]) {
+      var im = new Image();
+      im._retried = 0;
+      im.onerror = function () {
+        if (im._retried < 2) {
+          im._retried++;
+          var base = String(m.src || '').split('?')[0];
+          setTimeout(function () { im.src = base + (im._retried === 1 ? '' : ('?r=' + Date.now())); }, 350 * im._retried);
+        } else {
+          delete _sprMtrImgCache[id];
+        }
+      };
+      im.src = m.src;
+      _sprMtrImgCache[id] = im;
+    }
+    return _sprMtrImgCache[id];
+  }
+  function lukisKotorPadaSpriteMotor(gT, sw, sh, sprM, kotorLv, jenisKotor, lunturHujan) {
+    var lv = Math.max(0, Math.min(10, Math.round(kotorLv || 0)));
+    if (lv <= 0 || !sprM) return;
+    var luntur = Math.max(0, Math.min(1, Number(lunturHujan) || 0));
+    var fullLumpur = lv >= 10;
+    var jenis = jenisKotor || (fullLumpur ? 'lumpur' : 'debu');
+    var isLumpur = fullLumpur || jenis === 'lumpur';
+    var isHujan = jenis === 'hujan' && !isLumpur;
+    var cDark = isLumpur ? (luntur > 0.3 ? '#291407' : '#361b09') : isHujan ? '#2c2722' : '#7a6c59';
+    var cMid  = isLumpur ? (luntur > 0.3 ? '#4a260d' : '#5e3415') : isHujan ? '#4a433a' : '#9c8d77';
+    var cDry  = isLumpur ? (luntur > 0.3 ? '#6d411c' : '#8a5b2e') : isHujan ? '#6b6256' : '#b8aa93';
+    var wbX = ((sprM.wb - sprM.dx) / Math.max(1, sprM.dw)) * sw;
+    var wfX = ((sprM.wf - sprM.dx) / Math.max(1, sprM.dw)) * sw;
+    var wyY = ((sprM.wy - sprM.dy) / Math.max(1, sprM.dh)) * sh;
+    var wrR = (sprM.wr / Math.max(1, sprM.dw)) * sw;
+    var seed = Math.round(wbX * 7 + wfX * 3 + sw);
+    function pr(n) { var x = Math.sin(seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); }
+
+    gT.save();
+    gT.globalCompositeOperation = 'source-atop';
+    var tinggiAsli = fullLumpur ? 0.62 : isLumpur ? Math.min(0.42, 0.18 + lv * 0.026) : Math.min(0.36, 0.12 + lv * 0.026);
+    var tinggiFrac = luntur > 0 ? Math.max(0.24, tinggiAsli * (1 - luntur * 0.38)) : tinggiAsli;
+    var bandH = sh * tinggiFrac;
+    var grLow = gT.createLinearGradient(0, sh, 0, sh - bandH);
+    grLow.addColorStop(0, cDark);
+    grLow.addColorStop(0.52, cMid);
+    grLow.addColorStop(0.86, cDry);
+    grLow.addColorStop(1, 'rgba(94,52,22,0)');
+    var alphaBase = fullLumpur ? 0.86 : isLumpur ? Math.min(0.74, 0.22 + lv * 0.055) : isHujan ? Math.min(0.58, 0.14 + lv * 0.048) : Math.min(0.52, 0.10 + lv * 0.045);
+    gT.globalAlpha = luntur > 0 ? Math.max(isLumpur ? 0.48 : 0.30, alphaBase * (1 - luntur * 0.16)) : alphaBase;
+    gT.fillStyle = grLow;
+    gT.fillRect(0, sh - bandH, sw, bandH);
+
+    [wbX, wfX].forEach(function (wx, wi) {
+      var nSp = Math.max(6, Math.round((fullLumpur ? 36 : isLumpur ? (10 + lv * 2) : (6 + lv)) * (1 - luntur * 0.5)));
+      for (var s = 0; s < nSp; s++) {
+        var r1 = pr(wi * 113 + s * 5 + 1), r2 = pr(wi * 113 + s * 5 + 2), r3 = pr(wi * 113 + s * 5 + 3);
+        var dist = wrR * (0.72 + r1 * (fullLumpur ? 1.55 : 0.95));
+        var ang = Math.PI + (r2 * (fullLumpur ? 0.72 : 0.38) - 0.14);
+        var sx = wx - Math.cos(ang - Math.PI) * dist;
+        var sy = wyY - Math.sin(ang - Math.PI) * dist * (fullLumpur ? 0.65 : 0.36) + (r3 - 0.45) * sh * 0.04;
+        var rx = 0.7 + r3 * (fullLumpur ? 1.8 : 1.1);
+        var ry = rx * (0.45 + r2 * 0.35);
+        gT.globalAlpha = (isLumpur ? Math.min(0.78, 0.28 + lv * 0.048) : 0.28) * (0.5 + r1 * 0.5);
+        gT.fillStyle = s % 3 === 0 ? cDark : s % 3 === 1 ? cMid : cDry;
+        gT.beginPath(); gT.ellipse(sx, sy, rx, ry, -0.22 - r2 * 0.28, 0, Math.PI * 2); gT.fill();
+      }
+    });
+    gT.restore();
+  }
+  function warnaiBodiSpriteMotor(gT, sw, sh, sprM, hexWarna) {
+    var sH = String(hexWarna || '').replace('#', '').trim();
+    if (sH.length === 3) sH = sH[0] + sH[0] + sH[1] + sH[1] + sH[2] + sH[2];
+    if (sH.length !== 6) return;
+    var tr = parseInt(sH.substr(0, 2), 16), tg = parseInt(sH.substr(2, 2), 16), tb = parseInt(sH.substr(4, 2), 16);
+    if (isNaN(tr) || isNaN(tg) || isNaN(tb)) return;
+    var imData;
+    try { imData = gT.getImageData(0, 0, sw, sh); } catch (e) { return; }
+    var d = imData.data;
+    var wbX = sprM ? ((sprM.wb - sprM.dx) / Math.max(1, sprM.dw)) * sw : sw * 0.22;
+    var wfX = sprM ? ((sprM.wf - sprM.dx) / Math.max(1, sprM.dw)) * sw : sw * 0.80;
+    var wyY = sprM ? ((sprM.wy - sprM.dy) / Math.max(1, sprM.dh)) * sh : sh * 0.76;
+    var wrR = sprM ? (sprM.wr / Math.max(1, sprM.dw)) * sw : sh * 0.24;
+    var rWheelSq = (wrR * 1.02) * (wrR * 1.02);
+
+    /* Sampel area tangki/bodi atas tengah untuk cek apakah motor aslinya berwarna atau monokrom */
+    var sLum = 0, sSat = 0, sCnt = 0;
+    for (var sy = Math.floor(sh * 0.28); sy < Math.floor(sh * 0.56); sy++) {
+      for (var sx = Math.floor(sw * 0.34); sx < Math.floor(sw * 0.72); sx++) {
+        var si = (sy * sw + sx) * 4;
+        if (d[si + 3] < 180) continue;
+        var sr = d[si], sg = d[si + 1], sb = d[si + 2];
+        var sl = 0.299 * sr + 0.587 * sg + 0.114 * sb;
+        var ss = Math.max(sr, sg, sb) - Math.min(sr, sg, sb);
+        if (sl < 34) continue;
+        sLum += sl; sSat += ss; sCnt++;
+      }
+    }
+    var domLum = sCnt ? sLum / sCnt : 120;
+    var domSat = sCnt ? sSat / sCnt : 12;
+    var isOrigColored = domSat > 26;
+    var refLum = Math.max(64, Math.min(200, domLum));
+    var tLum = 0.299 * tr + 0.587 * tg + 0.114 * tb;
+    var isTargetLight = tLum > 205;
+    var isTargetDark = tLum < 55;
+
+    for (var y = 0; y < sh; y++) {
+      var yRel = y / sh;
+      for (var x = 0; x < sw; x++) {
+        var idx = (y * sw + x) * 4;
+        if (d[idx + 3] < 24) continue;
+        var dbx = x - wbX, dfx = x - wfX, dyw = y - wyY;
+        var d2w = Math.min(dbx * dbx + dyw * dyw, dfx * dfx + dyw * dyw);
+        if (d2w < rWheelSq) continue;
+        var r = d[idx], gr = d[idx + 1], b = d[idx + 2];
+        var mx = Math.max(r, gr, b), mn = Math.min(r, gr, b);
+        var sat = mx - mn;
+        var lum = 0.299 * r + 0.587 * gr + 0.114 * b;
+        /* Lindungi jok hitam, rangka/ban gelap, krom mesin & knalpot perak */
+        if (lum < 34 && sat < 22) continue;
+        if (yRel > 0.64 && sat < 24) continue;
+        if (yRel < 0.22 && sat < 26) continue;
+        if (isOrigColored && sat < 24) continue;
+        if (!isOrigColored && (yRel > 0.58 || (lum > 180 && sat < 14 && yRel > 0.48))) continue;
+        var xRel = x / sw;
+        if (xRel < 0.16 && r > gr + 42 && r > b + 42) continue;
+
+        var relLum = lum / refLum;
+        var shade = isTargetDark ? Math.max(0.28, Math.min(1.55, relLum * 1.04))
+          : isTargetLight ? Math.max(0.54, Math.min(1.08, 0.42 + Math.min(1.25, relLum) * 0.56))
+          : Math.max(0.26, Math.min(1.30, relLum * 0.96));
+        var spec = relLum > 1.18 ? Math.min(0.42, (relLum - 1.18) * 0.7) : (lum > 220 ? ((lum - 220) / 35) * 0.35 : 0);
+        var nr = tr * shade * (1 - spec) + 255 * spec;
+        var ng = tg * shade * (1 - spec) + 255 * spec;
+        var nb = tb * shade * (1 - spec) + 255 * spec;
+        var blend = (lum < 50 && sat < 24) ? Math.max(0, (lum - 34) / 16) : 1;
+        d[idx]     = Math.max(0, Math.min(255, Math.round(r * (1 - blend) + nr * blend)));
+        d[idx + 1] = Math.max(0, Math.min(255, Math.round(gr * (1 - blend) + ng * blend)));
+        d[idx + 2] = Math.max(0, Math.min(255, Math.round(b * (1 - blend) + nb * blend)));
+      }
+    }
+    gT.putImageData(imData, 0, 0);
+  }
+  function ambilSpriteMotorWebp(id, imSpr, mode, warnaKustom, kotorLv, jenisKotor, lunturHujan) {
+    if (!imSpr || !imSpr.complete || imSpr.naturalWidth <= 0) return imSpr;
+    if (typeof document === 'undefined' || !document.createElement) return imSpr;
+    var wk = warnaKustom ? String(warnaKustom).toLowerCase() : '';
+    var kLv = Math.max(0, Math.min(10, Math.round(kotorLv || 0)));
+    var kJn = kLv > 0 ? (jenisKotor || (kLv >= 10 ? 'lumpur' : 'debu')) : '';
+    var kLh = kLv > 0 ? Math.round(Math.max(0, Math.min(1, Number(lunturHujan) || 0)) * 4) : 0;
+    var key = id + '|' + mode + '|' + wk + '|' + kLv + '|' + kJn + '|' + kLh;
+    if (_sprMtrTintCache[key]) return _sprMtrTintCache[key];
+    var sw = Math.max(120, Math.min(280, Math.round(imSpr.naturalWidth * 0.65)));
+    var sh = Math.max(64, Math.round(sw * (imSpr.naturalHeight / Math.max(1, imSpr.naturalWidth))));
+    var cvT = document.createElement('canvas');
+    cvT.width = sw; cvT.height = sh;
+    var gT = cvT.getContext('2d', { willReadFrequently: true });
+    if (!gT) return imSpr;
+    gT.imageSmoothingEnabled = true;
+    try { gT.imageSmoothingQuality = 'high'; } catch (e) {}
+    try {
+      if (mode === 'malam') gT.filter = 'contrast(0.88) saturate(0.76) brightness(0.72)';
+      else if (mode === 'mendung') gT.filter = 'contrast(0.90) saturate(0.80) brightness(0.91)';
+      else if (mode === 'senja') gT.filter = 'contrast(0.92) saturate(0.94) brightness(0.94) sepia(0.08)';
+      else gT.filter = 'contrast(0.94) saturate(0.92) brightness(0.97)';
+    } catch (e) {}
+    gT.drawImage(imSpr, 0, 0, sw, sh);
+    try { gT.filter = 'none'; } catch (e) {}
+    if (wk) warnaiBodiSpriteMotor(gT, sw, sh, SPRITE_MOTOR[id], wk);
+    if (kLv > 0) lukisKotorPadaSpriteMotor(gT, sw, sh, SPRITE_MOTOR[id], kLv, kJn, kLh / 4);
+    gT.globalCompositeOperation = 'source-atop';
+    var gr = gT.createLinearGradient(0, 0, 0, sh);
+    if (mode === 'malam') {
+      gr.addColorStop(0, 'rgba(42,64,112,0.30)');
+      gr.addColorStop(0.52, 'rgba(16,28,56,0.40)');
+      gr.addColorStop(1, 'rgba(4,8,18,0.62)');
+    } else if (mode === 'senja') {
+      gr.addColorStop(0, 'rgba(255,180,104,0.24)');
+      gr.addColorStop(0.55, 'rgba(110,118,158,0.12)');
+      gr.addColorStop(1, 'rgba(16,18,32,0.38)');
+    } else if (mode === 'mendung') {
+      gr.addColorStop(0, 'rgba(182,198,216,0.20)');
+      gr.addColorStop(0.60, 'rgba(128,144,164,0.12)');
+      gr.addColorStop(1, 'rgba(16,20,28,0.36)');
+    } else {
+      gr.addColorStop(0, 'rgba(255,248,228,0.12)');
+      gr.addColorStop(0.68, 'rgba(30,40,56,0.06)');
+      gr.addColorStop(1, 'rgba(10,14,22,0.34)');
+    }
+    gT.fillStyle = gr;
+    gT.fillRect(0, 0, sw, sh);
+    gT.globalCompositeOperation = 'source-over';
+    if (_sprMtrTintKeys.length >= 48) {
+      var oldK = _sprMtrTintKeys.shift();
+      delete _sprMtrTintCache[oldK];
+    }
+    _sprMtrTintKeys.push(key);
+    _sprMtrTintCache[key] = cvT;
+    return cvT;
+  }
+  function gambarPutarRodaMotorSprite(cx, x, y, r, pt) {
+    cx.save();
+    cx.beginPath(); cx.arc(x, y, r * 0.56, 0, Math.PI * 2); cx.clip();
+    var grRim = cx.createRadialGradient(x, y, r * 0.14, x, y, r * 0.56);
+    grRim.addColorStop(0, 'rgba(15,23,42,0.05)');
+    grRim.addColorStop(0.62, 'rgba(226,232,240,0.11)');
+    grRim.addColorStop(1, 'rgba(15,23,42,0.12)');
+    cx.fillStyle = grRim;
+    cx.beginPath(); cx.arc(x, y, r * 0.56, 0, Math.PI * 2); cx.fill();
+    for (var i = 0; i < 6; i++) {
+      var a = pt + i * Math.PI / 3;
+      cx.strokeStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.16)';
+      cx.lineWidth = r * 0.12;
+      cx.beginPath();
+      cx.moveTo(x + Math.cos(a) * r * 0.12, y + Math.sin(a) * r * 0.12);
+      cx.lineTo(x + Math.cos(a) * r * 0.54, y + Math.sin(a) * r * 0.54);
+      cx.stroke();
+    }
+    cx.restore();
+  }
+  function terapkanPreviewCat(imgEl) {
+    if (!imgEl || !imgEl.getAttribute || imgEl.getAttribute('data-spr-done')) return;
+    var sid = imgEl.getAttribute('data-spr-id');
+    var swk = imgEl.getAttribute('data-spr-warna');
+    if (!sid || !swk || !imgEl.complete || imgEl.naturalWidth <= 0) return;
+    imgEl.setAttribute('data-spr-done', '1');
+    try {
+      var cvP = ambilSpriteMotorWebp(sid, imgEl, 'siang', swk, 0, '');
+      if (cvP && cvP.toDataURL) imgEl.src = cvP.toDataURL('image/png');
+    } catch (e) {}
+  }
+
   var nSvg = 0;
   function htmlPreview(id, warnaKustom) {
     var sp = ambilSpek(id);
+    var sprM = SPRITE_MOTOR[sp.bid];
+    if (sprM) {
+      var imgSrc = sprM.src, sudahCat = false;
+      if (warnaKustom) {
+        var imP = ambilSpriteMotorImg(sp.bid);
+        if (imP && imP.complete && imP.naturalWidth > 0) {
+          try {
+            var cvP = ambilSpriteMotorWebp(sp.bid, imP, 'siang', warnaKustom, 0, '');
+            if (cvP && cvP.toDataURL) { imgSrc = cvP.toDataURL('image/png'); sudahCat = true; }
+          } catch (e) {}
+        }
+      }
+      var safeW = warnaKustom ? String(warnaKustom).replace(/[^#a-zA-Z0-9]/g, '') : '';
+      var onld = (safeW && !sudahCat) ? ' onload="if(window.KK_MOTOR_DESAIN&&KK_MOTOR_DESAIN.terapkanPreviewCat)KK_MOTOR_DESAIN.terapkanPreviewCat(this)"' : '';
+      return '<div style="height:64px;display:flex;align-items:center;justify-content:center;margin:2px auto 4px;padding:0 4px">' +
+        '<img src="' + imgSrc + '" alt="' + sp.bid + '" data-spr-id="' + sp.bid + '"' + (safeW ? (' data-spr-warna="' + safeW + '"') : '') + (sudahCat ? ' data-spr-done="1"' : '') + onld + ' onerror="if(!this.dataset.rt){this.dataset.rt=1;this.src=this.src.split(\'?\')[0];}" style="max-height:60px;max-width:100%;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,0.58))"/>' +
+        '</div>';
+    }
     var w = warnaKustom || sp.w || '#dc2626';
     var uid = 'mt' + (nSvg++) + '_';
     var h = '<svg viewBox="0 0 150 86" width="100%" height="62" style="display:block;margin:2px auto 4px">';
@@ -1660,6 +1920,52 @@
       cx.beginPath(); cx.arc(sp.exhaust[0] - 4 - pf * 18, sp.exhaust[1] - pf * 4, 2.5 + pf * 3.5, 0, Math.PI * 2); cx.fill();
     }
 
+    var sprMtr = SPRITE_MOTOR[sp.bid];
+    if (sprMtr) {
+      var imMtr = ambilSpriteMotorImg(sp.bid);
+      if (imMtr && imMtr.complete && imMtr.naturalWidth > 0) {
+        var modeL = modeCahayaMotor(opt);
+        var kLvSpr = Math.max(0, Math.min(10, Math.ceil(opt.kotor || 0)));
+        var kJnSpr = opt.jenisKotor || (kLvSpr >= 10 ? 'lumpur' : 'debu');
+        var kLhSpr = Math.max(0, Math.min(1, Number(opt.lunturHujan) || 0));
+        var srcMtr = ambilSpriteMotorWebp(sp.bid, imMtr, modeL, warnaKustom, kLvSpr, kJnSpr, kLhSpr);
+        if (opt.basah) {
+          cx.save();
+          cx.translate(0, 80.2 * 2);
+          cx.scale(1, -0.26);
+          cx.globalAlpha = gpM > 0.4 ? 0.14 : 0.18;
+          cx.drawImage(srcMtr, sprMtr.dx, sprMtr.dy + sprMtr.dh * 0.35, sprMtr.dw, sprMtr.dh * 0.65);
+          cx.restore();
+        }
+        cx.fillStyle = 'rgba(0,2,8,' + (0.78 - gpM * 0.18).toFixed(2) + ')';
+        [sprMtr.wb, sprMtr.wf].forEach(function (wx) {
+          cx.beginPath(); cx.ellipse(wx, 80.2, sprMtr.wr * 0.82, 2.0, 0, 0, Math.PI * 2); cx.fill();
+        });
+        cx.imageSmoothingEnabled = true;
+        try { cx.imageSmoothingQuality = 'high'; } catch (e) {}
+        cx.drawImage(srcMtr, sprMtr.dx, sprMtr.dy, sprMtr.dw, sprMtr.dh);
+        if (opt.jalan) {
+          gambarPutarRodaMotorSprite(cx, sprMtr.wb, sprMtr.wy, sprMtr.wr, putar || 0);
+          gambarPutarRodaMotorSprite(cx, sprMtr.wf, sprMtr.wy, sprMtr.wr, putar || 0);
+          if (opt.basah || kLvSpr >= 4) {
+            var spColM = (kJnSpr === 'lumpur' && kLvSpr >= 4) ? 'rgba(94,52,22,' : opt.basah ? 'rgba(203,213,225,' : 'rgba(156,141,119,';
+            [sprMtr.wb, sprMtr.wf].forEach(function (wxS, wiS) {
+              for (var fi = 0; fi < 4; fi++) {
+                var phS = (Math.abs(putar) * 14 + fi * 6 + wiS * 3) % 18;
+                var alS = Math.max(0, (1 - phS / 18) * (opt.basah ? 0.34 : 0.56));
+                cx.fillStyle = spColM + alS.toFixed(2) + ')';
+                cx.beginPath();
+                cx.arc(wxS - sprMtr.wr * 0.85 - phS * 1.1, sprMtr.wy + sprMtr.wr * 0.2 - Math.sin((phS / 18) * Math.PI) * 6, 0.95 + (1 - phS / 18) * 1.1, 0, Math.PI * 2);
+                cx.fill();
+              }
+            });
+          }
+        }
+        cx.restore();
+        return sp.gaya || 'skutik';
+      }
+    }
+
     var spr = ambilSpriteMotor(sp, id, w, putar, opt);
     /* Pantulan samar motor di aspal basah saat hujan */
     if (opt.basah && spr) {
@@ -1719,6 +2025,8 @@
   }
   g.KK_MOTOR_DESAIN = {
     _ops: { lukisCanvas: lukisCanvas, lukisSvg: lukisSvg, D: D, lg: lg, rg: rg, P: P, C: C, L: L },
+    punyaSprite: function (id) { return !!SPRITE_MOTOR[String(id || '').replace(/-bekas$/, '')]; },
+    terapkanPreviewCat: terapkanPreviewCat,
     poseMotor: poseMotor,
     stangXY: stangXY,
     seatX: seatX,
