@@ -2220,6 +2220,7 @@
     else if (app.nama === 'kredit') html = layarKredit();
     else if (app.nama === 'kreditMobil') html = layarKreditMobil();
     else if (app.nama === 'driver') html = layarDriver();
+    else if (app.nama === 'kurir') html = layarKurirEkspedisi();
     else if (app.nama === 'makan') html = layarMakan();
     else if (app.nama === 'properti') html = layarProperti();
     else if (app.nama === 'ojol') html = layarOjol();
@@ -5068,12 +5069,12 @@
   /* P870: Layar Kurir Paket Ekspedisi Dunia Nyata (Shopee SPX, J&T, JNE, SiCepat, Anteraja, Ninja, ID Express, Pos Indonesia) */
   function layarKurirEkspedisi() {
     var KR = window.KK_KURIR;
-    if (!KR) return kepalaSub('📦 Kurir Ekspedisi', 'Modul belum siap', 'aksi:karierSub:');
+    if (!KR) return kepalaApp('📦 Kurir Ekspedisi', 'Modul belum siap') + '<p class="catatan">Modul kurir ekspedisi belum dimuat.</p>';
     var k = KR.siapkan(S), peak = KR.infoPeakSeason(S);
     if (!k.aktif) {
       var punyaMtr = !!S.motor, punyaMbl = !!S.mobil;
       var umkRef = KR.umkKota(S);
-      return kepalaSub('📦 Lowongan Kurir Ekspedisi', '8 Ekspedisi Nyata · Motor & Mobil/Pikap', 'aksi:karierSub:') + pesanApp() +
+      return kepalaApp('📦 Lowongan Kurir Ekspedisi', '8 Ekspedisi Nyata · Motor & Mobil/Pikap') + pesanApp() +
         '<div class="kartu-hero" style="background:linear-gradient(135deg,#c2410c,#ee4d2d)"><small>' + esc(peak.label) + ' · UMK ' + esc(RUTE.nama(S.kota)) + ': ' + rupiahPendek(umkRef) + '</small>' +
         '<b>Kerja Kurir Paket Dunia Nyata (SPX · J&amp;T · JNE · dll.)</b>' +
         '<small>Pilih skema <b>Mitra Borongan</b> (dibayar per paket + bonus target harian, bebas kerja Minggu) atau <b>Sprinter / Karyawan</b> (Gaji Pokok UMK + insentif per resi + uang makan/bensin + THR)!</small></div>' +
@@ -5097,7 +5098,7 @@
     var sla = KR.slaRate(S), kap = KR.kapasitasKloter(S), totCod = (k.codPegangan || 0) + (k.codTunggakan || 0);
     var sl = KR.estimasiSlip(S);
     var fUpK = KR.skalaUpah(S);
-    var html = kepalaSub(p.ikon + ' ' + p.nama, esc(p.hubNama) + ' ' + esc(RUTE.nama(k.kota)) + ' · ' + (k.armada === 'mobil' ? '🚗 Armada Mobil' : '🛵 Armada Motor'), 'aksi:karierSub:') + pesanApp() +
+    var html = kepalaApp(p.ikon + ' ' + p.nama, esc(p.hubNama) + ' ' + esc(RUTE.nama(k.kota)) + ' · ' + (k.armada === 'mobil' ? '🚗 Armada Mobil' : '🛵 Armada Motor')) + pesanApp() +
       '<div class="kartu-hero" style="background:linear-gradient(135deg,' + p.warna + ',#1e293b)"><small>' + esc(j.nama) + ' · SLA POD ' + sla + '% (min ' + p.slaMin + '%) · SP ' + (k.sp || []).length + '/3' + (h.peak && h.peak.aktif ? (' · ' + esc(h.peak.label)) : '') + '</small>' +
       '<b>' + (p.skema === 'mitra' ? ('Saldo Mitra: ' + formatUangAktif(k.saldoMitra || 0)) : ('Estimasi Slip Bln Ini: ' + formatUangAktif(sl.total))) + '</b>' +
       '<small>Total Sukses: ' + (k.totalSukses || 0).toLocaleString('id-ID') + ' resi' + (nx ? (' · Naik ke ' + esc(nx.nama) + ' di ' + nx.minPaket.toLocaleString('id-ID') + ' resi') : ' · Pangkat Maksimal') + ' · Kapasitas: ' + kap + ' pkt/kloter</small>' +
@@ -5222,7 +5223,7 @@
           var rT = KR.beliTas(S, parts[1]);
           S._metodeBayar = null;
           hasilAksi(rT && rT.ok ? true : rT, rT && rT.teks);
-          bukaHP('karier');
+          bukaHP('kurir');
         }, { tanpaKredit: true, tanpaIndeks: true });
       }
       var rT0 = KR.beliTas(S, parts[1]);
@@ -10369,7 +10370,7 @@
       hasilAksi(rOl, olJenis === 'lengkap' ? '⚡ Semua layanan diaktifkan (Mode Lengkap)!' : 'Pengaturan layanan ' + OJEK.ringkasLayanan(S, olMode) + ' disimpan.');
       panelKunci = ''; panelOjek(true);
     }
-    else if (nama === 'bukaKurirEks') { app.karierSub = 'kurir'; app.pesan = ''; return bukaHP('karier'); }
+    else if (nama === 'bukaKurirEks') { app.karierSub = 'kurir'; app.pesan = ''; return bukaHP('kurir'); }
     else if (nama === 'kurirEks') return aksiKurirEks(nilai);
     else if (nama === 'tarikDriver') { var td = OJEK.tarikSaldo(S, nilai === '1' ? 'bank' : nilai); hasilAksi(td && td.ok ? true : td, td && td.ok ? rupiah(td.jml) + ' ' + (td.ket || 'berhasil ditarik') + '.' : ''); }
     else if (nama === 'kotaProp') { app.kotaProp = nilai; app.pesan = ''; }
@@ -12729,8 +12730,8 @@
       S.diri.posisi = 'kedai';
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       toast(txKh, 4200);
-      app.karierSub = 'kurir'; app.pesan = txKh; app.salah = false;
-      return bukaHP('karier');
+      app.pesan = txKh; app.salah = false;
+      return bukaHP('kurir');
     }
     if (T.ke === 'kurir_kloter' && window.KK_KURIR) {
       var rsKk = window.KK_KURIR.selesaiAntarKloter(S, T.km);
@@ -12738,16 +12739,16 @@
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       var msgKk = rsKk.teks + (rsKk.kabar && rsKk.kabar.length ? (' ' + rsKk.kabar.join(' ')) : '');
       toast(msgKk, 4600);
-      app.karierSub = 'kurir'; app.pesan = msgKk; app.salah = false;
-      return bukaHP('karier');
+      app.pesan = msgKk; app.salah = false;
+      return bukaHP('kurir');
     }
     if (T.ke === 'kurir_pickup' && window.KK_KURIR) {
       var rsKp = window.KK_KURIR.selesaiPickupSeller(S);
       S.diri.posisi = 'kedai';
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       toast(rsKp.teks, 4200);
-      app.karierSub = 'kurir'; app.pesan = rsKp.teks; app.salah = false;
-      return bukaHP('karier');
+      app.pesan = rsKp.teks; app.salah = false;
+      return bukaHP('kurir');
     }
     if (T.ke === 'warkop' || T.ke === 'tempat' || T.ke === 'cucian') return tibaDiTempat(T); /* P421 */
     if (T.ke === 'peta') {
@@ -20619,7 +20620,7 @@
       if (!ch || !S) return;
       app.pesan = '';
       if (ch.dataset.chipapp === 'kapal') { app.karierSub = 'kapal'; return bukaHP('karier'); }
-      if (ch.dataset.chipapp === 'kurir') { app.karierSub = 'kurir'; return bukaHP('karier'); }
+      if (ch.dataset.chipapp === 'kurir') { app.pesan = ''; return bukaHP('kurir'); }
       if (ch.dataset.chipapp === 'simpanan') { app.tmFilter = 'simpanan'; app.temanDetailId = null; return bukaHP('teman'); }
       if (ch.dataset.chipapp === 'michatOrder') { app.chatSub = 'michat'; app.michatTab = 'jasa'; return bukaHP('chat'); }
       if (ch.dataset.chipapp === 'npcDekat') return bukaPopupNpcMendekat();
