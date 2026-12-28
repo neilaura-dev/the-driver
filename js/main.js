@@ -5200,18 +5200,19 @@
 
   function aksiKurirEks(nilai) {
     var KR = window.KK_KURIR; if (!KR) return;
+    function selesaiKr(r, teks) { hasilAksi(r, teks); bukaHP('kurir'); }
     var parts = String(nilai || '').split('|'), cmd = parts[0];
     if (cmd === 'lamar') {
       var rL = KR.lamar(S, parts[1], parts[2]);
-      return hasilAksi(rL && rL.ok ? true : rL, rL && rL.teks);
+      return selesaiKr(rL && rL.ok ? true : rL, rL && rL.teks);
     }
     if (cmd === 'resign') {
       var rR = KR.resign(S);
-      return hasilAksi(rR && rR.ok ? true : rR, rR && rR.teks);
+      return selesaiKr(rR && rR.ok ? true : rR, rR && rR.teks);
     }
     if (cmd === 'armada') {
       var rA = KR.gantiArmada(S, parts[1]);
-      return hasilAksi(rA && rA.ok ? true : rA, rA && rA.teks);
+      return selesaiKr(rA && rA.ok ? true : rA, rA && rA.teks);
     }
     if (cmd === 'tas') {
       var tObj = KR.tasInfo(parts[1]);
@@ -5222,43 +5223,42 @@
           S._metodeBayar = metode;
           var rT = KR.beliTas(S, parts[1]);
           S._metodeBayar = null;
-          hasilAksi(rT && rT.ok ? true : rT, rT && rT.teks);
-          bukaHP('kurir');
+          selesaiKr(rT && rT.ok ? true : rT, rT && rT.teks);
         }, { tanpaKredit: true, tanpaIndeks: true });
       }
       var rT0 = KR.beliTas(S, parts[1]);
-      return hasilAksi(rT0 && rT0.ok ? true : rT0, rT0 && rT0.teks);
+      return selesaiKr(rT0 && rT0.ok ? true : rT0, rT0 && rT0.teks);
     }
     if (cmd === 'keHub') {
       var erH = KR.cekBerangkatHub(S);
-      if (erH) return hasilAksi(erH);
+      if (erH) return selesaiKr(erH);
       var kH = KR.siapkan(S), pH = KR.perusahaanDari(kH.perusahaan);
       var kmH = +(1.6 + Math.random() * 2.4).toFixed(1);
       return berangkatKurirTransit('kurir_hub', kmH, Math.max(8, Math.round(kmH * 3.2)), kH.armada === 'mobil' ? 'mobil' : 'motor', pH.ikon + ' Menuju ' + pH.hubNama + ' ' + RUTE.nama(kH.kota));
     }
     if (cmd === 'scan') {
       var rS = KR.scanMuatKloter(S);
-      return hasilAksi(rS && rS.ok ? true : rS, rS && rS.teks);
+      return selesaiKr(rS && rS.ok ? true : rS, rS && rS.teks);
     }
     if (cmd === 'antar') {
       var rK = KR.rencanaAntarKloter(S);
-      if (typeof rK === 'string') return hasilAksi(rK);
+      if (typeof rK === 'string') return selesaiKr(rK);
       return berangkatKurirTransit('kurir_kloter', rK.km, rK.menit, rK.kend, rK.judul, { mult: Math.max(2.5, rK.menit / 14) });
     }
     if (cmd === 'pickup') {
       var rP = KR.rencanaPickupSeller(S);
-      if (typeof rP === 'string') return hasilAksi(rP);
+      if (typeof rP === 'string') return selesaiKr(rP);
       return berangkatKurirTransit('kurir_pickup', rP.km, rP.menit, rP.kend, rP.judul, { mult: Math.max(2.2, rP.menit / 11) });
     }
     if (cmd === 'closing') {
       var rC = KR.setorCodDanClosing(S);
       if (rC && rC.ok && SUARA) SUARA.bunyi('koin');
-      return hasilAksi(rC && rC.ok ? true : rC, rC && rC.teks);
+      return selesaiKr(rC && rC.ok ? true : rC, rC && rC.teks);
     }
     if (cmd === 'tarik') {
       var rTk = KR.tarikSaldoMitra(S, parts[1] || 'bank');
       if (rTk && rTk.ok && SUARA) SUARA.bunyi('koin');
-      return hasilAksi(rTk && rTk.ok ? true : rTk, rTk && rTk.teks);
+      return selesaiKr(rTk && rTk.ok ? true : rTk, rTk && rTk.teks);
     }
   }
 
