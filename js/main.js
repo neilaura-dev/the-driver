@@ -7422,7 +7422,24 @@
     return S.motor ? 'motor' : S.mobil ? 'mobil' : 'jalan';
   }
   function rumahJauhAny() { return (window.KK_SG && window.KK_SG.rumahJauh(S)) || (window.KK_LN && window.KK_LN.rumahJauh(S)) || (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.kunciPulang(S)) || null; }
-  /* P626: Tombol Rumah / Pulang pintar — jika tidak ada rumah/kos di kota saat ini, langsung buka menu Beli Rumah / Sewa Kos di kota ini (tidak balik ke kota asal) */
+  /* P871: Cek apakah pemain benar-benar di kota/negara jauh (bukan sekadar habis narik ojol di kab. tetangga) */
+  function diKotaJauhTanpaRumah(kAkt) {
+    if (!kAkt || !S.kota || kAkt === S.kota) return false;
+    var negAkt = (window.KK_LN && window.KK_LN.negaraKab) ? (window.KK_LN.negaraKab(kAkt) || 'id') : 'id';
+    var negRmh = (window.KK_LN && window.KK_LN.negaraKab) ? (window.KK_LN.negaraKab(S.kota) || 'id') : 'id';
+    if (negAkt !== negRmh) return true;
+    var kmKeRmh = (OJEK && OJEK.jarakRumah) ? OJEK.jarakRumah(S) : 0;
+    if (OJEK && OJEK.lokasiSekarang && OJEK.lokasiRumah && window.KK_WILAYAH && window.KK_WILAYAH.jarakKm) {
+      var lSk = OJEK.lokasiSekarang(S), lRm = OJEK.lokasiRumah(S);
+      if (lSk && lRm && lSk.lat != null && lRm.lat != null) kmKeRmh = window.KK_WILAYAH.jarakKm(lSk, lRm);
+    }
+    /* Jika masih satu negara dan jaraknya ≤ 150 km (misal habis narik ojol lintas kab/kota), tetap boleh langsung pulang ke rumah! */
+    if (kmKeRmh > 0 && kmKeRmh <= 150) return false;
+    /* Jika sedang online ojol / baru selesai narik, selalu izinkan pulang ke rumah */
+    if (S.ojek && (S.ojek.online || S.ojek.trip || S.ojek.balik)) return false;
+    return true;
+  }
+  /* P626 + P871: Tombol Rumah / Pulang pintar — jika habis narik di kab. tetangga langsung pulang ke rumah, tidak menyangkut ke menu Properti! */
   function aksiTombolPulang(dariHomeBar) {
     if (!S) return;
     if (S.kerjaRun) return toast('Sedang bekerja di kantor sampai pukul ' + (S.kerjaRun.pulang || 17) + '.00.', 2000);
@@ -7431,8 +7448,7 @@
     var kunciDist = (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.kunciPulang) ? window.KK_DISTRIBUTOR.kunciPulang(S) : null;
     if (kunciDist) return toast(kunciDist, 2600);
     var kAkt = kotaAktifSekarang();
-    var diKotaLain = !!(kAkt && S.kota && kAkt !== S.kota);
-    if (diKotaLain) {
+    if (diKotaJauhTanpaRumah(kAkt)) {
       var daftarR = (PROPERTI && PROPERTI.daftarRumah) ? PROPERTI.daftarRumah(S) : (S.properti && S.properti.rumah ? [S.properti.rumah] : []);
       var punyaRumahDiSini = daftarR.some(function (r) { return r && r.kota === kAkt; });
       var nmKota = (RUTE && RUTE.nama) ? RUTE.nama(kAkt) : kAkt;
@@ -12520,7 +12536,7 @@
     if (ke === 'kos') {
       var kFsk = kotaAktifSekarang();
       var rjP = rumahJauhAny();
-      if ((kFsk && S.kota && kFsk !== S.kota) || rjP) {
+      if (diKotaJauhTanpaRumah(kFsk) || rjP) {
         var kTgtP = kFsk || S.kota;
         var dftRP = (PROPERTI && PROPERTI.daftarRumah) ? PROPERTI.daftarRumah(S) : (S.properti && S.properti.rumah ? [S.properti.rumah] : []);
         var punyaRP = dftRP.some(function (r) { return r && r.kota === kTgtP; });
