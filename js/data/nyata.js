@@ -1422,8 +1422,12 @@
       potongan: 0.2, /* P195: komisi aplikator 20% (Gojek/Grab; 15% + 5% menurut KP 1001/2022, 20% juga berlaku 2020) */
       zona: { 1: { minimal: 10000, kmMinimal: 4, perKm: 2500 }, 2: { minimal: 13250, kmMinimal: 4, perKm: 2650 } },
       platform: [
-        { id: 'gojek', nama: 'Gojek', app: 'Gojek Driver', warna: '#00aa13', layanan: { penumpang: 'GoRide', barang: 'GoSend', makanan: 'GoFood' } },
-        { id: 'grab', nama: 'Grab', app: 'Grab Driver', warna: '#00b14f', layanan: { penumpang: 'GrabBike', barang: 'GrabExpress', makanan: 'GrabFood' } }
+        { id: 'gojek', nama: 'Gojek', app: 'Gojek Driver', warna: '#00aa13',
+          layanan: { penumpang: 'GoRide', barang: 'GoSend', makanan: 'GoFood', belanja: 'GoMart' },
+          layananCar: { penumpang: 'GoCar', barang: 'GoSend Car', belanja: 'GoMart Car' } },
+        { id: 'grab', nama: 'Grab', app: 'Grab Driver', warna: '#00b14f',
+          layanan: { penumpang: 'GrabBike', barang: 'GrabExpress', makanan: 'GrabFood', belanja: 'GrabMart' },
+          layananCar: { penumpang: 'GrabCar', barang: 'GrabExpress Car', belanja: 'GrabMart Car' } }
       ],
       verifikasiHari: 0, tunai: 0.3
     },

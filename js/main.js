@@ -1135,6 +1135,12 @@
           chipBayar += '<span class="chip libur bisa-tap" data-chipapp="simpanan">💋 Biaya Simpanan Menunggak (' + totTunggakSmp + ' bln)</span>';
         }
       }
+      if (window.KK_KURIR && window.KK_KURIR.infoHud) {
+        var hudKr = window.KK_KURIR.infoHud(S);
+        if (hudKr && hudKr.teks) {
+          chipBayar += '<span class="chip ' + (hudKr.kritis ? 'libur' : 'event') + ' bisa-tap" data-chipapp="kurir">' + esc(hudKr.teks) + '</span>';
+        }
+      }
       if (EKO && EKO.notifBayarDekat) {
         EKO.notifBayarDekat(S).forEach(function (nb) {
           chipBayar += '<span class="chip ' + (nb.kritis ? 'libur' : 'event') + ' bisa-tap" data-chipapp="' + esc(nb.app) + '">' + esc(nb.teks) + '</span>';
@@ -1253,7 +1259,7 @@
         (evVisHud && evVisHud.label ? '<span class="chip event">' + esc(evVisHud.label) + '</span>' : (KAL.apakahRamadan(S.hari) ? '<span class="chip event">🌙 Bulan Ramadan</span>' : '')) +
         (KAL.tanggalKembar(S.hari) ? '<span class="chip event">Diskon ' + KAL.tanggalKembar(S.hari) + ' Shopee/Tokopedia</span>' : '') +
         (S.tutupAntre ? '<span class="chip libur">Jam tutup · selesaikan antrean</span>' : '') +
-        (S.ojek.online ? '<span class="chip event">Narik ' + esc(OJEK.namaMode ? OJEK.namaMode(S.ojek) : (S.ojek.mode === 'mobil' ? (S.ojek.platform === 'grab' ? 'GrabCar' : 'GoCar') : OJEK.platform(S.ojek.platform).nama)) + ' · ' + S.ojek.hariIni.trip + ' order · ' + rupiah(S.ojek.hariIni.bersih) + '</span>' : '') +
+        (S.ojek.online ? '<span class="chip event">Narik ' + esc(OJEK.namaMode ? OJEK.namaMode(S.ojek) : (S.ojek.mode === 'mobil' ? (S.ojek.platform === 'grab' ? 'GrabCar' : 'GoCar') : OJEK.platform(S.ojek.platform).nama)) + (OJEK.ringkasLayanan ? (' · ' + esc(OJEK.ringkasLayanan(S))) : '') + ' · ' + S.ojek.hariIni.trip + ' order · ' + rupiah(S.ojek.hariIni.bersih) + '</span>' : '') +
         (!tanpaToko && S.diri.posisi === 'kos' && S.fase === 'buka' ? '<span class="chip libur">Kedai buka tanpa kamu</span>' : '') +
         (!tanpaToko && S.diri.posisi === 'kos' && S.fase === 'pagi' && S.menit >= S.jamBuka * 60 ? '<span class="chip libur">Kedai belum dibuka, kamu masih di ' + DIRI.tempat(S) + '</span>' : '') +
         (function () {
@@ -1407,6 +1413,9 @@
     }
     if (window.KK_KAPAL && window.KK_KAPAL.gantiHari) {
       kabar = kabar.concat(window.KK_KAPAL.gantiHari(S, nLama, S.hari));
+    }
+    if (window.KK_KURIR && window.KK_KURIR.gantiHari) {
+      kabar = kabar.concat(window.KK_KURIR.gantiHari(S, nLama, S.hari));
     }
     if (window.KK_PH && window.KK_PH.gantiHari) {
       kabar = kabar.concat(window.KK_PH.gantiHari(S));
@@ -3223,16 +3232,23 @@
     if (sub === 'bus') {
       return kepalaSub('🚌 Karier Supir Bus Profesional', '3 PO Bus · Kebijakan Berbeda · Rute Kalimantan', 'aksi:karierSub:') + pesanApp() + htmlKerjaBus();
     }
+    if (sub === 'kurir') {
+      return layarKurirEkspedisi();
+    }
     if (sub === 'kapal' && FITUR_TAMPIL('kapal')) {
       return kepalaSub('⛴️ Nahkoda Kapal Express', 'Kapal Cepat Aluminium · 224 Kursi · Jadwal Realistis', 'aksi:karierSub:') + pesanApp() + htmlKerjaKapal();
     }
     var gajiRingkas = curJob ? HIDUP.gajiEfektif(S, curJob) : 0;
     var busAkt = !!(window.KK_KERJA_BUS && window.KK_KERJA_BUS.aktif(S));
     var kapalAkt = !!(window.KK_KAPAL && window.KK_KAPAL.aktif(S));
+    var kurirAkt = !!(window.KK_KURIR && window.KK_KURIR.aktif(S));
+    var kurirPrsh = kurirAkt ? window.KK_KURIR.perusahaanDari(S.kurirEks.perusahaan) : null;
     return kepalaApp('💼 Karir & Pendidikan', subTitle) + pesanApp() +
-      '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + (ka ? '🎓 Sedang Kuliah: ' + esc(ka.nama) : 'Ijazah: ' + esc(subTitle)) + '</small><b>' + (curJob ? esc(curJob.nama) + ' · ' + rupiahPendek(gajiRingkas) + '/bln' : kapalAkt ? ('⛴️ Nahkoda ' + esc(window.KK_KAPAL.spekAktif ? window.KK_KAPAL.spekAktif(S).nama : window.KK_KAPAL.SPEK_KAPAL.nama)) : busAkt ? ('🚌 Supir Bus ' + esc(window.KK_KERJA_BUS.poAktif(S).singkat)) : 'Pilih Jalur Karir atau Pendidikan') + '</b>' +
-      (curJob ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#1e3a8a" data-aksi="masukKerja:1">🏢 Berangkat Kerja Sekarang</button></div>' : '') + '</div>' +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + (ka ? '🎓 Sedang Kuliah: ' + esc(ka.nama) : 'Ijazah: ' + esc(subTitle)) + '</small><b>' + (curJob ? esc(curJob.nama) + ' · ' + rupiahPendek(gajiRingkas) + '/bln' : kurirAkt && kurirPrsh ? (kurirPrsh.ikon + ' ' + esc(kurirPrsh.sebutan) + ' (' + esc(kurirPrsh.singkat) + ')') : kapalAkt ? ('⛴️ Nahkoda ' + esc(window.KK_KAPAL.spekAktif ? window.KK_KAPAL.spekAktif(S).nama : window.KK_KAPAL.SPEK_KAPAL.nama)) : busAkt ? ('🚌 Supir Bus ' + esc(window.KK_KERJA_BUS.poAktif(S).singkat)) : 'Pilih Jalur Karir atau Pendidikan') + '</b>' +
+      (curJob ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#1e3a8a" data-aksi="masukKerja:1">🏢 Berangkat Kerja Sekarang</button></div>' : '') +
+      (kurirAkt ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#c2410c" data-aksi="karierSub:kurir">📦 Buka Hub &amp; Manifest Kurir</button></div>' : '') + '</div>' +
       '<div class="subapk-grid">' +
+      kartuSubApk({ aksi: 'karierSub:kurir', warna: '#ee4d2d', ikon: '📦', nama: 'Kurir Ekspedisi', sub: 'SPX · J&T · JNE · SiCepat · Pos', badge: kurirAkt ? 'ON' : 'NEW' }) +
       kartuSubApk({ aksi: 'karierSub:tetap', warna: '#1e40af', ikon: '🏢', nama: 'Karir & PT', sub: 'Kantor · Gudang Garam · Ekspedisi', badge: curJob ? 'JOB' : '' }) +
       (FITUR_TAMPIL('kapal') ? kartuSubApk({ aksi: 'karierSub:kapal', warna: '#0369a1', ikon: '⛴️', nama: 'Nahkoda Express', sub: 'Kapal Cepat 224 Kursi · Ketapang–PTK–JKT', badge: kapalAkt ? 'ON' : 'NEW' }) : '') +
       kartuSubApk({ aksi: 'karierSub:bus', warna: '#0f766e', ikon: '🚌', nama: 'Supir Bus', sub: 'DAMRI · AKAP · Pariwisata', badge: busAkt ? 'ON' : '' }) +
@@ -5049,6 +5065,202 @@
     return kepalaOf + pesanApp() + bannerViral + strip + body;
   }
 
+  /* P870: Layar Kurir Paket Ekspedisi Dunia Nyata (Shopee SPX, J&T, JNE, SiCepat, Anteraja, Ninja, ID Express, Pos Indonesia) */
+  function layarKurirEkspedisi() {
+    var KR = window.KK_KURIR;
+    if (!KR) return kepalaSub('📦 Kurir Ekspedisi', 'Modul belum siap', 'aksi:karierSub:');
+    var k = KR.siapkan(S), peak = KR.infoPeakSeason(S);
+    if (!k.aktif) {
+      var punyaMtr = !!S.motor, punyaMbl = !!S.mobil;
+      var umkRef = KR.umkKota(S);
+      return kepalaSub('📦 Lowongan Kurir Ekspedisi', '8 Ekspedisi Nyata · Motor & Mobil/Pikap', 'aksi:karierSub:') + pesanApp() +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#c2410c,#ee4d2d)"><small>' + esc(peak.label) + ' · UMK ' + esc(RUTE.nama(S.kota)) + ': ' + rupiahPendek(umkRef) + '</small>' +
+        '<b>Kerja Kurir Paket Dunia Nyata (SPX · J&amp;T · JNE · dll.)</b>' +
+        '<small>Pilih skema <b>Mitra Borongan</b> (dibayar per paket + bonus target harian, bebas kerja Minggu) atau <b>Sprinter / Karyawan</b> (Gaji Pokok UMK + insentif per resi + uang makan/bensin + THR)!</small></div>' +
+        (!punyaMtr && !punyaMbl ? '<div class="isbat peringatan" style="margin-bottom:8px">⚠️ Kamu butuh motor sendiri (Rider) atau mobil/pikap sendiri (Driver Van) untuk melamar kurir ekspedisi.</div>' : '') +
+        '<div class="grid-2">' + KR.PERUSAHAAN.map(function (p) {
+          var fUp = KR.skalaUpah(S);
+          var pktMtr = Math.round(p.tarifPaketMotor * fUp / 100) * 100;
+          var pktMbl = Math.round(p.tarifPaketMobil * fUp / 100) * 100;
+          var gjEst = Math.round(umkRef * (p.gajiUmkRasio || 0) / 50000) * 50000;
+          var tagSkema = p.skema === 'mitra' ? 'Mitra Borongan' : 'Gaji UMK + Insentif';
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag" style="background:' + p.warna + ';color:#fff">' + p.ikon + ' ' + esc(p.singkat) + '</span><span class="ki-tag ' + (p.skema === 'mitra' ? 'promo' : 'milik') + '">' + tagSkema + '</span></div>' +
+            '<b>' + esc(p.nama) + '</b>' +
+            '<small>' + (p.skema === 'karyawan' ? ('Gaji pokok ±<b>' + rupiahPendek(gjEst) + '/bln</b> + ') : '') + '<b>' + rupiah(pktMtr) + '/pkt</b> (motor) · <b>' + rupiah(pktMbl) + '/pkt</b> (mobil) · Target ' + p.targetHarian + ' pkt (+' + rupiahPendek(Math.round(p.bonusTarget * fUp / 5000) * 5000) + ') · COD ' + Math.round(p.codRasio * 100) + '% · SLA ≥' + p.slaMin + '%<br>' + esc(p.ket) + '</small></div>' +
+            '<div class="ki-aksi">' +
+            '<button type="button" class="chip-tombol pilih" data-aksi="kurirEks:lamar|' + p.id + '|motor"' + (!punyaMtr ? ' disabled' : '') + '>🛵 Rider Motor</button>' +
+            '<button type="button" class="chip-tombol" data-aksi="kurirEks:lamar|' + p.id + '|mobil"' + (!punyaMbl ? ' disabled' : '') + '>🚗 Driver Mobil</button>' +
+            '</div></div>';
+        }).join('') + '</div>';
+    }
+    var p = KR.perusahaanDari(k.perusahaan), h = KR.harian(S), j = KR.jenjang(S), nx = KR.jenjangBerikut(S);
+    var sla = KR.slaRate(S), kap = KR.kapasitasKloter(S), totCod = (k.codPegangan || 0) + (k.codTunggakan || 0);
+    var sl = KR.estimasiSlip(S);
+    var fUpK = KR.skalaUpah(S);
+    var html = kepalaSub(p.ikon + ' ' + p.nama, esc(p.hubNama) + ' ' + esc(RUTE.nama(k.kota)) + ' · ' + (k.armada === 'mobil' ? '🚗 Armada Mobil' : '🛵 Armada Motor'), 'aksi:karierSub:') + pesanApp() +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,' + p.warna + ',#1e293b)"><small>' + esc(j.nama) + ' · SLA POD ' + sla + '% (min ' + p.slaMin + '%) · SP ' + (k.sp || []).length + '/3' + (h.peak && h.peak.aktif ? (' · ' + esc(h.peak.label)) : '') + '</small>' +
+      '<b>' + (p.skema === 'mitra' ? ('Saldo Mitra: ' + formatUangAktif(k.saldoMitra || 0)) : ('Estimasi Slip Bln Ini: ' + formatUangAktif(sl.total))) + '</b>' +
+      '<small>Total Sukses: ' + (k.totalSukses || 0).toLocaleString('id-ID') + ' resi' + (nx ? (' · Naik ke ' + esc(nx.nama) + ' di ' + nx.minPaket.toLocaleString('id-ID') + ' resi') : ' · Pangkat Maksimal') + ' · Kapasitas: ' + kap + ' pkt/kloter</small>' +
+      (p.skema === 'mitra' && (k.saldoMitra || 0) > 0 ? '<div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#0f172a" data-aksi="kurirEks:tarik|bank">🏦 Cairkan ke Bank</button><button type="button" class="chip-tombol" style="background:rgba(255,255,255,.18);color:#fff" data-aksi="kurirEks:tarik|dompet">💵 Tarik ke Dompet</button></div>' : '') + '</div>';
+
+    if (totCod > 0) {
+      html += '<div class="isbat peringatan" style="margin:6px 0">💵 <b>Dompet COD Hub (Titipan): ' + formatUangAktif(totCod) + '</b>' +
+        ((k.codTunggakan || 0) > 0 ? ' — <b>⚠️ MENUNGGAK DARI KEMARIN!</b> Segera setor ke Admin Hub hari ini!' : ' — Uang tunai COD pelanggan wajib disetor 100% saat Closing di ' + esc(p.hubNama) + '!') + '</div>';
+    }
+
+    /* Panel Operasional Shift Hari Ini */
+    var statusShift = h.closing ? '🏁 Shift & Closing Hari Ini Selesai'
+      : h.bawaPaket > 0 ? ('📦 Membawa ' + h.bawaPaket + ' paket (' + h.bawaCod + ' COD) → Kec. ' + esc(h.bawaArea ? h.bawaArea.nama : ''))
+      : h.diHub ? ('🏢 Di ' + esc(p.hubNama) + ' · Sisa rak: ' + h.sisaHub + '/' + h.jatahHub + ' resi')
+      : h.absen ? ('🛣️ Selesai Kloter #' + h.kloterKe + ' · Sisa rak Hub: ' + h.sisaHub + ' resi')
+      : ('⏰ Belum absen di ' + esc(p.hubNama) + ' · Jatah hari ini: ' + h.jatahHub + ' resi');
+
+    html += '<div class="kartu-item" style="margin:6px 0;border-color:' + p.warna + '"><div style="width:100%">' +
+      '<div class="ki-top"><span class="ki-tag" style="background:' + p.warna + ';color:#fff">Manifest Hari Ini</span><span class="ki-tag">' + h.terkirim + ' POD · ' + h.gagal + ' RTH' + (h.pickupPaket ? (' · +' + h.pickupPaket + ' PickUp') : '') + '</span></div>' +
+      '<b>' + statusShift + '</b>' +
+      '<small>Area Sortir: <b>' + esc((h.areas || []).map(function (a) { return a.nama; }).join(', ')) + '</b> · Target Bonus: ' + h.terkirim + '/' + p.targetHarian + ' pkt (Super ' + p.bonusSuperTarget + ') · Insentif hari ini: <b>' + formatUangAktif((h.upahHari || 0) + (h.bonusHari || 0)) + '</b></small>' +
+      '<div class="chip-baris" style="margin-top:8px;flex-wrap:wrap">' +
+      (!h.closing && !h.diHub && h.bawaPaket <= 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="kurirEks:keHub">🏢 ' + (h.absen ? 'Kembali ke Hub' : 'Berangkat ke ' + esc(p.hubNama)) + '</button>' : '') +
+      (!h.closing && h.diHub && h.bawaPaket <= 0 && h.sisaHub > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="kurirEks:scan">📱 Scan &amp; Muat Kloter (Maks ' + kap + ' pkt)</button>' : '') +
+      (!h.closing && h.bawaPaket > 0 ? '<button type="button" class="chip-tombol pilih" style="background:' + p.warna + ';color:#fff" data-aksi="kurirEks:antar">🚀 Berangkat Antar ' + h.bawaPaket + ' Paket (' + (h.kmKloter || 8) + ' km)</button>' : '') +
+      (!h.closing && h.absen && h.bawaPaket <= 0 && !h.pickupDone ? '<button type="button" class="chip-tombol" data-aksi="kurirEks:pickup">🏪 Pick Up Seller (≥12.00)</button>' : '') +
+      (!h.closing && h.absen && h.bawaPaket <= 0 && (h.terkirim > 0 || totCod > 0) ? '<button type="button" class="chip-tombol pilih" style="background:#0f766e;color:#fff" data-aksi="kurirEks:closing">💵 ' + (totCod > 0 ? ('Setor COD ' + rupiahPendek(totCod) + ' &amp; ') : '') + 'Closing Hub</button>' : '') +
+      '</div></div></div>';
+
+    /* Upgrade Tas Kurir / Bronjong (untuk motor) & Ganti Armada */
+    html += '<h3 class="subjudul">🎒 Perlengkapan Kurir &amp; Armada</h3>' +
+      '<div class="chip-baris" style="margin-bottom:6px">' +
+      '<button type="button" class="chip-tombol' + (k.armada === 'motor' ? ' pilih' : '') + '" data-aksi="kurirEks:armada|motor"' + (!S.motor ? ' disabled' : '') + '>🛵 Motor (' + KR.kapasitasKloter(S, 'motor') + ' pkt)</button>' +
+      '<button type="button" class="chip-tombol' + (k.armada === 'mobil' ? ' pilih' : '') + '" data-aksi="kurirEks:armada|mobil"' + (!S.mobil ? ' disabled' : '') + '>🚗 Mobil/Pikap (' + KR.kapasitasKloter(S, 'mobil') + ' pkt)</button>' +
+      '</div>' +
+      '<div class="grid-2">' + KR.TAS_KURIR.map(function (t) {
+        var milik = !!(k.tasMilik && k.tasMilik[t.id]), pakai = k.tasId === t.id;
+        var hrgT = Math.round(t.harga * fUpK / 5000) * 5000;
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + t.kap + ' pkt/kloter</span>' + (pakai ? '<span class="ki-tag milik">Dipakai ✓</span>' : '') + '</div><b>' + esc(t.nama) + '</b><small>' + esc(t.ket) + '</small>' + (!milik && hrgT > 0 ? '<div class="ki-harga">' + formatUangAktif(hrgT) + '</div>' : '') + '</div>' +
+          '<div class="ki-aksi">' + (pakai ? '<small>Aktif ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="kurirEks:tas|' + t.id + '">' + (milik ? 'Pakai' : 'Beli') + '</button>') + '</div></div>';
+      }).join('') + '</div>';
+
+    if (p.skema === 'karyawan') {
+      html += '<h3 class="subjudul">🧾 Estimasi Slip Gaji Bulanan (' + sl.hadir + '/' + sl.targetHr + ' hari hadir)</h3><ul class="daftar angka">' +
+        baris('Gaji Pokok Prorata', formatUangAktif(sl.pokokPro)) +
+        baris('Insentif Paket &amp; Bonus Target', formatUangAktif(sl.insentif)) +
+        (sl.bonusJab > 0 ? baris('Tunjangan Jenjang (' + esc(sl.pangkat) + ')', formatUangAktif(sl.bonusJab)) : '') +
+        (sl.bonusSla > 0 ? baris('Bonus SLA ≥' + sl.slaMin + '%', formatUangAktif(sl.bonusSla)) : '') +
+        (sl.potongan > 0 ? baris('Potongan (Telat / Klaim / Mangkir)', '−' + formatUangAktif(sl.potongan), 'rugi') : '') +
+        baris('<b>Estimasi Gaji Cair Tgl 1</b>', '<b>' + formatUangAktif(sl.total) + '</b>', 'total') + '</ul>';
+    }
+    if (h.log && h.log.length) {
+      html += '<details class="kartu-lipat" open style="margin-top:8px"><summary>📋 Log Pengiriman Hari Ini (' + h.log.length + ')</summary><ul class="daftar">' +
+        h.log.slice(0, 8).map(function (lg) { return '<li><span><small>' + esc(lg) + '</small></span></li>'; }).join('') + '</ul></details>';
+    }
+    if (k.riwayatSlip && k.riwayatSlip.length) {
+      html += '<details class="kartu-lipat" style="margin-top:6px"><summary>💰 Riwayat Slip Gaji (' + k.riwayatSlip.length + ')</summary><ul class="daftar angka">' +
+        k.riwayatSlip.slice(0, 6).map(function (rs) { return baris('Bulan ' + esc(rs.bulan) + ' (' + rs.hadir + ' hr)', formatUangAktif(rs.total)); }).join('') + '</ul></details>';
+    }
+    html += '<div class="chip-baris" style="margin-top:10px"><button type="button" class="chip-tombol bahaya-kecil" data-aksi="kurirEks:resign">🚪 Resign dari ' + esc(p.singkat) + '</button></div>';
+    return html;
+  }
+
+  function berangkatKurirTransit(ke, km, mntDur, kend, ket, ekstra) {
+    if (S.diri) S.diri.diHotelHari = null;
+    var bbm = 0, tgt = null;
+    if (kend === 'mobil' && S.mobil) {
+      bbm = Math.min(S.mobil.isi * 0.9, Math.max(0.006, (km / Math.max(1, S.mobil.kml || 12)) / Math.max(1, S.mobil.tangki || 45)));
+      S.mobil.km = (S.mobil.km || 0) + km;
+      if (window.KK_TANKI && window.KK_TANKI.ausServisBbm) window.KK_TANKI.ausServisBbm(S.mobil, km);
+      tgt = 'mobil';
+    } else if (S.motor) {
+      if (S.motor.bbm === 'listrik') { bbm = Math.min(S.motor.baterai * 0.9, Math.max(1, km)); tgt = 'motorEv'; }
+      else { bbm = Math.min(S.motor.isi * 0.9, Math.max(0.03, km / Math.max(1, S.motor.kml || 45))); tgt = 'motor'; }
+      S.motor.km = (S.motor.km || 0) + km;
+      if (window.KK_TANKI && window.KK_TANKI.ausServisBbm) window.KK_TANKI.ausServisBbm(S.motor, km);
+    }
+    if (S.diri) { S.diri.diTempat = null; S.diri.posisi = 'kedai'; }
+    if (S.hp) S.hp.cas = false;
+    S.transit = Object.assign({
+      ke: ke,
+      tujuanNama: ket,
+      total: Math.max(6, Math.round(mntDur)),
+      sisa: Math.max(6, Math.round(mntDur)),
+      km: km,
+      ket: ket,
+      kabar: [],
+      kend: kend,
+      bawaDus: ke !== 'kurir_hub',
+      bbmTarget: tgt,
+      bbmSisa: bbm,
+      mult: 2.2
+    }, ekstra || {});
+    if (SUARA) SUARA.bunyi(kend === 'mobil' ? 'mobil_start' : 'motor');
+    tutupLembar();
+    simpan(); perbaruiAksi(); perbaruiHUD(true);
+    toast(ket + ' (' + km + ' km)...', 2600);
+  }
+
+  function aksiKurirEks(nilai) {
+    var KR = window.KK_KURIR; if (!KR) return;
+    var parts = String(nilai || '').split('|'), cmd = parts[0];
+    if (cmd === 'lamar') {
+      var rL = KR.lamar(S, parts[1], parts[2]);
+      return hasilAksi(rL && rL.ok ? true : rL, rL && rL.teks);
+    }
+    if (cmd === 'resign') {
+      var rR = KR.resign(S);
+      return hasilAksi(rR && rR.ok ? true : rR, rR && rR.teks);
+    }
+    if (cmd === 'armada') {
+      var rA = KR.gantiArmada(S, parts[1]);
+      return hasilAksi(rA && rA.ok ? true : rA, rA && rA.teks);
+    }
+    if (cmd === 'tas') {
+      var tObj = KR.tasInfo(parts[1]);
+      var kNow = KR.siapkan(S);
+      if (tObj && tObj.harga > 0 && !(kNow.tasMilik && kNow.tasMilik[tObj.id])) {
+        var hrgTas = Math.round(tObj.harga * KR.skalaUpah(S) / 5000) * 5000;
+        return mintaKonfirmBayar('Beli ' + tObj.nama, hrgTas, function (metode) {
+          S._metodeBayar = metode;
+          var rT = KR.beliTas(S, parts[1]);
+          S._metodeBayar = null;
+          hasilAksi(rT && rT.ok ? true : rT, rT && rT.teks);
+          bukaHP('karier');
+        }, { tanpaKredit: true, tanpaIndeks: true });
+      }
+      var rT0 = KR.beliTas(S, parts[1]);
+      return hasilAksi(rT0 && rT0.ok ? true : rT0, rT0 && rT0.teks);
+    }
+    if (cmd === 'keHub') {
+      var erH = KR.cekBerangkatHub(S);
+      if (erH) return hasilAksi(erH);
+      var kH = KR.siapkan(S), pH = KR.perusahaanDari(kH.perusahaan);
+      var kmH = +(1.6 + Math.random() * 2.4).toFixed(1);
+      return berangkatKurirTransit('kurir_hub', kmH, Math.max(8, Math.round(kmH * 3.2)), kH.armada === 'mobil' ? 'mobil' : 'motor', pH.ikon + ' Menuju ' + pH.hubNama + ' ' + RUTE.nama(kH.kota));
+    }
+    if (cmd === 'scan') {
+      var rS = KR.scanMuatKloter(S);
+      return hasilAksi(rS && rS.ok ? true : rS, rS && rS.teks);
+    }
+    if (cmd === 'antar') {
+      var rK = KR.rencanaAntarKloter(S);
+      if (typeof rK === 'string') return hasilAksi(rK);
+      return berangkatKurirTransit('kurir_kloter', rK.km, rK.menit, rK.kend, rK.judul, { mult: Math.max(2.5, rK.menit / 14) });
+    }
+    if (cmd === 'pickup') {
+      var rP = KR.rencanaPickupSeller(S);
+      if (typeof rP === 'string') return hasilAksi(rP);
+      return berangkatKurirTransit('kurir_pickup', rP.km, rP.menit, rP.kend, rP.judul, { mult: Math.max(2.2, rP.menit / 11) });
+    }
+    if (cmd === 'closing') {
+      var rC = KR.setorCodDanClosing(S);
+      if (rC && rC.ok && SUARA) SUARA.bunyi('koin');
+      return hasilAksi(rC && rC.ok ? true : rC, rC && rC.teks);
+    }
+    if (cmd === 'tarik') {
+      var rTk = KR.tarikSaldoMitra(S, parts[1] || 'bank');
+      if (rTk && rTk.ok && SUARA) SUARA.bunyi('koin');
+      return hasilAksi(rTk && rTk.ok ? true : rTk, rTk && rTk.teks);
+    }
+  }
+
   /* P187: kerja jadi supir ekspedisi upahan */
   function htmlKerjaSupir() {
     if (!FITUR_TAMPIL('ekspedisi')) return '';
@@ -5447,6 +5659,30 @@
             '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="putusPikap:' + mp.id + '">Putus</button>') + '</div></div>';
       }).join('') + '</div>';
     }
+    /* P870: Helper bar toggle layanan Gojek & Grab (Lengkap/Semua atau satuan: GoRide/GoFood/GoSend/GoMart) */
+    function htmlToggleLayananOjol(modeLay, pidRef, konteks) {
+      if (!OJEK || !OJEK.daftarLayananTersedia) return '';
+      var listL = OJEK.daftarLayananTersedia(modeLay);
+      var mpL = OJEK.layananAktif(S, modeLay);
+      var isFull = OJEK.adalahLengkap(S, modeLay);
+      var attr = konteks === 'popup' ? 'data-diri' : 'data-aksi';
+      var pidShow = pidRef || (S.ojek && S.ojek.platform) || 'gojek';
+      return '<div style="margin:6px 0 8px;padding:7px 9px;border-radius:10px;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.10)">' +
+        '<div style="font-size:11px;font-weight:800;margin-bottom:5px;color:#0f172a">⚙️ Layanan ' + (modeLay === 'mobil' ? 'Mobil (GoCar/GrabCar)' : 'Motor (Gojek/Grab)') + ': <span style="color:#0f766e">' + esc(OJEK.ringkasLayanan(S, modeLay, pidShow)) + '</span></div>' +
+        '<div class="chip-baris" style="flex-wrap:wrap;gap:4px">' +
+        '<button type="button" class="chip-tombol' + (isFull ? ' pilih' : '') + '" ' + attr + '="ojolLayanan:lengkap|' + modeLay + '">⚡ Lengkap (Semua)</button>' +
+        listL.map(function (it) {
+          var nmL = pidShow === 'grab' ? it.grab : (pidShow === 'gojek' ? it.gojek : (it.gojek + '/' + it.grab));
+          var onL = !!mpL[it.id];
+          return '<button type="button" class="chip-tombol' + (onL ? ' pilih' : '') + '" ' + attr + '="ojolLayanan:' + it.id + '|' + modeLay + '">' + it.ikon + ' ' + esc(nmL) + (onL ? ' ✓' : '') + '</button>';
+        }).join('') +
+        '</div></div>';
+    }
+    if (window.KK_KURIR) {
+      var krDrvAkt = window.KK_KURIR.aktif(S);
+      var krDrvPr = krDrvAkt ? window.KK_KURIR.perusahaanDari(S.kurirEks.perusahaan) : null;
+      html += '<div class="kartu-item" style="margin:6px 0;border:1.5px solid #ee4d2d"><div><div class="ki-top"><span class="ki-tag" style="background:#ee4d2d;color:#fff">' + (krDrvAkt && krDrvPr ? (krDrvPr.ikon + ' ' + esc(krDrvPr.singkat) + ' AKTIF') : 'BARU · EKSPEDISI') + '</span></div><b>📦 Kerja Kurir Paket Ekspedisi (SPX · J&amp;T · JNE · SiCepat)</b><small>Antar paket e-commerce, kelola COD Hub, Pick Up Seller &amp; bonus tanggal kembar — sistem 100% dunia nyata!</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bukaKurirEks:1">Buka Hub</button></div></div>';
+    }
     if (S.mobil && !MOBIL.pikap(S)) {
       var dmpC = (RUTE && RUTE.infoDampakMobil) ? RUTE.infoDampakMobil(S.mobil) : { label: 'Reguler', pengali: 1 };
       var shockC = Math.round(S.mobil.suspensi == null ? 100 : S.mobil.suspensi);
@@ -5458,9 +5694,10 @@
       ];
       html += '<h3 class="subjudul">🚗 Mitra Mobil Online (' + esc(S.mobil.nama) + ')</h3>' +
         '<p class="catatan" style="margin:0 0 6px">Kelas: <b>' + esc(dmpC.label) + '</b> (Tarif ×' + dmpC.pengali + ') · Shock ' + shockC + '%' + (upgShockC ? ' 🛞Upgrade' : '') + ' · ' + (kotorC >= 65 ? '⚠️ Kotor (' + kotorC + '%)' : '✨ Bersih') + '</p>' +
+        htmlToggleLayananOjol('mobil', o.mode === 'mobil' ? o.platform : 'gojek', 'hp') +
         '<div class="grid-2">' + daftarCarList.map(function (mc) {
         var aktCar = OJEK.aktifCar && OJEK.aktifCar(S, mc.id);
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag" style="background:' + mc.warna + ';color:#fff">' + mc.tag + '</span>' + (aktCar ? '<span class="ki-tag milik">Aktif</span>' : '') + '</div><b>' + mc.nama + '</b><small>Dalam kota & jarak jauh</small></div><div class="ki-aksi">' +
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag" style="background:' + mc.warna + ';color:#fff">' + mc.tag + '</span>' + (aktCar ? '<span class="ki-tag milik">Aktif</span>' : '') + '</div><b>' + mc.nama + '</b><small>Penumpang, Express Car &amp; Mart Besar</small></div><div class="ki-aksi">' +
           (!aktCar ? '<button type="button" class="chip-tombol pilih" data-aksi="daftarCar:' + mc.id + '">Daftar Instan</button>' :
             (o.online && o.mode === 'mobil' && o.platform === mc.id ? '<span class="ki-tag milik">ONLINE</span>' : '<button type="button" class="chip-tombol pilih" data-aksi="onlineCar:' + mc.id + '">Narik</button>') +
             '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="putusCar:' + mc.id + '">Putus</button>') + '</div></div>';
@@ -5470,11 +5707,13 @@
       var amPosD = window.KK_ANTARMOTOR.posisi(S);
       html += '<div class="kartu-item" style="margin:6px 0"><div><div class="ki-top"><span class="ki-tag milik">BARU</span>' + (amPosD ? '<span class="ki-tag">Di ' + esc(window.KK_ANTARMOTOR.nama(amPosD)) + '</span>' : '') + '</div><b>🏍️ Ojek Antarkota & Titipan</b><small>Carter penumpang dan antar barang jarak jauh dengan motormu. Sekali jalan upahnya besar.</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-app="antarkota">Buka</button></div></div>';
     }
-    html += '<h3 class="subjudul">🛵 Mitra Driver Motor (Langsung Aktif)</h3><div class="grid-2">' + N.ojol.platform.map(function (pl) {
+    html += '<h3 class="subjudul">🛵 Mitra Driver Motor (Langsung Aktif)</h3>' +
+      htmlToggleLayananOjol('motor', o.mode !== 'mobil' ? o.platform : 'gojek', 'hp') +
+      '<div class="grid-2">' + N.ojol.platform.map(function (pl) {
       var d = o.daftar[pl.id];
       var akt = d && d.status === 'aktif';
       return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag" style="background:' + pl.warna + ';color:#fff">' + esc(pl.nama) + '</span>' + (akt ? '<span class="ki-tag milik">Aktif</span>' : '') + '</div>' +
-        '<b>' + esc(pl.app) + '</b><small>' + esc(pl.layanan.penumpang + ', ' + pl.layanan.makanan) + '</small></div>' +
+        '<b>' + esc(pl.app) + '</b><small>' + esc(pl.layanan.penumpang + ', ' + pl.layanan.makanan + ', ' + pl.layanan.barang + ', ' + (pl.layanan.belanja || 'Mart')) + '</small></div>' +
         '<div class="ki-aksi">' + (!d ? '<button type="button" class="chip-tombol pilih" data-aksi="daftarDriver:' + pl.id + '">Daftar Instan</button>' :
           (o.online && o.mode !== 'mobil' && o.mode !== 'pikap' && o.platform === pl.id ? '<span class="ki-tag milik">ONLINE</span>' : '<button type="button" class="chip-tombol pilih" data-aksi="onlineDriver:' + pl.id + '">Narik</button>') +
           '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="putusDriver:' + pl.id + '">Putus</button>') + '</div></div>';
@@ -10108,6 +10347,14 @@
     else if (nama === 'putusPikap') hasilAksi(OJEK.putusPikap(S, nilai || 'lalamove'), 'Kerjasama mitra ' + (nilai === 'deliveree' ? 'Deliveree Kargo' : 'Lalamove Pick Up') + ' resmi diputus.');
     else if (nama === 'onlineDriver') return mulaiNarik(nilai);
     else if (nama === 'offlineDriver') return berhentiNarik();
+    else if (nama === 'ojolLayanan') {
+      var olP = String(nilai || '').split('|'), olJenis = olP[0], olMode = olP[1] || 'motor';
+      var rOl = olJenis === 'lengkap' ? OJEK.setLayananLengkap(S, olMode) : OJEK.toggleLayanan(S, olJenis, olMode);
+      hasilAksi(rOl, olJenis === 'lengkap' ? '⚡ Semua layanan diaktifkan (Mode Lengkap)!' : 'Pengaturan layanan ' + OJEK.ringkasLayanan(S, olMode) + ' disimpan.');
+      panelKunci = ''; panelOjek(true);
+    }
+    else if (nama === 'bukaKurirEks') { app.karierSub = 'kurir'; app.pesan = ''; return bukaHP('karier'); }
+    else if (nama === 'kurirEks') return aksiKurirEks(nilai);
     else if (nama === 'tarikDriver') { var td = OJEK.tarikSaldo(S, nilai === '1' ? 'bank' : nilai); hasilAksi(td && td.ok ? true : td, td && td.ok ? rupiah(td.jml) + ' ' + (td.ket || 'berhasil ditarik') + '.' : ''); }
     else if (nama === 'kotaProp') { app.kotaProp = nilai; app.pesan = ''; }
     else if (nama === 'propTab') { app.propTab = nilai; app.pesan = ''; }
@@ -12461,6 +12708,31 @@
       if (T.tujuanTitik && S.ojek) { S.ojek.lokasi = T.tujuanTitik; S.ojek.pos = { x: 0, y: 0 }; S.ojek.mode = 'mobil'; }
       simpan(); perbaruiAksi(); perbaruiHUD(true); toast(mbA && mbA.teks ? mbA.teks : 'Tiba di tujuan, mulai bongkar.', 3800); return;
     }
+    if (T.ke === 'kurir_hub' && window.KK_KURIR) {
+      var txKh = window.KK_KURIR.tibaDiHub(S);
+      S.diri.posisi = 'kedai';
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast(txKh, 4200);
+      app.karierSub = 'kurir'; app.pesan = txKh; app.salah = false;
+      return bukaHP('karier');
+    }
+    if (T.ke === 'kurir_kloter' && window.KK_KURIR) {
+      var rsKk = window.KK_KURIR.selesaiAntarKloter(S, T.km);
+      S.diri.posisi = 'kedai';
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      var msgKk = rsKk.teks + (rsKk.kabar && rsKk.kabar.length ? (' ' + rsKk.kabar.join(' ')) : '');
+      toast(msgKk, 4600);
+      app.karierSub = 'kurir'; app.pesan = msgKk; app.salah = false;
+      return bukaHP('karier');
+    }
+    if (T.ke === 'kurir_pickup' && window.KK_KURIR) {
+      var rsKp = window.KK_KURIR.selesaiPickupSeller(S);
+      S.diri.posisi = 'kedai';
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast(rsKp.teks, 4200);
+      app.karierSub = 'kurir'; app.pesan = rsKp.teks; app.salah = false;
+      return bukaHP('karier');
+    }
     if (T.ke === 'warkop' || T.ke === 'tempat' || T.ke === 'cucian') return tibaDiTempat(T); /* P421 */
     if (T.ke === 'peta') {
       if (T.tujuanTitik && T.tujuanTitik.kabId) {
@@ -13574,6 +13846,17 @@
       htmlPlat = '<h3 class="subjudul">📱 Pilih Aplikasi Driver</h3><div class="seg-tab">' + platOpsi.map(function (p) {
         return '<button type="button" class="' + (p.id === pidPilih ? 'pilih' : '') + '" data-diri="pilihPlatNarik:' + p.id + '"' + (p.akt ? '' : ' disabled style="opacity:.45"') + '>' + esc(p.nama) + (p.akt ? '' : ' (Belum daftar)') + '</button>';
       }).join('') + '</div>';
+      if (!isPikap && OJEK && OJEK.daftarLayananTersedia) {
+        var mdL = isCar ? 'mobil' : 'motor', listLP = OJEK.daftarLayananTersedia(mdL), mpLP = OJEK.layananAktif(S, mdL), fullLP = OJEK.adalahLengkap(S, mdL);
+        htmlPlat += '<h3 class="subjudul">⚙️ Pilih Layanan Order (' + esc(OJEK.ringkasLayanan(S, mdL, pidPilih)) + ')</h3>' +
+          '<div class="chip-baris" style="flex-wrap:wrap;gap:4px">' +
+          '<button type="button" class="chip-tombol' + (fullLP ? ' pilih' : '') + '" data-diri="ojolLayanan:lengkap|' + mdL + '">⚡ Lengkap (Semua)</button>' +
+          listLP.map(function (it) {
+            var nmLP = pidPilih === 'grab' ? it.grab : it.gojek;
+            var onLP = !!mpLP[it.id];
+            return '<button type="button" class="chip-tombol' + (onLP ? ' pilih' : '') + '" data-diri="ojolLayanan:' + it.id + '|' + mdL + '">' + it.ikon + ' ' + esc(nmLP) + (onLP ? ' ✓' : '') + '</button>';
+          }).join('') + '</div>';
+      }
     }
     bukaLembar('pilihKend',
       kepala(untukTravel ? '🚐 Pilih Mobil Travel' : (isPikap ? '🚚 Berangkat Narik & Mangkal Pick Up' : isCar ? '🚗 Berangkat GoCar / GrabCar' : '🛵 Berangkat Narik Ojol'), 'Pilih kendaraan yang ingin kamu pakai keluar rumah') +
@@ -13697,7 +13980,7 @@
     tutupLembar(); perbaruiAksi(); perbaruiHUD(true); simpan();
     toast('Offline dari ' + nmOff + '. Hari ini ' + S.ojek.hariIni.trip + ' order, ' + rupiah(S.ojek.hariIni.bersih) + '.', 2600);
   }
-  var NAMA_JENIS = { penumpang: 'penumpang', barang: 'paket', makanan: 'makanan' };
+  var NAMA_JENIS = { penumpang: 'penumpang', barang: 'paket', makanan: 'makanan', belanja: 'belanja' };
   /* ---------- Tutorial Awal Game (Bisa Skip) ---------- */
   var TUTORIAL_LANGKAH = [
     {
@@ -13991,7 +14274,7 @@
       x = o.tawaran;
       var mdTag = (x.medan && x.medan.kode && x.medan.kode !== 'kota' && x.medan.kode !== 'mulus') ? (' · ' + x.medan.ikon + ' ' + esc(x.medan.nama)) : '';
       var ordTag = x.lintasProvinsi ? ' [LINTAS PROVINSI 🔥]' : (x.mobil && x.km >= 45 ? ' [ANTARKOTA 🔥]' : x.jarakJauh ? ' [JAUH 🔥]' : '');
-      var muatanTag = x.pikap && x.barang ? ('📦 ' + esc(x.barang) + ' (' + x.kg + ' kg) · ') : '';
+      var muatanTag = x.pikap && x.barang ? ('📦 ' + esc(x.barang) + ' (' + x.kg + ' kg) · ') : (x.itemKet ? ((x.jenis === 'belanja' ? '🛒 ' : '📦 ') + esc(x.itemKet) + ' · ') : '');
       var surgeTag = (x.surge && x.surge > 0) ? (' · ⚡ +' + x.surge + '% ' + esc(x.surgeSebab || 'Ramai')) : '';
       var ruteTag = '📍 ' + (x.jenis === 'penumpang' ? 'Jemput di ' : 'Ambil di ') + (x.asalIkon ? x.asalIkon + ' ' : '') + esc(x.asalNama || '') + (x.asalLabel ? ' (' + esc(x.asalLabel) + ')' : '') + ' → Antar ke ' + (x.tujuanJenis && OJEK.TUJUAN ? OJEK.TUJUAN[x.tujuanJenis] + ' ' : '') + (x.tujuanLabel ? '(' + esc(x.tujuanLabel) + ') · ' : '· ');
       html = '<div class="ojek-kartu tawaran"><b>Order ' + esc(x.layanan) + ordTag + ' · ' + formatUangAktif(x.tarif) + '</b><small>' + muatanTag + '👤 ' + esc(x.nama || 'Penumpang') + ' · ' + ruteTag + 'Jemput ' + x.jemput.toLocaleString('id-ID') + ' km + Antar ' + x.km.toLocaleString('id-ID') + ' km' + mdTag + surgeTag + ' · Bersih <b>' + formatUangAktif(x.bersih) + '</b></small>' +
@@ -14011,10 +14294,11 @@
         html = '<div class="ojek-kartu kecil"><b>↩️ Balik ke ' + esc(f.tujuanLabel) + ' · sisa ' + f.sisaKm.toLocaleString('id-ID') + ' km</b><small>📍 ' + esc(lokBl) + ' · ' + (f.kmh || 0) + ' km/j · Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</small>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button></div></div>';
       } else
-      html = '<div class="ojek-kartu kecil"><b>Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</b><small>📍 ' + esc(lokTeks) + esc(ketWk) + esc(ketRelax) + '</small>' +
+      var ketLayOn = (o.mode !== 'pikap' && OJEK.ringkasLayanan) ? (' · ⚙️ ' + OJEK.ringkasLayanan(S)) : '';
+      html = '<div class="ojek-kartu kecil"><b>Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</b><small>📍 ' + esc(lokTeks) + esc(ketLayOn) + esc(ketWk) + esc(ketRelax) + '</small>' +
         (wkNow
-          ? '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-ojek="tempatMenu:menu">🍽️ Menu</button>' + ((TEMPAT && TEMPAT.jenis(wkNow.jenis || (wkNow.kafe ? 'coffeeshop' : 'warkop')) || {}).rokok ? '<button type="button" class="chip-tombol" data-ojek="tempatMenu:rokok">🚬 Rokok</button>' : '') + '<button type="button" class="chip-tombol" data-ojek="pindahPangkalan">🔁 Pindah</button>' + '<button type="button" class="chip-tombol' + (S.hp && S.hp.cas ? ' pilih' : '') + '" data-ojek="warkopCas">' + (S.hp && S.hp.cas ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button></div></div>'
-          : '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button>' + (o.mode === 'pikap' ? '<button type="button" class="chip-tombol" data-ojek="warkopMenu">☕ Warkop</button>' : '') + '<button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>');
+          ? '<div class="ojek-tombol">' + (o.mode !== 'pikap' ? '<button type="button" class="chip-tombol" data-ojek="aturLayanan">⚙️ Layanan</button>' : '') + '<button type="button" class="chip-tombol pilih" data-ojek="tempatMenu:menu">🍽️ Menu</button>' + ((TEMPAT && TEMPAT.jenis(wkNow.jenis || (wkNow.kafe ? 'coffeeshop' : 'warkop')) || {}).rokok ? '<button type="button" class="chip-tombol" data-ojek="tempatMenu:rokok">🚬 Rokok</button>' : '') + '<button type="button" class="chip-tombol" data-ojek="pindahPangkalan">🔁 Pindah</button>' + '<button type="button" class="chip-tombol' + (S.hp && S.hp.cas ? ' pilih' : '') + '" data-ojek="warkopCas">' + (S.hp && S.hp.cas ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button></div></div>'
+          : '<div class="ojek-tombol">' + (o.mode !== 'pikap' ? '<button type="button" class="chip-tombol" data-ojek="aturLayanan">⚙️ Layanan</button>' : '') + '<button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button>' + (o.mode === 'pikap' ? '<button type="button" class="chip-tombol" data-ojek="warkopMenu">☕ Warkop</button>' : '') + '<button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>');
     }
     el.innerHTML = html;
     if (o.trip && f) ojekLive(f);
@@ -14383,6 +14667,22 @@
       }
       travelKunci = '';
       simpan(); panelOjek(true); if (S.travel && S.travel.aktif) panelTravel(true); perbaruiHUD(true); return;
+    }
+    if (nama === 'aturLayanan') {
+      var mdLive = (S.ojek && S.ojek.mode === 'mobil') ? 'mobil' : 'motor';
+      var pidLive = (S.ojek && S.ojek.platform) || 'gojek';
+      var listLive = OJEK.daftarLayananTersedia(mdLive), mpLive = OJEK.layananAktif(S, mdLive), fullLive = OJEK.adalahLengkap(S, mdLive);
+      bukaLembar('aturLayananOjol',
+        kepala('⚙️ Filter Layanan ' + esc(OJEK.namaMode(S.ojek)), 'Aktifkan Lengkap (Semua) atau pilih layanan tertentu saja') +
+        '<p class="catatan" style="margin:0 0 8px">Aktif saat ini: <b>' + esc(OJEK.ringkasLayanan(S, mdLive, pidLive)) + '</b>. Semakin banyak layanan aktif (Mode Lengkap), semakin cepat order masuk!</p>' +
+        '<div class="chip-baris" style="flex-wrap:wrap;gap:6px">' +
+        '<button type="button" class="chip-tombol' + (fullLive ? ' pilih' : '') + '" data-diri="ojolLayananLive:lengkap|' + mdLive + '">⚡ Lengkap (Semua Layanan)</button>' +
+        listLive.map(function (it) {
+          var nmLv = pidLive === 'grab' ? it.grab : it.gojek;
+          var onLv = !!mpLive[it.id];
+          return '<button type="button" class="chip-tombol' + (onLv ? ' pilih' : '') + '" data-diri="ojolLayananLive:' + it.id + '|' + mdLive + '">' + it.ikon + ' ' + esc(nmLv) + (onLv ? ' ✓' : '') + '</button>';
+        }).join('') + '</div>');
+      return;
     }
     if (nama === 'ambil') { var r = OJEK.ambil(S); if (r !== true) toast(r, 2200); else { tawaranUmur = 0; if (SUARA) SUARA.bunyi('klakson'); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} } }
     else if (nama === 'lewati') { OJEK.lewati(S); tawaranUmur = 0; }
@@ -17614,6 +17914,21 @@
       _pilihNarik.pid = nilai;
       return bukaPilihKendaraanNarik(_pilihNarik.mode, _pilihNarik.pid, _pilihNarik.travel);
     }
+    else if (nama === 'ojolLayanan') {
+      var olD = String(nilai || '').split('|'), olDJ = olD[0], olDM = olD[1] || _pilihNarik.mode || 'motor';
+      var rOlD = olDJ === 'lengkap' ? OJEK.setLayananLengkap(S, olDM) : OJEK.toggleLayanan(S, olDJ, olDM);
+      if (typeof rOlD === 'string') toast(rOlD, 2200);
+      simpan();
+      return bukaPilihKendaraanNarik(_pilihNarik.mode, _pilihNarik.pid, _pilihNarik.travel);
+    }
+    else if (nama === 'ojolLayananLive') {
+      var olL = String(nilai || '').split('|'), olLJ = olL[0], olLM = olL[1] || 'motor';
+      var rOlL = olLJ === 'lengkap' ? OJEK.setLayananLengkap(S, olLM) : OJEK.toggleLayanan(S, olLJ, olLM);
+      if (typeof rOlL === 'string') toast(rOlL, 2200);
+      else toast('⚙️ Layanan aktif: ' + OJEK.ringkasLayanan(S, olLM), 1800);
+      panelKunci = ''; simpan(); panelOjek(true); perbaruiHUD(true);
+      return aksiOjek('aturLayanan');
+    }
     else if (nama === 'gasBerangkatNarik') {
       if (_pilihNarik.travel) return mulaiTravel(true);
       return mulaiNarik(_pilihNarik.pid, _pilihNarik.mode, true);
@@ -20288,6 +20603,7 @@
       if (!ch || !S) return;
       app.pesan = '';
       if (ch.dataset.chipapp === 'kapal') { app.karierSub = 'kapal'; return bukaHP('karier'); }
+      if (ch.dataset.chipapp === 'kurir') { app.karierSub = 'kurir'; return bukaHP('karier'); }
       if (ch.dataset.chipapp === 'simpanan') { app.tmFilter = 'simpanan'; app.temanDetailId = null; return bukaHP('teman'); }
       if (ch.dataset.chipapp === 'michatOrder') { app.chatSub = 'michat'; app.michatTab = 'jasa'; return bukaHP('chat'); }
       if (ch.dataset.chipapp === 'npcDekat') return bukaPopupNpcMendekat();

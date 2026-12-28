@@ -20,7 +20,8 @@
   var BOBOT_TUJUAN = {
     penumpang: [['rumah', 28], ['kos', 12], ['apartemen', 10], ['kantor', 12], ['mall', 10], ['hotel', 6], ['sekolah', 6], ['rumahsakit', 6], ['warung', 10]],
     makanan: [['rumah', 40], ['kos', 22], ['apartemen', 15], ['kantor', 15], ['hotel', 8]],
-    barang: [['rumah', 40], ['warung', 20], ['kantor', 18], ['kos', 12], ['apartemen', 10]]
+    barang: [['rumah', 40], ['warung', 20], ['kantor', 18], ['kos', 12], ['apartemen', 10]],
+    belanja: [['rumah', 46], ['kos', 20], ['apartemen', 18], ['kantor', 10], ['hotel', 6]]
   };
   /* P424: bangunan yang wajar dituju menurut jam (sekolah pagi–sore, kantor jam kerja, mall 10–22, toko 8–21) */
   function jamJemputSekolah(h) { return (h >= 9 && h < 9.5) || (h >= 12 && h < 12.5) || (h >= 13 && h < 13.5) || (h >= 14 && h < 14.5) || (h >= 15 && h < 15.5); }
@@ -52,13 +53,30 @@
     { id: 'coffeeshop', ikon: '🧋', nama: ['Kopi Kenangan', 'Janji Jiwa', 'Kopi Soe', 'Fore Coffee'] }
   ];
   var TOKO = ['Toko Elektronik Jaya', 'Toko Baju Mode', 'Toko Sepatu Prima', 'Apotek Sehat', 'Toko Kue Bu Ani', 'Toko Sembako Berkah', 'Toko HP Mandiri'];
+  var MINIMARKET = [
+    { nama: 'Alfamart', ikon: '🛒', jam24: true },
+    { nama: 'Indomaret', ikon: '🛒', jam24: true },
+    { nama: 'Super Indo', ikon: '🛍️', jam24: false },
+    { nama: 'Hypermart', ikon: '🛍️', jam24: false },
+    { nama: 'Apotek K-24', ikon: '💊', jam24: true },
+    { nama: 'Guardian', ikon: '💊', jam24: false },
+    { nama: 'Transmart Fresh', ikon: '🛍️', jam24: false }
+  ];
+  var BELANJA_ITEM = ['Sembako & Beras 5 kg', 'Obat & Vitamin Apotek', 'Popok Bayi & Susu Kaleng', 'Snack, Kopi & Minuman', 'Bumbu Dapur & Sayur Segar', 'Sabun, Deterjen & Toiletries'];
+  var PAKET_OJOL_ITEM = ['Dokumen Kantor Penting', 'Kue Tart & Hampers', 'Sparepart & Aksesoris HP', 'Paket Pakaian Online Shop', 'Kunci & Barang Tertinggal', 'Oleh-oleh & Buah Tangan'];
   var ASAL_PNP = ['rumah', 'rumah', 'kos', 'apartemen', 'kantor', 'mall', 'hotel', 'sekolah', 'rumahsakit', 'warung'];
   function acakDari(a) { return a[Math.floor(Math.random() * a.length)]; }
   function buatAsal(jenis, tujuanJenis, S) {
     if (jenis === 'makanan') {
       var T = g.KK_TEMPAT, bukaR = RESTO.filter(function (r) { var jj = T && T.jenis(r.id); return !jj || !S || T.buka(S, jj); });
       var r = acakDari(bukaR.length ? bukaR : RESTO.filter(function (x) { return x.id === 'warteg'; })); return { asalJenis: 'resto', asalResto: r.id, asalNama: acakDari(r.nama), asalIkon: r.ikon }; }
-    if (jenis === 'barang' || jenis === 'angkutan') { var tk = Math.random() < 0.65 && bukaJam('toko', S); return { asalJenis: tk ? 'toko' : 'rumah', asalNama: tk ? acakDari(TOKO) : 'Rumah pengirim', asalIkon: tk ? '🏬' : '🏠' }; }
+    if (jenis === 'belanja') {
+      var hM = S ? ((Math.floor(S.menit) % 1440) / 60) : 12;
+      var bukaM = MINIMARKET.filter(function (m) { return m.jam24 || (hM >= 8 && hM < 22); });
+      var mk = acakDari(bukaM.length ? bukaM : MINIMARKET);
+      return { asalJenis: 'toko', asalNama: mk.nama, asalIkon: mk.ikon, itemKet: acakDari(BELANJA_ITEM) };
+    }
+    if (jenis === 'barang' || jenis === 'angkutan') { var tk = Math.random() < 0.65 && bukaJam('toko', S); return { asalJenis: tk ? 'toko' : 'rumah', asalNama: tk ? acakDari(TOKO) : 'Rumah pengirim', asalIkon: tk ? '🏬' : '🏠', itemKet: acakDari(PAKET_OJOL_ITEM) }; }
     var asP = ASAL_PNP.filter(function (a) { return bukaJam(a, S, 'asal') && (a !== 'sekolah' || Math.random() < 0.5); }), aj = acakDari(asP.length ? asP : ['rumah']); if (aj === tujuanJenis) aj = aj === 'rumah' ? 'kos' : 'rumah';
     return { asalJenis: aj, asalNama: (TUJUAN[aj] || '').replace(/^\S+\s/, ''), asalIkon: (TUJUAN[aj] || '🏠').split(' ')[0] };
   }
@@ -125,7 +143,69 @@
     if (typeof S.ojek.rating !== 'number' || isNaN(S.ojek.rating)) S.ojek.rating = 4.85;
     if (typeof S.ojek.ratingCount !== 'number') S.ojek.ratingCount = 0;
     if (!S.ojek.ulasan) S.ojek.ulasan = [];
+    if (!S.ojek.layananAktif || typeof S.ojek.layananAktif !== 'object') {
+      S.ojek.layananAktif = { penumpang: true, makanan: true, barang: true, belanja: true };
+    } else {
+      if (S.ojek.layananAktif.penumpang == null) S.ojek.layananAktif.penumpang = true;
+      if (S.ojek.layananAktif.makanan == null) S.ojek.layananAktif.makanan = true;
+      if (S.ojek.layananAktif.barang == null) S.ojek.layananAktif.barang = true;
+      if (S.ojek.layananAktif.belanja == null) S.ojek.layananAktif.belanja = true;
+    }
+    if (!S.ojek.layananCarAktif || typeof S.ojek.layananCarAktif !== 'object') {
+      S.ojek.layananCarAktif = { penumpang: true, barang: true, belanja: true };
+    }
     return S;
+  }
+  /* P870: Pengaturan layanan aktif Gojek/Grab (Lengkap/Semua atau pilih satuan seperti aplikasi Driver asli) */
+  var LAYANAN_MOTOR = [
+    { id: 'penumpang', ikon: '🛵', gojek: 'GoRide', grab: 'GrabBike', label: 'Penumpang' },
+    { id: 'makanan',   ikon: '🍔', gojek: 'GoFood', grab: 'GrabFood', label: 'Makanan' },
+    { id: 'barang',    ikon: '📦', gojek: 'GoSend', grab: 'GrabExpress', label: 'Paket' },
+    { id: 'belanja',   ikon: '🛒', gojek: 'GoMart', grab: 'GrabMart', label: 'Belanja' }
+  ];
+  var LAYANAN_CAR = [
+    { id: 'penumpang', ikon: '🚗', gojek: 'GoCar', grab: 'GrabCar', label: 'Penumpang' },
+    { id: 'barang',    ikon: '📦', gojek: 'GoSend Car', grab: 'GrabExpress Car', label: 'Paket Besar' },
+    { id: 'belanja',   ikon: '🛒', gojek: 'GoMart Car', grab: 'GrabMart Car', label: 'Belanja Besar' }
+  ];
+  function layananAktif(S, modeOpt) {
+    siapkan(S);
+    var md = modeOpt || (S.ojek && S.ojek.mode) || 'motor';
+    return md === 'mobil' ? S.ojek.layananCarAktif : S.ojek.layananAktif;
+  }
+  function daftarLayananTersedia(modeOpt) {
+    return modeOpt === 'mobil' ? LAYANAN_CAR : LAYANAN_MOTOR;
+  }
+  function adalahLengkap(S, modeOpt) {
+    var list = daftarLayananTersedia(modeOpt), mp = layananAktif(S, modeOpt);
+    return list.every(function (x) { return !!mp[x.id]; });
+  }
+  function toggleLayanan(S, jenis, modeOpt) {
+    siapkan(S);
+    var md = modeOpt || (S.ojek && S.ojek.mode) || 'motor';
+    var list = daftarLayananTersedia(md), mp = layananAktif(S, md);
+    if (!list.some(function (x) { return x.id === jenis; })) return 'Layanan tidak dikenal.';
+    var aktifSkrg = list.filter(function (x) { return !!mp[x.id]; });
+    if (mp[jenis] && aktifSkrg.length <= 1) return 'Minimal 1 layanan harus aktif agar bisa menerima order.';
+    mp[jenis] = !mp[jenis];
+    return true;
+  }
+  function setLayananLengkap(S, modeOpt) {
+    siapkan(S);
+    var md = modeOpt || (S.ojek && S.ojek.mode) || 'motor';
+    var list = daftarLayananTersedia(md), mp = layananAktif(S, md);
+    list.forEach(function (x) { mp[x.id] = true; });
+    return true;
+  }
+  function ringkasLayanan(S, modeOpt, pidOpt) {
+    siapkan(S);
+    var md = modeOpt || (S.ojek && S.ojek.mode) || 'motor';
+    if (md === 'pikap') return 'Kargo & Angkut';
+    var pid = pidOpt || (S.ojek && S.ojek.platform) || 'gojek';
+    var list = daftarLayananTersedia(md), mp = layananAktif(S, md);
+    var akt = list.filter(function (x) { return !!mp[x.id]; });
+    if (akt.length >= list.length) return 'Lengkap (' + list.length + ' layanan)';
+    return akt.map(function (x) { return pid === 'grab' ? x.grab : x.gojek; }).join(' · ');
   }
   /* Status arus mudik / arus balik Lebaran: 'mudik' (H-7..H-1), 'balik' (H+2..H+7), atau '' */
   function statusMudik(n) {
@@ -434,7 +514,16 @@
     var nyaman = (g.KK_RUTE && g.KK_RUTE.nyaman) ? g.KK_RUTE.nyaman(isCar ? S.mobil : S.motor, isCar ? 'mobil' : 'motor') : 1;
     r *= Math.max(0.5, Math.min(1.6, Math.pow(nyaman, 1.2)));
     if (S.ojek && S.ojek.mode === 'pikap') r *= 0.85;
-    else if (S.ojek && S.ojek.mode === 'mobil') r *= 0.65; /* P195: GoCar order lebih sedikit tapi lebih besar; modal kendaraan jauh lebih mahal */
+    else if (S.ojek && S.ojek.mode === 'mobil') {
+      r *= 0.65; /* P195: GoCar order lebih sedikit tapi lebih besar; modal kendaraan jauh lebih mahal */
+      var mpC = layananAktif(S, 'mobil');
+      var wC = (mpC.penumpang ? 0.68 : 0) + (mpC.barang ? 0.18 : 0) + (mpC.belanja ? 0.14 : 0);
+      r *= Math.max(0.32, wC);
+    } else if (S.ojek) {
+      var mpM = layananAktif(S, 'motor');
+      var wM = (mpM.penumpang ? 0.44 : 0) + (mpM.makanan ? 0.28 : 0) + (mpM.barang ? 0.15 : 0) + (mpM.belanja ? 0.13 : 0);
+      r *= Math.max(0.28, wM);
+    }
     return r * Math.max(0.6, 1 - S.ojek.tolak * 0.05);
   }
   function jeda(S) { return Math.max(3, -Math.log(1 - Math.random()) * 60 / laju(S)); }
@@ -527,9 +616,25 @@
     var jam = Math.floor(S.menit / 60) % 24, makan = (jam >= 11 && jam < 14) || (jam >= 18 && jam < 21);
     var isCar = isR4(S.ojek && S.ojek.mode);
     var isHujanO = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
-    /* P87 (Ide #8): Saat hujan deras, order GoFood/GrabFood melonjak +35%! */
-    var peluangMakan = (makan ? 0.45 : 0.15) * (isHujanO ? 1.35 : 1);
-    var r = Math.random(), jenis = isCar ? 'penumpang' : (r < peluangMakan ? 'makanan' : r < (peluangMakan + 0.18) ? 'barang' : 'penumpang');
+    /* P870: Pilih jenis order berdasarkan toggle layanan aktif pemain (Lengkap/Semua atau layanan spesifik!) */
+    var mpLay = layananAktif(S, isCar ? 'mobil' : 'motor');
+    var bobotJenis = [];
+    if (isCar) {
+      if (mpLay.penumpang) bobotJenis.push(['penumpang', 68]);
+      if (mpLay.barang) bobotJenis.push(['barang', 18]);
+      if (mpLay.belanja) bobotJenis.push(['belanja', isHujanO ? 19 : 14]);
+      if (!bobotJenis.length) bobotJenis.push(['penumpang', 100]);
+    } else {
+      var bMakan = (makan ? 38 : 16) * (isHujanO ? 1.35 : 1);
+      var bBelanja = ((jam >= 8 && jam < 12) || (jam >= 16 && jam < 21) ? 16 : 10) * (isHujanO ? 1.25 : 1);
+      if (mpLay.penumpang) bobotJenis.push(['penumpang', makan ? 32 : 46]);
+      if (mpLay.makanan) bobotJenis.push(['makanan', bMakan]);
+      if (mpLay.barang) bobotJenis.push(['barang', 17]);
+      if (mpLay.belanja) bobotJenis.push(['belanja', bBelanja]);
+      if (!bobotJenis.length) bobotJenis.push(['penumpang', 100]);
+    }
+    var totBJ = bobotJenis.reduce(function (a, b) { return a + b[1]; }, 0), rBJ = Math.random() * totBJ, jenis = bobotJenis[0][0];
+    for (var bi = 0; bi < bobotJenis.length; bi++) { rBJ -= bobotJenis[bi][1]; if (rBJ <= 0) { jenis = bobotJenis[bi][0]; break; } }
     /* GoCar: dalam kota 2-25 km, dan 1-5 kali sehari muncul order jarak jauh hingga 300 km; Ojol motor: 1-10 km + 1-4x 11-30 km */
     var bisaJauh = false, minKm, maxKm;
     if (isCar) {
@@ -572,16 +677,18 @@
     var efHpT = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : null;
     var gpsB = efHpT ? (efHpT.gpsBonus || 0) : 0;
     var prioritas = (S.ojek.rating || 4.85) >= 4.75 && Math.random() < (0.35 + gpsB * 0.45);
-    var t = Math.round(tarif(S, km) * kaliCar * tuslah * (prioritas ? 1.15 : 1) / 500) * 500;
-    var sufLayanan = (isCar && dmpMbl && dmpMbl.label !== 'Reguler') ? (' ' + dmpMbl.label) : (prioritas ? ' Prioritas' : '');
-    var lay = isCar ? ((p.id === 'grab' ? 'GrabCar' : 'GoCar') + sufLayanan) : (p.layanan[jenis] + sufLayanan);
+    var t = Math.round(tarif(S, km) * kaliCar * tuslah * (jenis === 'belanja' ? 1.12 : 1) * (prioritas ? 1.15 : 1) / 500) * 500;
+    var sufLayanan = (isCar && jenis === 'penumpang' && dmpMbl && dmpMbl.label !== 'Reguler') ? (' ' + dmpMbl.label) : (prioritas ? ' Prioritas' : '');
+    var namaCarLay = (p.layananCar && p.layananCar[jenis]) ? p.layananCar[jenis] : (p.id === 'grab' ? 'GrabCar' : 'GoCar');
+    var namaMtrLay = (p.layanan && p.layanan[jenis]) ? p.layanan[jenis] : (p.layanan ? p.layanan.penumpang : 'Ojol');
+    var lay = (isCar ? namaCarLay : namaMtrLay) + sufLayanan;
     /* P680: hilangkan semua tip dari penumpang; sifat 'dermawan' tetap memberi rating 5 & apresiasi */
     var rSifat = Math.random();
     var sifatPnp = rSifat < 0.025 ? 'cancel_tengah' : (jenis === 'makanan' && rSifat < 0.045) ? 'order_fiktif' : rSifat < 0.18 ? 'dermawan' : rSifat < 0.30 ? 'rewel' : 'normal';
     var tipJauh = 0;
     var tjJ = pilihTujuan(jenis, S), gPnp = Math.random() < 0.5 ? 'cewek' : 'cowok', asalO = buatAsal(jenis, tjJ, S);
     var anakSkl = jenis === 'penumpang' && (tjJ === 'sekolah' || asalO.asalJenis === 'sekolah');
-    return { anak: anakSkl, asalJenis: asalO.asalJenis, asalResto: asalO.asalResto || null, asalNama: asalO.asalNama, asalIkon: asalO.asalIkon, asalSeed: Math.floor(Math.random() * 1e6), tujuanJenis: tjJ, tujuanSeed: Math.floor(Math.random() * 1e6), jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, asalLabel: asalLabel, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
+    return { anak: anakSkl, asalJenis: asalO.asalJenis, asalResto: asalO.asalResto || null, asalNama: asalO.asalNama, asalIkon: asalO.asalIkon, itemKet: asalO.itemKet || '', asalSeed: Math.floor(Math.random() * 1e6), tujuanJenis: tjJ, tujuanSeed: Math.floor(Math.random() * 1e6), jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, asalLabel: asalLabel, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
       surge: surgePct, surgeSebab: surgeSebab, tunai: false, gender: gPnp, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: gPnp }) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
       tip: tipJauh, sifatPnp: sifatPnp };
   }
@@ -635,7 +742,7 @@
     }
     var dariWk = (o.diWarkop && !o.balik) ? o.diWarkop : null;
     var asalTitik = lokasiSekarang(S);
-    var tunggu = x.jenis === 'angkutan' ? 12 : x.jenis === 'makanan' ? 8 + Math.floor(Math.random() * 10) : x.jenis === 'barang' ? 4 : 2;
+    var tunggu = x.jenis === 'angkutan' ? 12 : x.jenis === 'makanan' ? 8 + Math.floor(Math.random() * 10) : x.jenis === 'belanja' ? 6 + Math.floor(Math.random() * 7) : x.jenis === 'barang' ? 4 : 2;
     var fakMedan = (x.medan && x.medan.kec) ? Math.max(0.45, x.medan.kec) : 1;
     var dmpCpt = (!isCar && g.KK_RUTE && g.KK_RUTE.infoDampakMotor) ? (g.KK_RUTE.infoDampakMotor(S.motor).cepatBonus || 0) : 0;
     var mntJalan = Math.max(3, Math.round((r.menit / fakMedan) * (1 - dmpCpt)));
@@ -1103,6 +1210,6 @@
     return kabar;
   }
 
-  g.KK_OJEK = { __buat: buatTawaran, isR4: isR4, PIKAP_PLATFORMS: PIKAP_PLATFORMS, namaMode: namaMode, aktifPikap: aktifPikap, daftarPikap: daftarPikap, putusPikap: putusPikap, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
+  g.KK_OJEK = { __buat: buatTawaran, isR4: isR4, PIKAP_PLATFORMS: PIKAP_PLATFORMS, LAYANAN_MOTOR: LAYANAN_MOTOR, LAYANAN_CAR: LAYANAN_CAR, layananAktif: layananAktif, daftarLayananTersedia: daftarLayananTersedia, adalahLengkap: adalahLengkap, toggleLayanan: toggleLayanan, setLayananLengkap: setLayananLengkap, ringkasLayanan: ringkasLayanan, namaMode: namaMode, aktifPikap: aktifPikap, daftarPikap: daftarPikap, putusPikap: putusPikap, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
     kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP, CEPAT_ANTAR: CEPAT_ANTAR, TUJUAN: TUJUAN, WARKOP: WARKOP, duduk: duduk };
 })(window);
